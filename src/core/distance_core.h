@@ -50,7 +50,8 @@ struct PointDistance {
 };
 
 // Initial great-circle bearing from point 1 to point 2 ((lat, lon) in
-// degrees), in radians clockwise from north.
+// degrees), in radians clockwise from north (Snyder 1987, Map Projections:
+// A Working Manual, USGS Professional Paper 1395, p. 30, Eq. 5-4b).
 inline double initial_bearing(double lat1, double lon1, double lat2, double lon2) {
   double rlat1 = to_radians(lat1);
   double rlat2 = to_radians(lat2);

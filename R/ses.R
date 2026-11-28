@@ -328,15 +328,23 @@ extract_ses_metric <- function(x, metric = NULL) {
 rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
                            focal_points = NULL) {
   cls <- class(original)[1]
-  distance <- original$distance %||% "euclidean"
+  # spacc_beta keeps the cumulative distances in `distance`
+  distance <- if (cls == "spacc_beta") original$distance_type else original$distance
+  distance <- distance %||% "euclidean"
 
   switch(cls,
     "spacc" = {
+      # Under `time`, knn draws focal sites and takes no focal points.
       spacc(null_species, coords,
             n_seeds = original$n_seeds,
             method = original$method,
             distance = distance,
-            focal_points = focal_points,
+            focal_points = if (is.null(original$time)) focal_points else NULL,
+            sigma = original$sigma,
+            cone_width = original$cone_width %||% (pi / 4),
+            time = original$time,
+            w_space = original$w_space %||% 1,
+            w_time = original$w_time %||% 1,
             parallel = parallel, n_cores = n_cores,
             progress = FALSE)
     },

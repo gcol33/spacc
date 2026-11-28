@@ -73,7 +73,10 @@ An object of class \code{spacc_beta} containing:
 \item{distance}{Matrix of cumulative distances}
 \item{pooled}{With \code{pool}: the same four matrices for the pooled
 assemblages (n_seeds x n_pools-1), plus \code{pool} and \code{n_pools}; else \code{NULL}}
+\item{orders}{Matrix of 1-based site indices (n_seeds x n_sites): the
+order in which each seed visited the sites, as in \code{\link[=spacc]{spacc()}}}
 \item{n_seeds, n_sites, method, index}{Parameters used}
+\item{distance_type}{The \code{distance} argument used}
 }
 \description{
 Analyze how beta diversity changes as sites are accumulated spatially.

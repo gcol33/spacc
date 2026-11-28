@@ -167,7 +167,7 @@ sapply(c(5, 10, 25, 50, 100), function(d) {
 })
 ```
 
-Between 5 and 100 units the coefficient grows from 0.004 to 0.33, nearly a hundredfold, while the data stay the same. The k-means patches are an arbitrary partition of a continuous surface, so the positive $b$ is no evidence of a fragmentation effect in this region. The informative case is a set of isolated habitat patches, where landscapes of similar area differ in how small and how far apart their fragments are; $b$ then measures how much richness the poorly connected landscapes lose.
+Between 5 and 100 units the coefficient grows from 0.004 to 0.33, about eightyfold, while the data stay the same. The k-means patches are an arbitrary partition of a continuous surface, so the positive $b$ is no evidence of a fragmentation effect in this region. The informative case is a set of isolated habitat patches, where landscapes of similar area differ in how small and how far apart their fragments are; $b$ then measures how much richness the poorly connected landscapes lose.
 
 ### Correcting for survey effort
 

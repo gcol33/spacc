@@ -334,3 +334,39 @@ test_that("as_sf.spacc_ses errors for curve-based input", {
 
   expect_error(as_sf(result), "per-site")
 })
+
+
+test_that("ses runs on spaccBeta objects with the distance they used", {
+  set.seed(1)
+  coords <- data.frame(x = runif(25), y = runif(25))
+  species <- matrix(rbinom(25 * 12, 1, 0.4), 25)
+  b <- spaccBeta(species, coords, n_seeds = 4, method = "nn_walk", seed = 1,
+                 parallel = FALSE, progress = FALSE)
+  expect_identical(b$distance_type, "euclidean")
+  result <- ses(b, species, n_perm = 9, parallel = FALSE, progress = FALSE,
+                seed = 1)
+  expect_identical(result$n_valid, 9L)
+})
+
+
+test_that("ses null curves keep the ordering settings of the observed curve", {
+  set.seed(1)
+  coords <- data.frame(x = runif(25), y = runif(25))
+  species <- matrix(rbinom(25 * 12, 1, 0.4), 25)
+  years <- rep(1:5, each = 5)
+
+  st <- spacc(species, coords, n_seeds = 4, method = "nn_walk", time = years,
+              w_time = 100, seed = 1, parallel = FALSE, progress = FALSE)
+  null <- spacc:::rerun_analysis(st, species, coords, FALSE, 1L)
+  expect_equal(null$time, years)
+  within_year <- apply(null$orders[, 1:5], 1, function(o) length(unique(years[o])) == 1)
+  expect_true(all(within_year))
+
+  g <- spacc(species, coords, n_seeds = 4, method = "gaussian", sigma = 0.01,
+             seed = 1, parallel = FALSE, progress = FALSE)
+  expect_equal(spacc:::rerun_analysis(g, species, coords, FALSE, 1L)$sigma, 0.01)
+
+  cone <- spacc(species, coords, n_seeds = 4, method = "cone", cone_width = 0.2,
+                seed = 1, parallel = FALSE, progress = FALSE)
+  expect_equal(spacc:::rerun_analysis(cone, species, coords, FALSE, 1L)$cone_width, 0.2)
+})

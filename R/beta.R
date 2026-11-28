@@ -40,6 +40,7 @@
 #'   \item{orders}{Matrix of 1-based site indices (n_seeds x n_sites): the
 #'     order in which each seed visited the sites, as in [spacc()]}
 #'   \item{n_seeds, n_sites, method, index}{Parameters used}
+#'   \item{distance_type}{The `distance` argument used}
 #'
 #' @details
 #' At each step of spatial accumulation, beta diversity is calculated between
@@ -227,6 +228,7 @@ spaccBeta <- function(x,
       n_sites = n_sites,
       n_species = n_species,
       method = method,
+      distance_type = distance,
       focal_points = ordering$focal_points,
       index = index,
       beta_type = beta_type,

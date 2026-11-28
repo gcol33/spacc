@@ -4,7 +4,7 @@
 \alias{sfar}
 \title{Fit the species-fragmented area relationship (SFAR)}
 \usage{
-sfar(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...)
+sfar(object, patches, dispersal, scaling = c(1.5, 1), ...)
 }
 \arguments{
 \item{object}{An ungrouped \code{spacc} object.}
@@ -13,17 +13,19 @@ sfar(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...)
 fragment (patch), in the row order of the species matrix. Must have
 length equal to the number of sites.}
 
-\item{dispersal}{Positive number. Average dispersal distance of the
-species, \eqn{1/\alpha} of the dispersal kernel, in the units of the
-coordinates (kilometres for \code{distance = "haversine"}). The default
-\code{NULL} uses the mean distance between the centroids of the fragments,
-a neutral scale for a first look; set it from data on the taxon for a
-fit that is to be interpreted.}
+\item{dispersal}{Positive number, required. Average dispersal distance of
+the species, \eqn{1/\alpha} of the dispersal kernel, in the units of the
+coordinates (kilometres for \code{distance = "haversine"}). It has no default
+because it is a property of the taxon: Hanski et al. (2013, p. 12717)
+take 300 m for forest birds from independent empirical data, and Hanski
+& Ovaskainen (2000, p. 758) take \eqn{\alpha = 1} km\eqn{^{-1}} for the
+Glanville fritillary from mark-release-recapture studies. The capacity,
+and with it \code{b}, changes with this value.}
 
 \item{scaling}{Numeric vector of length 2. Exponents \eqn{x} and \eqn{y}
 that scale the effect of fragment area in the metapopulation capacity.
-The default \code{c(1.5, 1)} is the pair Hanski et al. (2013) use for birds
-and mammals; their simulations use \code{c(2, 1)}.}
+The default \code{c(1.5, 1)} is the pair Hanski et al. (2013, pp. 12718-12719)
+use for birds and mammals; their simulations use \code{c(2, 1)}.}
 
 \item{...}{Additional arguments passed to \code{\link[stats:lm]{stats::lm()}}.}
 }
@@ -78,7 +80,7 @@ coords <- data.frame(x = runif(50), y = runif(50))
 species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
 sac <- spacc(species, coords)
 patches <- kmeans(coords, centers = 5)$cluster
-sfar_result <- sfar(sac, patches)
+sfar_result <- sfar(sac, patches, dispersal = 0.1)
 print(sfar_result)
 }
 
@@ -88,8 +90,12 @@ Hanski, I., Zurita, G.A., Bellocq, M.I. & Rybicki, J. (2013).
 Species-fragmented area relationship. Proceedings of the National Academy
 of Sciences, 110, 12715-12720. \doi{10.1073/pnas.1311491110}
 
+Hanski, I. & Ovaskainen, O. (2000). The metapopulation capacity of a
+fragmented landscape. Nature, 404, 755-758. \doi{10.1038/35008063}
+
 Rybicki, J. & Hanski, I. (2013). Species-area relationships and extinctions
 caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.
+\doi{10.1111/ele.12065}
 }
 \seealso{
 \code{\link[=extrapolate]{extrapolate()}}, \code{\link[=sesars]{sesars()}}

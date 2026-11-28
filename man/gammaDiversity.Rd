@@ -29,7 +29,7 @@ gammaDiversity(species, q = c(0, 1, 2))
 }
 \references{
 Jost, L. (2007). Partitioning diversity into independent alpha and beta
-components. Ecology, 88, 2427-2439.
+components. Ecology, 88, 2427-2439. \doi{10.1890/06-1736.1}
 }
 \seealso{
 \code{\link[=alphaDiversity]{alphaDiversity()}} for local diversity, \code{\link[=diversityPartition]{diversityPartition()}}

@@ -89,8 +89,9 @@ SES is computed as:
 \deqn{SES = \frac{observed - \bar{null}}{sd_{null}}}
 
 The two-tailed permutation p-value doubles the smaller of the two
-one-tailed p-values, each counted with the observed value included among
-the permutations (Phipson & Smyth 2010):
+one-tailed p-values \eqn{(b + 1)/(n_{perm} + 1)}, each counted with the
+observed value included among the permutations (Phipson & Smyth 2010,
+Sections 4 and 5):
 \deqn{p = \min\left(1, \frac{2 \cdot (\min(b_{\le}, b_{\ge}) + 1)}{n_{perm} + 1}\right)}
 where \eqn{b_{\le}} is the number of null values at or below the observed
 value and \eqn{b_{\ge}} the number at or above it. A null value equal to
@@ -98,6 +99,15 @@ the observed one counts in both tails, so an observed value that every
 null value equals has \eqn{p = 1}. The smallest attainable p-value is
 \eqn{2 / (n_{perm} + 1)}. Permutations on which the analysis fails are
 dropped, and \eqn{n_{perm}} is then the number of valid ones (\code{n_valid}).
+
+Under the null hypothesis the observed value is equally likely to take
+any of the \eqn{n_{perm} + 1} ranks, and this p-value is exactly the
+probability of a rank at least as far into either tail, so a test at
+level \eqn{\alpha} rejects with probability at most \eqn{\alpha}.
+\code{vegan::oecosimu()} computes \eqn{(2 \min(b_{\le}, b_{\ge}) + 1)/(n_{perm} + 1)},
+which is smaller by \eqn{1/(n_{perm} + 1)}: with 99 permutations its
+smallest value is 0.01, which a null observation reaches with probability
+0.02.
 
 \strong{Null model algorithms:}
 \itemize{

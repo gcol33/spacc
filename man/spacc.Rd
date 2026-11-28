@@ -115,11 +115,15 @@ Useful for comparing native vs alien species, families, or any
 categorical split. Default \code{NULL} (no grouping).}
 
 \item{time}{Optional. Numeric vector of length \code{nrow(x)} giving a temporal
-coordinate for each site. When provided, a combined spatiotemporal distance
-matrix is computed as \code{w_space * d_spatial + w_time * d_temporal} and used
-for accumulation. Forces exact (brute-force) backend since spatial trees
-cannot handle composite distances. Only supported for methods that use a
-distance matrix: \code{"nn_walk"}, \code{"gaussian"}.}
+coordinate for each site. When provided, the space-time distance
+\verb{w_space * d_spatial + w_time * |t_i - t_j|} between sites replaces the
+spatial distance for every method that orders sites by distance
+(\code{"knn"}, \code{"kncn"}, \code{"nn_walk"}, \code{"gaussian"}, \code{"cone"}), exactly as a
+\code{spacc_dist} input would (see Details). \code{d_spatial} is the supplied
+\code{spacc_dist} matrix, or the \code{distance} between the coordinates. \code{"knn"}
+then uses sites as focal points, since a continuous focal point has no
+time, and \code{"cone"} reads directions from the coordinates. \code{"random"} and
+\code{"collector"} never read a distance, so \code{time} is an error with them.}
 
 \item{w_space}{Numeric. Weight for spatial distance when \code{time} is provided.
 Default 1.}
@@ -180,8 +184,9 @@ Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The \code{orders} element of the result lets the
 same traversals be reused, for example through the \code{order} argument.
 
-When \code{coords} is a \code{spacc_dist} object, every method takes its distances
-from that matrix, which only holds distances between sites:
+When \code{coords} is a \code{spacc_dist} object, or \code{time} is given, every method
+takes its distances from that matrix (the space-time distance under
+\code{time}), which only holds distances between sites:
 \itemize{
 \item \code{knn} uses sites as focal points (drawn with replacement) and ranks the
 other sites by their distance from the focal site, so \code{focal_points} and

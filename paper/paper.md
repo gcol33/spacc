@@ -104,7 +104,7 @@ A single front-door verb, `spacc()`, builds the spatial curve; downstream verbs 
 | `spaccPhylo()`, `spaccFunc()` | Phylogenetic (Faith's PD, MPD, MNTD) and functional (FDis, FRic) accumulation, with Rao's quadratic entropy |
 | `dar()` | Diversity-area relationship across Hill orders (Ma 2018) |
 | `spaccEndemism()` | Endemism-area curve (species restricted to the accumulated area) |
-| `sfar()`, `sesars()` | Fragmentation- and sampling-effort-corrected species-area models (Hanski et al. 2013) |
+| `sfar()`, `sesars()` | Species-fragmented area relationship with metapopulation capacity (Hanski et al. 2013); species-area relationship with a sampling-effort term (Azovsky 2011; de la Sancha & Boyle 2019) |
 | `spaccMetrics()` | Per-site accumulation metrics (initial slope, half-richness, area under the curve) for spatial prioritisation |
 | `zetaDiversity()`, `betaDecay()`, `ses()` | Multi-site turnover, distance-decay, and null-model standardised effect sizes |
 | `rarefy()`, `compare()` | Individual-based rarefaction; statistical comparison of two curves |
@@ -127,7 +127,7 @@ summary(fit)                    # asymptotic richness estimate
 
 The value of a shared spatial ordering is that any cumulative community statistic can be tracked along it. `spaccHill()` follows effective diversity at $q = 0, 1, 2$, so the curve shows how richness, common-species diversity, and dominant-species diversity accumulate at different rates. `spaccBeta()` accumulates beta diversity and splits it into turnover (replacement) and nestedness (richness difference) following Baselga (2010), which localises the spatial scale at which composition changes. `spaccCoverage()` tracks sample coverage alongside richness (Chao & Jost 2012) so that curves from different communities can be compared at equal completeness rather than equal area. `spaccPhylo()` and `spaccFunc()` carry phylogenetic and trait distance, including an abundance-weighted Rao's quadratic entropy that accepts continuous cover or biomass.
 
-The same machinery feeds derived spatial relationships. `dar()` fits the diversity-area relationship across Hill orders (Ma 2018), with the classical species-area relationship recovered at $q = 0$. `spaccEndemism()` tracks species confined to the accumulated area, peaking at the scale where irreplaceability concentrates. `sfar()` and `sesars()` separate the effects of habitat fragmentation and uneven survey effort from the area effect (Hanski et al. 2013). `spaccMetrics()` reduces the per-site curves to interpretable summaries (initial slope, sites to half richness, area under the curve) that map directly to spatial prioritisation. For custom indices, `spaccDiversity()` accepts any user function of the cumulative community and accumulates it along the chosen ordering.
+The same machinery feeds derived spatial relationships. `dar()` fits the diversity-area relationship across Hill orders (Ma 2018), with the classical species-area relationship recovered at $q = 0$. `spaccEndemism()` tracks species confined to the accumulated area, peaking at the scale where irreplaceability concentrates. `sfar()` and `sesars()` separate the effects of habitat fragmentation and uneven survey effort from the area effect, treating every accumulation step of every seed as one landscape. `sfar()` fits the species-fragmented area relationship $S = cA^z e^{-b/\lambda}$ (Hanski et al. 2013), where $\lambda$ is the metapopulation capacity of the habitat patches reached so far (Hanski & Ovaskainen 2000); the capacity depends on the mean dispersal distance of the taxon, which the user supplies from independent data, as Hanski et al. (2013) did for forest birds. `sesars()` adds the summed survey effort of the accumulated sites as a second predictor of richness (Azovsky 2011; de la Sancha & Boyle 2019). `spaccMetrics()` reduces the per-site curves to interpretable summaries (initial slope, sites to half richness, area under the curve) that map directly to spatial prioritisation. For custom indices, `spaccDiversity()` accepts any user function of the cumulative community and accumulates it along the chosen ordering.
 
 ## 5. Performance and validation
 
@@ -235,6 +235,8 @@ Planned development includes [AUTHOR: list, e.g. additional null models for `ses
 
 ## References
 
+Azovsky, A.I. (2011) Species-area and species-sampling effort relationships: disentangling the effects. *Ecography*, 34, 18-30.
+
 Baselga, A. (2010) Partitioning the turnover and nestedness components of beta diversity. *Global Ecology and Biogeography*, 19, 134-143.
 
 Borda-de-Agua, L., Whittaker, R.J., Cardoso, P. et al. (2025) Extreme value theory explains the topography and scaling of the species-area relationship. *Nature Communications*, 16, 5346.
@@ -247,6 +249,8 @@ Chiarucci, A., Bacaro, G., Rocchini, D., Ricotta, C., Palmer, M.W. & Scheiner, S
 
 Colwell, R.K., Chao, A., Gotelli, N.J., Lin, S.-Y., Mao, C.X., Chazdon, R.L. & Longino, J.T. (2012) Models and estimators linking individual-based and sample-based rarefaction, extrapolation and comparison of assemblages. *Journal of Plant Ecology*, 5, 3-21.
 
+de la Sancha, N.U. & Boyle, S.A. (2019) Predictive sampling effort and species-area relationship models for estimating richness in fragmented landscapes. *PLOS ONE*, 14, e0226529.
+
 Dengler, J. (2009) Which function describes the species-area relationship best? A review and empirical evaluation. *Journal of Biogeography*, 36, 728-744.
 
 Dray, S. & Dufour, A.-B. (2007) The ade4 package: implementing the duality diagram for ecologists. *Journal of Statistical Software*, 22(4), 1-20.
@@ -256,6 +260,8 @@ Faith, D.P. (1992) Conservation evaluation and phylogenetic diversity. *Biologic
 Gotelli, N.J. & Colwell, R.K. (2001) Quantifying biodiversity: procedures and pitfalls in the measurement and comparison of species richness. *Ecology Letters*, 4, 379-391.
 
 Hanski, I., Zurita, G.A., Bellocq, M.I. & Rybicki, J. (2013) Species-fragmented area relationship. *Proceedings of the National Academy of Sciences*, 110, 12715-12720.
+
+Hanski, I. & Ovaskainen, O. (2000) The metapopulation capacity of a fragmented landscape. *Nature*, 404, 755-758.
 
 Hsieh, T.C., Ma, K.H. & Chao, A. (2016) iNEXT: an R package for rarefaction and extrapolation of species diversity (Hill numbers). *Methods in Ecology and Evolution*, 7, 1451-1456.
 
