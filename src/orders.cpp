@@ -75,7 +75,7 @@ IntegerMatrix cpp_focal_order(NumericVector x, NumericVector y,
 }
 
 struct FocalMatrixGen {
-  RMatrix<double> d;
+  const DistanceRows& d;
   RVector<int> focus;
 
   typedef NoContext Context;
@@ -92,7 +92,8 @@ struct FocalMatrixGen {
 // [[Rcpp::export]]
 IntegerMatrix cpp_focal_matrix_order(NumericMatrix dist_mat, IntegerVector focus,
                                      int n_cores = 1) {
-  FocalMatrixGen gen{RMatrix<double>(dist_mat), RVector<int>(focus)};
+  const DistanceRows d(dist_mat);
+  FocalMatrixGen gen{d, RVector<int>(focus)};
   return generate_orders(gen, focus.size(), dist_mat.nrow(), n_cores);
 }
 
@@ -102,7 +103,7 @@ IntegerMatrix cpp_focal_matrix_order(NumericMatrix dist_mat, IntegerVector focus
 // ---------------------------------------------------------------------------
 
 struct NnWalkMatrixGen {
-  RMatrix<double> d;
+  const DistanceRows& d;
   RVector<int> seeds;
 
   typedef NoContext Context;
@@ -110,10 +111,9 @@ struct NnWalkMatrixGen {
 
   void generate(Context&, std::size_t s, std::vector<int>& order) const {
     const int n = static_cast<int>(d.nrow());
-    auto dist = [&](int i, int j) { return d(i, j); };
     spacc::nn_walk_order(n, seeds[s],
       [&](int current, const spacc::VisitedFlags& visited) {
-        return spacc::nearest_unvisited(dist, current, n, visited);
+        return spacc::nearest_unvisited(d, current, n, visited);
       }, order);
   }
 };
@@ -121,7 +121,8 @@ struct NnWalkMatrixGen {
 // [[Rcpp::export]]
 IntegerMatrix cpp_nn_walk_order(NumericMatrix dist_mat, IntegerVector seeds,
                                 int n_cores = 1) {
-  NnWalkMatrixGen gen{RMatrix<double>(dist_mat), RVector<int>(seeds)};
+  const DistanceRows d(dist_mat);
+  NnWalkMatrixGen gen{d, RVector<int>(seeds)};
   return generate_orders(gen, seeds.size(), dist_mat.nrow(), n_cores);
 }
 
@@ -215,43 +216,146 @@ IntegerMatrix cpp_kncn_tree_order(NumericVector x, NumericVector y, IntegerVecto
 }
 
 struct KncnMatrixGen {
-  RMatrix<double> d;
+  const DistanceRows& d;
   RVector<int> seeds;
 
   typedef NoContext Context;
   Context context() const { return Context(); }
 
   void generate(Context&, std::size_t s, std::vector<int>& order) const {
-    spacc::kncn_matrix_order([&](int i, int j) { return d(i, j); },
-                             static_cast<int>(d.nrow()), seeds[s], order);
+    spacc::kncn_matrix_order(d, static_cast<int>(d.nrow()), seeds[s], order);
   }
 };
 
 // [[Rcpp::export]]
 IntegerMatrix cpp_kncn_matrix_order(NumericMatrix dist_mat, IntegerVector seeds,
                                     int n_cores = 1) {
-  KncnMatrixGen gen{RMatrix<double>(dist_mat), RVector<int>(seeds)};
+  const DistanceRows d(dist_mat);
+  KncnMatrixGen gen{d, RVector<int>(seeds)};
   return generate_orders(gen, seeds.size(), dist_mat.nrow(), n_cores);
 }
 
 
 // ---------------------------------------------------------------------------
-// Gaussian-weighted walk. Draws come from R's RNG, so set.seed() reproduces
-// the orders; this runs serially because R's RNG is not thread-safe.
+// Gaussian-weighted walk. The uniform draws come from R's RNG, drawn in R
+// before the call (`draws`, n_sites - 1 per order, the most an order can take)
+// and consumed in seed order exactly as a serial walk calling the RNG would:
+// each order starts reading where the previous one stopped. An order takes
+// one draw per step except at steps whose weights all underflow, so the
+// orders first run in parallel from offsets that assume n_sites - 1 draws
+// each; the orders whose true offset (the draws taken by all orders before
+// them) differs run once more in parallel from the offsets that round
+// implies, and any still off are then settled one by one in seed order. The
+// result carries the number of draws used, which R then takes from its RNG
+// stream.
 // ---------------------------------------------------------------------------
 
-// [[Rcpp::export]]
-IntegerMatrix cpp_gaussian_order(NumericMatrix dist_mat, IntegerVector seeds, double sigma) {
-  const int n = dist_mat.nrow();
-  IntegerMatrix orders(seeds.size(), n);
-  std::vector<int> order;
-  auto dist = [&](int i, int j) { return dist_mat(i, j); };
-  auto unif = []() { return R::unif_rand(); };
-  for (int s = 0; s < seeds.size(); s++) {
-    spacc::gaussian_order(dist, n, seeds[s], sigma, unif, order);
-    for (int k = 0; k < n; k++) orders(s, k) = order[k];
+template<typename DistFn>
+struct GaussianGen {
+  const DistFn& dist;
+  int n_sites;
+  RVector<int> seeds;
+  double sigma;
+  const double* draws;
+  const std::vector<int>& pick;          // order computed at each position
+  const std::vector<std::size_t>& offset;
+  std::vector<int>& used;
+
+  typedef NoContext Context;
+  Context context() const { return Context(); }
+
+  void generate(Context&, std::size_t p, std::vector<int>& order) const {
+    const int s = pick[p];
+    const double* u = draws + offset[s];
+    int k = 0;
+    spacc::gaussian_order(dist, n_sites, seeds[s], sigma, [&]() { return u[k++]; }, order);
+    used[s] = k;
   }
-  return orders;
+};
+
+template<typename DistFn>
+List gaussian_orders(const DistFn& dist, int n_sites, const IntegerVector& seeds,
+                     double sigma, const NumericVector& draws, int n_cores) {
+  const int n_orders = seeds.size();
+  const std::size_t per_order = n_sites > 0 ? static_cast<std::size_t>(n_sites - 1) : 0;
+  if (static_cast<std::size_t>(draws.size()) < n_orders * per_order) {
+    Rcpp::stop("one draw per step of every order is needed");
+  }
+  std::vector<std::size_t> offset(n_orders);
+  for (int s = 0; s < n_orders; s++) offset[s] = s * per_order;
+  std::vector<int> used(n_orders, 0), pick(n_orders);
+  for (int s = 0; s < n_orders; s++) pick[s] = s;
+  IntegerMatrix orders(n_orders, n_sites);
+
+  // Offsets implied by the draws each order took; the orders whose offset
+  // changes go into `again`.
+  auto settle = [&](std::vector<int>& again) {
+    again.clear();
+    std::size_t next = 0;
+    for (int s = 0; s < n_orders; s++) {
+      if (offset[s] != next) {
+        offset[s] = next;
+        again.push_back(s);
+      }
+      next = offset[s] + static_cast<std::size_t>(used[s]);
+    }
+  };
+
+  for (int round = 0; round < 2 && !pick.empty(); round++) {
+    GaussianGen<DistFn> gen{dist, n_sites, RVector<int>(seeds), sigma, draws.begin(),
+                            pick, offset, used};
+    const IntegerMatrix batch = generate_orders(gen, static_cast<int>(pick.size()),
+                                                n_sites, n_cores);
+    for (std::size_t p = 0; p < pick.size(); p++) {
+      for (int k = 0; k < n_sites; k++) orders(pick[p], k) = batch(p, k);
+    }
+    std::vector<int> again;
+    settle(again);
+    pick.swap(again);
+  }
+
+  // Orders still to run (their offsets were reset but not yet used) and any
+  // whose offset moves meanwhile, one by one in seed order.
+  std::vector<char> stale(n_orders, 0);
+  for (int s : pick) stale[s] = 1;
+  std::vector<int> one(1);
+  std::vector<int> order;
+  NoContext ctx;
+  GaussianGen<DistFn> single{dist, n_sites, RVector<int>(seeds), sigma, draws.begin(),
+                             one, offset, used};
+  std::size_t next = 0;
+  for (int s = 0; s < n_orders; s++) {
+    if (stale[s] || offset[s] != next) {
+      offset[s] = next;
+      one[0] = s;
+      single.generate(ctx, 0, order);
+      for (int k = 0; k < n_sites; k++) orders(s, k) = order[k];
+    }
+    next = offset[s] + static_cast<std::size_t>(used[s]);
+  }
+
+  std::size_t total = 0;
+  for (int s = 0; s < n_orders; s++) total += static_cast<std::size_t>(used[s]);
+  return List::create(Named("orders") = orders,
+                      Named("draws_used") = static_cast<double>(total));
+}
+
+// Distances from the coordinates, each pair evaluated as the distance matrix
+// evaluates it.
+// [[Rcpp::export]]
+List cpp_gaussian_order(NumericVector x, NumericVector y, IntegerVector seeds,
+                        double sigma, NumericVector draws,
+                        std::string distance = "euclidean", int n_cores = 1) {
+  const std::vector<double> xs = to_std(x), ys = to_std(y);
+  const spacc::SiteDistance dist{xs, ys, spacc::PointDistance{distance == "haversine"}};
+  return gaussian_orders(dist, x.size(), seeds, sigma, draws, n_cores);
+}
+
+// [[Rcpp::export]]
+List cpp_gaussian_matrix_order(NumericMatrix dist_mat, IntegerVector seeds, double sigma,
+                               NumericVector draws, int n_cores = 1) {
+  const DistanceRows d(dist_mat);
+  return gaussian_orders(d, dist_mat.nrow(), seeds, sigma, draws, n_cores);
 }
 
 
@@ -270,7 +374,7 @@ struct CoordinateDistance {
 };
 
 struct MatrixDistance {
-  RMatrix<double> d;
+  const DistanceRows& d;
   double operator()(const std::vector<double>&, const std::vector<double>&,
                     int i, int j) const {
     return d(i, j);
@@ -313,9 +417,10 @@ IntegerMatrix cpp_cone_order(NumericVector x, NumericVector y, IntegerVector see
 IntegerMatrix cpp_cone_matrix_order(NumericMatrix dist_mat, NumericVector x, NumericVector y,
                                     IntegerVector seeds, NumericVector angles, double width,
                                     std::string direction = "euclidean", int n_cores = 1) {
+  const DistanceRows d(dist_mat);
   ConeGen<MatrixDistance> gen{to_std(x), to_std(y), RVector<int>(seeds),
                               RVector<double>(angles), width,
                               spacc::PointDirection{direction == "haversine"},
-                              MatrixDistance{RMatrix<double>(dist_mat)}};
+                              MatrixDistance{d}};
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }

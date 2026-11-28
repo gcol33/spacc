@@ -170,11 +170,13 @@ spaccBeta <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  # All variants report cumulative distance, so the matrix is always needed
+  # All variants report cumulative distance. The taxonomic partition reads it
+  # from the coordinates; pooling and the functional and phylogenetic
+  # partitions need the distance matrix.
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  if (is.null(dist_mat)) {
+  if (is.null(dist_mat) && (!is.null(traits) || !is.null(tree) || !is.null(pool))) {
     if (progress) cli_info("Computing site distances")
     dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
   }
@@ -394,7 +396,12 @@ beta_taxonomic <- function(species_pa, dist_mat, orders, index, n_cores,
                                   index, nrow(orders)))
 
   run <- function(orders) {
-    cpp_beta_order_parallel(species_pa, dist_mat, orders - 1L, use_jaccard, n_cores)
+    if (is.null(dist_mat)) {
+      cpp_beta_coords_order_parallel(species_pa, coord_data$x, coord_data$y, orders - 1L,
+                                     use_jaccard, distance, n_cores)
+    } else {
+      cpp_beta_order_parallel(species_pa, dist_mat, orders - 1L, use_jaccard, n_cores)
+    }
   }
   result <- run(orders)
 

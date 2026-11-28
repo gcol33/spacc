@@ -213,6 +213,20 @@ TEST_CASE("BallTree walks equal the brute-force walks", "[balltree]") {
   }
 }
 
+TEST_CASE("BallTree haversine walks equal the brute-force walks across the globe", "[balltree]") {
+  // The whole globe, the antimeridian, both poles and repeated points
+  const int n = 400;
+  std::vector<double> lon = scattered(n, 5u, -180.0, 180.0);
+  std::vector<double> lat = scattered(n, 6u, -90.0, 90.0);
+  for (int i = 0; i < 40; i++) { lon[i + 40] = lon[i]; lat[i + 40] = lat[i]; }
+  lat[100] = 90.0; lat[101] = -90.0; lon[102] = 180.0; lon[103] = -180.0;
+  BallTree tree(lon, lat, haversine);
+  for (int seed : {0, 41, 100, 399}) {
+    REQUIRE(tree_walk(tree, lon, lat, seed) == brute_walk(lon, lat, seed, haversine));
+    REQUIRE(tree_kncn(tree, lon, lat, seed) == brute_kncn(lon, lat, seed, haversine));
+  }
+}
+
 TEST_CASE("BallTree with geographic coordinates", "[balltree]") {
   // (lon, lat): Paris, London, Berlin, Madrid, Rome, Brussels, Amsterdam, Vienna
   std::vector<double> lon = {2.3522, -0.1276, 13.4050, -3.7038, 12.4964, 4.9041, 4.8952, 16.3738};

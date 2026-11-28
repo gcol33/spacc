@@ -269,3 +269,44 @@ TEST_CASE("inext_core: rarefaction endpoints and closed forms", "[hill][inext]")
     }
   }
 }
+
+
+TEST_CASE("HillAccumulator follows calc_hill_number", "[hill]") {
+  // Abundances grow species by species, as along an accumulation order
+  const int n_species = 40;
+  const std::vector<double> q = {0.0, 0.5, 1.0, 2.0, 3.0, 120.0};
+  HillAccumulator hill(q.data(), q.size(), n_species, 5000.0);
+  std::vector<int> abundance(n_species, 0);
+  unsigned state = 7u;
+  for (int step = 0; step < 2000; step++) {
+    state = state * 1664525u + 1013904223u;
+    const int sp = static_cast<int>((state >> 8) % n_species);
+    abundance[sp] += 1 + static_cast<int>((state >> 4) % 3);
+    hill.set(sp, abundance[sp]);
+    if (step % 97 != 0) continue;
+    for (std::size_t qi = 0; qi < q.size(); qi++) {
+      REQUIRE(hill.hill(qi) == Approx(calc_hill_number(abundance, q[qi])).epsilon(1e-12));
+    }
+  }
+
+  SECTION("an order whose powers could overflow is evaluated in full") {
+    // 5000^120 overflows a double; q = 120 must still match exactly
+    REQUIRE(hill.hill(5) == calc_hill_number(abundance, 120.0));
+  }
+
+  SECTION("species set back to zero leave the community") {
+    for (int sp = 0; sp < n_species; sp++) { abundance[sp] = 0; hill.set(sp, 0); }
+    for (std::size_t qi = 0; qi < q.size(); qi++) REQUIRE(hill.hill(qi) == 0.0);
+  }
+}
+
+
+TEST_CASE("CompensatedSum keeps a long sum of additions and removals", "[hill]") {
+  CompensatedSum sum;
+  for (int i = 0; i < 100000; i++) {
+    sum.add(0.1);
+    sum.add(1e10);
+    sum.add(-1e10);
+  }
+  REQUIRE(sum.value() == Approx(10000.0).epsilon(1e-15));
+}

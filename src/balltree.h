@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <memory>
 #include <numeric>
 #include "core/distance_core.h"
 
@@ -20,12 +21,63 @@
 // farther than the current best, so the cost of a query does not grow with
 // the number of removed points lying between the query and its answer.
 //
+// Under haversine distance the tree is built on the points' unit vectors in
+// three dimensions, where distance is the chord: cheap to evaluate, and an
+// increasing function of the great-circle distance. The chord-nearest point
+// gives a radius that contains every point whose haversine distance could be
+// as small, and the haversine formula decides among the few points within it
+// (see BallTree::nearest()).
+//
 // Ties in distance go to the lowest point index, the rule of the brute-force
 // scans in core/accumulation_core.h.
 // ============================================================================
 
-class BallTree {
+namespace balltree {
+
+// Planar points; distance as spacc::PointDistance evaluates it.
+struct PlaneSpace {
+  const std::vector<double>& x;
+  const std::vector<double>& y;
+
+  struct Query { double x, y; };
+  Query point(int i) const { return Query{x[i], y[i]}; }
+  double dist(const Query& q, int j) const {
+    return spacc::euclidean_distance(q.x, q.y, x[j], y[j]);
+  }
+  int size() const { return static_cast<int>(x.size()); }
+};
+
+// Points of the unit sphere from (longitude, latitude) in degrees; distance
+// is the chord.
+struct ChordSpace {
+  std::vector<double> ux, uy, uz;
+
+  struct Query { double x, y, z; };
+  static Query unit(double lon, double lat) {
+    const double rlon = spacc::to_radians(lon), rlat = spacc::to_radians(lat);
+    return Query{std::cos(rlat) * std::cos(rlon), std::cos(rlat) * std::sin(rlon),
+                 std::sin(rlat)};
+  }
+  ChordSpace(const std::vector<double>& lon, const std::vector<double>& lat)
+    : ux(lon.size()), uy(lon.size()), uz(lon.size()) {
+    for (std::size_t i = 0; i < lon.size(); i++) {
+      const Query u = unit(lon[i], lat[i]);
+      ux[i] = u.x; uy[i] = u.y; uz[i] = u.z;
+    }
+  }
+  Query point(int i) const { return Query{ux[i], uy[i], uz[i]}; }
+  double dist(const Query& q, int j) const {
+    const double dx = q.x - ux[j], dy = q.y - uy[j], dz = q.z - uz[j];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+  }
+  int size() const { return static_cast<int>(ux.size()); }
+};
+
+template<class Space>
+class Tree {
 public:
+  typedef typename Space::Query Query;
+
   struct Node {
     int pivot;          // index of the pivot point
     double radius;      // max distance from pivot to any point in the subtree
@@ -39,12 +91,8 @@ public:
 
   static constexpr int LEAF_SIZE = 16;
 
-  // Coordinates are planar units for Euclidean distance and (x = longitude,
-  // y = latitude) in degrees for haversine. The tree keeps references to the
-  // coordinate vectors, which must outlive it.
-  BallTree(const std::vector<double>& x, const std::vector<double>& y,
-           spacc::PointDistance metric_)
-    : px(x), py(y), metric(metric_), n_points(static_cast<int>(x.size())),
+  explicit Tree(const Space& space_)
+    : space(space_), n_points(space_.size()),
       indices(n_points), leaf_of(n_points, -1), present(n_points, 1)
   {
     std::iota(indices.begin(), indices.end(), 0);
@@ -54,17 +102,14 @@ public:
 
   int size() const { return n_points; }
   std::size_t n_nodes() const { return nodes.size(); }
-
-  // Number of points not yet removed.
   int remaining() const { return nodes.empty() ? 0 : nodes[0].remaining; }
+  const Space& points() const { return space; }
 
-  // Make every point available again.
   void reset() {
     std::fill(present.begin(), present.end(), 1);
     for (Node& node : nodes) node.remaining = node.end - node.start;
   }
 
-  // Take point i out of all later queries.
   void remove(int i) {
     if (!present[i]) return;
     present[i] = 0;
@@ -73,32 +118,31 @@ public:
     }
   }
 
-  // Nearest remaining point to the query (qx, qy); -1 when none remains.
-  int nearest(double qx, double qy) const {
+  // Nearest remaining point to q (lowest index among ties) and its distance;
+  // index -1 when none remains.
+  int nearest(const Query& q, double& best_dist) const {
+    best_dist = std::numeric_limits<double>::infinity();
     if (remaining() == 0) return -1;
-    double best_dist = std::numeric_limits<double>::infinity();
     int best_idx = -1;
-    search(0, dist_to(qx, qy, nodes[0].pivot), qx, qy, best_dist, best_idx);
+    search(0, space.dist(q, nodes[0].pivot), q, best_dist, best_idx);
     return best_idx;
   }
 
+  // Remaining points within distance r of q, appended to `out`.
+  void within(const Query& q, double r, std::vector<int>& out) const {
+    if (remaining() == 0) return;
+    collect(0, space.dist(q, nodes[0].pivot), q, r, out);
+  }
+
 private:
-  const std::vector<double>& px;
-  const std::vector<double>& py;
-  spacc::PointDistance metric;
+  Space space;
   int n_points;
   std::vector<Node> nodes;
   std::vector<int> indices;   // permuted point indices
   std::vector<int> leaf_of;   // leaf node holding each point
   std::vector<char> present;  // 1 while a point has not been removed
 
-  double dist(int i, int j) const {
-    return metric(px[i], py[i], px[j], py[j]);
-  }
-
-  double dist_to(double qx, double qy, int j) const {
-    return metric(qx, qy, px[j], py[j]);
-  }
+  double dist(int i, int j) const { return space.dist(space.point(i), j); }
 
   // Build the subtree over indices[start..end)
   int build(int start, int end, int parent) {
@@ -212,16 +256,19 @@ private:
     }
   }
 
+  // The slack keeps a subtree holding a point at exactly the bound from being
+  // pruned by rounding in the bound.
+  static bool beyond(double d_pivot, double radius, double bound) {
+    const double slack = 1e-12 * (d_pivot + radius);
+    return d_pivot - radius > bound + slack;
+  }
+
   // `d_pivot` is the distance from the query to this node's pivot.
-  void search(int node_idx, double d_pivot, double qx, double qy,
+  void search(int node_idx, double d_pivot, const Query& q,
               double& best_dist, int& best_idx) const {
     const Node& node = nodes[node_idx];
     if (node.remaining == 0) return;
-
-    // The slack keeps a subtree holding a point at exactly the best distance
-    // from being pruned by rounding in the bound, so ties resolve by index.
-    const double slack = 1e-12 * (d_pivot + node.radius);
-    if (d_pivot - node.radius > best_dist + slack) return;
+    if (beyond(d_pivot, node.radius, best_dist)) return;
 
     consider(node.pivot, d_pivot, best_dist, best_idx);
 
@@ -229,7 +276,7 @@ private:
       for (int i = node.start; i < node.end; i++) {
         int idx = indices[i];
         if (idx == node.pivot || !present[idx]) continue;
-        consider(idx, dist_to(qx, qy, idx), best_dist, best_idx);
+        consider(idx, space.dist(q, idx), best_dist, best_idx);
       }
       return;
     }
@@ -238,17 +285,117 @@ private:
     // node's pivot reuses d_pivot.
     const Node& lnode = nodes[node.left];
     const Node& rnode = nodes[node.right];
-    double d_left = (lnode.pivot == node.pivot) ? d_pivot : dist_to(qx, qy, lnode.pivot);
-    double d_right = (rnode.pivot == node.pivot) ? d_pivot : dist_to(qx, qy, rnode.pivot);
+    double d_left = (lnode.pivot == node.pivot) ? d_pivot : space.dist(q, lnode.pivot);
+    double d_right = (rnode.pivot == node.pivot) ? d_pivot : space.dist(q, rnode.pivot);
 
     if (d_right - rnode.radius < d_left - lnode.radius) {
-      search(node.right, d_right, qx, qy, best_dist, best_idx);
-      search(node.left, d_left, qx, qy, best_dist, best_idx);
+      search(node.right, d_right, q, best_dist, best_idx);
+      search(node.left, d_left, q, best_dist, best_idx);
     } else {
-      search(node.left, d_left, qx, qy, best_dist, best_idx);
-      search(node.right, d_right, qx, qy, best_dist, best_idx);
+      search(node.left, d_left, q, best_dist, best_idx);
+      search(node.right, d_right, q, best_dist, best_idx);
     }
   }
+
+  void collect(int node_idx, double d_pivot, const Query& q, double r,
+               std::vector<int>& out) const {
+    const Node& node = nodes[node_idx];
+    if (node.remaining == 0 || beyond(d_pivot, node.radius, r)) return;
+    if (node.left == -1) {
+      for (int i = node.start; i < node.end; i++) {
+        const int idx = indices[i];
+        if (!present[idx]) continue;
+        const double d = idx == node.pivot ? d_pivot : space.dist(q, idx);
+        if (d <= r) out.push_back(idx);
+      }
+      return;
+    }
+    const Node& lnode = nodes[node.left];
+    const Node& rnode = nodes[node.right];
+    collect(node.left, lnode.pivot == node.pivot ? d_pivot : space.dist(q, lnode.pivot),
+            q, r, out);
+    collect(node.right, rnode.pivot == node.pivot ? d_pivot : space.dist(q, rnode.pivot),
+            q, r, out);
+  }
+};
+
+} // namespace balltree
+
+
+class BallTree {
+public:
+  static constexpr int LEAF_SIZE = balltree::Tree<balltree::PlaneSpace>::LEAF_SIZE;
+
+  // Coordinates are planar units for Euclidean distance and (x = longitude,
+  // y = latitude) in degrees for haversine. The tree keeps references to the
+  // coordinate vectors, which must outlive it.
+  BallTree(const std::vector<double>& x, const std::vector<double>& y,
+           spacc::PointDistance metric_)
+    : px(x), py(y), metric(metric_) {
+    if (metric.haversine) {
+      sphere.reset(new balltree::Tree<balltree::ChordSpace>(balltree::ChordSpace(x, y)));
+    } else {
+      plane.reset(new balltree::Tree<balltree::PlaneSpace>(balltree::PlaneSpace{x, y}));
+    }
+  }
+
+  int size() const { return plane ? plane->size() : sphere->size(); }
+  std::size_t n_nodes() const { return plane ? plane->n_nodes() : sphere->n_nodes(); }
+
+  // Number of points not yet removed.
+  int remaining() const { return plane ? plane->remaining() : sphere->remaining(); }
+
+  // Make every point available again.
+  void reset() {
+    if (plane) plane->reset();
+    else sphere->reset();
+  }
+
+  // Take point i out of all later queries.
+  void remove(int i) {
+    if (plane) plane->remove(i);
+    else sphere->remove(i);
+  }
+
+  // Nearest remaining point to the query (qx, qy); -1 when none remains.
+  //
+  // Haversine: let c be the chord to the chord-nearest point p. A point whose
+  // computed haversine distance is at most that of p lies, in exact
+  // arithmetic, at most twice the haversine rounding error farther along the
+  // great circle, and the chord grows by no more than the arc. Every such
+  // point therefore lies within chord c + CHORD_SLACK, which covers the
+  // rounding of both formulas with a wide margin (the haversine formula loses
+  // most near antipodal points, about 1e-8 in units of the radius). The
+  // haversine distances of the points in that radius decide.
+  int nearest(double qx, double qy) const {
+    double best;
+    if (plane) return plane->nearest(balltree::PlaneSpace::Query{qx, qy}, best);
+    const balltree::ChordSpace::Query q = balltree::ChordSpace::unit(qx, qy);
+    const int chord_nearest = sphere->nearest(q, best);
+    if (chord_nearest < 0) return -1;
+    candidates.clear();
+    sphere->within(q, best + CHORD_SLACK, candidates);
+    int best_idx = -1;
+    double best_dist = std::numeric_limits<double>::infinity();
+    for (int idx : candidates) {
+      const double d = metric(qx, qy, px[idx], py[idx]);
+      if (d < best_dist || (d == best_dist && idx < best_idx)) {
+        best_dist = d;
+        best_idx = idx;
+      }
+    }
+    return best_idx;
+  }
+
+private:
+  static constexpr double CHORD_SLACK = 1e-7;
+
+  const std::vector<double>& px;
+  const std::vector<double>& py;
+  spacc::PointDistance metric;
+  std::unique_ptr<balltree::Tree<balltree::PlaneSpace>> plane;
+  std::unique_ptr<balltree::Tree<balltree::ChordSpace>> sphere;
+  mutable std::vector<int> candidates;
 };
 
 #endif // SPACC_BALLTREE_H

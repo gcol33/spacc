@@ -25,10 +25,14 @@ struct OrderOf {
   int operator()(int step) const { return v[step]; }
 };
 
+SiteRows<int> rows_of(const SiteSpeciesMatrix& species) {
+  return SiteRows<int>(Species{species}, static_cast<int>(species.size()),
+                       static_cast<int>(species[0].size()));
+}
+
 std::vector<int> richness_curve(const SiteSpeciesMatrix& species, const std::vector<int>& order) {
   std::vector<int> curve(order.size());
-  richness_along_order(Species{species}, static_cast<int>(species.size()),
-                       static_cast<int>(species[0].size()), OrderOf{order},
+  richness_along_order(rows_of(species), OrderOf{order},
                        [&](int step, int r) { curve[step] = r; });
   return curve;
 }
@@ -83,11 +87,39 @@ TEST_CASE("richness_along_order", "[accumulation]") {
 }
 
 
+TEST_CASE("SiteRows", "[accumulation]") {
+  SiteSpeciesMatrix species = {{5, 0, 0}, {0, 0, 0}, {1, 2, -1}};
+  SiteRows<int> rows = rows_of(species);
+
+  SECTION("nonzero entries by site, species in index order") {
+    REQUIRE(rows.n_sites == 3);
+    REQUIRE(rows.n_species == 3);
+    REQUIRE(rows.start == std::vector<std::size_t>{0, 1, 1, 4});
+    REQUIRE(rows.species == std::vector<int>{0, 0, 1, 2});
+    REQUIRE(rows.value == std::vector<int>{5, 1, 2, -1});
+  }
+
+  SECTION("occurring species and the largest species total count positive values") {
+    REQUIRE(rows.n_occurring == 2);
+    REQUIRE(rows.max_total == 6.0);
+  }
+
+  SECTION("a site row views its entries") {
+    SiteRow<int> row = site_row(rows, 2);
+    REQUIRE(row.site == 2);
+    REQUIRE(row.size == 3);
+    REQUIRE(row.species[1] == 1);
+    REQUIRE(row.value[2] == -1);
+    REQUIRE(site_row(rows, 1).size == 0);
+  }
+}
+
+
 TEST_CASE("accumulate_along_order", "[accumulation]") {
   SiteSpeciesMatrix species = {{5, 0}, {1, 2}, {0, 3}};
   std::vector<int> cumulative(2, 0);
   std::vector<std::vector<int>> seen;
-  accumulate_along_order(Species{species}, 3, 2, OrderOf{{2, 0, 1}}, cumulative,
+  accumulate_along_order(rows_of(species), OrderOf{{2, 0, 1}}, cumulative,
     [&](int, int) { seen.push_back(cumulative); });
 
   REQUIRE(seen.size() == 3);
@@ -307,27 +339,43 @@ TEST_CASE("cone_order", "[accumulation]") {
 }
 
 
-TEST_CASE("richness_within_radius", "[accumulation]") {
-  SiteSpeciesMatrix species = {{1, 0, 0}, {1, 1, 0}, {0, 1, 1}};
+TEST_CASE("richness_within_radii", "[accumulation]") {
+  SiteSpeciesMatrix species = {{1, 0, 0}, {1, 1, 0}, {0, 1, 1}, {0, 0, 1}};
   DistanceMatrix d = {
-    {0.0, 1.0, 2.0},
-    {1.0, 0.0, 1.0},
-    {2.0, 1.0, 0.0}
+    {0.0, 1.0, 2.0, 2.0},
+    {1.0, 0.0, 1.0, 1.5},
+    {2.0, 1.0, 0.0, 0.5},
+    {2.0, 1.5, 0.5, 0.0}
   };
-  Species sp{species};
-  Dist dist{d};
+  SiteRows<int> rows = rows_of(species);
 
-  auto r0 = richness_within_radius(sp, dist, 3, 3, 0, 0.0);
-  REQUIRE(r0.first == 1);
-  REQUIRE(r0.second == 1);
+  // Brute force: every site within the radius, its species counted once
+  auto brute = [&](int seed, double radius) {
+    std::vector<bool> seen(3, false);
+    int richness = 0, included = 0;
+    for (int i = 0; i < 4; i++) {
+      if (d[seed][i] > radius) continue;
+      included++;
+      for (int sp = 0; sp < 3; sp++) {
+        if (!seen[sp] && species[i][sp] > 0) { seen[sp] = true; richness++; }
+      }
+    }
+    return std::make_pair(richness, included);
+  };
 
-  auto r1 = richness_within_radius(sp, dist, 3, 3, 0, 1.0);
-  REQUIRE(r1.first == 2);
-  REQUIRE(r1.second == 2);
-
-  auto r2 = richness_within_radius(sp, dist, 3, 3, 0, 2.0);
-  REQUIRE(r2.first == 3);
-  REQUIRE(r2.second == 3);
+  // Radii in any order, repeated, below zero and beyond every site
+  std::vector<double> radii = {1.0, 0.0, 2.0, 1.0, -1.0, 0.5, 5.0, 1.5};
+  for (int seed = 0; seed < 4; seed++) {
+    std::vector<std::pair<double, int>> ranked;
+    rank_by_distance(4, [&](int site) { return d[seed][site]; }, ranked);
+    std::vector<std::pair<int, int>> got(radii.size());
+    richness_within_radii(rows, ranked, radii, [&](int r, int richness, int included) {
+      got[r] = std::make_pair(richness, included);
+    });
+    for (std::size_t r = 0; r < radii.size(); r++) {
+      REQUIRE(got[r] == brute(seed, radii[r]));
+    }
+  }
 }
 
 

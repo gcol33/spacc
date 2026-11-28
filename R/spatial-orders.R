@@ -188,6 +188,47 @@
   )
 }
 
+# Median of the positive distances between sites, the default Gaussian
+# bandwidth: of the entries of a supplied matrix, or from the coordinates
+# without building the matrix (the mean of its two middle order statistics).
+.median_positive_distance <- function(coords, dist_mat, distance, n_cores = 1L) {
+  if (!is.null(dist_mat)) return(stats::median(dist_mat[dist_mat > 0]))
+  middle <- cpp_positive_distance_middle(coords$x, coords$y, distance, n_cores)
+  if (middle[1] == 0 || anyNA(middle)) return(NA_real_)
+  mean(middle[2:3])
+}
+
+# Gaussian-weighted walks (0-based seeds), with distances from a supplied
+# matrix or from the coordinates. The walks read their uniform draws from R's
+# RNG stream in seed order; at most n_sites - 1 per walk are drawn ahead, in
+# chunks of walks, and the RNG state is then set to where the walks stopped
+# reading, so the stream continues exactly as after drawing one by one. An
+# RNG not yet seeded is seeded as its first draw would seed it.
+.gaussian_orders <- function(coords, dist_mat, distance, seeds0, sigma, n_cores,
+                             max_draws = 2^24) {
+  if (!exists(".Random.seed", envir = globalenv(), inherits = FALSE)) set.seed(NULL)
+  n_sites <- if (is.null(dist_mat)) nrow(coords) else nrow(dist_mat)
+  per_order <- max(n_sites - 1L, 0L)
+  chunk <- max(1L, floor(max_draws / max(per_order, 1L)))
+  starts <- seq.int(1L, length(seeds0), by = chunk)
+  orders <- lapply(starts, function(first) {
+    chunk_seeds <- seeds0[first:min(first + chunk - 1L, length(seeds0))]
+    state <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+    draws <- stats::runif(length(chunk_seeds) * per_order)
+    walked <- if (is.null(dist_mat)) {
+      cpp_gaussian_order(coords$x, coords$y, chunk_seeds, sigma, draws, distance, n_cores)
+    } else {
+      cpp_gaussian_matrix_order(dist_mat, chunk_seeds, sigma, draws, n_cores)
+    }
+    if (walked$draws_used < length(draws)) {
+      assign(".Random.seed", state, envir = globalenv())
+      stats::runif(walked$draws_used)
+    }
+    walked$orders
+  })
+  do.call(rbind, orders)
+}
+
 # Seed (or focal) sites of the orders: every site once, or n_seeds draws with
 # replacement from the seed pool.
 .draw_seed_sites <- function(n_sites, n_seeds, all_sites, seed_pool) {
@@ -286,7 +327,7 @@
 
   use_tree <- method %in% c("nn_walk", "kncn") &&
     .use_tree(backend, n_sites, dist_mat, method, distance)
-  needs_matrix <- method == "gaussian" || (method == "nn_walk" && !use_tree)
+  needs_matrix <- method == "nn_walk" && !use_tree
   if (needs_matrix && is.null(dist_mat)) {
     dist_mat <- cpp_distance_matrix(coords$x, coords$y, distance)
   }
@@ -312,9 +353,9 @@
     random = t(vapply(seq_len(n_orders), function(i) sample.int(n_sites) - 1L,
                       integer(n_sites))),
     gaussian = {
-      if (is.null(sigma)) sigma <- stats::median(dist_mat[dist_mat > 0])
+      if (is.null(sigma)) sigma <- .median_positive_distance(coords, dist_mat, distance, n_cores)
       result$sigma <- sigma
-      cpp_gaussian_order(dist_mat, seeds0, sigma)
+      .gaussian_orders(coords, dist_mat, distance, seeds0, sigma, n_cores)
     },
     cone = {
       if (is.null(coords)) {

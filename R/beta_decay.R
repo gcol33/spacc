@@ -83,8 +83,7 @@ betaDecay <- function(x,
   } else {
     stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
     coord_data <- coords
-    if (progress) cli_info("Computing distance matrix")
-    dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
+    dist_mat <- NULL
   }
 
   stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
@@ -101,42 +100,15 @@ betaDecay <- function(x,
   if (progress) cli_info(sprintf("Computing %s pairwise dissimilarities (%s)",
                                   format(n_pairs, big.mark = ","), index))
 
-  pair_dist <- numeric(n_pairs)
-  pair_beta <- numeric(n_pairs)
-  pair_i <- integer(n_pairs)
-  pair_j <- integer(n_pairs)
-  idx <- 0L
-
-  for (i in seq_len(n_sites - 1)) {
-    sp_i <- pa[i, ]
-    for (j in (i + 1):n_sites) {
-      idx <- idx + 1L
-      sp_j <- pa[j, ]
-
-      a <- sum(sp_i & sp_j)  # shared
-      b <- sum(sp_i & !sp_j) # only in i
-      c_count <- sum(!sp_i & sp_j) # only in j
-
-      if (index == "sorensen") {
-        denom <- 2 * a + b + c_count
-        pair_beta[idx] <- if (denom > 0) (b + c_count) / denom else 0
-      } else {
-        denom <- a + b + c_count
-        pair_beta[idx] <- if (denom > 0) (b + c_count) / denom else 0
-      }
-
-      pair_dist[idx] <- dist_mat[i, j]
-      pair_i[idx] <- i
-      pair_j[idx] <- j
-    }
-  }
-
-  pairs <- data.frame(
-    distance = pair_dist,
-    dissimilarity = pair_beta,
-    site_i = pair_i,
-    site_j = pair_j
-  )
+  # Every pair i < j: shared species a, species only in i (b) or only in j
+  # (c), dissimilarity (b + c) / (2a + b + c) (Sorensen) or / (a + b + c)
+  # (Jaccard), 0 for two empty sites
+  storage.mode(pa) <- "integer"
+  pairs <- as.data.frame(if (is.null(dist_mat)) {
+    cpp_pairwise_beta(pa, coord_data$x, coord_data$y, index == "jaccard", distance)
+  } else {
+    cpp_pairwise_beta_matrix(pa, dist_mat, index == "jaccard")
+  })
 
   # Fit models
   models_to_fit <- if (model == "all") c("exponential", "power", "linear") else model

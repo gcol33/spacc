@@ -41,45 +41,50 @@ double calc_chiu_coverage(NumericVector abundances, IntegerVector incidences, in
 // coverage_type: 0 = Chao-Jost (individual-based), 1 = Chiu (sample-based);
 // n_units is the finite population of units for the Chiu form.
 struct CoverageMetric {
-  RMatrix<int> species;
   RMatrix<int> richness;
   RMatrix<int> individuals;
   RMatrix<double> coverage;
   int coverage_type;
   double n_units;
 
-  CoverageMetric(const IntegerMatrix& species_, IntegerMatrix& richness_,
-                 IntegerMatrix& individuals_, NumericMatrix& coverage_, int type,
-                 double n_units_)
-    : species(species_), richness(richness_), individuals(individuals_),
+  CoverageMetric(IntegerMatrix& richness_, IntegerMatrix& individuals_,
+                 NumericMatrix& coverage_, int type, double n_units_)
+    : richness(richness_), individuals(individuals_),
       coverage(coverage_), coverage_type(type), n_units(n_units_) {}
 
   struct Scratch {
     std::vector<int> incidence;   // sites per species so far
     int total_individuals;
+    int n_present;                // species with a positive cumulative abundance
+    spacc::ChaoCounts chao;
+    spacc::ChiuCounts chiu;
   };
   Scratch scratch(int n_species) const {
     Scratch sc;
     sc.incidence.assign(n_species, 0);
     sc.total_individuals = 0;
+    sc.n_present = 0;
     return sc;
   }
 
-  void at_step(std::size_t s, int step, int site, const std::vector<int>& cumulative,
-               Scratch& sc) {
-    const int n_species = species.ncol();
-    int n_present = 0;
-    for (int sp = 0; sp < n_species; sp++) {
-      const int a = species(site, sp);
+  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+               const std::vector<int>& cumulative, Scratch& sc) {
+    for (std::size_t k = 0; k < row.size; k++) {
+      const int sp = row.species[k];
+      const int a = row.value[k];
+      const int now = cumulative[sp], before = now - a;
+      const int q_before = sc.incidence[sp];
       sc.total_individuals += a;
       if (a > 0) sc.incidence[sp]++;
-      if (cumulative[sp] > 0) n_present++;
+      sc.n_present += (now > 0) - (before > 0);
+      sc.chao.change(before, now);
+      sc.chiu.change(before, q_before, now, sc.incidence[sp]);
     }
-    richness(s, step) = n_present;
+    richness(s, step) = sc.n_present;
     individuals(s, step) = sc.total_individuals;
     coverage(s, step) = coverage_type == 1
-      ? spacc::calc_chiu_coverage(cumulative, sc.incidence, step + 1, n_units)
-      : spacc::calc_chao_coverage(cumulative);
+      ? spacc::chiu_coverage_from_counts(sc.chiu, step + 1, n_units)
+      : sc.chao.coverage();
   }
 };
 
@@ -91,8 +96,8 @@ List cpp_order_coverage_parallel(IntegerMatrix species_mat, IntegerMatrix orders
   IntegerMatrix richness(n_seeds, n_sites);
   IntegerMatrix individuals(n_seeds, n_sites);
   NumericMatrix coverage(n_seeds, n_sites);
-  CoverageMetric metric(species_mat, richness, individuals, coverage, coverage_type, n_units);
-  run_order_metric<int>(species_mat, orders, metric, n_cores);
+  CoverageMetric metric(richness, individuals, coverage, coverage_type, n_units);
+  run_order_metric<int>(site_rows<int>(species_mat), orders, metric, n_cores);
   return List::create(
     Named("richness") = richness,
     Named("individuals") = individuals,
