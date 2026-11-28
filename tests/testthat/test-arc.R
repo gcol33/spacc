@@ -17,6 +17,27 @@ test_that("arc reproduces the author's reference code", {
   expect_equal(arc(arc_fixture(intermediate), n_boot = 0)$estimate, 1013.949861, tolerance = 1e-7)
 })
 
+test_that("arc reaches the minimum of every curve fit", {
+  # frequency counts of three GBIF grid cells (22, 682 and 1008 records of
+  # species seen at most 20 times) and of a Poisson-Gamma sample (8002);
+  # values from the same fits run in 80-bit floating point until no step
+  # lowers the loss
+  cells <- list(
+    c(1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0),
+    c(160, 48, 17, 10, 10, 2, 14, 3, 6, 1, 2, 3, 0, 1, 1, 0, 0, 0, 0, 0, 6),
+    c(31, 35, 13, 15, 10, 7, 3, 11, 4, 4, 2, 5, 2, 4, 6, 2, 2, 4, 1, 6, 48),
+    c(31, 42, 67, 58, 78, 69, 72, 68, 55, 59, 51, 53, 44, 34, 26, 27, 26, 16,
+      20, 17, 78)
+  )
+  plain <- c(261.851098399, 1461.0295586, 249.844382186, 1003.46495703)
+  adjusted <- c(261.851098399, 754.240595329, 250.465760894, 995.695072367)
+  for (i in seq_along(cells)) {
+    x <- arc_fixture(cells[[i]])
+    expect_equal(arc(x, n_boot = 0)$estimate, plain[i], tolerance = 1e-8)
+    expect_equal(arc(x, n_boot = 0, adjust = TRUE)$estimate, adjusted[i], tolerance = 1e-8)
+  }
+})
+
 test_that("arc returns a spacc_estimate", {
   x <- arc_fixture(c(229, 69, 28, 7, 3, 1, rep(0, 15)))
   e <- arc(x, n_boot = 0)

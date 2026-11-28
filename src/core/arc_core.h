@@ -12,6 +12,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <limits>
 #include <vector>
 
@@ -24,14 +26,108 @@ constexpr double kPi = 3.14159265358979323846;
 
 // ---- special functions --------------------------------------------------
 
-inline double norm_cdf(double z) { return 0.5 * std::erfc(-z / std::sqrt(2.0)); }
+// exp(x). The argument is reduced to |r| <= log(2) / 2 with log(2) split in
+// two parts, and exp(r) = 1 + 2 r P(r^2) / (Q(r^2) - r P(r^2)) with the
+// coefficients of the Cephes library (Moshier 1989); the relative error is
+// about 3e-16. The fits call it for every point of every pass, and it is
+// several times faster than the C library's on some platforms.
+inline double expd(double x) {
+  if (!(x > -708.0)) return x != x ? x : 0.0;
+  if (x > 709.78) return kInf;
+  const double scaled = 1.4426950408889634074 * x;
+  const int ki = static_cast<int>(scaled < 0.0 ? scaled - 0.5 : scaled + 0.5);
+  const double k = ki;
+  double r = x - k * 6.93145751953125e-1;
+  r -= k * 1.42860682030941723212e-6;
+  const double rr = r * r;
+  const double p = r * ((1.26177193074810590878e-4 * rr + 3.02994407707441961300e-2) * rr +
+                        9.99999999999999999910e-1);
+  const double q = ((3.00198505138664455042e-6 * rr + 2.52448340349684104192e-3) * rr +
+                    2.27265548208155028766e-1) * rr + 2.00000000000000000009e0;
+  const double e = 1.0 + 2.0 * p / (q - p);
+  // 2^k from its bit pattern, in two factors where k = 1024
+  const int half = ki > 1023 ? 1 : 0;
+  std::uint64_t bits = static_cast<std::uint64_t>(ki - half + 1023) << 52;
+  double scale;
+  std::memcpy(&scale, &bits, sizeof scale);
+  return half ? e * scale * 2.0 : e * scale;
+}
 
-inline double norm_pdf(double z) { return std::exp(-0.5 * z * z) / std::sqrt(2.0 * kPi); }
+// exp(x) - 1 without cancellation near 0 (Kahan): with u = exp(x) rounded,
+// (u - 1) x / log(u) carries the rounding of u in both factors.
+inline double expm1d(double x) {
+  const double u = expd(x);
+  if (x < -0.5 || x > 0.5) return u - 1.0;
+  if (u == 1.0) return x;
+  const double um1 = u - 1.0;
+  if (um1 == -1.0 || std::isinf(u)) return um1;
+  return um1 * x / std::log(u);
+}
+
+// Upper tail 1 - Phi(z) of the standard normal distribution, and its density
+// in *dens when dens != nullptr, by the rational Chebyshev approximations of
+// Cody (1969, Mathematics of Computation 23: 631-637).
+inline double norm_upper(double z, double* dens) {
+  static const double a[5] = {2.2352520354606839287, 161.02823106855587881,
+                              1067.6894854603709582, 18154.981253343561249,
+                              0.065682337918207449113};
+  static const double b[4] = {47.20258190468824187, 976.09855173777669322,
+                              10260.932208618978205, 45507.789335026729956};
+  static const double c[9] = {0.39894151208813466764, 8.8831497943883759412,
+                              93.506656132177855979, 597.27027639480026226,
+                              2494.5375852903726711, 6848.1904505362823326,
+                              11602.651437647350124, 9842.7148383839780218,
+                              1.0765576773720192317e-8};
+  static const double d[8] = {22.266688044328115691, 235.38790178262499861,
+                              1519.377599407554805, 6485.558298266760755,
+                              18615.571640885098091, 34900.952721145977266,
+                              38912.003286093271411, 19685.429676859990727};
+  static const double p[6] = {0.21589853405795699, 0.1274011611602473639,
+                              0.022235277870649807, 0.001421619193227893466,
+                              2.9112874951168792e-5, 0.02307344176494017303};
+  static const double q[5] = {1.28426009614491121, 0.468238212480865118,
+                              0.0659881378689285515, 0.00378239633202758244,
+                              7.29751555083966205e-5};
+  const double inv_sqrt_2pi = 0.39894228040143267794;
+  if (z != z) { if (dens) *dens = z; return z; }
+  const double y = std::fabs(z);
+
+  if (y <= 0.67448975) {
+    const double zz = z * z;
+    double num = a[4] * zz, den = zz;
+    for (int i = 0; i < 3; i++) { num = (num + a[i]) * zz; den = (den + b[i]) * zz; }
+    if (dens) *dens = inv_sqrt_2pi * expd(-0.5 * zz);
+    return 0.5 - z * (num + a[3]) / (den + b[3]);
+  }
+  if (y >= 38.5) {
+    if (dens) *dens = 0.0;
+    return z > 0.0 ? 0.0 : 1.0;
+  }
+  const double gauss = expd(-0.5 * y * y);
+  if (dens) *dens = inv_sqrt_2pi * gauss;
+  double ratio;
+  if (y <= 5.656854249492381) {
+    double num = c[8] * y, den = y;
+    for (int i = 0; i < 7; i++) { num = (num + c[i]) * y; den = (den + d[i]) * y; }
+    ratio = (num + c[7]) / (den + d[7]);
+  } else {
+    const double u = 1.0 / (y * y);
+    double num = p[5] * u, den = u;
+    for (int i = 0; i < 4; i++) { num = (num + p[i]) * u; den = (den + q[i]) * u; }
+    ratio = (inv_sqrt_2pi - u * (num + p[4]) / (den + q[4])) / y;
+  }
+  const double tail = gauss * ratio;
+  return z > 0.0 ? tail : 1.0 - tail;
+}
+
+inline double norm_cdf(double z) { return norm_upper(-z, nullptr); }
+
+inline double norm_pdf(double z) { return expd(-0.5 * z * z) / std::sqrt(2.0 * kPi); }
 
 // Inverse of norm_cdf by bisection; only used for starting values.
 inline double norm_quantile(double p) {
   double lo = -40.0, hi = 40.0;
-  for (int i = 0; i < 200; i++) {
+  for (int i = 0; i < 60; i++) {
     const double mid = 0.5 * (lo + hi);
     if (norm_cdf(mid) < p) lo = mid; else hi = mid;
   }
@@ -110,35 +206,92 @@ inline double log_upper_gamma(double a, double x) {
 
 enum Curve { LOGNORMAL = 0, LOGLOGISTIC = 1, WEIBULL = 2 };
 
-// Value of curve c at n = exp(ln), and its gradient in th when grad != nullptr.
-inline double curve_eval(int c, double ln, const double* th, double* grad) {
-  if (c == LOGNORMAL) {
-    const double sigma = std::exp(th[1]);
-    const double z = (ln - th[0]) / sigma;
+// Each kernel holds one curve's parameters and returns, at log n = ln, the
+// curve on the scale it is fitted on, with its gradient in th when grad !=
+// nullptr and its second derivatives (th0 th0, th0 th1, th1 th1) when hess
+// != nullptr.
+
+struct LognormalKernel {
+  double mu, inv_sigma;
+  explicit LognormalKernel(const double* th) : mu(th[0]), inv_sigma(std::exp(-th[1])) {}
+  double operator()(double ln, double* grad, double* hess) const {
+    const double z = (ln - mu) * inv_sigma;
+    double dens;
+    const double f = norm_upper(z, grad ? &dens : nullptr);
     if (grad) {
-      const double dens = norm_pdf(z);
-      grad[0] = dens / sigma;
+      grad[0] = dens * inv_sigma;
       grad[1] = dens * z;
-    }
-    return norm_cdf(-z);
-  }
-  const double gamma = std::exp(th[1]);
-  const double log_g = std::min(th[0] + gamma * ln, 700.0);
-  const double g = std::exp(log_g);
-  if (c == LOGLOGISTIC) {
-    const double f = 1.0 / (1.0 + g);
-    if (grad) {
-      const double dfdlogg = -g * f * f;
-      grad[0] = dfdlogg;
-      grad[1] = dfdlogg * gamma * ln;
+      if (hess) {
+        const double curv = z * z - 1.0;
+        hess[0] = dens * z * inv_sigma * inv_sigma;
+        hess[1] = dens * curv * inv_sigma;
+        hess[2] = dens * z * curv;
+      }
     }
     return f;
   }
-  const double f = std::exp(-g);
-  if (grad) {
-    grad[0] = -g * f;
-    grad[1] = -g * f * gamma * ln;
+};
+
+// g = exp(th0) n^gamma, gamma = exp(th1), shared by the log-logistic and the
+// Weibull; slope receives dlog g / dth1 = gamma log n.
+struct PowerTerm {
+  double log_scale, gamma;
+  explicit PowerTerm(const double* th) : log_scale(th[0]), gamma(std::exp(th[1])) {}
+  double operator()(double ln, double& slope) const {
+    slope = gamma * ln;
+    return expd(std::min(log_scale + slope, 700.0));
   }
+};
+
+struct LoglogisticKernel {
+  PowerTerm power;
+  explicit LoglogisticKernel(const double* th) : power(th) {}
+  double operator()(double ln, double* grad, double* hess) const {
+    double v;
+    const double g = power(ln, v);
+    const double f = 1.0 / (1.0 + g);
+    if (grad) {
+      const double d1 = -g * f * f;
+      grad[0] = d1;
+      grad[1] = d1 * v;
+      if (hess) {
+        const double d2 = d1 * (1.0 - 2.0 * g * f);
+        hess[0] = d2;
+        hess[1] = d2 * v;
+        hess[2] = d2 * v * v + d1 * v;
+      }
+    }
+    return f;
+  }
+};
+
+// The Weibull on the log scale, log f = -lambda n^gamma, where it is linear
+// in lambda.
+struct WeibullLogKernel {
+  PowerTerm power;
+  explicit WeibullLogKernel(const double* th) : power(th) {}
+  double operator()(double ln, double* grad, double* hess) const {
+    double v;
+    const double g = power(ln, v);
+    if (grad) {
+      grad[0] = -g;
+      grad[1] = -g * v;
+      if (hess) {
+        hess[0] = -g;
+        hess[1] = -g * v;
+        hess[2] = -g * v * (v + 1.0);
+      }
+    }
+    return -g;
+  }
+};
+
+// Value of curve c at n = exp(ln), and its gradient in th when grad != nullptr.
+inline double curve_eval(int c, double ln, const double* th, double* grad) {
+  if (c == LOGNORMAL) return LognormalKernel(th)(ln, grad, nullptr);
+  if (c == LOGLOGISTIC) return LoglogisticKernel(th)(ln, grad, nullptr);
+  const double f = expd(WeibullLogKernel(th)(ln, grad, nullptr));
+  if (grad) { grad[0] *= f; grad[1] *= f; }
   return f;
 }
 
@@ -168,41 +321,63 @@ inline double curve_tail(int c, const double* th, double n0) {
 
 // ---- rate curve (Eq. 2-3) ------------------------------------------------
 
+// x >= 0 rounded to the nearest integer, halves to the even one.
+inline long round_half_even(double x) {
+  double r = std::floor(x + 0.5);
+  if (r - x == 0.5 && std::fmod(r, 2.0) != 0.0) r -= 1.0;
+  return static_cast<long>(r);
+}
+
 struct RateCurve {
-  std::vector<double> n;  // number of tags drawn
-  std::vector<double> s;  // expected new species per tag, S(n) - S(n - 1)
+  std::vector<double> n;      // number of tags drawn
+  std::vector<double> s;      // expected new species per tag, S(n) - S(n - 1)
+  std::vector<double> log_n;
+  std::vector<double> log_s;
 };
 
 // Expected species after n of the N tags of species seen at most K times,
 // S(n) = sum_k y_k (1 - (1 - n / N)^k), differenced at n = 2, ..., N and
 // thinned to at most max_points evenly spaced points. yk holds y_1..y_K.
+//
+// With a = 1 - (n - 1) / N and b = 1 - n / N the difference is
+// S(n) - S(n - 1) = sum_k y_k (a^k - b^k) = (1 / N) sum_k y_k D_k, where
+// D_k = sum_{j < k} a^j b^(k - 1 - j) follows D_1 = 1, D_(k+1) = a D_k + b^k.
+// Every term is non-negative, so nothing cancels.
 inline RateCurve rate_curve(const std::vector<double>& yk, int max_points) {
   double tags = 0.0;
-  for (std::size_t k = 0; k < yk.size(); k++) tags += (k + 1) * yk[k];
+  std::size_t k_max = 0;
+  for (std::size_t k = 0; k < yk.size(); k++) {
+    tags += (k + 1) * yk[k];
+    if (yk[k] != 0.0) k_max = k + 1;
+  }
   const double N = std::round(tags);
   RateCurve rc;
   if (N < 3.0) return rc;
 
-  auto S = [&](double n) {
-    double total = 0.0;
-    const double base = 1.0 - n / N;
-    for (std::size_t k = 0; k < yk.size(); k++) {
-      if (yk[k] != 0.0) total += yk[k] * (1.0 - std::pow(base, static_cast<double>(k + 1)));
+  auto rate = [&](double n) {
+    const double a = 1.0 - (n - 1.0) / N, b = 1.0 - n / N;
+    double D = 1.0, b_pow = b, total = yk[0];
+    for (std::size_t k = 1; k < k_max; k++) {
+      D = a * D + b_pow;
+      b_pow *= b;
+      total += yk[k] * D;
     }
-    return total;
+    return total / N;
   };
 
   const long L = static_cast<long>(N) - 1;  // points n = 2..N
   const long m = std::min<long>(L, max_points);
+  rc.n.reserve(m); rc.s.reserve(m); rc.log_n.reserve(m); rc.log_s.reserve(m);
   long last = -1;
   for (long j = 0; j < m; j++) {
-    const long i = m == 1 ? 0 : static_cast<long>(std::nearbyint(
-      static_cast<double>(L - 1) * j / (m - 1)));
+    const long i = m == 1 ? 0 : round_half_even(static_cast<double>(L - 1) * j / (m - 1));
     if (i == last) continue;
     last = i;
-    const double n = 2.0 + i;
+    const double n = 2.0 + i, s = rate(n);
     rc.n.push_back(n);
-    rc.s.push_back(S(n) - S(n - 1.0));
+    rc.s.push_back(s);
+    rc.log_n.push_back(std::log(n));
+    rc.log_s.push_back(std::log(s));
   }
   return rc;
 }
@@ -215,128 +390,223 @@ struct CurveFit {
   bool ok;
 };
 
-// The Weibull is fitted on the log scale, log s against -lambda n^gamma,
-// where it is linear in lambda; the other two on the scale of s.
-inline double fit_scale(int c, double ln, const double* th, double* grad) {
-  if (c != WEIBULL) return curve_eval(c, ln, th, grad);
-  const double gamma = std::exp(th[1]);
-  const double g = std::exp(std::min(th[0] + gamma * ln, 700.0));
-  if (grad) {
-    grad[0] = -g;
-    grad[1] = -g * gamma * ln;
+// Loss sum_i w_i r_i^2 with r_i = t_i - k(ln_i), and the sums its Newton step
+// needs: g = sum w r grad k, JtJ = sum w grad k grad k', R = sum w r hess k
+// (the Hessian of half the loss is JtJ - R), with sum w and sum w t^2.
+struct NormalEquations {
+  double sse, sum_w, sum_wtt;
+  double g[2], JtJ[3], R[3];
+};
+
+// The curve and its gradient at every point, on the fit scale.
+struct CurveValues {
+  std::vector<double> value, d0, d1;
+  void resize(int m) { value.resize(m); d0.resize(m); d1.resize(m); }
+  void swap(CurveValues& other) {
+    value.swap(other.value); d0.swap(other.d0); d1.swap(other.d1);
   }
-  return -g;
+};
+
+template <typename Kernel>
+inline NormalEquations accumulate_normal(const Kernel& kernel, const double* ln, const double* t,
+                                         const double* w, int m, CurveValues& out) {
+  NormalEquations q = {0.0, 0.0, 0.0, {0.0, 0.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}};
+  for (int i = 0; i < m; i++) {
+    double grad[2], hess[3];
+    const double f = kernel(ln[i], grad, hess);
+    const double r = t[i] - f, wr = w[i] * r;
+    out.value[i] = f;
+    out.d0[i] = grad[0];
+    out.d1[i] = grad[1];
+    q.sse += wr * r;
+    q.sum_w += w[i];
+    q.sum_wtt += w[i] * t[i] * t[i];
+    q.g[0] += wr * grad[0];
+    q.g[1] += wr * grad[1];
+    q.JtJ[0] += w[i] * grad[0] * grad[0];
+    q.JtJ[1] += w[i] * grad[0] * grad[1];
+    q.JtJ[2] += w[i] * grad[1] * grad[1];
+    q.R[0] += wr * hess[0];
+    q.R[1] += wr * hess[1];
+    q.R[2] += wr * hess[2];
+  }
+  if (!std::isfinite(q.sse)) q.sse = kInf;
+  return q;
 }
 
-// Levenberg-Marquardt on sum_i w_i (t_i - fit_scale(n_i))^2 from start th0,
-// with t = s, or log s for the Weibull; ln holds log n_i.
-inline CurveFit lm_fit(int c, const double* ln, const double* t, const double* w, int m,
-                       const double* th0) {
+// Normal equations of curve c at th, with t = s, or log s for the Weibull;
+// out receives the curve on that scale and must hold m points.
+inline NormalEquations normal_equations(int c, const double* ln, const double* t, const double* w,
+                                        int m, const double* th, CurveValues& out) {
+  if (c == LOGNORMAL) return accumulate_normal(LognormalKernel(th), ln, t, w, m, out);
+  if (c == LOGLOGISTIC) return accumulate_normal(LoglogisticKernel(th), ln, t, w, m, out);
+  return accumulate_normal(WeibullLogKernel(th), ln, t, w, m, out);
+}
+
+// A Newton step is measured by the change it makes to the fitted values,
+// sqrt(step' JtJ step / sum w), relative to the root mean square of s, or in
+// units of log s for the Weibull. Below kFitTol the fit has converged. Below
+// kLastStepTol, with a parameter change below kLastStepSize (1 + |th|), the
+// step is the last: the Newton iteration squares the error at each step, so
+// what remains after it is of the order of kLastStepTol^2.
+constexpr double kFitTol = 1e-11;
+constexpr double kLastStepTol = 1e-7;
+constexpr double kLastStepSize = 1e-5;
+
+// Minimise the loss of curve c from th0. A step is the Newton step of the
+// exact Hessian where that is positive definite, and a Levenberg-Marquardt
+// step otherwise or after a Newton step that raised the loss; damped steps
+// that stop lowering the loss end the fit unless a Newton step still does.
+// The last Newton step is applied without another pass over the points,
+// moving the fitted values to first order and the loss to second. values
+// receives the curve at the returned parameters.
+inline CurveFit refine_fit(int c, const double* ln, const double* t, const double* w, int m,
+                           const double* th0, std::vector<double>& values) {
   CurveFit fit;
   fit.th[0] = th0[0]; fit.th[1] = th0[1];
-  fit.ok = false;
+  fit.ok = false; fit.sse = kInf;
+  CurveValues at, trial_at;
+  at.resize(m); trial_at.resize(m);
 
-  auto sse_at = [&](const double* th) {
-    double total = 0.0;
-    for (int i = 0; i < m; i++) {
-      const double r = t[i] - fit_scale(c, ln[i], th, nullptr);
-      total += w[i] * r * r;
-    }
-    return std::isfinite(total) ? total : kInf;
-  };
+  NormalEquations cur = normal_equations(c, ln, t, w, m, fit.th, at);
+  if (!std::isfinite(cur.sse)) return fit;
 
-  double sse = sse_at(fit.th);
-  if (!std::isfinite(sse)) { fit.sse = kInf; return fit; }
-  double damping = 1e-3;
-  for (int iter = 0; iter < 300; iter++) {
-    double JtJ[3] = {0.0, 0.0, 0.0}, Jtr[2] = {0.0, 0.0}, grad[2];
-    for (int i = 0; i < m; i++) {
-      const double r = t[i] - fit_scale(c, ln[i], fit.th, grad);
-      JtJ[0] += w[i] * grad[0] * grad[0];
-      JtJ[1] += w[i] * grad[0] * grad[1];
-      JtJ[2] += w[i] * grad[1] * grad[1];
-      Jtr[0] += w[i] * grad[0] * r;
-      Jtr[1] += w[i] * grad[1] * r;
-    }
-    bool accepted = false;
-    while (damping < 1e12) {
-      const double a = JtJ[0] * (1.0 + damping), b = JtJ[1], d = JtJ[2] * (1.0 + damping);
-      const double det = a * d - b * b;
-      if (!(det > 0.0)) { damping *= 10.0; continue; }
-      const double trial[2] = {fit.th[0] + (d * Jtr[0] - b * Jtr[1]) / det,
-                               fit.th[1] + (a * Jtr[1] - b * Jtr[0]) / det};
-      const double trial_sse = sse_at(trial);
-      if (trial_sse < sse) {
-        const double drop = (sse - trial_sse) / sse;
-        fit.th[0] = trial[0]; fit.th[1] = trial[1];
-        sse = trial_sse;
-        damping = std::max(damping / 10.0, 1e-12);
-        accepted = true;
-        if (drop < 1e-10) iter = 300;
+  double damping = 0.0;
+  bool stalled = false;
+  for (int pass = 0; pass < 300; pass++) {
+    const double H[3] = {cur.JtJ[0] - cur.R[0], cur.JtJ[1] - cur.R[1], cur.JtJ[2] - cur.R[2]};
+    const double det_H = H[0] * H[2] - H[1] * H[1];
+    const bool newton = damping == 0.0 && H[0] > 0.0 && det_H > 0.0;
+    double step[2];
+    if (newton) {
+      step[0] = (H[2] * cur.g[0] - H[1] * cur.g[1]) / det_H;
+      step[1] = (H[0] * cur.g[1] - H[1] * cur.g[0]) / det_H;
+      const double moved = cur.JtJ[0] * step[0] * step[0] + 2.0 * cur.JtJ[1] * step[0] * step[1] +
+                           cur.JtJ[2] * step[1] * step[1];
+      const double unit = c == WEIBULL ? cur.sum_w : cur.sum_wtt;
+      if (moved <= kFitTol * kFitTol * unit) break;
+      if (moved <= kLastStepTol * kLastStepTol * unit &&
+          std::fabs(step[0]) <= kLastStepSize * (1.0 + std::fabs(fit.th[0])) &&
+          std::fabs(step[1]) <= kLastStepSize * (1.0 + std::fabs(fit.th[1]))) {
+        fit.th[0] += step[0]; fit.th[1] += step[1];
+        for (int i = 0; i < m; i++) at.value[i] += at.d0[i] * step[0] + at.d1[i] * step[1];
+        cur.sse -= cur.g[0] * step[0] + cur.g[1] * step[1];
         break;
       }
-      damping *= 10.0;
+    } else {
+      if (stalled) break;
+      if (damping == 0.0) damping = 1e-3;
+      double det = 0.0, a = 0.0, d = 0.0;
+      const double b = cur.JtJ[1];
+      for (; damping < 1e12; damping *= 10.0) {
+        a = cur.JtJ[0] * (1.0 + damping);
+        d = cur.JtJ[2] * (1.0 + damping);
+        det = a * d - b * b;
+        if (det > 0.0) break;
+      }
+      if (!(det > 0.0)) break;
+      step[0] = (d * cur.g[0] - b * cur.g[1]) / det;
+      step[1] = (a * cur.g[1] - b * cur.g[0]) / det;
     }
-    if (!accepted) break;
+
+    const double trial[2] = {fit.th[0] + step[0], fit.th[1] + step[1]};
+    const NormalEquations next = normal_equations(c, ln, t, w, m, trial, trial_at);
+    // near the minimum a Newton step changes the loss by less than its
+    // rounding error
+    const bool lower = next.sse < cur.sse ||
+                       (newton && next.sse <= cur.sse * (1.0 + 1e-12));
+    if (lower) {
+      const double drop = (cur.sse - next.sse) / cur.sse;
+      fit.th[0] = trial[0]; fit.th[1] = trial[1];
+      cur = next;
+      at.swap(trial_at);
+      if (!newton) {
+        damping /= 10.0;
+        if (drop < 1e-10) { stalled = true; damping = 0.0; }
+        else if (damping < 1e-7) damping = 0.0;
+      }
+    } else {
+      if (stalled) break;
+      damping = newton ? 1e-3 : damping * 10.0;
+      if (!(damping < 1e12)) break;
+    }
   }
-  fit.sse = sse;
-  fit.ok = std::isfinite(sse);
+  values.swap(at.value);
+  fit.sse = cur.sse;
+  fit.ok = true;
   return fit;
 }
 
-// Best of several starts, each placing the curve through the point
-// (n_mid, s_mid) of the fitted range; ln holds log n.
-inline CurveFit fit_curve(int c, const double* ln, const double* s, const double* w, int m) {
-  std::vector<double> log_s;
-  const double* t = s;
-  if (c == WEIBULL) {
-    log_s.resize(m);
-    for (int i = 0; i < m; i++) log_s[i] = std::log(s[i]);
-    t = log_s.data();
-  }
+// Points a first fit is run on before all m are used.
+constexpr int kStartPoints = 100;
+
+// Fit from several starts, each placing the curve through the point
+// (n_mid, s_mid) of the fitted range, on at most kStartPoints evenly spaced
+// points: the two starts with the lowest loss are refined and the better one
+// is returned. ln holds log n; t is s, or log s for the Weibull.
+inline CurveFit start_fit(int c, const double* ln, const double* s, const double* t,
+                          const double* w, int m) {
   const int mid = m / 2;
   const double s_mid = std::min(std::max(s[mid], 1e-12), 1.0 - 1e-12);
   const double ln_mid = ln[mid];
 
-  std::vector<double> shapes;
-  if (c == LOGNORMAL) shapes = {0.25, 0.5, 1.0, 2.0, 4.0, 8.0};
-  else if (c == LOGLOGISTIC) shapes = {0.5, 1.0, 1.5, 2.0, 3.0, 5.0};
-  else shapes = {0.1, 0.25, 0.5, 1.0, 2.0};
-
-  // starting values, ranked by their loss; the two best are refined
-  std::vector<CurveFit> starts;
-  for (double shape : shapes) {
-    double th0[2];
-    if (c == LOGNORMAL) {
-      th0[0] = ln_mid - shape * norm_quantile(1.0 - s_mid);
-      th0[1] = std::log(shape);
-    } else if (c == LOGLOGISTIC) {
-      th0[0] = std::log(1.0 / s_mid - 1.0) - shape * ln_mid;
-      th0[1] = std::log(shape);
-    } else {
-      th0[0] = std::log(-std::log(s_mid)) - shape * ln_mid;
-      th0[1] = std::log(shape);
+  std::vector<double> ln_k, t_k, w_k;
+  if (m > kStartPoints) {
+    ln_k.resize(kStartPoints); t_k.resize(kStartPoints); w_k.resize(kStartPoints);
+    for (int j = 0; j < kStartPoints; j++) {
+      const int i = static_cast<int>(static_cast<long long>(m - 1) * j / (kStartPoints - 1));
+      ln_k[j] = ln[i]; t_k[j] = t[i]; w_k[j] = w[i];
     }
-    CurveFit start;
-    start.th[0] = th0[0]; start.th[1] = th0[1];
-    double sse = 0.0;
-    for (int i = 0; i < m; i++) {
-      const double r = t[i] - fit_scale(c, ln[i], th0, nullptr);
-      sse += w[i] * r * r;
-    }
-    start.sse = std::isfinite(sse) ? sse : kInf;
-    starts.push_back(start);
+    ln = ln_k.data(); t = t_k.data(); w = w_k.data();
+    m = kStartPoints;
   }
-  std::sort(starts.begin(), starts.end(),
+
+  static const double shapes_ln[] = {0.25, 0.5, 1.0, 2.0, 4.0, 8.0};
+  static const double shapes_ll[] = {0.5, 1.0, 1.5, 2.0, 3.0, 5.0};
+  static const double shapes_wb[] = {0.1, 0.25, 0.5, 1.0, 2.0};
+  const double* shapes = c == LOGNORMAL ? shapes_ln : c == LOGLOGISTIC ? shapes_ll : shapes_wb;
+  const int n_shapes = c == WEIBULL ? 5 : 6;
+  const double level = c == LOGNORMAL ? norm_quantile(1.0 - s_mid)
+                     : c == LOGLOGISTIC ? std::log(1.0 / s_mid - 1.0)
+                     : std::log(-std::log(s_mid));
+
+  // starting values, ranked by their loss
+  std::vector<double> values;
+  CurveValues at;
+  at.resize(m);
+  CurveFit starts[6];
+  for (int k = 0; k < n_shapes; k++) {
+    CurveFit& start = starts[k];
+    start.th[0] = c == LOGNORMAL ? ln_mid - shapes[k] * level : level - shapes[k] * ln_mid;
+    start.th[1] = std::log(shapes[k]);
+    start.sse = normal_equations(c, ln, t, w, m, start.th, at).sse;
+  }
+  std::sort(starts, starts + n_shapes,
             [](const CurveFit& a, const CurveFit& b) { return a.sse < b.sse; });
 
   CurveFit best;
   best.ok = false; best.sse = kInf; best.th[0] = best.th[1] = kNaN;
-  for (std::size_t i = 0; i < std::min<std::size_t>(2, starts.size()); i++) {
-    const CurveFit f = lm_fit(c, ln, t, w, m, starts[i].th);
+  for (int k = 0; k < 2; k++) {
+    const CurveFit f = refine_fit(c, ln, t, w, m, starts[k].th, values);
     if (f.ok && f.sse < best.sse) best = f;
   }
   return best;
+}
+
+// Fit of curve c to m points. `warm` is the fit to an overlapping set of
+// points, or a fit with ok == false; the fit starts there when it can and
+// from start_fit otherwise. values receives the fitted curve on its fit
+// scale.
+inline CurveFit fit_curve(int c, const double* ln, const double* s, const double* t,
+                          const double* w, int m, const CurveFit& warm,
+                          std::vector<double>& values) {
+  if (warm.ok) {
+    const CurveFit fit = refine_fit(c, ln, t, w, m, warm.th, values);
+    if (fit.ok) return fit;
+  }
+  const CurveFit start = start_fit(c, ln, s, t, w, m);
+  if (!start.ok) return start;
+  return refine_fit(c, ln, t, w, m, start.th, values);
 }
 
 // ---- weighted estimator (Eq. 6-8) ----------------------------------------
@@ -449,14 +719,147 @@ inline void symmetric_eigen(double A[3][3], int n, double* lam, double U[3][3]) 
 
 enum Bound { AT_ZERO, AT_CAP, FREE };
 
+// (1 - exp(-lam t)) / lam, the integral of exp(-lam u) over [0, t].
+inline double flow_gain(double lam, double t) {
+  return lam == 0.0 ? t : -expm1d(-lam * t) / lam;
+}
+
+// Smallest t in (lo, hi] with f(t) < 0, for f non-negative at lo, negative
+// at hi and monotone between. f(t, slope) returns the value and sets the
+// derivative. Newton steps are lengthened slightly so that they cross the
+// root and close the bracket from both sides; a step that leaves the bracket
+// or is longer than half the previous one is replaced by a bisection.
+template <typename F>
+inline double first_negative(F f, double lo, double hi) {
+  const double rel = 1e-15;
+  double t = lo, previous = hi - lo;
+  for (int it = 0; it < 300 && hi - lo > rel * hi; it++) {
+    double slope;
+    const double v = f(t, slope);
+    if (v >= 0.0) lo = t; else hi = t;
+    double step = -1.001 * v / slope;
+    if (std::fabs(step) < rel * hi) step = step < 0.0 ? -rel * hi : rel * hi;
+    double next = t + step;
+    if (!(next > lo && next < hi) || std::fabs(step) > 0.5 * std::fabs(previous)) {
+      next = (lo > 0.0 && hi > 4.0 * lo) ? std::sqrt(lo * hi) : 0.5 * (lo + hi);
+      step = next - t;
+    }
+    previous = step;
+    t = next;
+  }
+  return hi;
+}
+
+// Root in t > 0 of a1 exp(-l1 t) + a2 exp(-l2 t); negative when there is none.
+inline double two_term_root(double a1, double l1, double a2, double l2) {
+  if (a1 == 0.0 || a2 == 0.0 || l1 == l2) return -1.0;
+  const double ratio = -a2 / a1;
+  if (!(ratio > 0.0)) return -1.0;
+  const double t = std::log(ratio) / (l2 - l1);
+  return (t > 0.0 && std::isfinite(t)) ? t : -1.0;
+}
+
+// One constraint along the flow on a face: h(t) = h0 + sum_k c_k gain(lam_k, t),
+// satisfied while h >= 0. Terms with c_k = 0 are left out.
+struct FlowConstraint {
+  int n;
+  double h0, c[3], lam[3];
+
+  FlowConstraint(double h0_, int n_modes, const double* c_, const double* lam_) : n(0), h0(h0_) {
+    for (int k = 0; k < n_modes; k++) {
+      if (c_[k] != 0.0) { c[n] = c_[k]; lam[n] = lam_[k]; n++; }
+    }
+  }
+
+  double value(double t, double& slope) const {
+    double h = h0;
+    slope = 0.0;
+    for (int k = 0; k < n; k++) {
+      const double em1 = expm1d(-lam[k] * t);
+      h += c[k] * (lam[k] == 0.0 ? t : -em1 / lam[k]);
+      slope += c[k] * (1.0 + em1);
+    }
+    return h;
+  }
+
+  // Times in (0, T) where h' = sum_k c_k exp(-lam_k t) changes sign, in
+  // increasing order; h is monotone between them. At most n - 1.
+  int turning_points(double T, double* out) const {
+    if (n < 2) return 0;
+    if (n == 2) {
+      const double t = two_term_root(c[0], lam[0], c[1], lam[1]);
+      if (t > 0.0 && t < T) { out[0] = t; return 1; }
+      return 0;
+    }
+    // h' exp(lam_0 t) = p(t) = a0 + a1 exp(-m1 t) + a2 exp(-m2 t) with lam_0
+    // the smallest rate, so 0 <= m1 <= m2; p is monotone on either side of
+    // the root of p'
+    int o[3] = {0, 1, 2};
+    std::sort(o, o + 3, [&](int i, int j) { return lam[i] < lam[j]; });
+    const double a0 = c[o[0]], a1 = c[o[1]], a2 = c[o[2]];
+    const double m1 = lam[o[1]] - lam[o[0]], m2 = lam[o[2]] - lam[o[0]];
+    auto p = [&](double t, double& slope) {
+      const double e1 = expd(-m1 * t), e2 = expd(-m2 * t);
+      slope = -(m1 * a1 * e1 + m2 * a2 * e2);
+      return a0 + a1 * e1 + a2 * e2;
+    };
+    double knots[3] = {0.0, T, T};
+    int n_knots = 2;
+    const double t_mid = two_term_root(m1 * a1, m1, m2 * a2, m2);
+    if (t_mid > 0.0 && t_mid < T) { knots[1] = t_mid; n_knots = 3; }
+
+    int count = 0;
+    double unused;
+    double p_lo = p(0.0, unused);
+    for (int i = 1; i < n_knots; i++) {
+      const double p_hi = p(knots[i], unused);
+      if ((p_lo > 0.0 && p_hi < 0.0) || (p_lo < 0.0 && p_hi > 0.0)) {
+        const double sign = p_lo > 0.0 ? 1.0 : -1.0;
+        const double root = first_negative([&](double t, double& slope) {
+          const double v = sign * p(t, slope);
+          slope *= sign;
+          return v;
+        }, knots[i - 1], knots[i]);
+        if (root > 0.0 && root < T) out[count++] = root;
+      }
+      p_lo = p_hi;
+    }
+    return count;
+  }
+
+  // First time in [0, T] at which h is negative; negative when h >= 0
+  // throughout.
+  double first_violation(double T) const {
+    if (!(h0 >= 0.0)) return 0.0;
+    double least = h0, slope;
+    for (int k = 0; k < n; k++) if (c[k] < 0.0) least += c[k] * flow_gain(lam[k], T);
+    if (least >= 0.0) return -1.0;
+
+    double knots[3];
+    int n_knots = turning_points(T, knots);
+    knots[n_knots++] = T;
+    double lo = 0.0;
+    for (int i = 0; i < n_knots; i++) {
+      if (!(value(knots[i], slope) >= 0.0)) {
+        return first_negative([&](double t, double& d) { return value(t, d); }, lo, knots[i]);
+      }
+      lo = knots[i];
+    }
+    return -1.0;
+  }
+};
+
 // Weights within [0, cap] (Eq. 7-8). The product penalty makes the loss
 // indefinite, with one local minimum favouring the log-logistic and one the
 // Weibull; the weights are the end point of the projected gradient flow
 // dv/dt = -grad L(v) started at v = 0. On a face of the box (each weight at
 // 0, at its cap, or free) the flow is linear, v_F' = -(H_FF v_F - r), and is
-// solved in closed form in the eigenbasis of H_FF. A free weight reaching a
-// bound is fixed there; a fixed weight whose gradient turns into the box is
-// freed. The flow ends where no event follows.
+// solved in closed form in the eigenbasis of H_FF: with d the velocity at
+// the start of the face in that basis, v_F(t) = v_F(0) + U (d * gain(lam, t)).
+// A free weight reaching a bound is fixed there; a fixed weight whose
+// gradient turns into the box is freed. Both conditions are sums of
+// exponentials in t, whose first sign change is located on the intervals
+// between their turning points. The flow ends where no event follows.
 inline void optimise_weights(const std::vector<std::vector<double>>& f, const double* s,
                              const double* omega, int m, const double* cap, double* w) {
   const WeightLoss q = weight_loss(f, s, omega, m);
@@ -475,76 +878,68 @@ inline void optimise_weights(const std::vector<std::vector<double>>& f, const do
     for (int a = 0; a < 3; a++) if (state[a] == FREE) F[n++] = a;
     if (n == 0) break;
 
-    double A[3][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, U[3][3], lam[3], rho[3], z0[3];
-    double r[3];
-    for (int i = 0; i < n; i++) {
-      r[i] = 2.0 * q.b[F[i]];
-      for (int c = 0; c < 3; c++) if (state[c] != FREE) r[i] -= q.H[F[i]][c] * v[c];
+    double A[3][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, U[3][3], lam[3], d[3];
+    double g[3];
+    weight_gradient(q, v, g);
+    for (int i = 0; i < n; i++)
       for (int j = 0; j < n; j++) A[i][j] = q.H[F[i]][F[j]];
-    }
     symmetric_eigen(A, n, lam, U);
     double lam_max = 0.0;
     for (int k = 0; k < n; k++) {
-      rho[k] = 0.0; z0[k] = 0.0;
-      for (int i = 0; i < n; i++) { rho[k] += U[i][k] * r[i]; z0[k] += U[i][k] * v[F[i]]; }
+      d[k] = 0.0;
+      for (int i = 0; i < n; i++) d[k] -= U[i][k] * g[F[i]];
       lam_max = std::max(lam_max, std::fabs(lam[k]));
     }
     if (!(lam_max > 0.0)) break;
 
+    // the flow has stopped moving, or has left the box, by the horizon
+    double horizon = 1e40 / lam_max, lam_low = kInf;
+    for (int k = 0; k < n; k++) if (d[k] != 0.0) lam_low = std::min(lam_low, lam[k]);
+    if (lam_low > 0.0) horizon = std::min(horizon, 45.0 / lam_low);
+    else if (lam_low < 0.0) horizon = std::min(horizon, 600.0 / -lam_low);
+
     // position at time t on this face
     auto flow = [&](double t, double* out) {
       for (int a = 0; a < 3; a++) out[a] = v[a];
-      double z[3];
       for (int k = 0; k < n; k++) {
-        const double x = -lam[k] * t;
-        const double decay = std::exp(x);
-        const double gain = lam[k] == 0.0 ? t : -std::expm1(x) / lam[k];
-        z[k] = z0[k] * decay + rho[k] * gain;
+        if (d[k] == 0.0) continue;
+        const double z = d[k] * flow_gain(lam[k], t);
+        for (int i = 0; i < n; i++) out[F[i]] += U[i][k] * z;
       }
-      for (int i = 0; i < n; i++) {
-        out[F[i]] = 0.0;
-        for (int k = 0; k < n; k++) out[F[i]] += U[i][k] * z[k];
-      }
-    };
-    // smallest constraint margin at time t: free weights stay in [0, cap],
-    // fixed ones keep their gradient pointing out of the box
-    auto margin = [&](double t, int& which) {
-      double x[3], g[3];
-      flow(t, x);
-      weight_gradient(q, x, g);
-      double worst = kInf;
-      which = -1;
-      for (int a = 0; a < 3; a++) {
-        double mg;
-        if (state[a] == FREE) mg = std::min(x[a], cap[a] - x[a]) / (cap[a] > 0.0 ? cap[a] : 1.0);
-        else if (!(cap[a] > 0.0)) continue;
-        else mg = (state[a] == AT_ZERO ? g[a] : -g[a]) / b_scale;
-        if (!(mg >= worst)) { worst = mg; which = a; }
-      }
-      return worst;
     };
 
-    const double t0 = 1e-6 / lam_max;
-    const int per_decade = 20, n_grid = per_decade * 46;
-    double lo = 0.0, hi = -1.0;
+    // first event: a free weight leaving [0, cap], or the gradient of a
+    // fixed one turning into the box
+    double t_event = horizon;
     int which = -1;
-    for (int i = 0; i <= n_grid; i++) {
-      const double t = t0 * std::pow(10.0, static_cast<double>(i) / per_decade);
-      if (!(margin(t, which) >= -tol)) { hi = t; break; }
-      lo = t;
+    auto consider = [&](int a, double h0, const double* coef) {
+      const double t = FlowConstraint(h0 + tol, n, coef, lam).first_violation(t_event);
+      if (t >= 0.0) { t_event = t; which = a; }
+    };
+    for (int a = 0; a < 3; a++) {
+      double coef[3];
+      if (state[a] == FREE) {
+        int i = 0;
+        while (F[i] != a) i++;
+        const double width = cap[a] > 0.0 ? cap[a] : 1.0;
+        for (int k = 0; k < n; k++) coef[k] = U[i][k] * d[k] / width;
+        consider(a, v[a] / width, coef);
+        for (int k = 0; k < n; k++) coef[k] = -coef[k];
+        consider(a, (cap[a] - v[a]) / width, coef);
+      } else if (cap[a] > 0.0) {
+        const double sign = (state[a] == AT_ZERO ? 1.0 : -1.0) / b_scale;
+        for (int k = 0; k < n; k++) {
+          coef[k] = 0.0;
+          for (int i = 0; i < n; i++) coef[k] += q.H[a][F[i]] * U[i][k];
+          coef[k] *= sign * d[k];
+        }
+        consider(a, sign * g[a], coef);
+      }
     }
-    if (hi < 0.0) {
-      flow(lo, v);
-      break;
-    }
-    for (int it = 0; it < 200 && hi - lo > 1e-15 * hi; it++) {
-      const double mid = 0.5 * (lo + hi);
-      if (!(margin(mid, which) >= -tol)) hi = mid; else lo = mid;
-    }
-    margin(hi, which);
-    flow(hi, v);
-    for (int a = 0; a < 3; a++) v[a] = std::min(std::max(v[a], 0.0), cap[a]);
+
+    flow(t_event, v);
     if (which < 0) break;
+    for (int a = 0; a < 3; a++) v[a] = std::min(std::max(v[a], 0.0), cap[a]);
     if (state[which] == FREE) {
       state[which] = v[which] < 0.5 * cap[which] ? AT_ZERO : AT_CAP;
       v[which] = state[which] == AT_CAP ? cap[which] : 0.0;
@@ -555,9 +950,21 @@ inline void optimise_weights(const std::vector<std::vector<double>>& f, const do
   for (int a = 0; a < 3; a++) w[a] = std::min(std::max(v[a], 0.0), cap[a]);
 }
 
+// Fits of the three curves to the two portions before the current one;
+// ok == false where there is none.
+struct FitHistory {
+  CurveFit last[3], before[3];
+  FitHistory() {
+    for (int c = 0; c < 3; c++) last[c].ok = before[c].ok = false;
+  }
+};
+
 // Fit the three curves to the part of the rate curve at or beyond quantile
-// `portion` of n and combine them.
-inline Combination fit_portion(const RateCurve& rc, double portion, double s_obs) {
+// `portion` of n and combine them. Each fit starts from the fit to the
+// previous portion, extrapolated linearly from the two previous ones when
+// both exist (the portions are evenly spaced); history receives the new fits.
+inline Combination fit_portion(const RateCurve& rc, double portion, double s_obs,
+                               FitHistory& history) {
   Combination out;
   out.ok = false; out.unobs = kNaN;
   for (int i = 0; i < 3; i++) { out.S[i] = kNaN; out.w[i] = 0.0; }
@@ -573,23 +980,31 @@ inline Combination fit_portion(const RateCurve& rc, double portion, double s_obs
   if (m < 3) return out;
 
   const double* s = rc.s.data() + first;
-  std::vector<double> ln(m);
-  for (int i = 0; i < m; i++) ln[i] = std::log(rc.n[first + i]);
+  const double* ln = rc.log_n.data() + first;
+  const double* log_s = rc.log_s.data() + first;
   std::vector<double> omega(m);
   double total = 0.0;
   for (int i = 0; i < m; i++) { omega[i] = static_cast<double>(i + 1) * (i + 1); total += omega[i]; }
   for (int i = 0; i < m; i++) omega[i] *= m / total;
 
   const double n_end = rc.n.back();
-  std::vector<std::vector<double>> f(3, std::vector<double>(m, 0.0));
+  std::vector<std::vector<double>> f(3);
   bool fitted[3];
   for (int c = 0; c < 3; c++) {
-    const CurveFit fit = fit_curve(c, ln.data(), s, omega.data(), m);
+    CurveFit warm = history.last[c];
+    if (warm.ok && history.before[c].ok) {
+      for (int k = 0; k < 2; k++) warm.th[k] += warm.th[k] - history.before[c].th[k];
+    }
+    const CurveFit fit = fit_curve(c, ln, s, c == WEIBULL ? log_s : s, omega.data(), m, warm, f[c]);
+    history.before[c] = history.last[c];
+    history.last[c] = fit;
     fitted[c] = fit.ok;
-    if (!fit.ok) continue;
-    out.S[c] = curve_tail(c, fit.th, n_end);
-    if (std::isnan(out.S[c])) { fitted[c] = false; continue; }
-    for (int i = 0; i < m; i++) f[c][i] = curve_eval(c, ln[i], fit.th, nullptr);
+    if (fitted[c]) {
+      out.S[c] = curve_tail(c, fit.th, n_end);
+      if (std::isnan(out.S[c])) fitted[c] = false;
+    }
+    if (!fitted[c]) { f[c].assign(m, 0.0); continue; }
+    if (c == WEIBULL) for (double& value : f[c]) value = expd(value);
   }
   if (!fitted[LOGNORMAL] || !(out.S[LOGNORMAL] > 0.0) || std::isinf(out.S[LOGNORMAL])) return out;
 
@@ -660,9 +1075,10 @@ inline Estimate estimate_counts(const std::vector<double>& y_full, double s_obs,
   if (rc.n.size() < 3) return e;
 
   static const double portions[] = {0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30};
+  FitHistory history;
   double unobs = 0.0;
   for (double q : portions) {
-    const Combination comb = fit_portion(rc, q, s_obs);
+    const Combination comb = fit_portion(rc, q, s_obs, history);
     if (!comb.ok) continue;
     unobs += comb.unobs;
     for (int c = 0; c < 3; c++) { e.S[c] += comb.S[c]; e.w[c] += comb.w[c]; }

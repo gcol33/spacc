@@ -34,6 +34,38 @@ TEST_CASE("special functions", "[arc]") {
   }
 }
 
+TEST_CASE("inline exp, expm1 and normal tail match the C library", "[arc]") {
+  double worst_exp = 0.0, worst_expm1 = 0.0, worst_tail = 0.0, worst_dens = 0.0;
+  for (double x = -707.5; x < 709.5; x += 0.0137) {
+    worst_exp = std::max(worst_exp, std::fabs(expd(x) - std::exp(x)) / std::exp(x));
+  }
+  for (double e = -300.0; e < 2.8; e += 0.0113) {
+    for (double sign : {-1.0, 1.0}) {
+      const double x = sign * std::pow(10.0, e), ref = std::expm1(x);
+      worst_expm1 = std::max(worst_expm1, std::fabs(expm1d(x) - ref) / std::fabs(ref));
+    }
+  }
+  // the reference tail carries the rounding of z / sqrt(2) in erfc, of
+  // relative size z^2 times the machine precision
+  for (double z = -8.0; z < 8.0; z += 0.00317) {
+    double dens;
+    const double tail = norm_upper(z, &dens);
+    const double ref = 0.5 * std::erfc(z / std::sqrt(2.0));
+    worst_tail = std::max(worst_tail, std::fabs(tail - ref) / ref);
+    const double ref_dens = std::exp(-0.5 * z * z) / std::sqrt(2.0 * kPi);
+    worst_dens = std::max(worst_dens, std::fabs(dens - ref_dens) / ref_dens);
+  }
+  REQUIRE(worst_exp < 1e-15);
+  REQUIRE(worst_expm1 < 2e-15);
+  REQUIRE(worst_tail < 2e-14);
+  REQUIRE(worst_dens < 2e-14);
+  REQUIRE(expd(-800.0) == 0.0);
+  REQUIRE(std::isinf(expd(710.0)));
+  REQUIRE(expd(709.7) == Approx(std::exp(709.7)).epsilon(1e-14));
+  REQUIRE(norm_upper(40.0, nullptr) == 0.0);
+  REQUIRE(norm_upper(-40.0, nullptr) == 1.0);
+}
+
 TEST_CASE("curve tails match numerical integrals", "[arc]") {
   const double n0 = 500.0;
   SECTION("log-normal") {
@@ -90,6 +122,142 @@ TEST_CASE("rate curve differences the expected accumulation", "[arc]") {
   const RateCurve thin = rate_curve(std::vector<double>{3000.0, 500.0}, 100);
   REQUIRE(thin.n.size() == 100);
   REQUIRE(thin.n.back() == 4000.0);
+}
+
+TEST_CASE("rate curve keeps its precision for many tags", "[arc]") {
+  // S(n) - S(n - 1) from powers in long double; the difference of the two
+  // sums loses about log10(S / s) digits in double
+  const std::vector<double> yk = {40000.0, 9000.0, 3000.0, 900.0, 300.0, 0.0, 40.0};
+  long double N = 0.0L;
+  for (std::size_t k = 0; k < yk.size(); k++) N += (k + 1) * yk[k];
+  const RateCurve rc = rate_curve(yk, 50);
+  REQUIRE(rc.n.size() == 50);
+  for (std::size_t i = 0; i < rc.n.size(); i++) {
+    long double ref = 0.0L;
+    for (std::size_t k = 0; k < yk.size(); k++) {
+      ref += yk[k] * (std::pow(1.0L - (rc.n[i] - 1.0L) / N, static_cast<long double>(k + 1)) -
+                      std::pow(1.0L - rc.n[i] / N, static_cast<long double>(k + 1)));
+    }
+    REQUIRE(rc.s[i] == Approx(static_cast<double>(ref)).epsilon(1e-13));
+    REQUIRE(rc.log_n[i] == Approx(std::log(rc.n[i])));
+    REQUIRE(rc.log_s[i] == Approx(std::log(rc.s[i])));
+  }
+}
+
+TEST_CASE("curve second derivatives match finite differences of the gradient", "[arc]") {
+  const double th0[3][2] = {{5.0, 0.3}, {-8.0, 0.7}, {-3.0, -0.5}};
+  const double ln = std::log(300.0), h = 1e-6;
+  for (int c = 0; c < 3; c++) {
+    auto kernel = [&](const double* th, double* grad, double* hess) {
+      if (c == LOGNORMAL) return LognormalKernel(th)(ln, grad, hess);
+      if (c == LOGLOGISTIC) return LoglogisticKernel(th)(ln, grad, hess);
+      return WeibullLogKernel(th)(ln, grad, hess);
+    };
+    double grad[2], hess[3];
+    kernel(th0[c], grad, hess);
+    for (int k = 0; k < 2; k++) {
+      double up[2] = {th0[c][0], th0[c][1]}, dn[2] = {th0[c][0], th0[c][1]}, g_up[2], g_dn[2];
+      up[k] += h; dn[k] -= h;
+      kernel(up, g_up, nullptr);
+      kernel(dn, g_dn, nullptr);
+      REQUIRE(hess[k] == Approx((g_up[0] - g_dn[0]) / (2 * h)).margin(1e-7));
+      REQUIRE(hess[k + 1] == Approx((g_up[1] - g_dn[1]) / (2 * h)).margin(1e-7));
+    }
+  }
+}
+
+TEST_CASE("curve fits end at a stationary point of the loss", "[arc]") {
+  // rate curve of a sparse sample, all points and the last 70 percent
+  const std::vector<double> yk = {264, 133, 53, 27, 18, 10, 6, 3, 0, 1, 0, 1};
+  const RateCurve rc = rate_curve(yk, 1000);
+  for (std::size_t first : {std::size_t(0), rc.n.size() * 3 / 10}) {
+    const int m = static_cast<int>(rc.n.size() - first);
+    std::vector<double> omega(m);
+    for (int i = 0; i < m; i++) omega[i] = (i + 1.0) * (i + 1.0) / m;
+    for (int c = 0; c < 3; c++) {
+      const double* t = (c == WEIBULL ? rc.log_s.data() : rc.s.data()) + first;
+      const double* ln = rc.log_n.data() + first;
+      CurveFit none;
+      none.ok = false;
+      std::vector<double> values;
+      const CurveFit fit = fit_curve(c, ln, rc.s.data() + first, t, omega.data(), m, none, values);
+      REQUIRE(fit.ok);
+
+      CurveValues at;
+      at.resize(m);
+      const NormalEquations q = normal_equations(c, ln, t, omega.data(), m, fit.th, at);
+      // gradient of half the loss, against the size of its terms
+      for (int k = 0; k < 2; k++) {
+        double size = 0.0;
+        for (int i = 0; i < m; i++) {
+          size += omega[i] * std::fabs((t[i] - at.value[i]) * (k == 0 ? at.d0[i] : at.d1[i]));
+        }
+        REQUIRE(std::fabs(q.g[k]) < 1e-9 * size);
+      }
+      REQUIRE(q.sse == Approx(fit.sse).epsilon(1e-10));
+      for (int i = 0; i < m; i += 37) REQUIRE(values[i] == Approx(at.value[i]).epsilon(1e-10));
+
+      // a fit started from a perturbed copy returns to the same point
+      CurveFit warm = fit;
+      warm.th[0] += 0.02; warm.th[1] -= 0.01;
+      const CurveFit again = fit_curve(c, ln, rc.s.data() + first, t, omega.data(), m, warm, values);
+      REQUIRE(again.th[0] == Approx(fit.th[0]).epsilon(1e-9));
+      REQUIRE(again.th[1] == Approx(fit.th[1]).margin(1e-9));
+    }
+  }
+}
+
+TEST_CASE("first violation of a flow constraint matches a scan over time", "[arc]") {
+  std::mt19937 rng(5);
+  std::uniform_real_distribution<double> unif(-1.0, 1.0);
+  int with_event = 0, without_event = 0, earlier_than_scan = 0;
+  for (int rep = 0; rep < 3000; rep++) {
+    const int n = 1 + rep % 3;
+    double c[3], lam[3];
+    for (int k = 0; k < n; k++) {
+      c[k] = unif(rng);
+      lam[k] = std::pow(10.0, 2.0 * unif(rng)) * (rep % 5 == 0 && k == 0 ? -0.3 : 1.0);
+    }
+    const double h0 = 0.02 + 0.3 * std::fabs(unif(rng)), T = 40.0;
+    const FlowConstraint h(h0, n, c, lam);
+    const double found = h.first_violation(T);
+    double slope;
+
+    // first negative value on a grid of 400000 steps, then bisection
+    double scan = -1.0;
+    const int steps = 400000;
+    for (int i = 1; i <= steps; i++) {
+      const double t = T * i / steps;
+      if (h.value(t, slope) < 0.0) {
+        double lo = T * (i - 1) / steps, hi = t;
+        for (int it = 0; it < 80; it++) {
+          const double mid = 0.5 * (lo + hi);
+          if (h.value(mid, slope) < 0.0) hi = mid; else lo = mid;
+        }
+        scan = hi;
+        break;
+      }
+    }
+
+    if (found < 0.0) {
+      REQUIRE(scan < 0.0);
+      without_event++;
+      continue;
+    }
+    with_event++;
+    // h is zero at the time found, negative just after and never before
+    REQUIRE(found <= T);
+    REQUIRE(h.value(found, slope) == Approx(0.0).margin(1e-9));
+    REQUIRE(slope < 0.0);
+    for (int i = 0; i <= 2000; i++) REQUIRE(h.value(found * i / 2000.0, slope) > -1e-9);
+    // the grid can step over a dip shorter than its spacing, never find an
+    // earlier one
+    if (scan >= 0.0) REQUIRE(found <= scan * (1.0 + 1e-9));
+    if (scan < 0.0 || found < scan * (1.0 - 1e-9)) earlier_than_scan++;
+  }
+  REQUIRE(with_event > 500);
+  REQUIRE(without_event > 500);
+  REQUIRE(earlier_than_scan < 10);
 }
 
 TEST_CASE("weights are the local minimum reached by descent from zero", "[arc]") {

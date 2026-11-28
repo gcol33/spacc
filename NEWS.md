@@ -1,3 +1,43 @@
+# spacc 0.11.1
+
+## Performance
+
+- `arc()` computes its point estimate faster; the estimator is the same. On
+  2,500 grid cells of GBIF occurrence records (55 km cells, five taxonomic
+  groups) the mean time of `arc(x, n_boot = 0, parallel = FALSE)` fell from
+  22.0 ms to 0.60 ms. By the number of records of species seen at most `K`
+  times: 1.5 to 0.15 ms for 3 to 10 records, 4.5 to 0.28 ms for 11 to 100,
+  33 to 0.86 ms for 101 to 1,000 and 92 to 1.9 ms above 1,000. The bootstrap
+  interval (`n_boot = 2000`, one core) of a sample with 337 species took 7 s
+  instead of 58 s; its 2,000 refits fell from about 55 s to 1.6 s, and the
+  penalty fits of the Poisson mixture (about 4 s) are unchanged.
+- What changed in the computation:
+  - Each curve is fitted by Newton steps with the exact Hessian, with
+    Levenberg-Marquardt steps where the Hessian is not positive definite,
+    starting from the fit to the previous curve portion. Several starting
+    values are tried for the first portion only, on 100 of its points.
+  - The events of the weight flow (a weight reaching a bound, a bound weight
+    released) are located as the first sign change of a sum of exponentials;
+    0.11.0 scanned a grid of 920 times and bisected.
+  - The exponential and the normal tail are evaluated inline (Cephes
+    coefficients; Cody 1969).
+  - The rate curve is differenced term by term, without subtracting two
+    nearly equal sums.
+
+## Numerical differences from 0.11.0
+
+- Estimates differ from 0.11.0 by a median of 3e-10 (relative). Among 3,296
+  test count vectors whose estimate is below 1000 times the observed richness
+  the largest difference is 3.1e-6: there the new estimate agrees to 3e-10
+  with the same fits run in extended precision to the end of their descent,
+  and 0.11.0 had stopped a fit early. Over all 3,296 the new estimates are
+  within 1.6e-9 of the extended-precision values, those of 0.11.0 within
+  3.1e-6. The inputs for which no estimate can be computed are the same.
+- When every species is seen exactly once the rate curve is constant and the
+  least-squares fits have no minimum. `arc()` returned a number tens of orders
+  of magnitude above the observed richness for such input and still does, but
+  not the same number.
+
 # spacc 0.11.0
 
 ## New features
