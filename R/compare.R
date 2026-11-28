@@ -34,12 +34,16 @@
 #' curves come from the same distribution.
 #'
 #' `"bootstrap"` is the bootstrap test of equal means of Efron and Tibshirani
-#' (1993, Algorithm 16.2), which does not assume that the two objects have the
-#' same variance between seeds. The per-seed areas of each object are shifted
-#' to the pooled mean, so that the null hypothesis holds, and resampled with
-#' replacement within each object `n_perm` times. The statistic is the area
-#' difference divided by its standard error, `sqrt(var_x / n_x + var_y / n_y)`.
-#' It needs at least two seeds in each object.
+#' (1993, Algorithm 16.2, p. 224), which does not assume that the two objects
+#' have the same variance between seeds. The per-seed areas of each object are
+#' shifted to the mean of the combined areas, so that the null hypothesis
+#' holds, and resampled with replacement within each object `n_perm` times.
+#' The statistic is the area difference divided by its standard error,
+#' `sqrt(var_x / n_x + var_y / n_y)` (their Eq. 16.5). Efron and Tibshirani
+#' count the replicates at or above the observed statistic, a one-sided test
+#' (Eq. 16.7); `compare()` counts them in absolute value, so the test is
+#' two-sided like the permutation test. It needs at least two seeds in each
+#' object.
 #'
 #' Both p-values are two-sided and computed as `(1 + b) / (n_perm + 1)`, where
 #' `b` counts the replicates whose statistic is at least as large in absolute
@@ -137,21 +141,9 @@ compare <- function(x, y, method = c("permutation", "bootstrap", "auc"),
            call. = FALSE)
     }
 
-    pooled_mean <- mean(c(area_x, area_y))
-    null_x <- area_x - auc_x + pooled_mean
-    null_y <- area_y - auc_y + pooled_mean
-
-    boot_diff <- numeric(n_perm)
-    boot_t <- numeric(n_perm)
-    for (i in seq_len(n_perm)) {
-      idx_x <- sample.int(n_x, replace = TRUE)
-      idx_y <- sample.int(n_y, replace = TRUE)
-      boot_diff[i] <- mean(area_x[idx_x]) - mean(area_y[idx_y])
-      boot_t[i] <- .welch_statistic(null_x[idx_x], null_y[idx_y])
-    }
-
-    p_value <- .resampling_p_value(boot_t, .welch_statistic(area_x, area_y))
-    auc_diff_ci <- stats::quantile(boot_diff, c(0.025, 0.975), names = FALSE)
+    boot <- .bootstrap_mean_test(area_x, area_y, n_perm)
+    p_value <- .resampling_p_value(boot$t, boot$observed)
+    auc_diff_ci <- stats::quantile(boot$difference, c(0.025, 0.975), names = FALSE)
   } else {
     # Simple AUC comparison, no p-value
     p_value <- NA
@@ -177,6 +169,28 @@ compare <- function(x, y, method = c("permutation", "bootstrap", "auc"),
     ),
     class = "spacc_comp"
   )
+}
+
+
+# Bootstrap test of equal means (Efron & Tibshirani 1993, Algorithm 16.2,
+# p. 224): both samples are shifted to the mean of the combined sample, each
+# is resampled with replacement on its own, and the statistic (16.5) is
+# evaluated on every replicate (16.6). `difference` holds the mean differences
+# of replicates drawn from the unshifted samples, for a percentile interval.
+.bootstrap_mean_test <- function(x, y, n_boot) {
+  combined_mean <- mean(c(x, y))
+  null_x <- x - mean(x) + combined_mean
+  null_y <- y - mean(y) + combined_mean
+
+  difference <- numeric(n_boot)
+  t_boot <- numeric(n_boot)
+  for (i in seq_len(n_boot)) {
+    idx_x <- sample.int(length(x), replace = TRUE)
+    idx_y <- sample.int(length(y), replace = TRUE)
+    difference[i] <- mean(x[idx_x]) - mean(y[idx_y])
+    t_boot[i] <- .welch_statistic(null_x[idx_x], null_y[idx_y])
+  }
+  list(t = t_boot, observed = .welch_statistic(x, y), difference = difference)
 }
 
 

@@ -95,10 +95,12 @@ curves come from the same distribution, spread included.
 objects differ in how much their seeds vary. It is the bootstrap test of
 equal means of Efron & Tibshirani (1993, Algorithm 16.2), applied to the
 area under each seed curve: the areas of each object are shifted to the
-pooled mean, so that the null hypothesis holds, and resampled with
+mean of all areas, so that the null hypothesis holds, and resampled with
 replacement within each object. The statistic is the area difference
-divided by its standard error, and the p-value is computed as for the
-permutation test. The printout adds the 95% percentile bootstrap interval
+divided by its standard error. Efron & Tibshirani count the replicates at
+or above the observed statistic, a one-sided test; `compare()` counts them
+in absolute value and computes the p-value as for the permutation test, so
+both tests are two-sided. The printout adds the 95% percentile bootstrap interval
 of the area difference.
 
 ```{r compare-bootstrap}

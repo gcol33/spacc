@@ -55,12 +55,16 @@ the area difference \code{n_perm} times. It tests whether the two sets of
 curves come from the same distribution.
 
 \code{"bootstrap"} is the bootstrap test of equal means of Efron and Tibshirani
-(1993, Algorithm 16.2), which does not assume that the two objects have the
-same variance between seeds. The per-seed areas of each object are shifted
-to the pooled mean, so that the null hypothesis holds, and resampled with
-replacement within each object \code{n_perm} times. The statistic is the area
-difference divided by its standard error, \code{sqrt(var_x / n_x + var_y / n_y)}.
-It needs at least two seeds in each object.
+(1993, Algorithm 16.2, p. 224), which does not assume that the two objects
+have the same variance between seeds. The per-seed areas of each object are
+shifted to the mean of the combined areas, so that the null hypothesis
+holds, and resampled with replacement within each object \code{n_perm} times.
+The statistic is the area difference divided by its standard error,
+\code{sqrt(var_x / n_x + var_y / n_y)} (their Eq. 16.5). Efron and Tibshirani
+count the replicates at or above the observed statistic, a one-sided test
+(Eq. 16.7); \code{compare()} counts them in absolute value, so the test is
+two-sided like the permutation test. It needs at least two seeds in each
+object.
 
 Both p-values are two-sided and computed as \code{(1 + b) / (n_perm + 1)}, where
 \code{b} counts the replicates whose statistic is at least as large in absolute

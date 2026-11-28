@@ -163,6 +163,20 @@ test_that("the bootstrap p-value is continuous, 1 for identical curves and 1 / (
   expect_gt(mean(p > 0.05), 0.8)
 })
 
+test_that("the bootstrap test reproduces the mouse-data example of Efron & Tibshirani", {
+  # Table 2.1 (p. 11): difference 30.63, standard error 28.93
+  treatment <- c(94, 197, 16, 38, 99, 141, 23)
+  control <- c(52, 104, 146, 10, 51, 30, 40, 27, 46)
+  expect_equal(spacc:::.welch_statistic(treatment, control), 30.63 / 28.93,
+               tolerance = 1e-3)
+
+  # Algorithm 16.2 with B = 1000 gave ASL = #{t* >= t_obs} / B = 0.152 (p. 223);
+  # the binomial standard error of that estimate is 0.011
+  set.seed(1)
+  boot <- spacc:::.bootstrap_mean_test(treatment, control, 20000)
+  expect_equal(mean(boot$t >= boot$observed), 0.152, tolerance = 0.035 / 0.152)
+})
+
 test_that("the bootstrap test needs two seeds per object", {
   one <- curves_object(matrix(1:4, 1, 4))
   two <- curves_object(rbind(1:4, 2:5))
