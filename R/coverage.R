@@ -1,4 +1,4 @@
-#' Coverage-Based Spatial Rarefaction
+#' Accumulate species with sample coverage tracking
 #'
 #' Compute spatial accumulation curves with sample coverage tracking.
 #' Allows standardization by completeness (coverage) rather than sample size,
@@ -66,7 +66,7 @@
 #' the accumulation has visited every unit. On simulated grids its error is
 #' lower than that of the with-replacement form from \eqn{w = 0.5} on, and
 #' several-fold lower near a census; it is about equal at \eqn{w = 0.3} and
-#' larger at \eqn{w = 0.1} on a sparse grid (`vignette("extrapolation")`).
+#' larger at \eqn{w = 0.1} on a sparse grid ([Standardising by sample coverage](https://gillescolling.com/spacc/articles/coverage.html)).
 #'
 #' Coverage-based rarefaction allows fair comparison of diversity across
 #' communities with different abundances by standardizing to equal completeness
@@ -199,7 +199,7 @@ spaccCoverage <- function(x,
 }
 
 
-#' Interpolate Richness at Target Coverage Levels
+#' Interpolate richness at target coverage levels
 #'
 #' Estimate species richness at specified coverage levels by interpolation.
 #'
@@ -228,7 +228,7 @@ interpolateCoverage <- function(x, target = c(0.90, 0.95, 0.99)) {
 }
 
 
-#' Extrapolate Diversity Beyond Observed Coverage
+#' Extrapolate diversity beyond observed coverage
 #'
 #' Hill numbers at target sample coverages along a coverage-tracking
 #' accumulation, interpolated within the observed coverage and extrapolated

@@ -2,7 +2,7 @@
 % Please edit documentation in R/beta.R
 \name{spaccBeta}
 \alias{spaccBeta}
-\title{Spatial Beta Diversity Accumulation}
+\title{Accumulate beta diversity along a spatial order}
 \usage{
 spaccBeta(
   x,

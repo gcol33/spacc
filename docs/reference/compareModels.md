@@ -1,4 +1,4 @@
-# Compare Multiple SAR Models
+# Compare asymptotic accumulation models
 
 Fit all (or a subset of) asymptotic species-area models and compare them
 using AIC, BIC, delta-AIC, and Akaike weights.

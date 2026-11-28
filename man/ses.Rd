@@ -2,7 +2,7 @@
 % Please edit documentation in R/ses.R
 \name{ses}
 \alias{ses}
-\title{Standardized Effect Size (SES) via Null Models}
+\title{Compute standardized effect sizes (SES) against null models}
 \usage{
 ses(
   x,

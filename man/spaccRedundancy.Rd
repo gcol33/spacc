@@ -2,7 +2,7 @@
 % Please edit documentation in R/redundancy.R
 \name{spaccRedundancy}
 \alias{spaccRedundancy}
-\title{Spatial Phylogenetic or Functional Redundancy Accumulation}
+\title{Accumulate phylogenetic or functional redundancy along a spatial order}
 \usage{
 spaccRedundancy(
   x,

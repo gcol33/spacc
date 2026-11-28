@@ -1,4 +1,4 @@
-# Plot Spatial SAC
+# Plot spatial accumulation curves
 
 Create a ggplot2 visualization of species accumulation curves. For
 grouped `spacc` objects, curves are overlaid with different colors.

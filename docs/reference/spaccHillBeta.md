@@ -1,4 +1,4 @@
-# Spatial Hill Number Beta Diversity
+# Partition accumulated Hill numbers into alpha, beta and gamma
 
 Compute multisite beta diversity as gamma/alpha decomposition of Hill
 numbers along the spatial accumulation curve (Jost 2007 framework).

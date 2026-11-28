@@ -2,7 +2,7 @@
 % Please edit documentation in R/spacc.R
 \name{distanceDecay}
 \alias{distanceDecay}
-\title{Distance-Decay Analysis}
+\title{Count species within growing distances of focal points}
 \usage{
 distanceDecay(
   x,

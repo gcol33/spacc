@@ -2,7 +2,7 @@
 % Please edit documentation in R/phylofunc.R
 \name{spaccFunc}
 \alias{spaccFunc}
-\title{Spatial Functional Diversity Accumulation}
+\title{Accumulate functional diversity along a spatial order}
 \usage{
 spaccFunc(
   x,

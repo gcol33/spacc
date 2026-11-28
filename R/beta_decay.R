@@ -1,4 +1,4 @@
-#' Beta Distance-Decay
+#' Fit distance-decay models to pairwise beta dissimilarity
 #'
 #' Compute the distance-decay of community similarity by fitting models to
 #' pairwise beta dissimilarity as a function of geographic distance.

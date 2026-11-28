@@ -2,7 +2,7 @@
 % Please edit documentation in R/estimators.R
 \name{iChao1}
 \alias{iChao1}
-\title{Improved Chao1 (iChao1) Richness Estimator}
+\title{Estimate richness with the improved Chao1 (iChao1)}
 \usage{
 iChao1(x)
 }

@@ -1,4 +1,4 @@
-# Alpha Diversity (Per-Site)
+# Compute alpha diversity per site
 
 Compute Hill numbers for each site individually.
 

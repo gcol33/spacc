@@ -1,4 +1,4 @@
-# Extrapolate Total Species Richness
+# Extrapolate total species richness
 
 Fit an asymptotic model to the spatial accumulation curve and estimate
 total species richness beyond the observed sampling effort.

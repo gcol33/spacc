@@ -1,4 +1,4 @@
-# Distance-Decay Analysis
+# Count species within growing distances of focal points
 
 Analyze how species richness changes with distance from focal points.
 

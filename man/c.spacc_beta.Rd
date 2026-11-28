@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{c.spacc_beta}
 \alias{c.spacc_beta}
-\title{Combine spacc_beta Objects}
+\title{Combine spacc_beta objects}
 \usage{
 \method{c}{spacc_beta}(...)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/hill.R
 \name{spaccHill}
 \alias{spaccHill}
-\title{Spatial Accumulation with Hill Numbers}
+\title{Accumulate Hill numbers along a spatial order}
 \usage{
 spaccHill(
   x,

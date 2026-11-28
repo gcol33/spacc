@@ -1,4 +1,4 @@
-# Convert spacc_metrics to sf
+# Convert per-site results to an sf object
 
 Convert metrics to an sf object for spatial analysis and integration
 with the areaOfEffect package.

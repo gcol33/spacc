@@ -1,4 +1,4 @@
-# Spatial Endemism Accumulation
+# Accumulate endemic species along a spatial order
 
 Compute the number of endemic species (species found only within the
 accumulated area) as sites are added spatially. Complements the standard

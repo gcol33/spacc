@@ -1,4 +1,4 @@
-# Bootstrap Richness Estimator
+# Estimate richness with the bootstrap estimator
 
 Bootstrap estimator of total species richness (Smith & van Belle 1984).
 Uses species detection probabilities to estimate undetected species.

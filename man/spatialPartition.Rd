@@ -2,7 +2,7 @@
 % Please edit documentation in R/mem.R
 \name{spatialPartition}
 \alias{spatialPartition}
-\title{Spatial Variance Partitioning with MEMs}
+\title{Partition diversity variation into spatial and non-spatial parts}
 \usage{
 spatialPartition(x, mem, metric = NULL, forward = TRUE, alpha = 0.05)
 }

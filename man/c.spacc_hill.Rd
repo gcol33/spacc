@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{c.spacc_hill}
 \alias{c.spacc_hill}
-\title{Combine spacc_hill Objects}
+\title{Combine spacc_hill objects}
 \usage{
 \method{c}{spacc_hill}(...)
 }

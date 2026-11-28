@@ -2,7 +2,7 @@
 % Please edit documentation in R/rarefy.R
 \name{rarefy}
 \alias{rarefy}
-\title{Individual-Based Rarefaction}
+\title{Rarefy Hill numbers by individuals}
 \usage{
 rarefy(x, n_individuals = NULL, q = 0, n_boot = 100L)
 }

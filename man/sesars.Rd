@@ -2,7 +2,7 @@
 % Please edit documentation in R/sar.R
 \name{sesars}
 \alias{sesars}
-\title{Sampling Effort Species-Area Relationship (SESARS)}
+\title{Fit the sampling-effort species-area relationship (SESARS)}
 \usage{
 sesars(object, effort, model = c("power", "additive"), ...)
 }

@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='468.00pt' height='324.00pt' viewBox='0 0 468.00 324.00'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    /* theme-aware-processed */
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite > g > rect {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+      fill: #3E3F3A;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect class='svg-bg' width='100%' height='100%' style='stroke: none; fill: #F5F6F8;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA='>
+    <rect x='0.00' y='0.00' width='468.00' height='324.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)'>
+<rect rx='4' x='0.00' y='0.00' width='468.00' height='324.00' style='stroke-width: 1.84; stroke: none; fill: #F5F6F8;' />
+</g>
+<defs>
+  <clipPath id='cpNjUuNjl8NDU4LjU0fDQwLjA1fDIxMS41OQ=='>
+    <rect x='65.69' y='40.05' width='392.85' height='171.53' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNjUuNjl8NDU4LjU0fDQwLjA1fDIxMS41OQ==)'>
+<polygon points='83.54,192.19 95.86,180.41 108.17,171.84 120.49,165.25 132.80,156.97 145.12,148.62 157.43,138.60 169.75,133.49 182.06,128.05 194.38,119.33 206.69,115.37 219.01,107.96 231.32,101.70 243.64,95.06 255.95,89.70 268.27,86.20 280.58,77.59 292.90,76.03 305.21,72.86 317.53,68.20 329.84,64.21 342.16,61.16 354.47,59.14 366.79,55.64 379.10,54.11 391.42,51.76 403.73,50.20 416.05,49.42 428.36,48.63 440.68,47.85 440.68,47.85 428.36,50.20 416.05,52.55 403.73,55.31 391.42,61.16 379.10,67.46 366.79,77.59 354.47,86.98 342.16,89.33 329.84,98.72 317.53,101.07 305.21,103.42 292.90,106.59 280.58,119.07 268.27,120.68 255.95,123.39 243.64,123.77 231.32,125.33 219.01,130.15 206.69,139.42 194.38,144.12 182.06,152.22 169.75,159.77 157.43,162.53 145.12,168.01 132.80,173.93 120.49,176.99 108.17,185.63 95.86,193.83 83.54,202.48 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #F8766D; fill-opacity: 0.20;' />
+<polyline points='83.54,192.19 95.86,180.41 108.17,171.84 120.49,165.25 132.80,156.97 145.12,148.62 157.43,138.60 169.75,133.49 182.06,128.05 194.38,119.33 206.69,115.37 219.01,107.96 231.32,101.70 243.64,95.06 255.95,89.70 268.27,86.20 280.58,77.59 292.90,76.03 305.21,72.86 317.53,68.20 329.84,64.21 342.16,61.16 354.47,59.14 366.79,55.64 379.10,54.11 391.42,51.76 403.73,50.20 416.05,49.42 428.36,48.63 440.68,47.85 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polyline points='440.68,47.85 428.36,50.20 416.05,52.55 403.73,55.31 391.42,61.16 379.10,67.46 366.79,77.59 354.47,86.98 342.16,89.33 329.84,98.72 317.53,101.07 305.21,103.42 292.90,106.59 280.58,119.07 268.27,120.68 255.95,123.39 243.64,123.77 231.32,125.33 219.01,130.15 206.69,139.42 194.38,144.12 182.06,152.22 169.75,159.77 157.43,162.53 145.12,168.01 132.80,173.93 120.49,176.99 108.17,185.63 95.86,193.83 83.54,202.48 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polygon points='83.54,193.01 95.86,182.80 108.17,175.41 120.49,169.80 132.80,162.18 145.12,154.01 157.43,145.31 169.75,140.95 182.06,136.35 194.38,129.10 206.69,126.12 219.01,119.91 231.32,116.12 243.64,109.85 255.95,105.54 268.27,103.29 280.58,95.19 292.90,93.85 305.21,92.13 317.53,88.70 329.84,84.70 342.16,81.07 354.47,79.36 366.79,77.35 379.10,76.01 391.42,73.56 403.73,72.59 416.05,72.21 428.36,71.75 440.68,71.05 440.68,71.05 428.36,73.41 416.05,75.56 403.73,78.12 391.42,83.73 379.10,88.97 366.79,96.78 354.47,103.72 342.16,106.57 329.84,114.13 317.53,116.43 305.21,119.34 292.90,121.79 280.58,131.65 268.27,133.44 255.95,135.90 243.64,136.36 231.32,136.34 219.01,141.09 206.69,148.51 194.38,155.10 182.06,161.33 169.75,167.66 157.43,169.86 145.12,174.63 132.80,179.80 120.49,181.39 108.17,188.41 95.86,195.54 83.54,203.18 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #00BA38; fill-opacity: 0.20;' />
+<polyline points='83.54,193.01 95.86,182.80 108.17,175.41 120.49,169.80 132.80,162.18 145.12,154.01 157.43,145.31 169.75,140.95 182.06,136.35 194.38,129.10 206.69,126.12 219.01,119.91 231.32,116.12 243.64,109.85 255.95,105.54 268.27,103.29 280.58,95.19 292.90,93.85 305.21,92.13 317.53,88.70 329.84,84.70 342.16,81.07 354.47,79.36 366.79,77.35 379.10,76.01 391.42,73.56 403.73,72.59 416.05,72.21 428.36,71.75 440.68,71.05 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polyline points='440.68,71.05 428.36,73.41 416.05,75.56 403.73,78.12 391.42,83.73 379.10,88.97 366.79,96.78 354.47,103.72 342.16,106.57 329.84,114.13 317.53,116.43 305.21,119.34 292.90,121.79 280.58,131.65 268.27,133.44 255.95,135.90 243.64,136.36 231.32,136.34 219.01,141.09 206.69,148.51 194.38,155.10 182.06,161.33 169.75,167.66 157.43,169.86 145.12,174.63 132.80,179.80 120.49,181.39 108.17,188.41 95.86,195.54 83.54,203.18 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polygon points='83.54,193.24 95.86,185.37 108.17,178.96 120.49,174.43 132.80,167.05 145.12,158.87 157.43,151.31 169.75,147.60 182.06,143.79 194.38,138.09 206.69,135.52 219.01,130.31 231.32,126.17 243.64,122.51 255.95,119.06 268.27,117.50 280.58,110.01 292.90,108.47 305.21,107.42 317.53,103.69 329.84,99.86 342.16,95.83 354.47,94.35 366.79,93.25 379.10,92.19 391.42,89.29 403.73,88.48 416.05,88.15 428.36,87.36 440.68,86.74 440.68,86.74 428.36,89.51 416.05,91.66 403.73,94.47 391.42,99.04 379.10,103.71 366.79,109.98 354.47,115.35 342.16,118.38 329.84,124.52 317.53,126.87 305.21,129.89 292.90,132.08 280.58,139.96 268.27,141.92 255.95,144.61 243.64,144.75 231.32,145.41 219.01,149.10 206.69,156.06 194.38,163.55 182.06,168.49 169.75,173.83 157.43,175.92 145.12,179.89 132.80,184.54 120.49,185.63 108.17,190.88 95.86,197.16 83.54,203.79 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #619CFF; fill-opacity: 0.20;' />
+<polyline points='83.54,193.24 95.86,185.37 108.17,178.96 120.49,174.43 132.80,167.05 145.12,158.87 157.43,151.31 169.75,147.60 182.06,143.79 194.38,138.09 206.69,135.52 219.01,130.31 231.32,126.17 243.64,122.51 255.95,119.06 268.27,117.50 280.58,110.01 292.90,108.47 305.21,107.42 317.53,103.69 329.84,99.86 342.16,95.83 354.47,94.35 366.79,93.25 379.10,92.19 391.42,89.29 403.73,88.48 416.05,88.15 428.36,87.36 440.68,86.74 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polyline points='440.68,86.74 428.36,89.51 416.05,91.66 403.73,94.47 391.42,99.04 379.10,103.71 366.79,109.98 354.47,115.35 342.16,118.38 329.84,124.52 317.53,126.87 305.21,129.89 292.90,132.08 280.58,139.96 268.27,141.92 255.95,144.61 243.64,144.75 231.32,145.41 219.01,149.10 206.69,156.06 194.38,163.55 182.06,168.49 169.75,173.83 157.43,175.92 145.12,179.89 132.80,184.54 120.49,185.63 108.17,190.88 95.86,197.16 83.54,203.79 ' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt;' />
+<polyline points='83.54,197.30 95.86,186.65 108.17,178.55 120.49,170.61 132.80,163.49 145.12,156.56 157.43,150.77 169.75,145.09 182.06,139.73 194.38,135.31 206.69,126.94 219.01,119.89 231.32,115.04 243.64,110.07 255.95,105.30 268.27,101.66 280.58,98.41 292.90,94.10 305.21,91.33 317.53,86.94 329.84,84.09 342.16,79.51 354.47,74.81 366.79,68.36 379.10,62.56 391.42,57.75 403.73,53.60 416.05,50.90 428.36,49.38 440.68,47.85 ' style='stroke-width: 2.13; stroke: #F8766D; stroke-linecap: butt;' />
+<polyline points='83.54,197.91 95.86,188.49 108.17,181.66 120.49,175.04 132.80,168.96 145.12,163.13 157.43,158.21 169.75,153.52 182.06,149.08 194.38,145.67 206.69,138.83 219.01,132.64 231.32,128.53 243.64,124.22 255.95,120.13 268.27,117.33 280.58,114.35 292.90,110.81 305.21,108.49 317.53,104.94 329.84,102.40 342.16,98.70 354.47,94.66 366.79,89.61 379.10,84.47 391.42,80.23 403.73,76.30 416.05,73.89 428.36,72.36 440.68,71.05 ' style='stroke-width: 2.13; stroke: #00BA38; stroke-linecap: butt;' />
+<polyline points='83.54,198.60 95.86,190.43 108.17,184.66 120.49,179.11 132.80,173.77 145.12,168.66 157.43,164.29 169.75,160.26 182.06,156.32 194.38,153.56 206.69,147.98 219.01,142.40 231.32,138.70 243.64,134.86 255.95,131.22 268.27,128.93 280.58,125.99 292.90,122.89 305.21,120.75 317.53,117.75 329.84,115.34 342.16,112.15 354.47,108.56 366.79,104.40 379.10,99.84 391.42,95.92 403.73,92.20 416.05,89.85 428.36,88.15 440.68,86.74 ' style='stroke-width: 2.13; stroke: #619CFF; stroke-linecap: butt;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)'>
+<text x='57.17' y='216.08' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0</text>
+<text x='57.17' y='176.94' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>50</text>
+<text x='57.17' y='137.81' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>100</text>
+<text x='57.17' y='98.68' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>150</text>
+<text x='57.17' y='59.55' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>200</text>
+<text x='71.23' y='230.98' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0</text>
+<text x='194.38' y='230.98' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>10</text>
+<text x='317.53' y='230.98' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>20</text>
+<text x='440.68' y='230.98' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>30</text>
+<text x='262.11' y='252.51' text-anchor='middle' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Sites accumulated</text>
+<text transform='translate(23.07,125.82) rotate(-90)' text-anchor='middle' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Interaction diversity</text>
+<text x='127.87' y='301.79' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Order</text>
+<rect x='187.12' y='286.14' width='17.71' height='17.71' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt; fill: #F8766D; fill-opacity: 0.20;' />
+<line x1='187.91' y1='294.99' x2='204.04' y2='294.99' style='stroke-width: 2.13; stroke: #F8766D; stroke-linecap: butt;' />
+<rect x='260.43' y='286.14' width='17.71' height='17.71' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt; fill: #00BA38; fill-opacity: 0.20;' />
+<line x1='261.22' y1='294.99' x2='277.35' y2='294.99' style='stroke-width: 2.13; stroke: #00BA38; stroke-linecap: butt;' />
+<rect x='333.73' y='286.14' width='17.71' height='17.71' style='stroke-width: 1.84; stroke: none; stroke-linecap: butt; fill: #619CFF; fill-opacity: 0.20;' />
+<line x1='334.53' y1='294.99' x2='350.65' y2='294.99' style='stroke-width: 2.13; stroke: #619CFF; stroke-linecap: butt;' />
+<text x='215.52' y='300.43' style='font-size: 1.52em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>q = 0</text>
+<text x='288.83' y='300.43' style='font-size: 1.52em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>q = 1</text>
+<text x='362.13' y='300.43' style='font-size: 1.52em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>q = 2</text>
+<text x='65.69' y='25.79' style='font-size: 2.28em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Spatial Accumulation of Interactions</text>
+</g>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-# Species-Fragmented Area Relationship (SFAR)
+# Fit the species-fragmented area relationship (SFAR)
 
 Separate the effects of habitat loss (area reduction) from fragmentation
 (splitting into patches) on species richness. Extends the classic

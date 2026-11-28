@@ -1,4 +1,4 @@
-# Improved Chao2 (iChao2) Richness Estimator
+# Estimate richness with the improved Chao2 (iChao2)
 
 Estimate total species richness from incidence data using the improved
 Chao2 estimator (Chiu et al. 2014). Uses uniques through quadruplicates

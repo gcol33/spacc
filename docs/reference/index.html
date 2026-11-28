@@ -18,7 +18,28 @@
     options: { renderActions: { addMenu: [] } }
   };
 })();
-</script></head><body>
+</script><style>
+.navbar .dropdown-menu { max-height: calc(100vh - 5rem); }
+.navbar .dropdown-menu .dropdown-item,
+.navbar .dropdown-menu .dropdown-header { color: var(--bs-body-color); }
+@media (max-width: 991.98px) {
+  .navbar-collapse { max-height: calc(100vh - 3.5rem); max-height: calc(100dvh - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .navbar .dropdown-menu { max-height: none; overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  html body main pre.sourceCode,
+  html body main .sourceCode pre,
+  html body main pre.sourceCode code,
+  html body main .sourceCode pre code {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  html body main pre.sourceCode,
+  html body main .sourceCode pre { overflow-x: auto !important; }
+}
+</style></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -39,23 +60,37 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
-    <li><a class="dropdown-item" href="../articles/diversity.html">Diversity Accumulation</a></li>
-    <li><a class="dropdown-item" href="../articles/extrapolation.html">Extrapolation and Species-Area Models</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building curves</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-preparation.html">Preparing site-by-species data</a></li>
+    <li><a class="dropdown-item" href="../articles/accumulation-orders.html">Choosing an accumulation order</a></li>
+    <li><a class="dropdown-item" href="../articles/comparing-curves.html">Comparing curves between groups and regions</a></li>
+    <li><a class="dropdown-item" href="../articles/large-data.html">Running on many sites</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced</h6></li>
-    <li><a class="dropdown-item" href="../articles/richness-estimation.html">Richness Estimation and Completeness</a></li>
-    <li><a class="dropdown-item" href="../articles/community-assembly.html">Community Assembly and Turnover</a></li>
-    <li><a class="dropdown-item" href="../articles/rarefaction-standardization.html">Rarefaction and Standardization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Diversity</h6></li>
+    <li><a class="dropdown-item" href="../articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/beta-diversity.html">Accumulating beta diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Theory</h6></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Methods and Algorithms</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Effort and completeness</h6></li>
+    <li><a class="dropdown-item" href="../articles/rarefaction.html">Rarefying to equal effort</a></li>
+    <li><a class="dropdown-item" href="../articles/coverage.html">Standardising by sample coverage</a></li>
+    <li><a class="dropdown-item" href="../articles/richness-estimators.html">Estimating total richness</a></li>
+    <li><a class="dropdown-item" href="../articles/extrapolation.html">Extrapolating curves and predicting richness</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial patterns</h6></li>
+    <li><a class="dropdown-item" href="../articles/turnover.html">Measuring distance decay and zeta diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/null-models.html">Testing turnover against null models</a></li>
+    <li><a class="dropdown-item" href="../articles/area-relationships.html">Relating diversity to area</a></li>
+    <li><a class="dropdown-item" href="../articles/site-maps.html">Mapping per-site metrics and wavefronts</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-structure.html">Partitioning spatial structure</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/theory.html">How spatial accumulation works</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch"><li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
@@ -74,9 +109,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="core-functions">Core Functions<a class="anchor" aria-label="anchor" href="#core-functions"></a></h2>
+      <h2 id="building-spatial-accumulation-curves">Building spatial accumulation curves<a class="anchor" aria-label="anchor" href="#building-spatial-accumulation-curves"></a></h2>
 
-      <div class="section-desc"><p>Main spatial accumulation functions</p></div>
+      <div class="section-desc"><p>Order the sites outward from focal points and count species along each order, with distances computed once for reuse. See <a href="../articles/accumulation-orders.html">Choosing an accumulation order</a> and <a href="../articles/large-data.html">Running on many sites</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -88,39 +123,32 @@
           <code><a href="spacc.html">spacc()</a></code>
 
         </dt>
-        <dd>Spatial Species Accumulation Curves</dd>
-
-        <dt>
-
-          <code><a href="spaccDiversity.html">spaccDiversity()</a></code>
-
-        </dt>
-        <dd>Spatial Accumulation of a Custom Diversity Metric</dd>
-
-        <dt>
-
-          <code><a href="spaccWavefront.html">spaccWavefront()</a></code>
-
-        </dt>
-        <dd>Wavefront Expansion Accumulation</dd>
-
-        <dt>
-
-          <code><a href="distanceDecay.html">distanceDecay()</a></code>
-
-        </dt>
-        <dd>Distance-Decay Analysis</dd>
+        <dd>Build spatial species accumulation curves</dd>
 
         <dt>
 
           <code><a href="distances.html">distances()</a></code>
 
         </dt>
-        <dd>Compute Distance Matrix</dd>
-      </dl></div><div class="section level2">
-      <h2 id="diversity">Diversity<a class="anchor" aria-label="anchor" href="#diversity"></a></h2>
+        <dd>Compute a distance matrix between sites</dd>
 
-      <div class="section-desc"><p>Alpha, beta, and gamma diversity partitioning</p></div>
+        <dt>
+
+          <code><a href="plot.spacc.html">plot(<i>&lt;spacc&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot spatial accumulation curves</dd>
+
+        <dt>
+
+          <code><a href="autoplot.spacc.html">autoplot(<i>&lt;spacc&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot spacc objects with ggplot2 autoplot()</dd>
+      </dl></div><div class="section level2">
+      <h2 id="comparing-and-combining-curves">Comparing and combining curves<a class="anchor" aria-label="anchor" href="#comparing-and-combining-curves"></a></h2>
+
+      <div class="section-desc"><p>Test two curves against each other, merge curves into one grouped object, and bring in curves computed elsewhere, such as by vegan. See <a href="../articles/comparing-curves.html">Comparing curves between groups and regions</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -129,42 +157,49 @@
 
       <dl><dt>
 
-          <code><a href="alphaDiversity.html">alphaDiversity()</a></code>
+          <code><a href="compare.html">compare()</a></code>
 
         </dt>
-        <dd>Alpha Diversity (Per-Site)</dd>
+        <dd>Compare two accumulation curves</dd>
 
         <dt>
 
-          <code><a href="gammaDiversity.html">gammaDiversity()</a></code>
+          <code><a href="c.spacc.html">c(<i>&lt;spacc&gt;</i>)</a></code>
 
         </dt>
-        <dd>Gamma Diversity (Regional)</dd>
+        <dd>Combine spacc objects</dd>
 
         <dt>
 
-          <code><a href="diversityPartition.html">diversityPartition()</a></code>
+          <code><a href="c.spacc_hill.html">c(<i>&lt;spacc_hill&gt;</i>)</a></code>
 
         </dt>
-        <dd>Alpha-Beta-Gamma Diversity Partitioning</dd>
+        <dd>Combine spacc_hill objects</dd>
 
         <dt>
 
-          <code><a href="diversityProfile.html">diversityProfile()</a></code>
+          <code><a href="c.spacc_beta.html">c(<i>&lt;spacc_beta&gt;</i>)</a></code>
 
         </dt>
-        <dd>Diversity Profile</dd>
+        <dd>Combine spacc_beta objects</dd>
 
         <dt>
 
-          <code><a href="evenness.html">evenness()</a></code>
+          <code><a href="c.spacc_coverage.html">c(<i>&lt;spacc_coverage&gt;</i>)</a></code>
 
         </dt>
-        <dd>Evenness Profiles</dd>
+        <dd>Combine spacc_coverage objects</dd>
+
+        <dt>
+
+          <code><a href="as_spacc.html">as_spacc()</a></code>
+
+        </dt>
+        <dd>Convert an accumulation curve from another package to a spacc object</dd>
       </dl></div><div class="section level2">
-      <h2 id="hill-numbers">Hill Numbers<a class="anchor" aria-label="anchor" href="#hill-numbers"></a></h2>
+      <h2 id="hill-numbers-and-diversity-partitions">Hill numbers and diversity partitions<a class="anchor" aria-label="anchor" href="#hill-numbers-and-diversity-partitions"></a></h2>
 
-      <div class="section-desc"><p>Diversity accumulation with Hill numbers (q=0,1,2)</p></div>
+      <div class="section-desc"><p>Accumulate Hill numbers along the spatial order and split diversity into alpha, beta and gamma components. See <a href="../articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -176,25 +211,53 @@
           <code><a href="spaccHill.html">spaccHill()</a></code>
 
         </dt>
-        <dd>Spatial Accumulation with Hill Numbers</dd>
-
-        <dt>
-
-          <code><a href="spaccHillCoverage.html">spaccHillCoverage()</a></code>
-
-        </dt>
-        <dd>Spatial Hill Numbers at Standardized Coverage</dd>
+        <dd>Accumulate Hill numbers along a spatial order</dd>
 
         <dt>
 
           <code><a href="spaccHillBeta.html">spaccHillBeta()</a></code>
 
         </dt>
-        <dd>Spatial Hill Number Beta Diversity</dd>
-      </dl></div><div class="section level2">
-      <h2 id="beta-diversity">Beta Diversity<a class="anchor" aria-label="anchor" href="#beta-diversity"></a></h2>
+        <dd>Partition accumulated Hill numbers into alpha, beta and gamma</dd>
 
-      <div class="section-desc"><p>Spatial beta diversity with turnover/nestedness partitioning</p></div>
+        <dt>
+
+          <code><a href="alphaDiversity.html">alphaDiversity()</a></code>
+
+        </dt>
+        <dd>Compute alpha diversity per site</dd>
+
+        <dt>
+
+          <code><a href="gammaDiversity.html">gammaDiversity()</a></code>
+
+        </dt>
+        <dd>Compute regional (gamma) diversity</dd>
+
+        <dt>
+
+          <code><a href="diversityPartition.html">diversityPartition()</a></code>
+
+        </dt>
+        <dd>Partition diversity into alpha, beta and gamma components</dd>
+
+        <dt>
+
+          <code><a href="diversityProfile.html">diversityProfile()</a></code>
+
+        </dt>
+        <dd>Compute a diversity profile across orders q</dd>
+
+        <dt>
+
+          <code><a href="evenness.html">evenness()</a></code>
+
+        </dt>
+        <dd>Compute evenness profiles across sites</dd>
+      </dl></div><div class="section level2">
+      <h2 id="beta-diversity">Beta diversity<a class="anchor" aria-label="anchor" href="#beta-diversity"></a></h2>
+
+      <div class="section-desc"><p>Accumulate multisite beta diversity and its turnover and nestedness parts. See <a href="../articles/beta-diversity.html">Accumulating beta diversity</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -206,41 +269,11 @@
           <code><a href="spaccBeta.html">spaccBeta()</a></code>
 
         </dt>
-        <dd>Spatial Beta Diversity Accumulation</dd>
+        <dd>Accumulate beta diversity along a spatial order</dd>
       </dl></div><div class="section level2">
-      <h2 id="community-turnover">Community Turnover<a class="anchor" aria-label="anchor" href="#community-turnover"></a></h2>
+      <h2 id="phylogenetic-functional-and-custom-diversity">Phylogenetic, functional and custom diversity<a class="anchor" aria-label="anchor" href="#phylogenetic-functional-and-custom-diversity"></a></h2>
 
-      <div class="section-desc"><p>Distance-decay, zeta diversity, and null models</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="betaDecay.html">betaDecay()</a></code>
-
-        </dt>
-        <dd>Beta Distance-Decay</dd>
-
-        <dt>
-
-          <code><a href="zetaDiversity.html">zetaDiversity()</a></code>
-
-        </dt>
-        <dd>Zeta Diversity</dd>
-
-        <dt>
-
-          <code><a href="ses.html">ses()</a></code>
-
-        </dt>
-        <dd>Standardized Effect Size (SES) via Null Models</dd>
-      </dl></div><div class="section level2">
-      <h2 id="phylogenetic-functional-diversity">Phylogenetic &amp; Functional Diversity<a class="anchor" aria-label="anchor" href="#phylogenetic-functional-diversity"></a></h2>
-
-      <div class="section-desc"><p>Accumulation of PD and FD metrics</p></div>
+      <div class="section-desc"><p>Accumulate phylogenetic, functional and interaction diversity, their redundancy, or any metric you supply. See <a href="../articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -252,32 +285,90 @@
           <code><a href="spaccPhylo.html">spaccPhylo()</a></code>
 
         </dt>
-        <dd>Spatial Phylogenetic Diversity Accumulation</dd>
+        <dd>Accumulate phylogenetic diversity along a spatial order</dd>
 
         <dt>
 
           <code><a href="spaccFunc.html">spaccFunc()</a></code>
 
         </dt>
-        <dd>Spatial Functional Diversity Accumulation</dd>
+        <dd>Accumulate functional diversity along a spatial order</dd>
 
         <dt>
 
           <code><a href="spaccRedundancy.html">spaccRedundancy()</a></code>
 
         </dt>
-        <dd>Spatial Phylogenetic or Functional Redundancy Accumulation</dd>
+        <dd>Accumulate phylogenetic or functional redundancy along a spatial order</dd>
 
         <dt>
 
           <code><a href="spaccNetwork.html">spaccNetwork()</a></code>
 
         </dt>
-        <dd>Spatial Accumulation of Interaction Diversity</dd>
-      </dl></div><div class="section level2">
-      <h2 id="coverage-based-rarefaction">Coverage-Based Rarefaction<a class="anchor" aria-label="anchor" href="#coverage-based-rarefaction"></a></h2>
+        <dd>Accumulate interaction diversity along a spatial order</dd>
 
-      <div class="section-desc"><p>Standardize by sample completeness</p></div>
+        <dt>
+
+          <code><a href="spaccDiversity.html">spaccDiversity()</a></code>
+
+        </dt>
+        <dd>Accumulate a custom diversity metric along a spatial order</dd>
+      </dl></div><div class="section level2">
+      <h2 id="rarefaction-and-expected-curves">Rarefaction and expected curves<a class="anchor" aria-label="anchor" href="#rarefaction-and-expected-curves"></a></h2>
+
+      <div class="section-desc"><p>Rarefy to equal numbers of individuals or sites, and compute expected curves from closed formulas instead of repeated orders. See <a href="../articles/rarefaction.html">Rarefying to equal effort</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="rarefy.html">rarefy()</a></code>
+
+        </dt>
+        <dd>Rarefy Hill numbers by individuals</dd>
+
+        <dt>
+
+          <code><a href="analytical.html">analytical</a></code>
+
+        </dt>
+        <dd>Compute expected accumulation curves analytically</dd>
+
+        <dt>
+
+          <code><a href="coleman.html">coleman()</a></code>
+
+        </dt>
+        <dd>Compute the Coleman expected accumulation curve</dd>
+
+        <dt>
+
+          <code><a href="mao_tau.html">mao_tau()</a></code>
+
+        </dt>
+        <dd>Compute the exact (Mao Tau) expected accumulation curve</dd>
+
+        <dt>
+
+          <code><a href="collector.html">collector()</a></code>
+
+        </dt>
+        <dd>Compute the collector's curve in data order</dd>
+
+        <dt>
+
+          <code><a href="spatialRarefaction.html">spatialRarefaction()</a></code>
+
+        </dt>
+        <dd>Rarefy with distance-weighted site sampling</dd>
+      </dl></div><div class="section level2">
+      <h2 id="sample-coverage-and-completeness">Sample coverage and completeness<a class="anchor" aria-label="anchor" href="#sample-coverage-and-completeness"></a></h2>
+
+      <div class="section-desc"><p>Track sample coverage along the accumulation and compare diversity at equal coverage. See <a href="../articles/coverage.html">Standardising by sample coverage</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -289,48 +380,39 @@
           <code><a href="spaccCoverage.html">spaccCoverage()</a></code>
 
         </dt>
-        <dd>Coverage-Based Spatial Rarefaction</dd>
+        <dd>Accumulate species with sample coverage tracking</dd>
+
+        <dt>
+
+          <code><a href="spaccHillCoverage.html">spaccHillCoverage()</a></code>
+
+        </dt>
+        <dd>Accumulate Hill numbers at standardized coverage</dd>
 
         <dt>
 
           <code><a href="interpolateCoverage.html">interpolateCoverage()</a></code>
 
         </dt>
-        <dd>Interpolate Richness at Target Coverage Levels</dd>
+        <dd>Interpolate richness at target coverage levels</dd>
 
         <dt>
 
           <code><a href="extrapolateCoverage.html">extrapolateCoverage()</a></code>
 
         </dt>
-        <dd>Extrapolate Diversity Beyond Observed Coverage</dd>
-      </dl></div><div class="section level2">
-      <h2 id="per-site-metrics">Per-Site Metrics<a class="anchor" aria-label="anchor" href="#per-site-metrics"></a></h2>
-
-      <div class="section-desc"><p>Extract metrics per starting site for heatmap visualization</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="spaccMetrics.html">spaccMetrics()</a></code>
-
-        </dt>
-        <dd>Per-Site Accumulation Metrics</dd>
+        <dd>Extrapolate diversity beyond observed coverage</dd>
 
         <dt>
 
-          <code><a href="as_sf.html">as_sf()</a></code>
+          <code><a href="completenessProfile.html">completenessProfile()</a></code>
 
         </dt>
-        <dd>Convert spacc_metrics to sf</dd>
+        <dd>Compute a sample completeness profile across diversity orders</dd>
       </dl></div><div class="section level2">
-      <h2 id="richness-estimators">Richness Estimators<a class="anchor" aria-label="anchor" href="#richness-estimators"></a></h2>
+      <h2 id="richness-estimators">Richness estimators<a class="anchor" aria-label="anchor" href="#richness-estimators"></a></h2>
 
-      <div class="section-desc"><p>Non-parametric richness estimation</p></div>
+      <div class="section-desc"><p>Estimate the total number of species, including those not yet seen, from abundance or incidence counts. See <a href="../articles/richness-estimators.html">Estimating total richness</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -342,164 +424,60 @@
           <code><a href="chao1.html">chao1()</a></code>
 
         </dt>
-        <dd>Chao1 Richness Estimator</dd>
+        <dd>Estimate richness with Chao1</dd>
 
         <dt>
 
           <code><a href="chao2.html">chao2()</a></code>
 
         </dt>
-        <dd>Chao2 Richness Estimator</dd>
+        <dd>Estimate richness with Chao2</dd>
 
         <dt>
 
           <code><a href="iChao1.html">iChao1()</a></code>
 
         </dt>
-        <dd>Improved Chao1 (iChao1) Richness Estimator</dd>
+        <dd>Estimate richness with the improved Chao1 (iChao1)</dd>
 
         <dt>
 
           <code><a href="iChao2.html">iChao2()</a></code>
 
         </dt>
-        <dd>Improved Chao2 (iChao2) Richness Estimator</dd>
+        <dd>Estimate richness with the improved Chao2 (iChao2)</dd>
 
         <dt>
 
           <code><a href="ace.html">ace()</a></code>
 
         </dt>
-        <dd>ACE Richness Estimator</dd>
+        <dd>Estimate richness with the abundance-based coverage estimator (ACE)</dd>
 
         <dt>
 
           <code><a href="jackknife.html">jackknife()</a></code>
 
         </dt>
-        <dd>Jackknife Richness Estimator</dd>
+        <dd>Estimate richness with the jackknife</dd>
 
         <dt>
 
           <code><a href="bootstrap_richness.html">bootstrap_richness()</a></code>
 
         </dt>
-        <dd>Bootstrap Richness Estimator</dd>
+        <dd>Estimate richness with the bootstrap estimator</dd>
 
         <dt>
 
           <code><a href="arc.html">arc()</a></code>
 
         </dt>
-        <dd>Accumulation Rate Curve (ARC) Richness Estimator</dd>
-
-        <dt>
-
-          <code><a href="completenessProfile.html">completenessProfile()</a></code>
-
-        </dt>
-        <dd>Sample Completeness Profile</dd>
+        <dd>Estimate richness from the accumulation rate curve (ARC)</dd>
       </dl></div><div class="section level2">
-      <h2 id="spatial-structure">Spatial Structure<a class="anchor" aria-label="anchor" href="#spatial-structure"></a></h2>
+      <h2 id="extrapolating-curves">Extrapolating curves<a class="anchor" aria-label="anchor" href="#extrapolating-curves"></a></h2>
 
-      <div class="section-desc"><p>Spatial eigenvectors and variance partitioning</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="spatialEigenvectors.html">spatialEigenvectors()</a></code>
-
-        </dt>
-        <dd>Spatial Eigenvectors (PCNM/dbMEM)</dd>
-
-        <dt>
-
-          <code><a href="spatialPartition.html">spatialPartition()</a></code>
-
-        </dt>
-        <dd>Spatial Variance Partitioning with MEMs</dd>
-      </dl></div><div class="section level2">
-      <h2 id="analytical-methods">Analytical Methods<a class="anchor" aria-label="anchor" href="#analytical-methods"></a></h2>
-
-      <div class="section-desc"><p>Expected curves without simulation</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="coleman.html">coleman()</a></code>
-
-        </dt>
-        <dd>Coleman Expected Accumulation</dd>
-
-        <dt>
-
-          <code><a href="mao_tau.html">mao_tau()</a></code>
-
-        </dt>
-        <dd>Exact (Mao Tau) Expected Accumulation</dd>
-
-        <dt>
-
-          <code><a href="collector.html">collector()</a></code>
-
-        </dt>
-        <dd>Collector's Curve</dd>
-
-        <dt>
-
-          <code><a href="spatialRarefaction.html">spatialRarefaction()</a></code>
-
-        </dt>
-        <dd>Spatially-Constrained Rarefaction</dd>
-      </dl></div><div class="section level2">
-      <h2 id="species-area-relationships">Species-Area Relationships<a class="anchor" aria-label="anchor" href="#species-area-relationships"></a></h2>
-
-      <div class="section-desc"><p>Diversity-area relationships, endemism, fragmentation</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dar.html">dar()</a></code>
-
-        </dt>
-        <dd>Diversity-Area Relationship (DAR)</dd>
-
-        <dt>
-
-          <code><a href="spaccEndemism.html">spaccEndemism()</a></code>
-
-        </dt>
-        <dd>Spatial Endemism Accumulation</dd>
-
-        <dt>
-
-          <code><a href="sesars.html">sesars()</a></code>
-
-        </dt>
-        <dd>Sampling Effort Species-Area Relationship (SESARS)</dd>
-
-        <dt>
-
-          <code><a href="sfar.html">sfar()</a></code>
-
-        </dt>
-        <dd>Species-Fragmented Area Relationship (SFAR)</dd>
-      </dl></div><div class="section level2">
-      <h2 id="analysis">Analysis<a class="anchor" aria-label="anchor" href="#analysis"></a></h2>
-
-      <div class="section-desc"><p>Post-hoc analysis of accumulation curves</p></div>
+      <div class="section-desc"><p>Fit asymptotic models to a curve, compare them, and predict richness at other efforts or larger areas. See <a href="../articles/extrapolation.html">Extrapolating curves and predicting richness</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -511,100 +489,21 @@
           <code><a href="extrapolate.html">extrapolate()</a></code>
 
         </dt>
-        <dd>Extrapolate Total Species Richness</dd>
-
-        <dt>
-
-          <code><a href="extrapolateArea.html">extrapolateArea()</a></code>
-
-        </dt>
-        <dd>Extrapolate Richness to a Larger Area (Ugland T-S Curve)</dd>
-
-        <dt>
-
-          <code><a href="compare.html">compare()</a></code>
-
-        </dt>
-        <dd>Compare Two Accumulation Curves</dd>
-
-        <dt>
-
-          <code><a href="as_spacc.html">as_spacc()</a></code>
-
-        </dt>
-        <dd>Convert an Accumulation Curve from Another Package to a spacc Object</dd>
-
-        <dt>
-
-          <code><a href="rarefy.html">rarefy()</a></code>
-
-        </dt>
-        <dd>Individual-Based Rarefaction</dd>
-
-        <dt>
-
-          <code><a href="subsample.html">subsample()</a></code>
-
-        </dt>
-        <dd>Spatial Subsampling</dd>
-      </dl></div><div class="section level2">
-      <h2 id="internal">Internal<a class="anchor" aria-label="anchor" href="#internal"></a></h2>
-
-      <div class="section-desc"><p>Internal functions (not for end users)</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="analytical.html">analytical</a></code>
-
-        </dt>
-        <dd>Analytical Accumulation Methods</dd>
-
-        <dt>
-
-          <code><a href="c.spacc.html">c(<i>&lt;spacc&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Combine spacc Objects</dd>
-
-        <dt>
-
-          <code><a href="c.spacc_beta.html">c(<i>&lt;spacc_beta&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Combine spacc_beta Objects</dd>
-
-        <dt>
-
-          <code><a href="c.spacc_coverage.html">c(<i>&lt;spacc_coverage&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Combine spacc_coverage Objects</dd>
-
-        <dt>
-
-          <code><a href="c.spacc_hill.html">c(<i>&lt;spacc_hill&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Combine spacc_hill Objects</dd>
+        <dd>Extrapolate total species richness</dd>
 
         <dt>
 
           <code><a href="compareModels.html">compareModels()</a></code>
 
         </dt>
-        <dd>Compare Multiple SAR Models</dd>
+        <dd>Compare asymptotic accumulation models</dd>
 
         <dt>
 
-          <code><a href="predict.spacc.html">predict(<i>&lt;spacc&gt;</i>)</a></code>
+          <code><a href="confint.spacc_fit.html">confint(<i>&lt;spacc_fit&gt;</i>)</a></code>
 
         </dt>
-        <dd>Predict from Empirical Accumulation Curve</dd>
+        <dd>Compute a confidence interval for an extrapolated asymptote</dd>
 
         <dt>
 
@@ -615,45 +514,172 @@
 
         <dt>
 
+          <code><a href="predict.spacc.html">predict(<i>&lt;spacc&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Predict richness from an empirical accumulation curve</dd>
+
+        <dt>
+
+          <code><a href="extrapolateArea.html">extrapolateArea()</a></code>
+
+        </dt>
+        <dd>Extrapolate richness to a larger area (Ugland T-S curve)</dd>
+
+        <dt>
+
           <code><a href="predict.spacc_area.html">predict(<i>&lt;spacc_area&gt;</i>)</a></code>
 
         </dt>
         <dd>Predict richness at a given area</dd>
+      </dl></div><div class="section level2">
+      <h2 id="distance-decay-zeta-diversity-and-null-models">Distance decay, zeta diversity and null models<a class="anchor" aria-label="anchor" href="#distance-decay-zeta-diversity-and-null-models"></a></h2>
+
+      <div class="section-desc"><p>Measure how similarity falls with distance and how many species groups of sites share, and test observed values against randomised communities. See <a href="../articles/turnover.html">Measuring distance decay and zeta diversity</a> and <a href="../articles/null-models.html">Testing turnover against null models</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="distanceDecay.html">distanceDecay()</a></code>
+
+        </dt>
+        <dd>Count species within growing distances of focal points</dd>
 
         <dt>
 
-          <code><a href="confint.spacc_fit.html">confint(<i>&lt;spacc_fit&gt;</i>)</a></code>
+          <code><a href="betaDecay.html">betaDecay()</a></code>
 
         </dt>
-        <dd>Confidence interval for an extrapolated asymptote</dd>
+        <dd>Fit distance-decay models to pairwise beta dissimilarity</dd>
 
         <dt>
 
-          <code><a href="plot.spacc.html">plot(<i>&lt;spacc&gt;</i>)</a></code>
+          <code><a href="zetaDiversity.html">zetaDiversity()</a></code>
 
         </dt>
-        <dd>Plot Spatial SAC</dd>
+        <dd>Compute zeta diversity across orders k</dd>
+
+        <dt>
+
+          <code><a href="ses.html">ses()</a></code>
+
+        </dt>
+        <dd>Compute standardized effect sizes (SES) against null models</dd>
+      </dl></div><div class="section level2">
+      <h2 id="diversity-area-relationships-and-endemism">Diversity-area relationships and endemism<a class="anchor" aria-label="anchor" href="#diversity-area-relationships-and-endemism"></a></h2>
+
+      <div class="section-desc"><p>Relate diversity to cumulative area, correct for sampling effort and fragmentation, and count endemic species. See <a href="../articles/area-relationships.html">Relating diversity to area</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dar.html">dar()</a></code>
+
+        </dt>
+        <dd>Relate diversity to cumulative area (DAR)</dd>
+
+        <dt>
+
+          <code><a href="sesars.html">sesars()</a></code>
+
+        </dt>
+        <dd>Fit the sampling-effort species-area relationship (SESARS)</dd>
+
+        <dt>
+
+          <code><a href="sfar.html">sfar()</a></code>
+
+        </dt>
+        <dd>Fit the species-fragmented area relationship (SFAR)</dd>
+
+        <dt>
+
+          <code><a href="spaccEndemism.html">spaccEndemism()</a></code>
+
+        </dt>
+        <dd>Accumulate endemic species along a spatial order</dd>
+      </dl></div><div class="section level2">
+      <h2 id="per-site-maps-and-wavefronts">Per-site maps and wavefronts<a class="anchor" aria-label="anchor" href="#per-site-maps-and-wavefronts"></a></h2>
+
+      <div class="section-desc"><p>Compute a value for every site as starting point, export it to sf, and accumulate within growing radii. See <a href="../articles/site-maps.html">Mapping per-site metrics and wavefronts</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="spaccMetrics.html">spaccMetrics()</a></code>
+
+        </dt>
+        <dd>Compute accumulation metrics for each site as starting point</dd>
 
         <dt>
 
           <code><a href="plot.spacc_metrics.html">plot(<i>&lt;spacc_metrics&gt;</i>)</a></code>
 
         </dt>
-        <dd>Plot spacc_metrics</dd>
+        <dd>Plot per-site accumulation metrics</dd>
 
         <dt>
 
-          <code><a href="autoplot.spacc.html">autoplot(<i>&lt;spacc&gt;</i>)</a></code>
+          <code><a href="as_sf.html">as_sf()</a></code>
 
         </dt>
-        <dd>Autoplot Methods for spacc Objects</dd>
+        <dd>Convert per-site results to an sf object</dd>
+
+        <dt>
+
+          <code><a href="spaccWavefront.html">spaccWavefront()</a></code>
+
+        </dt>
+        <dd>Accumulate species within an expanding radius</dd>
+      </dl></div><div class="section level2">
+      <h2 id="spatial-structure">Spatial structure<a class="anchor" aria-label="anchor" href="#spatial-structure"></a></h2>
+
+      <div class="section-desc"><p>Build spatial eigenvectors, split diversity variation into spatial and non-spatial parts, and subsample sites to reduce spatial autocorrelation. See <a href="../articles/spatial-structure.html">Partitioning spatial structure</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="spatialEigenvectors.html">spatialEigenvectors()</a></code>
+
+        </dt>
+        <dd>Compute spatial eigenvectors (PCNM/dbMEM)</dd>
+
+        <dt>
+
+          <code><a href="spatialPartition.html">spatialPartition()</a></code>
+
+        </dt>
+        <dd>Partition diversity variation into spatial and non-spatial parts</dd>
+
+        <dt>
+
+          <code><a href="subsample.html">subsample()</a></code>
+
+        </dt>
+        <dd>Subsample sites to reduce spatial autocorrelation</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Gilles Colling.</p>
+  <p>Developed by <a href="https://github.com/gcol33" class="external-link">Gilles Colling</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

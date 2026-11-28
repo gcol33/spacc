@@ -1,4 +1,4 @@
-# Wavefront Expansion Accumulation
+# Accumulate species within an expanding radius
 
 Accumulate species within an expanding radius from seed points. Models
 invasion spread from introduction points.

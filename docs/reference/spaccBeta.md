@@ -1,4 +1,4 @@
-# Spatial Beta Diversity Accumulation
+# Accumulate beta diversity along a spatial order
 
 Analyze how beta diversity changes as sites are accumulated spatially.
 Partitions beta diversity into turnover (species replacement) and

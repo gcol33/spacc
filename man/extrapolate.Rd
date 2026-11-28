@@ -2,7 +2,7 @@
 % Please edit documentation in R/extrapolate.R
 \name{extrapolate}
 \alias{extrapolate}
-\title{Extrapolate Total Species Richness}
+\title{Extrapolate total species richness}
 \usage{
 extrapolate(
   object,

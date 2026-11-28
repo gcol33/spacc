@@ -2,7 +2,7 @@
 % Please edit documentation in R/beta_decay.R
 \name{betaDecay}
 \alias{betaDecay}
-\title{Beta Distance-Decay}
+\title{Fit distance-decay models to pairwise beta dissimilarity}
 \usage{
 betaDecay(
   x,

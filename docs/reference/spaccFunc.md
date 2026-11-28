@@ -1,4 +1,4 @@
-# Spatial Functional Diversity Accumulation
+# Accumulate functional diversity along a spatial order
 
 Compute spatial accumulation of functional diversity metrics based on
 traits.

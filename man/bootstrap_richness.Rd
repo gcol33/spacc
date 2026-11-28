@@ -2,7 +2,7 @@
 % Please edit documentation in R/estimators.R
 \name{bootstrap_richness}
 \alias{bootstrap_richness}
-\title{Bootstrap Richness Estimator}
+\title{Estimate richness with the bootstrap estimator}
 \usage{
 bootstrap_richness(x, n_boot = 200L)
 }

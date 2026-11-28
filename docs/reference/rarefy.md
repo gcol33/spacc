@@ -1,4 +1,4 @@
-# Individual-Based Rarefaction
+# Rarefy Hill numbers by individuals
 
 Compute individual-based rarefaction curves for Hill numbers at any
 order q. This complements the sample-based accumulation in

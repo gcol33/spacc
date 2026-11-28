@@ -2,7 +2,7 @@
 % Please edit documentation in R/sar.R
 \name{sfar}
 \alias{sfar}
-\title{Species-Fragmented Area Relationship (SFAR)}
+\title{Fit the species-fragmented area relationship (SFAR)}
 \usage{
 sfar(object, patches, model = c("power", "log"), ...)
 }

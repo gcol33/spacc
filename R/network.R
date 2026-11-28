@@ -1,4 +1,4 @@
-#' Spatial Accumulation of Interaction Diversity
+#' Accumulate interaction diversity along a spatial order
 #'
 #' Accumulate an interaction network over space: interaction richness and
 #' interaction Hill numbers, sample coverage, the richness of the two

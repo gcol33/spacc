@@ -2,7 +2,7 @@
 % Please edit documentation in R/diversity.R
 \name{diversityPartition}
 \alias{diversityPartition}
-\title{Alpha-Beta-Gamma Diversity Partitioning}
+\title{Partition diversity into alpha, beta and gamma components}
 \usage{
 diversityPartition(x, q = c(0, 1, 2), weights = "equal", coords = NULL)
 }

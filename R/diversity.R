@@ -1,4 +1,4 @@
-#' Alpha Diversity (Per-Site)
+#' Compute alpha diversity per site
 #'
 #' Compute Hill numbers for each site individually.
 #'
@@ -65,7 +65,7 @@ alphaDiversity <- function(x, q = c(0, 1, 2), coords = NULL) {
     class = "spacc_alpha"
   )
 }
-#' Gamma Diversity (Regional)
+#' Compute regional (gamma) diversity
 #'
 #' Compute Hill numbers for the pooled community across all sites.
 #'
@@ -99,7 +99,7 @@ gammaDiversity <- function(x, q = c(0, 1, 2)) {
   names(result) <- paste0("q", q)
   result
 }
-#' Alpha-Beta-Gamma Diversity Partitioning
+#' Partition diversity into alpha, beta and gamma components
 #'
 #' Decompose regional (gamma) diversity into local (alpha) and turnover (beta)
 #' components using multiplicative partitioning of Hill numbers.
@@ -360,7 +360,7 @@ as_sf.spacc_partition <- function(x, crs = NULL) {
 # DIVERSITY PROFILES
 # ============================================================================
 
-#' Diversity Profile
+#' Compute a diversity profile across orders q
 #'
 #' Compute Hill numbers across a continuous range of diversity orders (q),
 #' producing a diversity profile for each site and the regional pool.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/analytical.R
 \name{spatialRarefaction}
 \alias{spatialRarefaction}
-\title{Spatially-Constrained Rarefaction}
+\title{Rarefy with distance-weighted site sampling}
 \usage{
 spatialRarefaction(x, coords, n_perm = 100, bandwidth = NULL)
 }

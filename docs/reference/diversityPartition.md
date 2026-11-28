@@ -1,4 +1,4 @@
-# Alpha-Beta-Gamma Diversity Partitioning
+# Partition diversity into alpha, beta and gamma components
 
 Decompose regional (gamma) diversity into local (alpha) and turnover
 (beta) components using multiplicative partitioning of Hill numbers.

@@ -1,4 +1,4 @@
-#' Autoplot Methods for spacc Objects
+#' Plot spacc objects with ggplot2 autoplot()
 #'
 #' `ggplot2::autoplot()` methods for spacc objects. Each one calls the
 #' corresponding `plot()` method, which already returns a ggplot2 object.

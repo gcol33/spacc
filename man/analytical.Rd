@@ -2,7 +2,7 @@
 % Please edit documentation in R/analytical.R
 \name{analytical}
 \alias{analytical}
-\title{Analytical Accumulation Methods}
+\title{Compute expected accumulation curves analytically}
 \description{
 These methods compute expected species accumulation without simulation.
 They are faster but don't provide spatial information.

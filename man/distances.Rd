@@ -2,7 +2,7 @@
 % Please edit documentation in R/distances.R
 \name{distances}
 \alias{distances}
-\title{Compute Distance Matrix}
+\title{Compute a distance matrix between sites}
 \usage{
 distances(x, method = NULL, fun = NULL, which = NULL)
 }

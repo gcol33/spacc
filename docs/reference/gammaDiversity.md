@@ -1,4 +1,4 @@
-# Gamma Diversity (Regional)
+# Compute regional (gamma) diversity
 
 Compute Hill numbers for the pooled community across all sites.
 

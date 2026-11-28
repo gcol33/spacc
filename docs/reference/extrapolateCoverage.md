@@ -1,4 +1,4 @@
-# Extrapolate Diversity Beyond Observed Coverage
+# Extrapolate diversity beyond observed coverage
 
 Hill numbers at target sample coverages along a coverage-tracking
 accumulation, interpolated within the observed coverage and extrapolated

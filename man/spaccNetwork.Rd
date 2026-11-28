@@ -2,7 +2,7 @@
 % Please edit documentation in R/network.R
 \name{spaccNetwork}
 \alias{spaccNetwork}
-\title{Spatial Accumulation of Interaction Diversity}
+\title{Accumulate interaction diversity along a spatial order}
 \usage{
 spaccNetwork(
   interactions,

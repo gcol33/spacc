@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{plot.spacc_metrics}
 \alias{plot.spacc_metrics}
-\title{Plot spacc_metrics}
+\title{Plot per-site accumulation metrics}
 \usage{
 \method{plot}{spacc_metrics}(
   x,

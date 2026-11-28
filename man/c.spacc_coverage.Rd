@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{c.spacc_coverage}
 \alias{c.spacc_coverage}
-\title{Combine spacc_coverage Objects}
+\title{Combine spacc_coverage objects}
 \usage{
 \method{c}{spacc_coverage}(...)
 }

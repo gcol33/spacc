@@ -1,4 +1,4 @@
-# Spatial Variance Partitioning with MEMs
+# Partition diversity variation into spatial and non-spatial parts
 
 Partition diversity variation into spatial and non-spatial components
 using forward selection of Moran's Eigenvector Maps.

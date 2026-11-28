@@ -1,6 +1,6 @@
-# Combine spacc Objects
+# Combine spacc objects
 
-Combine spacc Objects
+Combine spacc objects
 
 ## Usage
 

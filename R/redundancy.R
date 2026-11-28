@@ -1,4 +1,4 @@
-#' Spatial Phylogenetic or Functional Redundancy Accumulation
+#' Accumulate phylogenetic or functional redundancy along a spatial order
 #'
 #' Track how much of the taxonomic diversity added along the spatial
 #' accumulation is new phylogenetic or functional diversity, as the ratio of

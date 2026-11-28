@@ -2,7 +2,7 @@
 % Please edit documentation in R/estimators.R
 \name{chao2}
 \alias{chao2}
-\title{Chao2 Richness Estimator}
+\title{Estimate richness with Chao2}
 \usage{
 chao2(x, n_units = NULL)
 }

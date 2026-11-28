@@ -1,4 +1,4 @@
-#' Spatial Species Accumulation Curves
+#' Build spatial species accumulation curves
 #'
 #' Compute species accumulation curves using various spatial sampling methods
 #' with C++ backend for performance.
@@ -455,7 +455,7 @@ spacc <- function(x,
 }
 
 
-#' Wavefront Expansion Accumulation
+#' Accumulate species within an expanding radius
 #'
 #' Accumulate species within an expanding radius from seed points.
 #' Models invasion spread from introduction points.
@@ -580,7 +580,7 @@ plot.spacc_wavefront <- function(x, ci = TRUE, ci_alpha = 0.3,
 }
 
 
-#' Distance-Decay Analysis
+#' Count species within growing distances of focal points
 #'
 #' Analyze how species richness changes with distance from focal points.
 #'

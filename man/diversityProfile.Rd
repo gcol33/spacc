@@ -2,7 +2,7 @@
 % Please edit documentation in R/diversity.R
 \name{diversityProfile}
 \alias{diversityProfile}
-\title{Diversity Profile}
+\title{Compute a diversity profile across orders q}
 \usage{
 diversityProfile(
   x,

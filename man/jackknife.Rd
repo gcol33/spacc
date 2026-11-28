@@ -2,7 +2,7 @@
 % Please edit documentation in R/estimators.R
 \name{jackknife}
 \alias{jackknife}
-\title{Jackknife Richness Estimator}
+\title{Estimate richness with the jackknife}
 \usage{
 jackknife(x, order = 1L)
 }

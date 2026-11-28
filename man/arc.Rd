@@ -2,7 +2,7 @@
 % Please edit documentation in R/arc.R
 \name{arc}
 \alias{arc}
-\title{Accumulation Rate Curve (ARC) Richness Estimator}
+\title{Estimate richness from the accumulation rate curve (ARC)}
 \usage{
 arc(
   x,
@@ -78,7 +78,7 @@ admissible weights. This is the minimum the author's reference code reaches
 samples of intermediate sparsity it is the log-logistic one, with median
 bias between -1 and +4 percent; the global minimum of the loss is the
 Weibull one there, with median bias between -9 and -17 percent
-(\code{vignette("richness-estimation")}).
+(\href{https://gillescolling.com/spacc/articles/richness-estimators.html}{Estimating total richness}).
 
 With \code{adjust = TRUE} the counts \eqn{y_1, \dots, y_{k_1}} (the first run of
 positive counts) are mixed half and half with a log-linear fit
@@ -98,7 +98,7 @@ re-estimated; the interval is their 2.5 and 97.5 percent quantiles and the
 standard error their standard deviation. In Poisson-Gamma simulations the
 95 percent interval covered the truth in 93 to 96 percent of samples for
 sparse data and about 89 percent for dense data, where the point estimate
-is biased upwards (\code{vignette("richness-estimation")}).
+is biased upwards (\href{https://gillescolling.com/spacc/articles/richness-estimators.html}{Estimating total richness}).
 
 With \code{data = "incidence"} the observations are species-site occurrences
 and \eqn{y_k} becomes \eqn{Q_k}, the number of species found at \eqn{k}

@@ -27,3 +27,5 @@
 ^CITATION\.cff$
 ^\.run.*$
 ^sidecars$
+^vignettes/articles$
+^vignettes/setup\.R$

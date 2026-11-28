@@ -1,4 +1,4 @@
-# Exact (Mao Tau) Expected Accumulation
+# Compute the exact (Mao Tau) expected accumulation curve
 
 Compute the expected species accumulation curve using sample-based
 rarefaction (Mao Tau estimator). This is analytically identical to the

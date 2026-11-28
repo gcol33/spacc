@@ -1,4 +1,4 @@
-# Autoplot Methods for spacc Objects
+# Plot spacc objects with ggplot2 autoplot()
 
 [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
 methods for spacc objects. Each one calls the corresponding

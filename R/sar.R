@@ -1,4 +1,4 @@
-#' Diversity-Area Relationship (DAR)
+#' Relate diversity to cumulative area (DAR)
 #'
 #' Diversity against cumulative area along a spatial accumulation, for Hill
 #' numbers (Ma 2018) or for any curve spacc computes: species richness,
@@ -257,7 +257,7 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 # SESARS: Sampling Effort Species-Area Relationship
 # ============================================================================
 
-#' Sampling Effort Species-Area Relationship (SESARS)
+#' Fit the sampling-effort species-area relationship (SESARS)
 #'
 #' Model the joint effect of sampling effort and area on species richness.
 #' Corrects for unequal survey intensity across sites, common in atlas data
@@ -397,7 +397,7 @@ plot.spacc_sesars <- function(x, ...) {
 # SFAR: Species-Fragmented Area Relationship
 # ============================================================================
 
-#' Species-Fragmented Area Relationship (SFAR)
+#' Fit the species-fragmented area relationship (SFAR)
 #'
 #' Separate the effects of habitat loss (area reduction) from fragmentation
 #' (splitting into patches) on species richness. Extends the classic power-law
@@ -538,7 +538,7 @@ plot.spacc_sfar <- function(x, ...) {
 # ENDEMISM-AREA RELATIONSHIP
 # ============================================================================
 
-#' Spatial Endemism Accumulation
+#' Accumulate endemic species along a spatial order
 #'
 #' Compute the number of endemic species (species found only within the
 #' accumulated area) as sites are added spatially. Complements the standard

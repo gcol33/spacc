@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{plot.spacc}
 \alias{plot.spacc}
-\title{Plot Spatial SAC}
+\title{Plot spatial accumulation curves}
 \usage{
 \method{plot}{spacc}(
   x,

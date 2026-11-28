@@ -1,4 +1,4 @@
-# Evenness Profiles
+# Compute evenness profiles across sites
 
 Compute species evenness across sites using Hill-based, Pielou, or
 Simpson evenness measures.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/spacc.R
 \name{spacc}
 \alias{spacc}
-\title{Spatial Species Accumulation Curves}
+\title{Build spatial species accumulation curves}
 \usage{
 spacc(
   x,

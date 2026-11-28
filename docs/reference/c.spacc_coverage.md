@@ -1,4 +1,4 @@
-# Combine spacc_coverage Objects
+# Combine spacc_coverage objects
 
 Combine multiple `spacc_coverage` objects by stacking their curve
 matrices. All objects must have the same number of sites.

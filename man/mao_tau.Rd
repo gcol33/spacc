@@ -2,7 +2,7 @@
 % Please edit documentation in R/analytical.R
 \name{mao_tau}
 \alias{mao_tau}
-\title{Exact (Mao Tau) Expected Accumulation}
+\title{Compute the exact (Mao Tau) expected accumulation curve}
 \usage{
 mao_tau(x)
 }

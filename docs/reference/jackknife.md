@@ -1,4 +1,4 @@
-# Jackknife Richness Estimator
+# Estimate richness with the jackknife
 
 First- or second-order jackknife estimator of total species richness
 (Burnham & Overton 1978, 1979).

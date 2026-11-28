@@ -1,4 +1,4 @@
-#' Spatial Eigenvectors (PCNM/dbMEM)
+#' Compute spatial eigenvectors (PCNM/dbMEM)
 #'
 #' Compute spatial eigenvectors from site coordinates using Principal
 #' Coordinates of Neighbour Matrices (PCNM) or distance-based Moran's
@@ -169,7 +169,7 @@ mst_max_edge <- function(D, n) {
 }
 
 
-#' Spatial Variance Partitioning with MEMs
+#' Partition diversity variation into spatial and non-spatial parts
 #'
 #' Partition diversity variation into spatial and non-spatial components
 #' using forward selection of Moran's Eigenvector Maps.

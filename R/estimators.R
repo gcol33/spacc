@@ -1,4 +1,4 @@
-#' Chao1 Richness Estimator
+#' Estimate richness with Chao1
 #'
 #' Estimate total species richness from abundance data using the Chao1
 #' estimator (Chao 1984). Uses the number of singletons and doubletons
@@ -159,7 +159,7 @@ chao1 <- function(x) {
 }
 
 
-#' Chao2 Richness Estimator
+#' Estimate richness with Chao2
 #'
 #' Estimate total species richness from incidence (presence/absence) data
 #' using the Chao2 estimator (Chao 1987).
@@ -236,7 +236,7 @@ chao2 <- function(x, n_units = NULL) {
 }
 
 
-#' ACE Richness Estimator
+#' Estimate richness with the abundance-based coverage estimator (ACE)
 #'
 #' Abundance-based Coverage Estimator (ACE) of total species richness
 #' (Chao & Lee 1992). Separates species into rare and abundant groups
@@ -353,7 +353,7 @@ ace <- function(x, threshold = 10L) {
 }
 
 
-#' Jackknife Richness Estimator
+#' Estimate richness with the jackknife
 #'
 #' First- or second-order jackknife estimator of total species richness
 #' (Burnham & Overton 1978, 1979).
@@ -436,7 +436,7 @@ jackknife <- function(x, order = 1L) {
 }
 
 
-#' Bootstrap Richness Estimator
+#' Estimate richness with the bootstrap estimator
 #'
 #' Bootstrap estimator of total species richness (Smith & van Belle 1984).
 #' Uses species detection probabilities to estimate undetected species.
@@ -506,7 +506,7 @@ bootstrap_richness <- function(x, n_boot = 200L) {
 }
 
 
-#' Improved Chao1 (iChao1) Richness Estimator
+#' Estimate richness with the improved Chao1 (iChao1)
 #'
 #' Estimate total species richness using the improved Chao1 estimator
 #' (Chiu et al. 2014). Uses singletons through quadrupletons (f1--f4)
@@ -636,7 +636,7 @@ iChao1 <- function(x) {
 }
 
 
-#' Improved Chao2 (iChao2) Richness Estimator
+#' Estimate richness with the improved Chao2 (iChao2)
 #'
 #' Estimate total species richness from incidence data using the improved
 #' Chao2 estimator (Chiu et al. 2014). Uses uniques through quadruplicates

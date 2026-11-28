@@ -1,4 +1,4 @@
-# Extrapolate Richness to a Larger Area (Ugland T-S Curve)
+# Extrapolate richness to a larger area (Ugland T-S curve)
 
 Estimate species richness for a spatial extent larger than the one
 sampled, using the total-species (T-S) curve of Ugland, Gray & Ellingsen

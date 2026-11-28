@@ -1,4 +1,4 @@
-# Spatial Phylogenetic Diversity Accumulation
+# Accumulate phylogenetic diversity along a spatial order
 
 Compute spatial accumulation of phylogenetic diversity metrics (MPD,
 MNTD, PD).

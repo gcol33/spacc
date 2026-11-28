@@ -1,4 +1,4 @@
-# Interpolate Richness at Target Coverage Levels
+# Interpolate richness at target coverage levels
 
 Estimate species richness at specified coverage levels by interpolation.
 

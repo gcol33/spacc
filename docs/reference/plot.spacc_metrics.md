@@ -1,4 +1,4 @@
-# Plot spacc_metrics
+# Plot per-site accumulation metrics
 
 Create visualizations of per-site accumulation metrics.
 

@@ -1,4 +1,4 @@
-# Chao1 Richness Estimator
+# Estimate richness with Chao1
 
 Estimate total species richness from abundance data using the Chao1
 estimator (Chao 1984). Uses the number of singletons and doubletons to

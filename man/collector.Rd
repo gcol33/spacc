@@ -2,7 +2,7 @@
 % Please edit documentation in R/analytical.R
 \name{collector}
 \alias{collector}
-\title{Collector's Curve}
+\title{Compute the collector's curve in data order}
 \usage{
 collector(x)
 }

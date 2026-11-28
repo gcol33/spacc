@@ -2,7 +2,7 @@
 % Please edit documentation in R/subsample.R
 \name{subsample}
 \alias{subsample}
-\title{Spatial Subsampling}
+\title{Subsample sites to reduce spatial autocorrelation}
 \usage{
 subsample(
   coords,

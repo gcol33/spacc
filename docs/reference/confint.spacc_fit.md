@@ -1,4 +1,4 @@
-# Confidence interval for an extrapolated asymptote
+# Compute a confidence interval for an extrapolated asymptote
 
 Returns the calibrated bootstrap interval stored on the fit by default.
 With `method = "profile"` the (over-confident) `nls` profile interval is

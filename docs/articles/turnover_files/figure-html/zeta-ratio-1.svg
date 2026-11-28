@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='468.00pt' height='324.00pt' viewBox='0 0 468.00 324.00'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    /* theme-aware-processed */
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite > g > rect {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+      fill: #3E3F3A;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect class='svg-bg' width='100%' height='100%' style='stroke: none; fill: #F5F6F8;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA='>
+    <rect x='0.00' y='0.00' width='468.00' height='324.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)'>
+<rect rx='4' x='0.00' y='0.00' width='468.00' height='324.00' style='stroke-width: 1.84; stroke: none; fill: #F5F6F8;' />
+</g>
+<defs>
+  <clipPath id='cpNjguMjl8NDU4LjU0fDY3LjEzfDI2OS42MQ=='>
+    <rect x='68.29' y='67.13' width='390.25' height='202.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNjguMjl8NDU4LjU0fDY3LjEzfDI2OS42MQ==)'>
+<polyline points='86.02,240.93 130.37,203.30 174.72,178.47 219.06,260.40 263.41,223.02 307.76,194.63 352.10,226.12 396.45,229.21 440.80,76.33 ' style='stroke-width: 2.13; stroke: #2196F3; stroke-linecap: butt;' />
+<circle cx='86.02' cy='240.93' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='130.37' cy='203.30' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='174.72' cy='178.47' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='219.06' cy='260.40' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='263.41' cy='223.02' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='307.76' cy='194.63' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='352.10' cy='226.12' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='396.45' cy='229.21' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+<circle cx='440.80' cy='76.33' r='2.75' style='stroke-width: 1.22; stroke: #2196F3; fill: #2196F3;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)'>
+<text x='59.77' y='236.11' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.6</text>
+<text x='59.77' y='195.12' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.8</text>
+<text x='59.77' y='154.12' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>1.0</text>
+<text x='59.77' y='113.12' text-anchor='end' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>1.2</text>
+<text x='86.02' y='289.00' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>2</text>
+<text x='174.72' y='289.00' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>4</text>
+<text x='263.41' y='289.00' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>6</text>
+<text x='352.10' y='289.00' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>8</text>
+<text x='440.80' y='289.00' text-anchor='middle' style='font-size: 1.52em;fill: #4D4D4D; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>10</text>
+<text x='263.41' y='310.53' text-anchor='middle' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Order (k)</text>
+<text transform='translate(25.87,195.91) rotate(-90)' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>ζ</text>
+<text transform='translate(29.87,187.53) rotate(-90)' style='font-size: 1.33em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>k</text>
+<polyline points='28.67,178.41 9.46,173.48 ' style='stroke-width: 0.75;' />
+<text transform='translate(25.87,171.02) rotate(-90)' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>ζ</text>
+<text transform='translate(29.91,162.64) rotate(-90)' style='font-size: 1.33em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>k</text>
+<text transform='translate(29.91,155.99) rotate(-90)' style='font-size: 1.33em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>−</text>
+<text transform='translate(29.91,148.22) rotate(-90)' style='font-size: 1.33em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>1</text>
+<text x='68.29' y='53.66' style='font-size: 1.9em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Constant = exponential decline, increasing = power-law</text>
+<text x='68.29' y='25.79' style='font-size: 2.28em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Zeta Ratio</text>
+</g>
+</g>
+</svg>

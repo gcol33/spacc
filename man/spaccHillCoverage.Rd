@@ -2,7 +2,7 @@
 % Please edit documentation in R/hill_coverage.R
 \name{spaccHillCoverage}
 \alias{spaccHillCoverage}
-\title{Spatial Hill Numbers at Standardized Coverage}
+\title{Accumulate Hill numbers at standardized coverage}
 \usage{
 spaccHillCoverage(
   x,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{c.spacc}
 \alias{c.spacc}
-\title{Combine spacc Objects}
+\title{Combine spacc objects}
 \usage{
 \method{c}{spacc}(...)
 }
@@ -13,5 +13,5 @@
 A grouped \code{spacc} object with per-group curves.
 }
 \description{
-Combine spacc Objects
+Combine spacc objects
 }

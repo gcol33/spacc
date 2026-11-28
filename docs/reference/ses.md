@@ -1,4 +1,4 @@
-# Standardized Effect Size (SES) via Null Models
+# Compute standardized effect sizes (SES) against null models
 
 Compute standardized effect sizes by comparing observed diversity
 metrics against a null distribution from randomized communities.

@@ -1,4 +1,4 @@
-# Combine spacc_beta Objects
+# Combine spacc_beta objects
 
 Combine multiple `spacc_beta` objects by stacking their curve matrices.
 All objects must have the same number of sites and index.

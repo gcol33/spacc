@@ -1,4 +1,4 @@
-# Spatially-Constrained Rarefaction
+# Rarefy with distance-weighted site sampling
 
 Compute expected species richness accounting for spatial autocorrelation
 (Chiarucci et al. 2009). Uses distance-weighted sampling probabilities.

@@ -8,7 +8,7 @@
 \alias{dar.spacc_phylo}
 \alias{dar.spacc_func}
 \alias{dar.spacc_redundancy}
-\title{Diversity-Area Relationship (DAR)}
+\title{Relate diversity to cumulative area (DAR)}
 \usage{
 dar(x, ...)
 

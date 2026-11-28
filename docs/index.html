@@ -33,7 +33,28 @@
     options: { renderActions: { addMenu: [] } }
   };
 })();
-</script>
+</script><style>
+.navbar .dropdown-menu { max-height: calc(100vh - 5rem); }
+.navbar .dropdown-menu .dropdown-item,
+.navbar .dropdown-menu .dropdown-header { color: var(--bs-body-color); }
+@media (max-width: 991.98px) {
+  .navbar-collapse { max-height: calc(100vh - 3.5rem); max-height: calc(100dvh - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .navbar .dropdown-menu { max-height: none; overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  html body main pre.sourceCode,
+  html body main .sourceCode pre,
+  html body main pre.sourceCode code,
+  html body main .sourceCode pre code {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  html body main pre.sourceCode,
+  html body main .sourceCode pre { overflow-x: auto !important; }
+}
+</style>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -58,18 +79,32 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
-    <li><a class="dropdown-item" href="articles/diversity.html">Diversity Accumulation</a></li>
-    <li><a class="dropdown-item" href="articles/extrapolation.html">Extrapolation and Species-Area Models</a></li>
-    <li><a class="dropdown-item" href="articles/spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building curves</h6></li>
+    <li><a class="dropdown-item" href="articles/data-preparation.html">Preparing site-by-species data</a></li>
+    <li><a class="dropdown-item" href="articles/accumulation-orders.html">Choosing an accumulation order</a></li>
+    <li><a class="dropdown-item" href="articles/comparing-curves.html">Comparing curves between groups and regions</a></li>
+    <li><a class="dropdown-item" href="articles/large-data.html">Running on many sites</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced</h6></li>
-    <li><a class="dropdown-item" href="articles/richness-estimation.html">Richness Estimation and Completeness</a></li>
-    <li><a class="dropdown-item" href="articles/community-assembly.html">Community Assembly and Turnover</a></li>
-    <li><a class="dropdown-item" href="articles/rarefaction-standardization.html">Rarefaction and Standardization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Diversity</h6></li>
+    <li><a class="dropdown-item" href="articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a></li>
+    <li><a class="dropdown-item" href="articles/beta-diversity.html">Accumulating beta diversity</a></li>
+    <li><a class="dropdown-item" href="articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Theory</h6></li>
-    <li><a class="dropdown-item" href="articles/theory.html">Methods and Algorithms</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Effort and completeness</h6></li>
+    <li><a class="dropdown-item" href="articles/rarefaction.html">Rarefying to equal effort</a></li>
+    <li><a class="dropdown-item" href="articles/coverage.html">Standardising by sample coverage</a></li>
+    <li><a class="dropdown-item" href="articles/richness-estimators.html">Estimating total richness</a></li>
+    <li><a class="dropdown-item" href="articles/extrapolation.html">Extrapolating curves and predicting richness</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial patterns</h6></li>
+    <li><a class="dropdown-item" href="articles/turnover.html">Measuring distance decay and zeta diversity</a></li>
+    <li><a class="dropdown-item" href="articles/null-models.html">Testing turnover against null models</a></li>
+    <li><a class="dropdown-item" href="articles/area-relationships.html">Relating diversity to area</a></li>
+    <li><a class="dropdown-item" href="articles/site-maps.html">Mapping per-site metrics and wavefronts</a></li>
+    <li><a class="dropdown-item" href="articles/spatial-structure.html">Partitioning spatial structure</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="articles/theory.html">How spatial accumulation works</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -78,7 +113,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
@@ -111,11 +146,11 @@
 <li>
 <strong>Geographic coordinates.</strong> <code>distance = "haversine"</code> works on longitude and latitude with no projection step, and an sf polygon through <code>focal_domain</code> restricts the focal points to a known study boundary.</li>
 <li>
-<strong>Large site sets.</strong> Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from <a href="https://github.com/jlblancoc/nanoflann" class="external-link">nanoflann</a>, or a ball tree for haversine distances (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">Methods and Algorithms</a>).</li>
+<strong>Large site sets.</strong> Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from <a href="https://github.com/jlblancoc/nanoflann" class="external-link">nanoflann</a>, or a ball tree for haversine distances (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">How spatial accumulation works</a>).</li>
 <li>
 <strong>Fitting and comparing curves.</strong> <a href="https://gillescolling.com/spacc/reference/extrapolate.html"><code>extrapolate()</code></a> fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and <code><a href="reference/compare.html">compare()</a></code> tests two curves by permutation, bootstrap or area under the curve.</li>
 </ul>
-<p>Existing curves from <code><a href="https://vegandevs.github.io/vegan/reference/specaccum.html" class="external-link">vegan::specaccum()</a></code> enter through <code><a href="reference/as_spacc.html">as_spacc()</a></code>, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in <a href="https://gillescolling.com/spacc/articles/theory.html">Methods and Algorithms</a>, and a methods section can cite those papers for the estimators and spacc for the spatial ordering.</p>
+<p>Existing curves from <code><a href="https://vegandevs.github.io/vegan/reference/specaccum.html" class="external-link">vegan::specaccum()</a></code> enter through <code><a href="reference/as_spacc.html">as_spacc()</a></code>, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in <a href="https://gillescolling.com/spacc/articles/theory.html">How spatial accumulation works</a>, and a methods section can cite those papers for the estimators and spacc for the spatial ordering.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -203,7 +238,7 @@
 <span></span>
 <span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/spaccBeta.html">spaccBeta</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, index <span class="op">=</span> <span class="st">"sorensen"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">beta</span>, partition <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><a href="https://gillescolling.com/spacc/articles/diversity.html">Diversity Accumulation</a> covers Hill numbers, the alpha, beta and gamma partition, and phylogenetic and functional diversity.</p>
+<p><a href="https://gillescolling.com/spacc/articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a> covers Hill numbers and the alpha, beta and gamma partition, and <a href="https://gillescolling.com/spacc/articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a> covers the phylogenetic and functional measures.</p>
 </div>
 <div class="section level2">
 <h2 id="grouped-and-spatiotemporal-accumulation">Grouped and spatiotemporal accumulation<a class="anchor" aria-label="anchor" href="#grouped-and-spatiotemporal-accumulation"></a>
@@ -215,29 +250,21 @@
 <span></span>
 <span><span class="va">sac_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
 <span>                time <span class="op">=</span> <span class="va">site_years</span>, w_space <span class="op">=</span> <span class="fl">1</span>, w_time <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
-<p><a href="https://gillescolling.com/spacc/articles/community-assembly.html">Community Assembly and Turnover</a> applies grouped curves to community structure.</p>
+<p><a href="https://gillescolling.com/spacc/articles/comparing-curves.html">Comparing curves between groups and regions</a> covers grouped curves and their comparison.</p>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<p>Start with <a href="https://gillescolling.com/spacc/articles/spacc.html">Getting Started with spacc</a>: one path from a site-by-species matrix to spatial and random-order curves, their comparison and extrapolation.</p>
+<p>Start with <a href="https://gillescolling.com/spacc/articles/spacc.html">Getting started with spacc</a>: one path from a site-by-species matrix to spatial and random-order curves, their comparison and extrapolation.</p>
+<p>The <a href="https://gillescolling.com/spacc/articles/index.html">article index</a> groups the guides by task, and the first article of each group is the one to read first:</p>
 <ul>
+<li>Building curves: <a href="https://gillescolling.com/spacc/articles/data-preparation.html">Preparing site-by-species data</a>, <a href="https://gillescolling.com/spacc/articles/accumulation-orders.html">Choosing an accumulation order</a>, <a href="https://gillescolling.com/spacc/articles/comparing-curves.html">Comparing curves between groups and regions</a> and <a href="https://gillescolling.com/spacc/articles/large-data.html">Running on many sites</a>.</li>
+<li>Diversity: <a href="https://gillescolling.com/spacc/articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a>, <a href="https://gillescolling.com/spacc/articles/beta-diversity.html">Accumulating beta diversity</a> and <a href="https://gillescolling.com/spacc/articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a>.</li>
+<li>Effort and completeness: <a href="https://gillescolling.com/spacc/articles/rarefaction.html">Rarefying to equal effort</a>, <a href="https://gillescolling.com/spacc/articles/coverage.html">Standardising by sample coverage</a>, <a href="https://gillescolling.com/spacc/articles/richness-estimators.html">Estimating total richness</a> and <a href="https://gillescolling.com/spacc/articles/extrapolation.html">Extrapolating curves and predicting richness</a>.</li>
+<li>Spatial patterns: <a href="https://gillescolling.com/spacc/articles/turnover.html">Measuring distance decay and zeta diversity</a>, <a href="https://gillescolling.com/spacc/articles/null-models.html">Testing turnover against null models</a>, <a href="https://gillescolling.com/spacc/articles/area-relationships.html">Relating diversity to area</a>, <a href="https://gillescolling.com/spacc/articles/site-maps.html">Mapping per-site metrics and wavefronts</a> and <a href="https://gillescolling.com/spacc/articles/spatial-structure.html">Partitioning spatial structure</a>.</li>
+<li>Background: <a href="https://gillescolling.com/spacc/articles/theory.html">How spatial accumulation works</a> explains the expansion methods, distance metrics and nearest-neighbour backends.</li>
 <li>
-<a href="https://gillescolling.com/spacc/articles/diversity.html">Diversity Accumulation</a>: Hill numbers, beta diversity, phylogenetic and functional accumulation.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/extrapolation.html">Extrapolation and Species-Area Models</a>: asymptotic models and total richness beyond the sampled sites.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/richness-estimation.html">Richness Estimation and Completeness</a>: total richness from frequency counts and sample completeness.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/rarefaction-standardization.html">Rarefaction and Standardization</a>: curves standardized to common effort or coverage.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a>: endemism-area curves, fragmentation and species-area relationships.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/community-assembly.html">Community Assembly and Turnover</a>: grouped curves, turnover and null models of the sampling design.</li>
-<li>
-<a href="https://gillescolling.com/spacc/articles/theory.html">Methods and Algorithms</a>: the expansion methods, distance metrics and nearest-neighbour backends.</li>
-<li>
-<a href="https://gillescolling.com/spacc/reference/">Full reference</a>: every function, grouped by job.</li>
+<a href="https://gillescolling.com/spacc/reference/">Full reference</a>: every function, grouped by task, each group linked to its article.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -324,20 +351,9 @@ doi:10.32614/CRAN.package.spacc
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Gilles Colling <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0000-0003-3070-6066" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>
+<a href="https://github.com/gcol33" class="external-link">Gilles Colling</a> <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0000-0003-3070-6066" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li><a href="authors.html">More about authors...</a></li>
-</ul>
-</div>
-
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://CRAN.R-project.org/package=spacc" class="external-link"><img src="https://www.r-pkg.org/badges/version/spacc" alt="CRAN status"></a></li>
-<li><a href="https://cran.r-project.org/package=spacc" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/spacc" alt="CRAN downloads"></a></li>
-<li><a href="https://cran.r-project.org/package=spacc" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/spacc" alt="Monthly downloads"></a></li>
-<li><a href="https://github.com/gcol33/spacc/actions/workflows/R-CMD-check.yml" class="external-link"><img src="https://github.com/gcol33/spacc/actions/workflows/R-CMD-check.yml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://app.codecov.io/gh/gcol33/spacc" class="external-link"><img src="https://codecov.io/gh/gcol33/spacc/graph/badge.svg" alt="Codecov test coverage"></a></li>
-<li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></li>
 </ul>
 </div>
 
@@ -346,7 +362,7 @@ doi:10.32614/CRAN.package.spacc
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Gilles Colling.</p>
+  <p>Developed by <a href="https://github.com/gcol33" class="external-link">Gilles Colling</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

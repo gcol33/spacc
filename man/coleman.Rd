@@ -2,7 +2,7 @@
 % Please edit documentation in R/analytical.R
 \name{coleman}
 \alias{coleman}
-\title{Coleman Expected Accumulation}
+\title{Compute the Coleman expected accumulation curve}
 \usage{
 coleman(x)
 }

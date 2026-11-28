@@ -1,4 +1,4 @@
-# Compute Distance Matrix
+# Compute a distance matrix between sites
 
 Pre-compute pairwise distances between sites for reuse across multiple
 [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) calls.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/sar.R
 \name{spaccEndemism}
 \alias{spaccEndemism}
-\title{Spatial Endemism Accumulation}
+\title{Accumulate endemic species along a spatial order}
 \usage{
 spaccEndemism(
   x,

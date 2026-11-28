@@ -1,4 +1,4 @@
-# Chao2 Richness Estimator
+# Estimate richness with Chao2
 
 Estimate total species richness from incidence (presence/absence) data
 using the Chao2 estimator (Chao 1987).

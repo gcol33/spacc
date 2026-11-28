@@ -1,4 +1,4 @@
-# Per-Site Accumulation Metrics
+# Compute accumulation metrics for each site as starting point
 
 Compute spatial accumulation metrics for each site as a starting point.
 Useful for identifying sites with high or low accumulation rates,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/zeta.R
 \name{zetaDiversity}
 \alias{zetaDiversity}
-\title{Zeta Diversity}
+\title{Compute zeta diversity across orders k}
 \usage{
 zetaDiversity(
   x,

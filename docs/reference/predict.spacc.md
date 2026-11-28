@@ -1,4 +1,4 @@
-# Predict from Empirical Accumulation Curve
+# Predict richness from an empirical accumulation curve
 
 Interpolate the mean empirical accumulation curve at arbitrary site
 counts using linear interpolation. Unlike the predict method for

@@ -133,7 +133,7 @@
 }
 
 
-#' Extrapolate Total Species Richness
+#' Extrapolate total species richness
 #'
 #' Fit an asymptotic model to the spatial accumulation curve and estimate total
 #' species richness beyond the observed sampling effort.
@@ -392,7 +392,7 @@ coef.spacc_fit <- function(object, ...) {
 }
 
 
-#' Confidence interval for an extrapolated asymptote
+#' Compute a confidence interval for an extrapolated asymptote
 #'
 #' Returns the calibrated bootstrap interval stored on the fit by default. With
 #' `method = "profile"` the (over-confident) `nls` profile interval is computed
@@ -533,7 +533,7 @@ plot.spacc_fit <- function(x, extrapolate_to = NULL, interval = TRUE, ...) {
 }
 
 
-#' Compare Multiple SAR Models
+#' Compare asymptotic accumulation models
 #'
 #' Fit all (or a subset of) asymptotic species-area models and compare them
 #' using AIC, BIC, delta-AIC, and Akaike weights.

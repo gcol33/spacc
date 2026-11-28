@@ -2,7 +2,7 @@
 % Please edit documentation in R/autoplot.R
 \name{autoplot.spacc}
 \alias{autoplot.spacc}
-\title{Autoplot Methods for spacc Objects}
+\title{Plot spacc objects with ggplot2 autoplot()}
 \usage{
 \method{autoplot}{spacc}(object, ...)
 }

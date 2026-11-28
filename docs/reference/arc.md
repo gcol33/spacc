@@ -1,4 +1,4 @@
-# Accumulation Rate Curve (ARC) Richness Estimator
+# Estimate richness from the accumulation rate curve (ARC)
 
 Estimate total species richness from the rate at which new species
 appear along a random reordering of the observations (Shestopaloff
@@ -95,8 +95,8 @@ code reaches (L-BFGS within an augmented Lagrangian, started at zero).
 In Poisson-Gamma samples of intermediate sparsity it is the log-logistic
 one, with median bias between -1 and +4 percent; the global minimum of
 the loss is the Weibull one there, with median bias between -9 and -17
-percent
-([`vignette("richness-estimation")`](https://gillescolling.com/spacc/articles/richness-estimation.md)).
+percent ([Estimating total
+richness](https://gillescolling.com/spacc/articles/richness-estimators.html)).
 
 With `adjust = TRUE` the counts \\y_1, \dots, y\_{k_1}\\ (the first run
 of positive counts) are mixed half and half with a log-linear fit \\\log
@@ -116,8 +116,9 @@ integers and re-estimated; the interval is their 2.5 and 97.5 percent
 quantiles and the standard error their standard deviation. In
 Poisson-Gamma simulations the 95 percent interval covered the truth in
 93 to 96 percent of samples for sparse data and about 89 percent for
-dense data, where the point estimate is biased upwards
-([`vignette("richness-estimation")`](https://gillescolling.com/spacc/articles/richness-estimation.md)).
+dense data, where the point estimate is biased upwards ([Estimating
+total
+richness](https://gillescolling.com/spacc/articles/richness-estimators.html)).
 
 With `data = "incidence"` the observations are species-site occurrences
 and \\y_k\\ becomes \\Q_k\\, the number of species found at \\k\\ sites,

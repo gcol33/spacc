@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{as_sf}
 \alias{as_sf}
-\title{Convert spacc_metrics to sf}
+\title{Convert per-site results to an sf object}
 \usage{
 as_sf(x, crs = NULL)
 }

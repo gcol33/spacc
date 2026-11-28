@@ -2,7 +2,7 @@
 % Please edit documentation in R/mem.R
 \name{spatialEigenvectors}
 \alias{spatialEigenvectors}
-\title{Spatial Eigenvectors (PCNM/dbMEM)}
+\title{Compute spatial eigenvectors (PCNM/dbMEM)}
 \usage{
 spatialEigenvectors(
   coords,

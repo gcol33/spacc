@@ -118,7 +118,7 @@ as.data.frame.spacc <- function(x, row.names = NULL, optional = FALSE, ...) {
 }
 
 
-#' Predict from Empirical Accumulation Curve
+#' Predict richness from an empirical accumulation curve
 #'
 #' Interpolate the mean empirical accumulation curve at arbitrary site counts
 #' using linear interpolation. Unlike the predict method for `spacc_fit`
@@ -355,7 +355,7 @@ as.data.frame.spacc_alpha <- function(x, row.names = NULL, optional = FALSE, ...
 }
 
 
-#' Combine spacc Objects
+#' Combine spacc objects
 #'
 #' @param ... Named `spacc` objects to combine into a grouped `spacc`.
 #' @return A grouped `spacc` object with per-group curves.
@@ -425,7 +425,7 @@ print.summary.spacc_rare <- function(x, ...) {
 }
 
 
-#' Combine spacc_hill Objects
+#' Combine spacc_hill objects
 #'
 #' Combine multiple `spacc_hill` objects by stacking their curve matrices.
 #' All objects must have the same number of sites.
@@ -438,7 +438,7 @@ c.spacc_hill <- function(...) {
 }
 
 
-#' Combine spacc_beta Objects
+#' Combine spacc_beta objects
 #'
 #' Combine multiple `spacc_beta` objects by stacking their curve matrices.
 #' All objects must have the same number of sites and index.
@@ -451,7 +451,7 @@ c.spacc_beta <- function(...) {
 }
 
 
-#' Combine spacc_coverage Objects
+#' Combine spacc_coverage objects
 #'
 #' Combine multiple `spacc_coverage` objects by stacking their curve matrices.
 #' All objects must have the same number of sites.

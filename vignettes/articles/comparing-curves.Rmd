@@ -1,0 +1,217 @@
+---
+title: "Comparing curves between groups and regions"
+description: "Test two accumulation curves with compare(), split one survey into species groups along shared orders, run one curve per region with support, and combine result objects with c()."
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing curves between groups and regions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+source("../setup.R")
+docs_setup()
+```
+
+Many questions about accumulation are comparisons: do alien species
+accumulate faster than native ones, does one region saturate earlier than
+another, does the spatial curve differ from the random one. This article
+tests two curves with `compare()`, splits a survey into species groups
+that share the same site orders, runs one curve per country with
+`support`, and ends with what `c()` does for each result class.
+Installation is in [Get started](../spacc.html); the region examples need
+the suggested packages [sf](https://r-spatial.github.io/sf/) and
+[areaOfEffect](https://gillescolling.com/areaOfEffect/), and the figures
+need [ggplot2](https://ggplot2.tidyverse.org).
+
+1. **Test** the difference between two curves with `compare()`.
+
+2. **Split** the species into groups along shared orders with `groups`.
+
+3. **Restrict** the curves to a region, or one per country, with `support`.
+
+4. **Combine** result objects with `c()`.
+
+```{r packages}
+library(spacc)
+```
+
+## Testing two curves
+
+The survey has 80 sites and 40 species, each species occupying a patch
+around its own centre. The first 20 species are given wide patches and the
+last 20 narrow ones, so the two halves accumulate differently.
+
+```{r simulate}
+set.seed(42)
+n_sites <- 80
+coords <- data.frame(x = runif(n_sites, 0, 100), y = runif(n_sites, 0, 100))
+width <- rep(c(0.0005, 0.004), each = 20)
+species <- sapply(width, function(a) {
+  cx <- runif(1, 20, 80)
+  cy <- runif(1, 20, 80)
+  rbinom(n_sites, 1, exp(-a * ((coords$x - cx)^2 + (coords$y - cy)^2)))
+})
+colnames(species) <- c(paste0("wide", 1:20), paste0("narrow", 1:20))
+```
+
+`compare()` takes two `spacc` objects over the same number of sites. It
+computes the area under each mean curve and tests the difference by
+permutation: the seed curves of both objects are pooled, split at random
+into two sets of the original sizes, and the difference in area is
+recomputed `n_perm` times. The p-value is the share of permuted
+differences at least as large as the observed one.
+
+```{r compare}
+wide <- spacc(species[, 1:20], coords, n_seeds = 50, seed = 1,
+              progress = FALSE)
+narrow <- spacc(species[, 21:40], coords, n_seeds = 50, seed = 1,
+                progress = FALSE)
+set.seed(3)
+comp <- compare(wide, narrow, n_perm = 999)
+comp
+```
+
+The printout gives the area difference, the p-value and the saturation
+point of each curve, the first step at which the mean reaches 90% of its
+final value. Wide-ranging species are found in the first few sites,
+narrow-ranging ones keep appearing as the survey spreads.
+
+Both groups here have 20 species, so the areas compare like with like.
+When the groups differ in size, `normalize = TRUE` divides each seed curve
+by its final value first, which compares the shape of accumulation (how
+fast each group approaches its own total) instead of the counts.
+
+```{r normalize}
+set.seed(3)
+compare(wide, narrow, normalize = TRUE, n_perm = 999)
+```
+
+`method = "bootstrap"` resamples the seeds of each object separately and
+reports p = 0.05 when the 95% bootstrap interval of the area difference
+excludes zero and p = 0.5 otherwise, so it gives a decision at the 5%
+level, not a continuous p-value. `method = "auc"` reports the difference
+without a test. `as.data.frame()` returns the comparison as one row, and
+`plot()` overlays the two curves.
+
+```{r compare-df}
+as.data.frame(comp)
+```
+
+```{r plot-comp, eval = requireNamespace("ggplot2", quietly = TRUE), fig.alt = "Two accumulation curves for twenty wide-ranging and twenty narrow-ranging species: the wide-ranging curve rises steeply and flattens after about ten sites, the narrow-ranging curve rises steadily until about sixty sites."}
+plot(comp)
+```
+
+The seeds are the unit of the permutation, so the test asks whether the
+two sets of seed curves could come from the same process. More seeds give
+a more precise mean curve and a smaller p-value for the same difference in
+shape; report the area difference alongside the p-value.
+
+## Species groups along shared orders
+
+Splitting the species table by hand, as above, works because both calls
+used `seed = 1` and so drew the same focal points. The `groups` argument
+does this in one call: it takes one label per species column and
+accumulates every group along the same site orders.
+
+```{r groups}
+range_type <- rep(c("wide", "narrow"), each = 20)
+grp <- spacc(species, coords, n_seeds = 50, groups = range_type,
+             seed = 1, progress = FALSE)
+grp
+```
+
+The result is a grouped `spacc` object: `curves` is a list with one
+matrix per group. `summary()` and `predict()` return one entry per group,
+and `as.data.frame()` stacks the groups with a `group` column.
+
+```{r groups-summary}
+s <- summary(grp)
+sapply(s, function(g) c(saturation = g$saturation_point,
+                        cv_mid = round(g$cv_midpoint, 1)))
+predict(grp, n = c(10, 40))
+```
+
+```{r plot-groups, eval = requireNamespace("ggplot2", quietly = TRUE), fig.alt = "Accumulation curves of the wide and narrow species groups overlaid, with the wide group saturating early and the narrow group rising across the whole survey."}
+plot(grp)
+```
+
+Because the groups share their orders, the two curves differ only through
+the species, never through where the survey started. `compare()` needs two
+ungrouped objects; the separate calls with a shared `seed` in
+[Testing two curves](#testing-two-curves) give the same curves as the
+groups.
+
+```{r groups-equal}
+all.equal(grp$curves$wide, wide$curves)
+```
+
+## Curves per region
+
+`support` restricts the starting points to sites inside a region. Sites
+outside it but close by, the halo, can still enter the curve as it grows;
+`include_halo = FALSE` drops them, which treats the region boundary as a
+hard border. The core and halo are computed by areaOfEffect. The
+sites below are longitude and latitude points along the border between
+Austria and Germany.
+
+```{r region-data, eval = requireNamespace("areaOfEffect", quietly = TRUE)}
+set.seed(5)
+n_r <- 120
+lonlat <- data.frame(x = runif(n_r, 12.2, 13.4), y = runif(n_r, 47.5, 48.2))
+sp_r <- matrix(rbinom(n_r * 30, 1, 0.2), n_r, 30)
+```
+
+`support = "auto"` finds the countries the sites fall in and returns one
+curve per country, as a grouped object. A single country name or ISO code
+restricts the curve to that country.
+
+```{r region-auto, eval = requireNamespace("areaOfEffect", quietly = TRUE), message = FALSE}
+per_country <- spacc(sp_r, lonlat, distance = "haversine", n_seeds = 30,
+                     support = "auto", seed = 1, progress = FALSE)
+per_country
+```
+
+```{r region-one, eval = requireNamespace("areaOfEffect", quietly = TRUE)}
+austria <- spacc(sp_r, lonlat, distance = "haversine", n_seeds = 30,
+                 support = "AT", seed = 1, progress = FALSE)
+austria$support[c("n_core", "n_halo")]
+```
+
+Of the 120 sites, the core sites inside Austria are the only starting
+points; the halo sites across the border in Germany enter the curves as
+they grow.
+
+`support` also takes an `sf` polygon of a study area, a vector of
+countries, or a precomputed result of `areaOfEffect::aoe()`. Species
+groups and regions combine: with both `groups` and `support = "auto"`,
+the groups are named `country.group`.
+
+## Combining objects with c()
+
+`c()` on `spacc` objects builds a grouped object from named curves, the
+way the comparison between spatial and random order in Get started
+overlays them. The curves may come from different methods or species
+tables.
+
+```{r c-spacc}
+rnd <- spacc(species, coords, method = "random", n_seeds = 50, seed = 1,
+             progress = FALSE)
+knn <- spacc(species, coords, n_seeds = 50, seed = 1, progress = FALSE)
+c(spatial = knn, random = rnd)
+```
+
+On Hill-number, beta-diversity and coverage objects, `c()` does something
+else: it stacks the seeds of runs over the same sites into one object with
+more seeds. This adds seeds to a finished run without repeating it.
+
+```{r c-hill}
+h1 <- spaccHill(species, coords, n_seeds = 20, seed = 1, progress = FALSE)
+h2 <- spaccHill(species, coords, n_seeds = 30, seed = 2, progress = FALSE)
+c(h1, h2)$n_seeds
+```
+
+Curves computed elsewhere, such as `vegan::specaccum()` results or Rarefy
+curves, enter through `as_spacc()` and can then be combined and compared
+like any other `spacc` object. The ordering rules behind each curve are
+compared in [Choosing an accumulation order](accumulation-orders.html).

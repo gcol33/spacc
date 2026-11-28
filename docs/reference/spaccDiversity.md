@@ -1,4 +1,4 @@
-# Spatial Accumulation of a Custom Diversity Metric
+# Accumulate a custom diversity metric along a spatial order
 
 Accumulate any user-supplied diversity index along a spatial ordering of
 sites. At each accumulation step the cumulative community is passed to

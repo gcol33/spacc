@@ -20,6 +20,28 @@ template:
         };
       })();
       </script>
+      <style>
+      .navbar .dropdown-menu { max-height: calc(100vh - 5rem); }
+      .navbar .dropdown-menu .dropdown-item,
+      .navbar .dropdown-menu .dropdown-header { color: var(--bs-body-color); }
+      @media (max-width: 991.98px) {
+        .navbar-collapse { max-height: calc(100vh - 3.5rem); max-height: calc(100dvh - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
+        .navbar .dropdown-menu { max-height: none; overflow: visible; }
+      }
+      @media (max-width: 575.98px) {
+        html body main pre.sourceCode,
+        html body main .sourceCode pre,
+        html body main pre.sourceCode code,
+        html body main .sourceCode pre code {
+          white-space: pre !important;
+          word-break: normal !important;
+          overflow-wrap: normal !important;
+          hyphens: none !important;
+        }
+        html body main pre.sourceCode,
+        html body main .sourceCode pre { overflow-x: auto !important; }
+      }
+      </style>
 figures:
   dev: svglite
   fig.ext: svg
@@ -27,6 +49,11 @@ figures:
 home:
   title: spacc
   description: Fast Spatial Species Accumulation Curves
+  sidebar:
+    structure: [links, license, community, citation, authors]
+authors:
+  Gilles Colling:
+    href: https://github.com/gcol33
 navbar:
   structure:
     left:
@@ -42,76 +69,105 @@ navbar:
     github:
       icon: fab fa-github
       href: https://github.com/gcol33/spacc
+      aria-label: GitHub
 articles:
-- title: Practical guides
-  navbar: Guides
+- title: Building curves
+  navbar: Building curves
   contents:
-  - diversity
-  - extrapolation
-  - spatial-analysis
-- title: Advanced topics
-  navbar: Advanced
+  - articles/data-preparation
+  - articles/accumulation-orders
+  - articles/comparing-curves
+  - articles/large-data
+- title: Diversity
+  navbar: Diversity
   contents:
-  - richness-estimation
-  - community-assembly
-  - rarefaction-standardization
-- title: Theory
-  navbar: Theory
+  - articles/hill-numbers
+  - articles/beta-diversity
+  - articles/phylo-functional
+- title: Effort and completeness
+  navbar: Effort and completeness
   contents:
-  - theory
+  - articles/rarefaction
+  - articles/coverage
+  - articles/richness-estimators
+  - articles/extrapolation
+- title: Spatial patterns
+  navbar: Spatial patterns
+  contents:
+  - articles/turnover
+  - articles/null-models
+  - articles/area-relationships
+  - articles/site-maps
+  - articles/spatial-structure
+- title: Background
+  navbar: Background
+  contents:
+  - articles/theory
 reference:
-- title: Core Functions
-  desc: Main spatial accumulation functions
+- title: Building spatial accumulation curves
+  desc: Order the sites outward from focal points and count species along each order, with distances computed once
+    for reuse. See [Choosing an accumulation order](../articles/accumulation-orders.html) and [Running on many sites](../articles/large-data.html).
   contents:
   - spacc
-  - spaccDiversity
-  - spaccWavefront
-  - distanceDecay
   - distances
-- title: Diversity
-  desc: Alpha, beta, and gamma diversity partitioning
+  - plot.spacc
+  - autoplot.spacc
+- title: Comparing and combining curves
+  desc: Test two curves against each other, merge curves into one grouped object, and bring in curves computed elsewhere, such as by vegan.
+    See [Comparing curves between groups and regions](../articles/comparing-curves.html).
   contents:
+  - compare
+  - c.spacc
+  - c.spacc_hill
+  - c.spacc_beta
+  - c.spacc_coverage
+  - as_spacc
+- title: Hill numbers and diversity partitions
+  desc: Accumulate Hill numbers along the spatial order and split diversity into alpha, beta and gamma components.
+    See [Accumulating Hill numbers and partitioning diversity](../articles/hill-numbers.html).
+  contents:
+  - spaccHill
+  - spaccHillBeta
   - alphaDiversity
   - gammaDiversity
   - diversityPartition
   - diversityProfile
   - evenness
-- title: Hill Numbers
-  desc: Diversity accumulation with Hill numbers (q=0,1,2)
-  contents:
-  - spaccHill
-  - spaccHillCoverage
-  - spaccHillBeta
-- title: Beta Diversity
-  desc: Spatial beta diversity with turnover/nestedness partitioning
+- title: Beta diversity
+  desc: Accumulate multisite beta diversity and its turnover and nestedness parts. See [Accumulating beta diversity](../articles/beta-diversity.html).
   contents:
   - spaccBeta
-- title: Community Turnover
-  desc: Distance-decay, zeta diversity, and null models
-  contents:
-  - betaDecay
-  - zetaDiversity
-  - ses
-- title: Phylogenetic & Functional Diversity
-  desc: Accumulation of PD and FD metrics
+- title: Phylogenetic, functional and custom diversity
+  desc: Accumulate phylogenetic, functional and interaction diversity, their redundancy, or any metric you supply.
+    See [Accumulating phylogenetic and functional diversity](../articles/phylo-functional.html).
   contents:
   - spaccPhylo
   - spaccFunc
   - spaccRedundancy
   - spaccNetwork
-- title: Coverage-Based Rarefaction
-  desc: Standardize by sample completeness
+  - spaccDiversity
+- title: Rarefaction and expected curves
+  desc: Rarefy to equal numbers of individuals or sites, and compute expected curves from closed formulas instead
+    of repeated orders. See [Rarefying to equal effort](../articles/rarefaction.html).
+  contents:
+  - rarefy
+  - analytical
+  - coleman
+  - mao_tau
+  - collector
+  - spatialRarefaction
+- title: Sample coverage and completeness
+  desc: Track sample coverage along the accumulation and compare diversity at equal coverage. See [Standardising
+    by sample coverage](../articles/coverage.html).
   contents:
   - spaccCoverage
+  - spaccHillCoverage
   - interpolateCoverage
   - extrapolateCoverage
-- title: Per-Site Metrics
-  desc: Extract metrics per starting site for heatmap visualization
-  contents:
-  - spaccMetrics
-  - as_sf
-- title: Richness Estimators
-  desc: Non-parametric richness estimation
+  - completenessProfile
+- title: Richness estimators
+  desc: Estimate the total number of species, including those not yet seen, from abundance or incidence counts.
+    See [Estimating total richness](../articles/richness-estimators.html).
   contents:
   - chao1
   - chao2
@@ -121,53 +177,53 @@ reference:
   - jackknife
   - bootstrap_richness
   - arc
-  - completenessProfile
-- title: Spatial Structure
-  desc: Spatial eigenvectors and variance partitioning
+- title: Extrapolating curves
+  desc: Fit asymptotic models to a curve, compare them, and predict richness at other efforts or larger areas.
+    See [Extrapolating curves and predicting richness](../articles/extrapolation.html).
+  contents:
+  - extrapolate
+  - compareModels
+  - confint.spacc_fit
+  - predict.spacc_fit
+  - predict.spacc
+  - extrapolateArea
+  - predict.spacc_area
+- title: Distance decay, zeta diversity and null models
+  desc: Measure how similarity falls with distance and how many species groups of sites share, and test observed
+    values against randomised communities. See [Measuring distance decay and zeta diversity](../articles/turnover.html)
+    and [Testing turnover against null models](../articles/null-models.html).
+  contents:
+  - distanceDecay
+  - betaDecay
+  - zetaDiversity
+  - ses
+- title: Diversity-area relationships and endemism
+  desc: Relate diversity to cumulative area, correct for sampling effort and fragmentation, and count endemic species.
+    See [Relating diversity to area](../articles/area-relationships.html).
+  contents:
+  - dar
+  - sesars
+  - sfar
+  - spaccEndemism
+- title: Per-site maps and wavefronts
+  desc: Compute a value for every site as starting point, export it to sf, and accumulate within growing radii.
+    See [Mapping per-site metrics and wavefronts](../articles/site-maps.html).
+  contents:
+  - spaccMetrics
+  - plot.spacc_metrics
+  - as_sf
+  - spaccWavefront
+- title: Spatial structure
+  desc: Build spatial eigenvectors, split diversity variation into spatial and non-spatial parts, and subsample sites
+    to reduce spatial autocorrelation. See [Partitioning spatial structure](../articles/spatial-structure.html).
   contents:
   - spatialEigenvectors
   - spatialPartition
-- title: Analytical Methods
-  desc: Expected curves without simulation
-  contents:
-  - coleman
-  - mao_tau
-  - collector
-  - spatialRarefaction
-- title: Species-Area Relationships
-  desc: Diversity-area relationships, endemism, fragmentation
-  contents:
-  - dar
-  - spaccEndemism
-  - sesars
-  - sfar
-- title: Analysis
-  desc: Post-hoc analysis of accumulation curves
-  contents:
-  - extrapolate
-  - extrapolateArea
-  - compare
-  - as_spacc
-  - rarefy
   - subsample
-- title: Internal
-  desc: Internal functions (not for end users)
-  contents:
-  - starts_with("cpp_")
-  - starts_with("calc_")
-  - starts_with("interpolate_at")
-  - analytical
-  - c.spacc
-  - c.spacc_beta
-  - c.spacc_coverage
-  - c.spacc_hill
-  - compareModels
-  - predict.spacc
-  - predict.spacc_fit
-  - predict.spacc_area
-  - confint.spacc_fit
-  - plot.spacc
-  - plot.spacc_metrics
-  - autoplot.spacc
 redirects:
 - ["articles/quickstart.html", "articles/spacc.html"]
+- ["articles/diversity.html", "articles/hill-numbers.html"]
+- ["articles/rarefaction-standardization.html", "articles/rarefaction.html"]
+- ["articles/richness-estimation.html", "articles/richness-estimators.html"]
+- ["articles/spatial-analysis.html", "articles/area-relationships.html"]
+- ["articles/community-assembly.html", "articles/turnover.html"]

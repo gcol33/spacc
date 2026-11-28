@@ -1,4 +1,4 @@
-# Combine spacc_hill Objects
+# Combine spacc_hill objects
 
 Combine multiple `spacc_hill` objects by stacking their curve matrices.
 All objects must have the same number of sites.

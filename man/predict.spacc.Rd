@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{predict.spacc}
 \alias{predict.spacc}
-\title{Predict from Empirical Accumulation Curve}
+\title{Predict richness from an empirical accumulation curve}
 \usage{
 \method{predict}{spacc}(object, n = NULL, ci = TRUE, ci_level = 0.95, warn = TRUE, ...)
 }

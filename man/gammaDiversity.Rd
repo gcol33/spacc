@@ -2,7 +2,7 @@
 % Please edit documentation in R/diversity.R
 \name{gammaDiversity}
 \alias{gammaDiversity}
-\title{Gamma Diversity (Regional)}
+\title{Compute regional (gamma) diversity}
 \usage{
 gammaDiversity(x, q = c(0, 1, 2))
 }

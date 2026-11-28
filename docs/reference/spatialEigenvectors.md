@@ -1,4 +1,4 @@
-# Spatial Eigenvectors (PCNM/dbMEM)
+# Compute spatial eigenvectors (PCNM/dbMEM)
 
 Compute spatial eigenvectors from site coordinates using Principal
 Coordinates of Neighbour Matrices (PCNM) or distance-based Moran's

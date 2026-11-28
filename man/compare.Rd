@@ -2,7 +2,7 @@
 % Please edit documentation in R/compare.R
 \name{compare}
 \alias{compare}
-\title{Compare Two Accumulation Curves}
+\title{Compare two accumulation curves}
 \usage{
 compare(
   x,

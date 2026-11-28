@@ -2,7 +2,7 @@
 % Please edit documentation in R/estimators.R
 \name{ace}
 \alias{ace}
-\title{ACE Richness Estimator}
+\title{Estimate richness with the abundance-based coverage estimator (ACE)}
 \usage{
 ace(x, threshold = 10L)
 }

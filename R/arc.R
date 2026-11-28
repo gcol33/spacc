@@ -1,4 +1,4 @@
-#' Accumulation Rate Curve (ARC) Richness Estimator
+#' Estimate richness from the accumulation rate curve (ARC)
 #'
 #' Estimate total species richness from the rate at which new species appear
 #' along a random reordering of the observations (Shestopaloff 2025). The rate
@@ -55,7 +55,7 @@
 #' samples of intermediate sparsity it is the log-logistic one, with median
 #' bias between -1 and +4 percent; the global minimum of the loss is the
 #' Weibull one there, with median bias between -9 and -17 percent
-#' (`vignette("richness-estimation")`).
+#' ([Estimating total richness](https://gillescolling.com/spacc/articles/richness-estimators.html)).
 #'
 #' With `adjust = TRUE` the counts \eqn{y_1, \dots, y_{k_1}} (the first run of
 #' positive counts) are mixed half and half with a log-linear fit
@@ -75,7 +75,7 @@
 #' standard error their standard deviation. In Poisson-Gamma simulations the
 #' 95 percent interval covered the truth in 93 to 96 percent of samples for
 #' sparse data and about 89 percent for dense data, where the point estimate
-#' is biased upwards (`vignette("richness-estimation")`).
+#' is biased upwards ([Estimating total richness](https://gillescolling.com/spacc/articles/richness-estimators.html)).
 #'
 #' With `data = "incidence"` the observations are species-site occurrences
 #' and \eqn{y_k} becomes \eqn{Q_k}, the number of species found at \eqn{k}

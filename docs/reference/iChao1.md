@@ -1,4 +1,4 @@
-# Improved Chao1 (iChao1) Richness Estimator
+# Estimate richness with the improved Chao1 (iChao1)
 
 Estimate total species richness using the improved Chao1 estimator (Chiu
 et al. 2014). Uses singletons through quadrupletons (f1–f4) to reduce

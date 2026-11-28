@@ -1,4 +1,4 @@
-# Diversity Profile
+# Compute a diversity profile across orders q
 
 Compute Hill numbers across a continuous range of diversity orders (q),
 producing a diversity profile for each site and the regional pool.

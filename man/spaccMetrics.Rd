@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{spaccMetrics}
 \alias{spaccMetrics}
-\title{Per-Site Accumulation Metrics}
+\title{Compute accumulation metrics for each site as starting point}
 \usage{
 spaccMetrics(
   x,

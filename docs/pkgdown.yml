@@ -2,15 +2,25 @@ pandoc: 3.9.0.2
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  community-assembly: community-assembly.html
-  diversity: diversity.html
-  extrapolation: extrapolation.html
-  rarefaction-standardization: rarefaction-standardization.html
-  richness-estimation: richness-estimation.html
+  articles/accumulation-orders: accumulation-orders.html
+  articles/area-relationships: area-relationships.html
+  articles/beta-diversity: beta-diversity.html
+  articles/comparing-curves: comparing-curves.html
+  articles/coverage: coverage.html
+  articles/data-preparation: data-preparation.html
+  articles/extrapolation: extrapolation.html
+  articles/hill-numbers: hill-numbers.html
+  articles/large-data: large-data.html
+  articles/null-models: null-models.html
+  articles/phylo-functional: phylo-functional.html
+  articles/rarefaction: rarefaction.html
+  articles/richness-estimators: richness-estimators.html
+  articles/site-maps: site-maps.html
   spacc: spacc.html
-  spatial-analysis: spatial-analysis.html
-  theory: theory.html
-last_built: 2026-11-01T23:25Z
+  articles/spatial-structure: spatial-structure.html
+  articles/theory: theory.html
+  articles/turnover: turnover.html
+last_built: 2026-11-28T14:37Z
 urls:
   reference: https://gillescolling.com/spacc/reference
   article: https://gillescolling.com/spacc/articles

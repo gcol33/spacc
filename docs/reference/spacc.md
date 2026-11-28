@@ -1,4 +1,4 @@
-# Spatial Species Accumulation Curves
+# Build spatial species accumulation curves
 
 Compute species accumulation curves using various spatial sampling
 methods with C++ backend for performance.

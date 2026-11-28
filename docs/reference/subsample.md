@@ -1,4 +1,4 @@
-# Spatial Subsampling
+# Subsample sites to reduce spatial autocorrelation
 
 Reduce spatial autocorrelation by subsampling sites using various
 methods.

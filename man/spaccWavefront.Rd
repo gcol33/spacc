@@ -2,7 +2,7 @@
 % Please edit documentation in R/spacc.R
 \name{spaccWavefront}
 \alias{spaccWavefront}
-\title{Wavefront Expansion Accumulation}
+\title{Accumulate species within an expanding radius}
 \usage{
 spaccWavefront(
   x,

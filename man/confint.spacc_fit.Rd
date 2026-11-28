@@ -2,7 +2,7 @@
 % Please edit documentation in R/extrapolate.R
 \name{confint.spacc_fit}
 \alias{confint.spacc_fit}
-\title{Confidence interval for an extrapolated asymptote}
+\title{Compute a confidence interval for an extrapolated asymptote}
 \usage{
 \method{confint}{spacc_fit}(object, parm, level = 0.95, method = c("stored", "profile"), ...)
 }

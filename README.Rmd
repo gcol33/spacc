@@ -30,10 +30,10 @@ spacc supports:
 - **Seven expansion orders.** Fixed-focus nearest neighbours, nearest-centroid expansion, a nearest-neighbour walk, distance-weighted and direction-weighted growth, the classical random order and the data order, chosen through `method`.
 - **Diversity beyond richness.** Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along the same spatial order; [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html) is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on longitude and latitude with no projection step, and an sf polygon through `focal_domain` restricts the focal points to a known study boundary.
-- **Large site sets.** Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from [nanoflann](https://github.com/jlblancoc/nanoflann), or a ball tree for haversine distances ([Methods and Algorithms](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
+- **Large site sets.** Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from [nanoflann](https://github.com/jlblancoc/nanoflann), or a ball tree for haversine distances ([How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
 - **Fitting and comparing curves.** [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.html) fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and `compare()` tests two curves by permutation, bootstrap or area under the curve.
 
-Existing curves from `vegan::specaccum()` enter through `as_spacc()`, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in [Methods and Algorithms](https://gillescolling.com/spacc/articles/theory.html), and a methods section can cite those papers for the estimators and spacc for the spatial ordering.
+Existing curves from `vegan::specaccum()` enter through `as_spacc()`, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in [How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html), and a methods section can cite those papers for the estimators and spacc for the spatial ordering.
 
 ## Installation
 
@@ -110,7 +110,7 @@ beta <- spaccBeta(species, coords, index = "sorensen")
 plot(beta, partition = TRUE)
 ```
 
-[Diversity Accumulation](https://gillescolling.com/spacc/articles/diversity.html) covers Hill numbers, the alpha, beta and gamma partition, and phylogenetic and functional diversity.
+[Accumulating Hill numbers and partitioning diversity](https://gillescolling.com/spacc/articles/hill-numbers.html) covers Hill numbers and the alpha, beta and gamma partition, and [Accumulating phylogenetic and functional diversity](https://gillescolling.com/spacc/articles/phylo-functional.html) covers the phylogenetic and functional measures.
 
 ## Grouped and spatiotemporal accumulation
 
@@ -124,20 +124,20 @@ sac_st <- spacc(species, coords, method = "nn_walk",
                 time = site_years, w_space = 1, w_time = 0.5)
 ```
 
-[Community Assembly and Turnover](https://gillescolling.com/spacc/articles/community-assembly.html) applies grouped curves to community structure.
+[Comparing curves between groups and regions](https://gillescolling.com/spacc/articles/comparing-curves.html) covers grouped curves and their comparison.
 
 ## Documentation
 
-Start with [Getting Started with spacc](https://gillescolling.com/spacc/articles/spacc.html): one path from a site-by-species matrix to spatial and random-order curves, their comparison and extrapolation.
+Start with [Getting started with spacc](https://gillescolling.com/spacc/articles/spacc.html): one path from a site-by-species matrix to spatial and random-order curves, their comparison and extrapolation.
 
-- [Diversity Accumulation](https://gillescolling.com/spacc/articles/diversity.html): Hill numbers, beta diversity, phylogenetic and functional accumulation.
-- [Extrapolation and Species-Area Models](https://gillescolling.com/spacc/articles/extrapolation.html): asymptotic models and total richness beyond the sampled sites.
-- [Richness Estimation and Completeness](https://gillescolling.com/spacc/articles/richness-estimation.html): total richness from frequency counts and sample completeness.
-- [Rarefaction and Standardization](https://gillescolling.com/spacc/articles/rarefaction-standardization.html): curves standardized to common effort or coverage.
-- [Spatial Analysis: Endemism, Fragmentation, and SAR](https://gillescolling.com/spacc/articles/spatial-analysis.html): endemism-area curves, fragmentation and species-area relationships.
-- [Community Assembly and Turnover](https://gillescolling.com/spacc/articles/community-assembly.html): grouped curves, turnover and null models of the sampling design.
-- [Methods and Algorithms](https://gillescolling.com/spacc/articles/theory.html): the expansion methods, distance metrics and nearest-neighbour backends.
-- [Full reference](https://gillescolling.com/spacc/reference/): every function, grouped by job.
+The [article index](https://gillescolling.com/spacc/articles/index.html) groups the guides by task, and the first article of each group is the one to read first:
+
+- Building curves: [Preparing site-by-species data](https://gillescolling.com/spacc/articles/data-preparation.html), [Choosing an accumulation order](https://gillescolling.com/spacc/articles/accumulation-orders.html), [Comparing curves between groups and regions](https://gillescolling.com/spacc/articles/comparing-curves.html) and [Running on many sites](https://gillescolling.com/spacc/articles/large-data.html).
+- Diversity: [Accumulating Hill numbers and partitioning diversity](https://gillescolling.com/spacc/articles/hill-numbers.html), [Accumulating beta diversity](https://gillescolling.com/spacc/articles/beta-diversity.html) and [Accumulating phylogenetic and functional diversity](https://gillescolling.com/spacc/articles/phylo-functional.html).
+- Effort and completeness: [Rarefying to equal effort](https://gillescolling.com/spacc/articles/rarefaction.html), [Standardising by sample coverage](https://gillescolling.com/spacc/articles/coverage.html), [Estimating total richness](https://gillescolling.com/spacc/articles/richness-estimators.html) and [Extrapolating curves and predicting richness](https://gillescolling.com/spacc/articles/extrapolation.html).
+- Spatial patterns: [Measuring distance decay and zeta diversity](https://gillescolling.com/spacc/articles/turnover.html), [Testing turnover against null models](https://gillescolling.com/spacc/articles/null-models.html), [Relating diversity to area](https://gillescolling.com/spacc/articles/area-relationships.html), [Mapping per-site metrics and wavefronts](https://gillescolling.com/spacc/articles/site-maps.html) and [Partitioning spatial structure](https://gillescolling.com/spacc/articles/spatial-structure.html).
+- Background: [How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html) explains the expansion methods, distance metrics and nearest-neighbour backends.
+- [Full reference](https://gillescolling.com/spacc/reference/): every function, grouped by task, each group linked to its article.
 
 ## Getting help
 

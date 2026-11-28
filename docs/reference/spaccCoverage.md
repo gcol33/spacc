@@ -1,4 +1,4 @@
-# Coverage-Based Spatial Rarefaction
+# Accumulate species with sample coverage tracking
 
 Compute spatial accumulation curves with sample coverage tracking.
 Allows standardization by completeness (coverage) rather than sample
@@ -159,8 +159,8 @@ vanishes at \\w = 1\\: the coverage reaches 1 once the accumulation has
 visited every unit. On simulated grids its error is lower than that of
 the with-replacement form from \\w = 0.5\\ on, and several-fold lower
 near a census; it is about equal at \\w = 0.3\\ and larger at \\w =
-0.1\\ on a sparse grid
-([`vignette("extrapolation")`](https://gillescolling.com/spacc/articles/extrapolation.md)).
+0.1\\ on a sparse grid ([Standardising by sample
+coverage](https://gillescolling.com/spacc/articles/coverage.html)).
 
 Coverage-based rarefaction allows fair comparison of diversity across
 communities with different abundances by standardizing to equal

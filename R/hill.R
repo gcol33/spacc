@@ -1,4 +1,4 @@
-#' Spatial Accumulation with Hill Numbers
+#' Accumulate Hill numbers along a spatial order
 #'
 #' Compute spatial species accumulation curves using Hill numbers (effective
 #' number of species) instead of raw richness. Hill numbers unify diversity
@@ -186,7 +186,7 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 # HILL BETA DIVERSITY (Jost 2007 along accumulation)
 # ============================================================================
 
-#' Spatial Hill Number Beta Diversity
+#' Partition accumulated Hill numbers into alpha, beta and gamma
 #'
 #' Compute multisite beta diversity as gamma/alpha decomposition of Hill
 #' numbers along the spatial accumulation curve (Jost 2007 framework).

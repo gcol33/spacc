@@ -1,4 +1,4 @@
-# Coleman Expected Accumulation
+# Compute the Coleman expected accumulation curve
 
 Compute the expected species accumulation curve using the Coleman method
 (Coleman et al. 1982). This is an analytical formula, no simulation

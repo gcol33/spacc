@@ -1,4 +1,4 @@
-# ACE Richness Estimator
+# Estimate richness with the abundance-based coverage estimator (ACE)
 
 Abundance-based Coverage Estimator (ACE) of total species richness (Chao
 & Lee 1992). Separates species into rare and abundant groups based on an

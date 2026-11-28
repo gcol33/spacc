@@ -1,4 +1,4 @@
-# Spatial Accumulation with Hill Numbers
+# Accumulate Hill numbers along a spatial order
 
 Compute spatial species accumulation curves using Hill numbers
 (effective number of species) instead of raw richness. Hill numbers

@@ -1,4 +1,4 @@
-#' Analytical Accumulation Methods
+#' Compute expected accumulation curves analytically
 #'
 #' These methods compute expected species accumulation without simulation.
 #' They are faster but don't provide spatial information.
@@ -8,7 +8,7 @@
 NULL
 
 
-#' Coleman Expected Accumulation
+#' Compute the Coleman expected accumulation curve
 #'
 #' Compute the expected species accumulation curve using the Coleman method
 #' (Coleman et al. 1982). This is an analytical formula, no simulation needed.
@@ -56,7 +56,7 @@ coleman <- function(x) {
 }
 
 
-#' Exact (Mao Tau) Expected Accumulation
+#' Compute the exact (Mao Tau) expected accumulation curve
 #'
 #' Compute the expected species accumulation curve using sample-based
 #' rarefaction (Mao Tau estimator). This is analytically identical to
@@ -128,7 +128,7 @@ mao_tau <- function(x) {
 }
 
 
-#' Collector's Curve
+#' Compute the collector's curve in data order
 #'
 #' Compute the species accumulation curve in the order sites appear
 #' in the data (no randomization). Useful for understanding how data
@@ -158,7 +158,7 @@ collector <- function(x) {
 }
 
 
-#' Spatially-Constrained Rarefaction
+#' Rarefy with distance-weighted site sampling
 #'
 #' Compute expected species richness accounting for spatial autocorrelation
 #' (Chiarucci et al. 2009). Uses distance-weighted sampling probabilities.

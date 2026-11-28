@@ -2,7 +2,7 @@
 % Please edit documentation in R/hill.R
 \name{spaccHillBeta}
 \alias{spaccHillBeta}
-\title{Spatial Hill Number Beta Diversity}
+\title{Partition accumulated Hill numbers into alpha, beta and gamma}
 \usage{
 spaccHillBeta(
   x,

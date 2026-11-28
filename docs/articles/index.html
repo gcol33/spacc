@@ -18,7 +18,28 @@
     options: { renderActions: { addMenu: [] } }
   };
 })();
-</script></head><body>
+</script><style>
+.navbar .dropdown-menu { max-height: calc(100vh - 5rem); }
+.navbar .dropdown-menu .dropdown-item,
+.navbar .dropdown-menu .dropdown-header { color: var(--bs-body-color); }
+@media (max-width: 991.98px) {
+  .navbar-collapse { max-height: calc(100vh - 3.5rem); max-height: calc(100dvh - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .navbar .dropdown-menu { max-height: none; overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  html body main pre.sourceCode,
+  html body main .sourceCode pre,
+  html body main pre.sourceCode code,
+  html body main .sourceCode pre code {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  html body main pre.sourceCode,
+  html body main .sourceCode pre { overflow-x: auto !important; }
+}
+</style></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -39,23 +60,37 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
-    <li><a class="dropdown-item" href="../articles/diversity.html">Diversity Accumulation</a></li>
-    <li><a class="dropdown-item" href="../articles/extrapolation.html">Extrapolation and Species-Area Models</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building curves</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-preparation.html">Preparing site-by-species data</a></li>
+    <li><a class="dropdown-item" href="../articles/accumulation-orders.html">Choosing an accumulation order</a></li>
+    <li><a class="dropdown-item" href="../articles/comparing-curves.html">Comparing curves between groups and regions</a></li>
+    <li><a class="dropdown-item" href="../articles/large-data.html">Running on many sites</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced</h6></li>
-    <li><a class="dropdown-item" href="../articles/richness-estimation.html">Richness Estimation and Completeness</a></li>
-    <li><a class="dropdown-item" href="../articles/community-assembly.html">Community Assembly and Turnover</a></li>
-    <li><a class="dropdown-item" href="../articles/rarefaction-standardization.html">Rarefaction and Standardization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Diversity</h6></li>
+    <li><a class="dropdown-item" href="../articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/beta-diversity.html">Accumulating beta diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Theory</h6></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Methods and Algorithms</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Effort and completeness</h6></li>
+    <li><a class="dropdown-item" href="../articles/rarefaction.html">Rarefying to equal effort</a></li>
+    <li><a class="dropdown-item" href="../articles/coverage.html">Standardising by sample coverage</a></li>
+    <li><a class="dropdown-item" href="../articles/richness-estimators.html">Estimating total richness</a></li>
+    <li><a class="dropdown-item" href="../articles/extrapolation.html">Extrapolating curves and predicting richness</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial patterns</h6></li>
+    <li><a class="dropdown-item" href="../articles/turnover.html">Measuring distance decay and zeta diversity</a></li>
+    <li><a class="dropdown-item" href="../articles/null-models.html">Testing turnover against null models</a></li>
+    <li><a class="dropdown-item" href="../articles/area-relationships.html">Relating diversity to area</a></li>
+    <li><a class="dropdown-item" href="../articles/site-maps.html">Mapping per-site metrics and wavefronts</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-structure.html">Partitioning spatial structure</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/theory.html">How spatial accumulation works</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch"><li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
@@ -74,40 +109,70 @@
     </div>
 
     <div class="section ">
-      <h3>Practical guides</h3>
+      <h3>Building curves</h3>
       <div class="section-desc"></div>
 
-      <dl><dt><a href="diversity.html">Diversity Accumulation</a></dt>
-        <dd>
-        </dd><dt><a href="extrapolation.html">Extrapolation and Species-Area Models</a></dt>
-        <dd>
-        </dd><dt><a href="spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a></dt>
-        <dd>
+      <dl><dt><a href="data-preparation.html">Preparing site-by-species data</a></dt>
+        <dd><p>The input structures spacc() accepts, how to build them from long-format occurrence records with a keyed reshape, abundance against incidence, grouped inputs, and the errors malformed input gives.</p>
+        </dd><dt><a href="accumulation-orders.html">Choosing an accumulation order</a></dt>
+        <dd><p>Run the seven ordering rules of spacc() and user-supplied orders on one dataset, compare the curves and the routes they take, and choose a rule for a sampling question.</p>
+        </dd><dt><a href="comparing-curves.html">Comparing curves between groups and regions</a></dt>
+        <dd><p>Test two accumulation curves with compare(), split one survey into species groups along shared orders, run one curve per region with support, and combine result objects with c().</p>
+        </dd><dt><a href="large-data.html">Running on many sites</a></dt>
+        <dd><p>Choose the nearest-neighbour backend, decide when to precompute distances, and set the number of threads for surveys with thousands of sites, with run times measured on one machine.</p>
       </dd></dl></div>
     <div class="section ">
-      <h3>Advanced topics</h3>
+      <h3>Diversity</h3>
       <div class="section-desc"></div>
 
-      <dl><dt><a href="richness-estimation.html">Richness Estimation and Completeness</a></dt>
-        <dd>
-        </dd><dt><a href="community-assembly.html">Community Assembly and Turnover</a></dt>
-        <dd>
-        </dd><dt><a href="rarefaction-standardization.html">Rarefaction and Standardization</a></dt>
-        <dd>
+      <dl><dt><a href="hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a></dt>
+        <dd><p>Track richness, Shannon and Simpson diversity as sites are added, split regional diversity into local and turnover parts, and read dominance from diversity profiles.</p>
+        </dd><dt><a href="beta-diversity.html">Accumulating beta diversity</a></dt>
+        <dd><p>Split the change in composition along an accumulation curve into turnover and nestedness, count effectively distinct communities with Hill numbers, and weight turnover by traits or lineages.</p>
+        </dd><dt><a href="phylo-functional.html">Accumulating phylogenetic and functional diversity</a></dt>
+        <dd><p>Track phylogenetic and trait diversity of the accumulated community, Rao’s quadratic entropy, redundancy relative to species counts, and the diversity of interaction networks along spatial orders.</p>
       </dd></dl></div>
     <div class="section ">
-      <h3>Theory</h3>
+      <h3>Effort and completeness</h3>
       <div class="section-desc"></div>
 
-      <dl><dt><a href="theory.html">Methods and Algorithms</a></dt>
-        <dd>
+      <dl><dt><a href="rarefaction.html">Rarefying to equal effort</a></dt>
+        <dd><p>Rarefy richness and Hill numbers to a common number of individuals or sites, analytically or by thinning spatially redundant sites.</p>
+        </dd><dt><a href="coverage.html">Standardising by sample coverage</a></dt>
+        <dd><p>Track sample coverage along a spatial accumulation and compare richness and Hill numbers at equal completeness, interpolated or extrapolated.</p>
+        </dd><dt><a href="richness-estimators.html">Estimating total richness</a></dt>
+        <dd><p>Estimate the number of species including the undetected ones with the Chao, ACE, jackknife, bootstrap and accumulation rate curve estimators, and profile sample completeness across Hill orders.</p>
+        </dd><dt><a href="extrapolation.html">Extrapolating curves and predicting richness</a></dt>
+        <dd><p>Fit asymptotic models to an accumulation curve, compare them by AIC, read off total richness with an interval, and predict richness at more sites or a larger area.</p>
+      </dd></dl></div>
+    <div class="section ">
+      <h3>Spatial patterns</h3>
+      <div class="section-desc"></div>
+
+      <dl><dt><a href="turnover.html">Measuring distance decay and zeta diversity</a></dt>
+        <dd><p>Fit pairwise dissimilarity against distance, count the species gained around focal points as the radius grows, and follow how the number of shared species falls as more sites are compared.</p>
+        </dd><dt><a href="null-models.html">Testing turnover against null models</a></dt>
+        <dd><p>Compare an observed accumulation curve with curves from randomised communities, read the standardised effect size along the curve, and see how the choice of null model changes the result.</p>
+        </dd><dt><a href="area-relationships.html">Relating diversity to area</a></dt>
+        <dd><p>Track endemic species as the sampled area grows, fit the diversity-area relationship, and separate the effects of fragmentation and survey effort from the effect of area.</p>
+        </dd><dt><a href="site-maps.html">Mapping per-site metrics and wavefronts</a></dt>
+        <dd><p>Run an accumulation from every site to map where species accumulate fastest, export the values to sf, and follow richness along an expanding radius.</p>
+        </dd><dt><a href="spatial-structure.html">Partitioning spatial structure</a></dt>
+        <dd><p>Build Moran eigenvector maps from site coordinates and split the variance of a per-site diversity metric into a spatial share and a residual, scale by scale.</p>
+      </dd></dl></div>
+    <div class="section ">
+      <h3>Background</h3>
+      <div class="section-desc"></div>
+
+      <dl><dt><a href="theory.html">How spatial accumulation works</a></dt>
+        <dd><p>The definitions behind spacc: the accumulation curve as a function of a site ordering, the seven ordering rules as formulas, the distance metrics, the nearest-neighbour backends, and how the spatial curve relates to the random-order one.</p>
       </dd></dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Gilles Colling.</p>
+  <p>Developed by <a href="https://github.com/gcol33" class="external-link">Gilles Colling</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

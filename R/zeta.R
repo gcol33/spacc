@@ -1,4 +1,4 @@
-#' Zeta Diversity
+#' Compute zeta diversity across orders k
 #'
 #' Compute zeta diversity — the mean number of species shared across k sites —
 #' for increasing orders of k. The zeta decline curve reveals community assembly

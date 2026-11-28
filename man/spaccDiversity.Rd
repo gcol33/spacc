@@ -2,7 +2,7 @@
 % Please edit documentation in R/custom.R
 \name{spaccDiversity}
 \alias{spaccDiversity}
-\title{Spatial Accumulation of a Custom Diversity Metric}
+\title{Accumulate a custom diversity metric along a spatial order}
 \usage{
 spaccDiversity(
   x,

@@ -11,7 +11,7 @@ Community ecologists and biogeographers who know vegan::specaccum() and iNEXT-st
 - phrase: the classical curve of `specaccum()` in vegan adds sites in random order
 - same: method = "random" gives the random-order curve; as_spacc() imports specaccum objects
 - differs: spatial ordering from continuous focal points; seven expansion orders
-- home: vignettes/theory.Rmd (Relationship to random-order curves)
+- home: vignettes/articles/theory.Rmd (Relationship to random-order curves)
 
 ## Arcs
 
@@ -19,25 +19,25 @@ Community ecologists and biogeographers who know vegan::specaccum() and iNEXT-st
 - question: does the spatial arrangement of my sites change the accumulation curve?
 - answer: fixed-focus expansion from many focal points, compared with random order via compare()
 - evidence: vignettes/spacc.Rmd
-- home: vignettes/spacc.Rmd
+- home: vignettes/spacc.Rmd; the orders in full in vignettes/articles/accumulation-orders.Rmd, grouped and regional comparisons in vignettes/articles/comparing-curves.Rmd
 - also: README Usage
 
 ### A2 Diversity beyond richness
 - question: can I accumulate Hill numbers, beta, phylogenetic or functional diversity spatially?
 - answer: spaccHill(), spaccBeta(), spaccCoverage(), spaccPhylo(), spaccFunc(), partitions
-- home: vignettes/diversity.Rmd
+- home: vignettes/articles/hill-numbers.Rmd (Hill numbers, partitions), vignettes/articles/beta-diversity.Rmd, vignettes/articles/phylo-functional.Rmd
 - also: README
 
 ### A3 Extrapolation and total richness
 - question: how many species are there beyond my sites?
 - answer: extrapolate(), richness estimators
-- home: vignettes/extrapolation.Rmd, vignettes/richness-estimation.Rmd
+- home: vignettes/articles/extrapolation.Rmd, vignettes/articles/richness-estimators.Rmd
 - also: README list
 
 ### A4 Scale
 - question: does it handle many sites?
 - answer: k-d tree (nanoflann) or ball tree above 500 sites, RcppParallel across focal points
-- home: vignettes/theory.Rmd (The two-tier traversal backend)
+- home: vignettes/articles/large-data.Rmd; the backend design in vignettes/articles/theory.Rmd (The two-tier traversal backend)
 - also: README list
 
 ## Non-goals
@@ -45,9 +45,15 @@ None stated in the docs.
 
 ## Documents
 - DESCRIPTION: claim, methods with references
-- README / landing: claim, relation, first curve, comparison, routing
-- Get Started (spacc.Rmd): one path from matrix to curves, comparison, extrapolation
-- articles: diversity, extrapolation, richness-estimation, rarefaction-standardization, spatial-analysis, community-assembly (how-to); theory (explanation)
+- README / landing: claim, relation, first curve, comparison, routing by task group
+- Get started (vignettes/spacc.Rmd): one path from matrix to curves, comparison, extrapolation
+- Building curves (how-to): data-preparation, accumulation-orders, comparing-curves, large-data
+- Diversity (how-to): hill-numbers, beta-diversity, phylo-functional
+- Effort and completeness (how-to): rarefaction, coverage, richness-estimators, extrapolation
+- Spatial patterns (how-to): turnover, null-models, area-relationships, site-maps, spatial-structure
+- Background (explanation): theory ("How spatial accumulation works")
+- All articles except Get started live in vignettes/articles/<slug>.Rmd (pkgdown only); the reference index groups help pages by the same tasks and links each group's article
+- help pages: reference; operation titles in sentence case
 
 ## Open
 - None.

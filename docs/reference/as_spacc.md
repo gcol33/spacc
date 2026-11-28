@@ -1,4 +1,4 @@
-# Convert an Accumulation Curve from Another Package to a spacc Object
+# Convert an accumulation curve from another package to a spacc object
 
 Bring an existing species accumulation curve into the spacc object
 system so it can be summarised, plotted, extrapolated and compared with

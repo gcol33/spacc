@@ -2,7 +2,7 @@
 % Please edit documentation in R/evenness.R
 \name{evenness}
 \alias{evenness}
-\title{Evenness Profiles}
+\title{Compute evenness profiles across sites}
 \usage{
 evenness(
   x,

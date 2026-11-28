@@ -1,4 +1,4 @@
-# Sample Completeness Profile
+# Compute a sample completeness profile across diversity orders
 
 Compute the ratio of observed to estimated diversity across diversity
 orders, measuring how complete a sample is at each level of the Hill

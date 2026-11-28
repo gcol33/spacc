@@ -1,4 +1,4 @@
-#' Spatial Hill Numbers at Standardized Coverage
+#' Accumulate Hill numbers at standardized coverage
 #'
 #' Compute spatial accumulation of Hill numbers alongside sample coverage,
 #' enabling standardized comparison at equal completeness levels (iNEXT-style

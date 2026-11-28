@@ -2,7 +2,7 @@
 % Please edit documentation in R/coverage.R
 \name{extrapolateCoverage}
 \alias{extrapolateCoverage}
-\title{Extrapolate Diversity Beyond Observed Coverage}
+\title{Extrapolate diversity beyond observed coverage}
 \usage{
 extrapolateCoverage(x, target_coverage = c(0.9, 0.95, 0.99), q = 0)
 }

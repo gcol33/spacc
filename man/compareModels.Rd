@@ -2,7 +2,7 @@
 % Please edit documentation in R/extrapolate.R
 \name{compareModels}
 \alias{compareModels}
-\title{Compare Multiple SAR Models}
+\title{Compare asymptotic accumulation models}
 \usage{
 compareModels(
   object,

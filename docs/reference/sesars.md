@@ -1,4 +1,4 @@
-# Sampling Effort Species-Area Relationship (SESARS)
+# Fit the sampling-effort species-area relationship (SESARS)
 
 Model the joint effect of sampling effort and area on species richness.
 Corrects for unequal survey intensity across sites, common in atlas data

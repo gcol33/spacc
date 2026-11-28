@@ -18,7 +18,28 @@
     options: { renderActions: { addMenu: [] } }
   };
 })();
-</script></head><body>
+</script><style>
+.navbar .dropdown-menu { max-height: calc(100vh - 5rem); }
+.navbar .dropdown-menu .dropdown-item,
+.navbar .dropdown-menu .dropdown-header { color: var(--bs-body-color); }
+@media (max-width: 991.98px) {
+  .navbar-collapse { max-height: calc(100vh - 3.5rem); max-height: calc(100dvh - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .navbar .dropdown-menu { max-height: none; overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  html body main pre.sourceCode,
+  html body main .sourceCode pre,
+  html body main pre.sourceCode code,
+  html body main .sourceCode pre code {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  html body main pre.sourceCode,
+  html body main .sourceCode pre { overflow-x: auto !important; }
+}
+</style></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -39,23 +60,37 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
-    <li><a class="dropdown-item" href="articles/diversity.html">Diversity Accumulation</a></li>
-    <li><a class="dropdown-item" href="articles/extrapolation.html">Extrapolation and Species-Area Models</a></li>
-    <li><a class="dropdown-item" href="articles/spatial-analysis.html">Spatial Analysis: Endemism, Fragmentation, and SAR</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Building curves</h6></li>
+    <li><a class="dropdown-item" href="articles/data-preparation.html">Preparing site-by-species data</a></li>
+    <li><a class="dropdown-item" href="articles/accumulation-orders.html">Choosing an accumulation order</a></li>
+    <li><a class="dropdown-item" href="articles/comparing-curves.html">Comparing curves between groups and regions</a></li>
+    <li><a class="dropdown-item" href="articles/large-data.html">Running on many sites</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced</h6></li>
-    <li><a class="dropdown-item" href="articles/richness-estimation.html">Richness Estimation and Completeness</a></li>
-    <li><a class="dropdown-item" href="articles/community-assembly.html">Community Assembly and Turnover</a></li>
-    <li><a class="dropdown-item" href="articles/rarefaction-standardization.html">Rarefaction and Standardization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Diversity</h6></li>
+    <li><a class="dropdown-item" href="articles/hill-numbers.html">Accumulating Hill numbers and partitioning diversity</a></li>
+    <li><a class="dropdown-item" href="articles/beta-diversity.html">Accumulating beta diversity</a></li>
+    <li><a class="dropdown-item" href="articles/phylo-functional.html">Accumulating phylogenetic and functional diversity</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Theory</h6></li>
-    <li><a class="dropdown-item" href="articles/theory.html">Methods and Algorithms</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Effort and completeness</h6></li>
+    <li><a class="dropdown-item" href="articles/rarefaction.html">Rarefying to equal effort</a></li>
+    <li><a class="dropdown-item" href="articles/coverage.html">Standardising by sample coverage</a></li>
+    <li><a class="dropdown-item" href="articles/richness-estimators.html">Estimating total richness</a></li>
+    <li><a class="dropdown-item" href="articles/extrapolation.html">Extrapolating curves and predicting richness</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial patterns</h6></li>
+    <li><a class="dropdown-item" href="articles/turnover.html">Measuring distance decay and zeta diversity</a></li>
+    <li><a class="dropdown-item" href="articles/null-models.html">Testing turnover against null models</a></li>
+    <li><a class="dropdown-item" href="articles/area-relationships.html">Relating diversity to area</a></li>
+    <li><a class="dropdown-item" href="articles/site-maps.html">Mapping per-site metrics and wavefronts</a></li>
+    <li><a class="dropdown-item" href="articles/spatial-structure.html">Partitioning spatial structure</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="articles/theory.html">How spatial accumulation works</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/gcol33/spacc" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch"><li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
@@ -82,7 +117,7 @@ COPYRIGHT HOLDER: Gilles Colling
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Gilles Colling.</p>
+  <p>Developed by <a href="https://github.com/gcol33" class="external-link">Gilles Colling</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

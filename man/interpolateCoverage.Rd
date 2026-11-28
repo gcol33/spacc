@@ -2,7 +2,7 @@
 % Please edit documentation in R/coverage.R
 \name{interpolateCoverage}
 \alias{interpolateCoverage}
-\title{Interpolate Richness at Target Coverage Levels}
+\title{Interpolate richness at target coverage levels}
 \usage{
 interpolateCoverage(x, target = c(0.9, 0.95, 0.99))
 }

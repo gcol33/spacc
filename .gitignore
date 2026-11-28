@@ -31,3 +31,6 @@ paper_draft/
 # Reference PDFs fetched by refs/retrieval.py
 refs/*.pdf
 .run*
+vignettes/articles/*_cache/
+vignettes/articles/*_files/
+vignettes/articles/*.html

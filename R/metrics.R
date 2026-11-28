@@ -1,4 +1,4 @@
-#' Per-Site Accumulation Metrics
+#' Compute accumulation metrics for each site as starting point
 #'
 #' Compute spatial accumulation metrics for each site as a starting point.
 #' Useful for identifying sites with high or low accumulation rates,
@@ -234,7 +234,7 @@ as_sf_from_df <- function(df, crs = NULL) {
 }
 
 
-#' Plot spacc_metrics
+#' Plot per-site accumulation metrics
 #'
 #' Create visualizations of per-site accumulation metrics.
 #'
@@ -299,7 +299,7 @@ plot.spacc_metrics <- function(x, metric = NULL, type = c("heatmap", "points", "
 }
 
 
-#' Convert spacc_metrics to sf
+#' Convert per-site results to an sf object
 #'
 #' Convert metrics to an sf object for spatial analysis and integration
 #' with the areaOfEffect package.

@@ -1,4 +1,4 @@
-# Diversity-Area Relationship (DAR)
+# Relate diversity to cumulative area (DAR)
 
 Diversity against cumulative area along a spatial accumulation, for Hill
 numbers (Ma 2018) or for any curve spacc computes: species richness,

@@ -1,4 +1,4 @@
-# Compare Two Accumulation Curves
+# Compare two accumulation curves
 
 Test whether two species accumulation curves differ significantly.
 

@@ -6,7 +6,7 @@
 \alias{as_spacc.specaccum}
 \alias{as_spacc.numeric}
 \alias{as_spacc.data.frame}
-\title{Convert an Accumulation Curve from Another Package to a spacc Object}
+\title{Convert an accumulation curve from another package to a spacc object}
 \usage{
 as_spacc(x, ...)
 

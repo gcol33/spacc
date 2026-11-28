@@ -2,7 +2,7 @@
 % Please edit documentation in R/diversity.R
 \name{alphaDiversity}
 \alias{alphaDiversity}
-\title{Alpha Diversity (Per-Site)}
+\title{Compute alpha diversity per site}
 \usage{
 alphaDiversity(x, q = c(0, 1, 2), coords = NULL)
 }

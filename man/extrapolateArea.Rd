@@ -2,7 +2,7 @@
 % Please edit documentation in R/extrapolate_area.R
 \name{extrapolateArea}
 \alias{extrapolateArea}
-\title{Extrapolate Richness to a Larger Area (Ugland T-S Curve)}
+\title{Extrapolate richness to a larger area (Ugland T-S curve)}
 \usage{
 extrapolateArea(
   x,
