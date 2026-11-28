@@ -27,6 +27,12 @@ test_that("plot.spacc with show_seeds works", {
 
   p <- plot(sac, show_seeds = TRUE)
   expect_s3_class(p, "ggplot")
+
+  seeds <- p$layers[[1]]$data
+  for (s in seq_len(nrow(sac$curves))) {
+    one <- seeds[seeds$seed == s, ]
+    expect_equal(one$species[order(one$sites)], unname(sac$curves[s, ]))
+  }
 })
 
 

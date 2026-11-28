@@ -1,4 +1,4 @@
-#' Plot Spatial SAC
+#' Plot spatial accumulation curves
 #'
 #' Create a ggplot2 visualization of species accumulation curves.
 #' For grouped `spacc` objects, curves are overlaid with different colors.
@@ -104,9 +104,9 @@ plot.spacc <- function(x,
   # Individual curves
  if (show_seeds) {
     curves_long <- data.frame(
-      sites = rep(seq_len(ncol(x$curves)), each = nrow(x$curves)),
+      sites = rep(seq_len(ncol(x$curves)), times = nrow(x$curves)),
       species = as.vector(t(x$curves)),
-      seed = rep(seq_len(nrow(x$curves)), ncol(x$curves))
+      seed = rep(seq_len(nrow(x$curves)), each = ncol(x$curves))
     )
     p <- p + ggplot2::geom_line(
       data = curves_long,
