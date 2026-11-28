@@ -21,6 +21,7 @@ spaccBeta(
   progress = TRUE,
   seed = NULL,
   map = FALSE,
+  map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL,
   pool = NULL
@@ -85,9 +86,15 @@ spaccBeta(
 - map:
 
   Logical. If `TRUE`, run accumulation from every site as seed and store
-  per-site final beta values for spatial mapping. Enables
+  per-site beta values at `map_k` sites for spatial mapping. Enables
   [`as_sf()`](https://gillescolling.com/spacc/reference/as_sf.md) and
   `plot(type = "map")`. Default `FALSE`.
+
+- map_k:
+
+  Integer. With `map = TRUE`, the step whose beta values are mapped: the
+  beta diversity between the first `map_k - 1` sites accumulated from
+  each site and the `map_k`-th. Required with `map = TRUE`; at least 2.
 
 - focal_points:
 

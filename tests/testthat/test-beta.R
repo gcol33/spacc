@@ -111,7 +111,7 @@ test_that("spaccBeta with map = TRUE stores site_values", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE,
+  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_false(is.null(result$site_values))

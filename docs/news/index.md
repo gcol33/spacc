@@ -148,6 +148,21 @@
   p-values use `(1 + b) / (n + 1)` and are never 0.
 - `plot(show_seeds = TRUE)` drew lines mixing values from different
   seeds.
+- `map = TRUE` in
+  [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.md),
+  [`spaccCoverage()`](https://gillescolling.com/spacc/reference/spaccCoverage.md),
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md),
+  [`spaccPhylo()`](https://gillescolling.com/spacc/reference/spaccPhylo.md)
+  and
+  [`spaccFunc()`](https://gillescolling.com/spacc/reference/spaccFunc.md)
+  stored the last value of each site’s curve, where every site has been
+  accumulated, so the map was the same at every site (beta: the step
+  that added the farthest site). The map now holds each site’s value for
+  its neighbourhood of `map_k` sites (beta: the first `map_k - 1` sites
+  against the `map_k`-th). `map_k` is required with `map = TRUE`;
+  [`spaccCoverage()`](https://gillescolling.com/spacc/reference/spaccCoverage.md)
+  map columns are named `coverage`, `richness` and `individuals` (were
+  `final_*`).
 - `spacc(support = )` subsets a `spacc_dist` matrix and the `time`
   vector together with the sites; both failed before.
 - [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)

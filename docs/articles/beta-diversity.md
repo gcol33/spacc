@@ -491,11 +491,13 @@ in place of the tree when it is ultrametric, as the tip distances of a
 dated tree are.
 
 **When not to use these.** `map = TRUE`, which runs every site as a
-starting site and maps the final values, is available for taxonomic beta
-only. The box around an assemblage is larger than its convex hull when
-traits are correlated, so with strongly correlated traits the functional
-partition overstates the shared volume; reduce them to uncorrelated axes
-first, or compute hull-based values for pairs of sites with betapart.
+starting site and maps the partition at step `map_k` (the first
+`map_k - 1` sites accumulated from it against the next one), is
+available for taxonomic beta only. The box around an assemblage is
+larger than its convex hull when traits are correlated, so with strongly
+correlated traits the functional partition overstates the shared volume;
+reduce them to uncorrelated axes first, or compute hull-based values for
+pairs of sites with betapart.
 
 | Question | Function | Input | Result |
 |----|----|----|----|

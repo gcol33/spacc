@@ -21,6 +21,7 @@ spaccCoverage(
   progress = TRUE,
   seed = NULL,
   map = FALSE,
+  map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL
 )
@@ -85,9 +86,18 @@ spaccCoverage(
 - map:
 
   Logical. If `TRUE`, run accumulation from every site as seed and store
-  per-site final coverage and richness for spatial mapping. Enables
+  per-site coverage, richness and individuals at `map_k` sites for
+  spatial mapping. Enables
   [`as_sf()`](https://gillescolling.com/spacc/reference/as_sf.md) and
   `plot(type = "map")`. Default `FALSE`.
+
+- map_k:
+
+  Integer. With `map = TRUE`, the number of sites accumulated from each
+  site before its value is read: the map shows the coverage, richness
+  and number of individuals of each site's neighbourhood of `map_k`
+  sites. Required with `map = TRUE`; `map_k = 1` is the site alone. The
+  last step pools every site, so it is the same for all sites.
 
 - focal_points:
 

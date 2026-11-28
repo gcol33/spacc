@@ -322,7 +322,7 @@ test_that("spaccPhylo with map=TRUE works", {
   diag(phylo_dist) <- 0
 
   result <- spaccPhylo(species, coords, phylo_dist,
-                       metric = "mpd", n_seeds = 3, map = TRUE,
+                       metric = "mpd", n_seeds = 3, map = TRUE, map_k = 3,
                        parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_phylo")
@@ -339,7 +339,7 @@ test_that("spaccFunc with map=TRUE works", {
   traits <- matrix(rnorm(8 * 3), nrow = 8)
 
   result <- spaccFunc(species, coords, traits,
-                      metric = "fdis", n_seeds = 3, map = TRUE,
+                      metric = "fdis", n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_func")

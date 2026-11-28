@@ -17,6 +17,7 @@ spaccCoverage(
   progress = TRUE,
   seed = NULL,
   map = FALSE,
+  map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL
 )
@@ -54,8 +55,15 @@ cells, a plot network). Requires \code{coverage = "chiu"}. \code{NULL} (default)
 \item{seed}{Integer. Random seed.}
 
 \item{map}{Logical. If \code{TRUE}, run accumulation from every site as seed
-and store per-site final coverage and richness for spatial mapping. Enables
-\code{\link[=as_sf]{as_sf()}} and \code{plot(type = "map")}. Default \code{FALSE}.}
+and store per-site coverage, richness and individuals at \code{map_k} sites
+for spatial mapping. Enables \code{\link[=as_sf]{as_sf()}} and \code{plot(type = "map")}.
+Default \code{FALSE}.}
+
+\item{map_k}{Integer. With \code{map = TRUE}, the number of sites accumulated
+from each site before its value is read: the map shows the coverage, richness and number of individuals of
+each site's neighbourhood of \code{map_k} sites. Required with \code{map = TRUE};
+\code{map_k = 1} is the site alone. The last step pools every site, so it is
+the same for all sites.}
 
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 

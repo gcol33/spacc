@@ -159,6 +159,8 @@
 <li>
 <code>plot(show_seeds = TRUE)</code> drew lines mixing values from different seeds.</li>
 <li>
+<code>map = TRUE</code> in <code><a href="../reference/spaccHill.html">spaccHill()</a></code>, <code><a href="../reference/spaccCoverage.html">spaccCoverage()</a></code>, <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>, <code><a href="../reference/spaccPhylo.html">spaccPhylo()</a></code> and <code><a href="../reference/spaccFunc.html">spaccFunc()</a></code> stored the last value of each site’s curve, where every site has been accumulated, so the map was the same at every site (beta: the step that added the farthest site). The map now holds each site’s value for its neighbourhood of <code>map_k</code> sites (beta: the first <code>map_k - 1</code> sites against the <code>map_k</code>-th). <code>map_k</code> is required with <code>map = TRUE</code>; <code><a href="../reference/spaccCoverage.html">spaccCoverage()</a></code> map columns are named <code>coverage</code>, <code>richness</code> and <code>individuals</code> (were <code>final_*</code>).</li>
+<li>
 <code>spacc(support = )</code> subsets a <code>spacc_dist</code> matrix and the <code>time</code> vector together with the sites; both failed before.</li>
 <li>
 <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> computes its orders exactly as <code><a href="../reference/spacc.html">spacc()</a></code> does (the tree backend above the size threshold) and returns them as <code>orders</code>.</li>

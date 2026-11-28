@@ -135,6 +135,7 @@ following Chao &amp; Jost (2012) or the sample-based estimator of Chiu (2023).</
 <span>  progress <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  map <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  map_k <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  focal_points <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  focal_domain <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -199,8 +200,17 @@ cells, a plot network). Requires <code>coverage = "chiu"</code>. <code>NULL</cod
 
 <dt id="arg-map">map<a class="anchor" aria-label="anchor" href="#arg-map"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, run accumulation from every site as seed
-and store per-site final coverage and richness for spatial mapping. Enables
-<code><a href="as_sf.html">as_sf()</a></code> and <code>plot(type = "map")</code>. Default <code>FALSE</code>.</p></dd>
+and store per-site coverage, richness and individuals at <code>map_k</code> sites
+for spatial mapping. Enables <code><a href="as_sf.html">as_sf()</a></code> and <code>plot(type = "map")</code>.
+Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-map-k">map_k<a class="anchor" aria-label="anchor" href="#arg-map-k"></a></dt>
+<dd><p>Integer. With <code>map = TRUE</code>, the number of sites accumulated
+from each site before its value is read: the map shows the coverage, richness and number of individuals of
+each site's neighbourhood of <code>map_k</code> sites. Required with <code>map = TRUE</code>;
+<code>map_k = 1</code> is the site alone. The last step pools every site, so it is
+the same for all sites.</p></dd>
 
 
 <dt id="arg-focal-points">focal_points<a class="anchor" aria-label="anchor" href="#arg-focal-points"></a></dt>

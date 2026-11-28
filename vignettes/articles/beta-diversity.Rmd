@@ -230,7 +230,7 @@ With `traits`, $a$, $b$ and $c$ are volumes of trait space (Villéger et al. 201
 
 **Traits and trees.** A site needs more species than there are traits to have a volume, so keep the number of traits well below the species count of single sites; a site without volume scores a total of 1 against an accumulated set that has one, all of it nestedness. Traits may be on different scales, since a ratio of box volumes does not change when a trait is rescaled. A phylogenetic partition needs a rooted tree with branch lengths that covers every species in the matrix; tips are matched to the column names of `x`. A matrix of pairwise distances is accepted in place of the tree when it is ultrametric, as the tip distances of a dated tree are.
 
-**When not to use these.** `map = TRUE`, which runs every site as a starting site and maps the final values, is available for taxonomic beta only. The box around an assemblage is larger than its convex hull when traits are correlated, so with strongly correlated traits the functional partition overstates the shared volume; reduce them to uncorrelated axes first, or compute hull-based values for pairs of sites with betapart.
+**When not to use these.** `map = TRUE`, which runs every site as a starting site and maps the partition at step `map_k` (the first `map_k - 1` sites accumulated from it against the next one), is available for taxonomic beta only. The box around an assemblage is larger than its convex hull when traits are correlated, so with strongly correlated traits the functional partition overstates the shared volume; reduce them to uncorrelated axes first, or compute hull-based values for pairs of sites with betapart.
 
 | Question | Function | Input | Result |
 |---|---|---|---|

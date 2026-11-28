@@ -22,8 +22,12 @@
 #' @param progress Logical. Show progress? Default `TRUE`.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
-#'   and store per-site final beta values for spatial mapping. Enables
-#'   [as_sf()] and `plot(type = "map")`. Default `FALSE`.
+#'   and store per-site beta values at `map_k` sites for spatial mapping.
+#'   Enables [as_sf()] and `plot(type = "map")`. Default `FALSE`.
+#' @param map_k Integer. With `map = TRUE`, the step whose beta values are
+#'   mapped: the beta diversity between the first `map_k - 1` sites
+#'   accumulated from each site and the `map_k`-th. Required with
+#'   `map = TRUE`; at least 2.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
 #' @param pool Optional vector with one value per site (habitat, degradation
@@ -150,6 +154,7 @@ spaccBeta <- function(x,
                       progress = TRUE,
                       seed = NULL,
                       map = FALSE,
+                      map_k = NULL,
                       focal_points = NULL,
                       focal_domain = NULL,
                       pool = NULL) {
@@ -170,6 +175,7 @@ spaccBeta <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
+  map_k <- if (map) .check_map_k(map_k, nrow(x), min_k = 2L) else NULL
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
@@ -195,19 +201,19 @@ spaccBeta <- function(x,
   # Dispatch on the requested dimension; the same partition runs on sites and,
   # with `pool`, on pooled assemblages.
   beta_type <- if (!is.null(tree)) "phylogenetic" else if (!is.null(traits)) "functional" else "taxonomic"
-  partition <- function(pa, dmat, orders, with_map) {
+  partition <- function(pa, dmat, orders, map_k) {
     switch(beta_type,
       phylogenetic = beta_phylogenetic(pa, tree, dmat, orders, index, progress),
       functional = beta_functional(pa, traits, dmat, orders, index, progress),
-      taxonomic = beta_taxonomic(pa, dmat, orders, index, n_cores, progress, with_map,
+      taxonomic = beta_taxonomic(pa, dmat, orders, index, n_cores, progress, map_k,
                                  coord_data, method, distance))
   }
-  comp <- partition(species_pa, dist_mat, ordering$orders, map)
+  comp <- partition(species_pa, dist_mat, ordering$orders, map_k)
 
   pooled <- NULL
   if (!is.null(pool)) {
     pools <- .pool_sites(species_pa, dist_mat, ordering$orders, pool)
-    pooled <- c(partition(pools$pa, pools$dist_mat, pools$orders, FALSE)[
+    pooled <- c(partition(pools$pa, pools$dist_mat, pools$orders, NULL)[
                   c("beta_total", "beta_turnover", "beta_nestedness", "distance")],
                 list(pool = pool, n_pools = nrow(pools$pa)))
   }
@@ -393,7 +399,7 @@ as_sf.spacc_beta <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 
 # Taxonomic beta via the C++ backend; optionally per-site map values.
 beta_taxonomic <- function(species_pa, dist_mat, orders, index, n_cores,
-                           progress, map, coord_data, method, distance) {
+                           progress, map_k, coord_data, method, distance) {
   use_jaccard <- index == "jaccard"
 
   if (progress) cli_info(sprintf("Computing beta diversity (%s, %d seeds)",
@@ -410,15 +416,13 @@ beta_taxonomic <- function(species_pa, dist_mat, orders, index, n_cores,
   result <- run(orders)
 
   site_values <- NULL
-  if (map) {
+  if (!is.null(map_k)) {
     if (progress) cli_info("Computing per-site beta map values (all sites as seeds)")
     site_values <- .site_map_values(method, coord_data, distance, dist_mat, n_cores,
       function(orders) {
         map_result <- run(orders)
-        list(beta_total = .final_per_seed(map_result$beta_total),
-             beta_turnover = .final_per_seed(map_result$beta_turnover),
-             beta_nestedness = .final_per_seed(map_result$beta_nestedness))
-      })
+        map_result[c("beta_total", "beta_turnover", "beta_nestedness")]
+      }, col = map_k - 1L)
     if (progress) cli_success("Map values computed")
   }
 

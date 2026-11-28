@@ -388,13 +388,29 @@
   mat[cbind(seq_len(nrow(mat)), ncol(mat))]
 }
 
-# Per-site map values: run the method from every site once and keep the final
-# value of each curve. `compute(orders)` returns a named list of per-order
-# vectors (one element per mapped column).
-.site_map_values <- function(method, coords, distance, dist_mat, n_cores, compute) {
+# Check `map_k`, the number of accumulated sites a map value is read at.
+.check_map_k <- function(map_k, n_sites, min_k = 1L) {
+  if (is.null(map_k)) {
+    stop("`map = TRUE` needs `map_k`, the number of sites accumulated from each ",
+         "site before its value is read (the size of its neighbourhood).",
+         call. = FALSE)
+  }
+  if (!is.numeric(map_k) || length(map_k) != 1L || is.na(map_k) ||
+      map_k != round(map_k) || map_k < min_k || map_k > n_sites) {
+    stop(sprintf("`map_k` must be a whole number between %d and %d (the number of sites).",
+                 min_k, n_sites), call. = FALSE)
+  }
+  as.integer(map_k)
+}
+
+# Per-site map values: run the method from every site once and read each
+# curve at column `col`, the step at which the site's neighbourhood of
+# `map_k` sites is complete. `compute(orders)` returns a named list of curve
+# matrices (one row per starting site, one element per mapped column).
+.site_map_values <- function(method, coords, distance, dist_mat, n_cores, compute, col) {
   map_orders <- .accumulation_orders(method, coords, nrow(coords), distance,
                                      dist_mat, all_sites = TRUE, n_cores = n_cores)
-  values <- compute(map_orders$orders)
+  values <- lapply(compute(map_orders$orders), function(curves) curves[, col])
   cbind(
     data.frame(site_id = seq_len(nrow(coords)), x = coords$x, y = coords$y),
     as.data.frame(values, optional = TRUE)

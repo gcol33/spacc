@@ -143,7 +143,7 @@ test_that("spaccHill with map=TRUE works", {
   species <- matrix(rpois(15 * 8, 2), nrow = 15)
 
   result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3,
-                      map = TRUE,
+                      map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_hill")

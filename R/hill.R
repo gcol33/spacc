@@ -20,8 +20,13 @@
 #' @param progress Logical. Show progress bar? Default `TRUE`.
 #' @param seed Integer. Random seed for reproducibility.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
-#'   and store per-site final Hill numbers for spatial mapping. Enables
-#'   [as_sf()] and `plot(type = "map")`. Default `FALSE`.
+#'   and store per-site Hill numbers at `map_k` sites for spatial mapping.
+#'   Enables [as_sf()] and `plot(type = "map")`. Default `FALSE`.
+#' @param map_k Integer. With `map = TRUE`, the number of sites accumulated
+#'   from each site before its value is read: the map shows the Hill numbers of
+#'   each site's neighbourhood of `map_k` sites. Required with `map = TRUE`;
+#'   `map_k = 1` is the site alone. The last step pools every site, so it is
+#'   the same for all sites.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
 #'
@@ -76,6 +81,7 @@ spaccHill <- function(x,
                       progress = TRUE,
                       seed = NULL,
                       map = FALSE,
+                      map_k = NULL,
                       focal_points = NULL,
                       focal_domain = NULL) {
 
@@ -87,6 +93,7 @@ spaccHill <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
+  if (map) map_k <- .check_map_k(map_k, nrow(x))
   stopifnot(
     "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
     "n_seeds must be positive" = n_seeds > 0
@@ -116,9 +123,8 @@ spaccHill <- function(x,
     if (progress) cli_info("Computing per-site Hill map values (all sites as seeds)")
     site_values <- .site_map_values(method, coord_data, distance, dist_mat, n_cores,
       function(orders) {
-        map_curves <- cpp_order_hill_parallel(x, orders - 1L, q, n_cores)
-        stats::setNames(lapply(map_curves, .final_per_seed), paste0("q", q))
-      })
+        stats::setNames(cpp_order_hill_parallel(x, orders - 1L, q, n_cores), paste0("q", q))
+      }, col = map_k)
     if (progress) cli_success("Map values computed")
   }
 

@@ -753,12 +753,12 @@ test_that("spaccCoverage with map=TRUE returns site_values", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rpois(15 * 8, 3), nrow = 15)
 
-  result <- spaccCoverage(species, coords, n_seeds = 3, map = TRUE,
+  result <- spaccCoverage(species, coords, n_seeds = 3, map = TRUE, map_k = 3,
                           parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_coverage")
   expect_false(is.null(result$site_values))
-  expect_true("final_coverage" %in% names(result$site_values))
+  expect_true("coverage" %in% names(result$site_values))
 })
 
 
@@ -770,10 +770,10 @@ test_that("plot.spacc_coverage with map type works", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rpois(15 * 8, 3), nrow = 15)
 
-  result <- spaccCoverage(species, coords, n_seeds = 3, map = TRUE,
+  result <- spaccCoverage(species, coords, n_seeds = 3, map = TRUE, map_k = 3,
                           parallel = FALSE, progress = FALSE)
 
-  p <- plot(result, type = "map", metric = "final_coverage")
+  p <- plot(result, type = "map", metric = "coverage")
   expect_s3_class(p, "ggplot")
 })
 
@@ -789,7 +789,7 @@ test_that("spaccHill with map=TRUE returns site_values", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rpois(15 * 8, 2), nrow = 15)
 
-  result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3, map = TRUE,
+  result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_hill")
@@ -805,7 +805,7 @@ test_that("plot.spacc_hill with map type works", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rpois(15 * 8, 2), nrow = 15)
 
-  result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3, map = TRUE,
+  result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   p <- plot(result, type = "map", q = 0)
@@ -824,7 +824,7 @@ test_that("spaccBeta with map=TRUE returns site_values", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE,
+  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   expect_s3_class(result, "spacc_beta")
@@ -840,7 +840,7 @@ test_that("plot.spacc_beta with map type works", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE,
+  result <- spaccBeta(species, coords, n_seeds = 3, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE)
 
   p <- plot(result, type = "map", component = "beta_total")

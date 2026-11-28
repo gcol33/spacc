@@ -527,7 +527,7 @@ test_that("spaccHill with map=TRUE stores site_values", {
   species <- matrix(rpois(15 * 8, 2), nrow = 15)
 
   result <- spaccHill(species, coords, q = c(0, 1), n_seeds = 3,
-                      map = TRUE,
+                      map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc_hill")
@@ -548,7 +548,7 @@ test_that("spaccCoverage with map=TRUE stores site_values", {
   species <- matrix(rpois(15 * 8, 3), nrow = 15)
 
   result <- spaccCoverage(species, coords, n_seeds = 3,
-                          map = TRUE,
+                          map = TRUE, map_k = 3,
                           parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc_coverage")

@@ -25,8 +25,14 @@
 #' @param progress Logical. Show progress? Default `TRUE`.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
-#'   and store per-site final coverage and richness for spatial mapping. Enables
-#'   [as_sf()] and `plot(type = "map")`. Default `FALSE`.
+#'   and store per-site coverage, richness and individuals at `map_k` sites
+#'   for spatial mapping. Enables [as_sf()] and `plot(type = "map")`.
+#'   Default `FALSE`.
+#' @param map_k Integer. With `map = TRUE`, the number of sites accumulated
+#'   from each site before its value is read: the map shows the coverage, richness and number of individuals of
+#'   each site's neighbourhood of `map_k` sites. Required with `map = TRUE`;
+#'   `map_k = 1` is the site alone. The last step pools every site, so it is
+#'   the same for all sites.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
 #'
@@ -122,6 +128,7 @@ spaccCoverage <- function(x,
                           progress = TRUE,
                           seed = NULL,
                           map = FALSE,
+                          map_k = NULL,
                           focal_points = NULL,
                           focal_domain = NULL) {
 
@@ -134,6 +141,7 @@ spaccCoverage <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
+  if (map) map_k <- .check_map_k(map_k, nrow(x))
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
@@ -168,10 +176,10 @@ spaccCoverage <- function(x,
     site_values <- .site_map_values(method, coord_data, distance, site$dist_mat, n_cores,
       function(orders) {
         map_result <- run(orders)
-        list(final_richness = .final_per_seed(map_result$richness),
-             final_coverage = .final_per_seed(map_result$coverage),
-             final_individuals = .final_per_seed(map_result$individuals))
-      })
+        list(richness = map_result$richness,
+             coverage = map_result$coverage,
+             individuals = map_result$individuals)
+      }, col = map_k)
     if (progress) cli_success("Map values computed")
   }
 
@@ -481,7 +489,7 @@ summary.spacc_coverage <- function(object, ci_level = 0.95, ...) {
 plot.spacc_coverage <- function(x, type = c("curve", "map"),
                                  xaxis = c("sites", "coverage", "individuals"),
                                  ci = TRUE, ci_alpha = 0.2,
-                                 metric = c("final_coverage", "final_richness", "final_individuals"),
+                                 metric = c("coverage", "richness", "individuals"),
                                  point_size = 3, palette = "viridis", ...) {
   type <- match.arg(type)
 

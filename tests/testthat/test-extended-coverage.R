@@ -441,7 +441,7 @@ test_that("as_sf.spacc_coverage works when sf is available", {
   coords <- data.frame(x = runif(20), y = runif(20))
   species <- matrix(rpois(20 * 10, 2), nrow = 20)
 
-  result <- spaccCoverage(species, coords, n_seeds = 20, map = TRUE,
+  result <- spaccCoverage(species, coords, n_seeds = 20, map = TRUE, map_k = 3,
                           parallel = FALSE, progress = FALSE, seed = 1)
   sf_obj <- as_sf(result, crs = 4326)
 
@@ -457,7 +457,7 @@ test_that("as_sf.spacc_hill works when sf is available", {
   coords <- data.frame(x = runif(20), y = runif(20))
   species <- matrix(rpois(20 * 10, 2), nrow = 20)
 
-  result <- spaccHill(species, coords, q = 0, n_seeds = 20, map = TRUE,
+  result <- spaccHill(species, coords, q = 0, n_seeds = 20, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE, seed = 1)
   sf_obj <- as_sf(result, crs = 4326)
 
@@ -473,7 +473,7 @@ test_that("as_sf.spacc_beta works when sf is available", {
   coords <- data.frame(x = runif(20), y = runif(20))
   species <- matrix(rbinom(20 * 10, 1, 0.3), nrow = 20)
 
-  result <- spaccBeta(species, coords, n_seeds = 20, map = TRUE,
+  result <- spaccBeta(species, coords, n_seeds = 20, map = TRUE, map_k = 3,
                       parallel = FALSE, progress = FALSE, seed = 1)
   sf_obj <- as_sf(result, crs = 4326)
 

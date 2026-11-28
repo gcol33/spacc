@@ -18,6 +18,7 @@ spaccBeta(
   progress = TRUE,
   seed = NULL,
   map = FALSE,
+  map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL,
   pool = NULL
@@ -54,8 +55,13 @@ is computed. Supply at most one of \code{traits} or \code{tree}.}
 \item{seed}{Integer. Random seed.}
 
 \item{map}{Logical. If \code{TRUE}, run accumulation from every site as seed
-and store per-site final beta values for spatial mapping. Enables
-\code{\link[=as_sf]{as_sf()}} and \code{plot(type = "map")}. Default \code{FALSE}.}
+and store per-site beta values at \code{map_k} sites for spatial mapping.
+Enables \code{\link[=as_sf]{as_sf()}} and \code{plot(type = "map")}. Default \code{FALSE}.}
+
+\item{map_k}{Integer. With \code{map = TRUE}, the step whose beta values are
+mapped: the beta diversity between the first \code{map_k - 1} sites
+accumulated from each site and the \code{map_k}-th. Required with
+\code{map = TRUE}; at least 2.}
 
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 
