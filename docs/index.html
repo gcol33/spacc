@@ -146,7 +146,7 @@
 <li>
 <strong>Geographic coordinates.</strong> <code>distance = "haversine"</code> works on longitude and latitude with no projection step, and an sf polygon through <code>focal_domain</code> restricts the focal points to a known study boundary.</li>
 <li>
-<strong>Large site sets.</strong> Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from <a href="https://github.com/jlblancoc/nanoflann" class="external-link">nanoflann</a>, or a ball tree for haversine distances (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">How spatial accumulation works</a>).</li>
+<strong>Large site sets.</strong> Above 500 sites (2,000 for a nearest-neighbour walk on haversine distances) the nearest-neighbour methods switch from a distance matrix to a ball tree that drops visited sites as the walk proceeds, for Euclidean and haversine distances alike (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">How spatial accumulation works</a>).</li>
 <li>
 <strong>Fitting and comparing curves.</strong> <a href="https://gillescolling.com/spacc/reference/extrapolate.html"><code>extrapolate()</code></a> fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and <code><a href="reference/compare.html">compare()</a></code> tests two curves by permutation, bootstrap or area under the curve.</li>
 </ul>
@@ -191,7 +191,7 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"gcol33/spacc"</span><span class="op">)</span></span></code></pre></div>
-<p>The build needs GNU make and a C++17 compiler, which the build tools above provide. The nanoflann library ships as a header inside the package, and RcppParallel brings its own threading library, so no system libraries are needed.</p>
+<p>The build needs GNU make and a C++17 compiler, which the build tools above provide. RcppParallel brings its own threading library, so no system libraries are needed.</p>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
@@ -223,7 +223,7 @@
 <span><span class="co">#&gt; Comparison: sac vs sac_random </span></span>
 <span><span class="co">#&gt; ---------------------------------------- </span></span>
 <span><span class="co">#&gt; Method: permutation (n=999)</span></span>
-<span><span class="co">#&gt; AUC difference: -1028.1 (p &lt; 0.001***)</span></span>
+<span><span class="co">#&gt; AUC difference: -1028.1 (p = 0.001**)</span></span>
 <span><span class="co">#&gt; Saturation: sac at 90 sites, sac_random at 10 sites</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; sac_random saturates faster.</span></span></code></pre></div>
@@ -288,14 +288,9 @@
 <p><a href="https://buymeacoffee.com/gcol33" class="external-link"><img src="https://img.shields.io/badge/-Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me A Coffee"></a></p>
 </div>
 <div class="section level2">
-<h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
-</h2>
-<p>The k-d tree search uses <a href="https://github.com/jlblancoc/nanoflann" class="external-link">nanoflann</a> by Marius Muja, David G. Lowe and Jose Luis Blanco, bundled in <code>inst/include</code>.</p>
-</div>
-<div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>spacc is licensed under MIT. The bundled nanoflann library is licensed under BSD; <code>inst/COPYRIGHTS</code> lists its copyright holders.</p>
+<p>spacc is licensed under MIT.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>

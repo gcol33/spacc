@@ -8,7 +8,7 @@ metapopulation capacity of the fragmented landscape (Hanski et al.
 ## Usage
 
 ``` r
-sfar(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...)
+sfar(object, patches, dispersal, scaling = c(1.5, 1), ...)
 ```
 
 ## Arguments
@@ -25,19 +25,21 @@ sfar(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...)
 
 - dispersal:
 
-  Positive number. Average dispersal distance of the species,
+  Positive number, required. Average dispersal distance of the species,
   \\1/\alpha\\ of the dispersal kernel, in the units of the coordinates
-  (kilometres for `distance = "haversine"`). The default `NULL` uses the
-  mean distance between the centroids of the fragments, a neutral scale
-  for a first look; set it from data on the taxon for a fit that is to
-  be interpreted.
+  (kilometres for `distance = "haversine"`). It has no default because
+  it is a property of the taxon: Hanski et al. (2013, p. 12717) take 300
+  m for forest birds from independent empirical data, and Hanski &
+  Ovaskainen (2000, p. 758) take \\\alpha = 1\\ km\\^{-1}\\ for the
+  Glanville fritillary from mark-release-recapture studies. The
+  capacity, and with it `b`, changes with this value.
 
 - scaling:
 
   Numeric vector of length 2. Exponents \\x\\ and \\y\\ that scale the
   effect of fragment area in the metapopulation capacity. The default
-  `c(1.5, 1)` is the pair Hanski et al. (2013) use for birds and
-  mammals; their simulations use `c(2, 1)`.
+  `c(1.5, 1)` is the pair Hanski et al. (2013, pp. 12718-12719) use for
+  birds and mammals; their simulations use `c(2, 1)`.
 
 - ...:
 
@@ -109,9 +111,13 @@ Species-fragmented area relationship. Proceedings of the National
 Academy of Sciences, 110, 12715-12720.
 [doi:10.1073/pnas.1311491110](https://doi.org/10.1073/pnas.1311491110)
 
+Hanski, I. & Ovaskainen, O. (2000). The metapopulation capacity of a
+fragmented landscape. Nature, 404, 755-758.
+[doi:10.1038/35008063](https://doi.org/10.1038/35008063)
+
 Rybicki, J. & Hanski, I. (2013). Species-area relationships and
 extinctions caused by habitat loss and fragmentation. Ecology Letters,
-16, 27-38.
+16, 27-38. [doi:10.1111/ele.12065](https://doi.org/10.1111/ele.12065)
 
 ## See also
 
@@ -126,7 +132,7 @@ coords <- data.frame(x = runif(50), y = runif(50))
 species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
 sac <- spacc(species, coords)
 patches <- kmeans(coords, centers = 5)$cluster
-sfar_result <- sfar(sac, patches)
+sfar_result <- sfar(sac, patches, dispersal = 0.1)
 print(sfar_result)
 # }
 ```

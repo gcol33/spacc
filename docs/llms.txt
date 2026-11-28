@@ -32,10 +32,11 @@ spacc supports:
   longitude and latitude with no projection step, and an sf polygon
   through `focal_domain` restricts the focal points to a known study
   boundary.
-- **Large site sets.** Above 500 sites the nearest-neighbour methods
-  switch from a distance matrix to a k-d tree from
-  [nanoflann](https://github.com/jlblancoc/nanoflann), or a ball tree
-  for haversine distances ([How spatial accumulation
+- **Large site sets.** Above 500 sites (2,000 for a nearest-neighbour
+  walk on haversine distances) the nearest-neighbour methods switch from
+  a distance matrix to a ball tree that drops visited sites as the walk
+  proceeds, for Euclidean and haversine distances alike ([How spatial
+  accumulation
   works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
 - **Fitting and comparing curves.**
   [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.html)
@@ -90,9 +91,8 @@ pak::pak("gcol33/spacc")
 ```
 
 The build needs GNU make and a C++17 compiler, which the build tools
-above provide. The nanoflann library ships as a header inside the
-package, and RcppParallel brings its own threading library, so no system
-libraries are needed.
+above provide. RcppParallel brings its own threading library, so no
+system libraries are needed.
 
 ## Usage
 
@@ -151,7 +151,7 @@ compare(sac, sac_random)
 #> Comparison: sac vs sac_random 
 #> ---------------------------------------- 
 #> Method: permutation (n=999)
-#> AUC difference: -1028.1 (p < 0.001***)
+#> AUC difference: -1028.1 (p = 0.001**)
 #> Saturation: sac at 90 sites, sac_random at 10 sites
 #> 
 #> sac_random saturates faster.
@@ -276,16 +276,9 @@ say thanks. It helps with my coffee addiction.
 [![Buy Me A
 Coffee](https://img.shields.io/badge/-Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/gcol33)
 
-## Acknowledgements
-
-The k-d tree search uses
-[nanoflann](https://github.com/jlblancoc/nanoflann) by Marius Muja,
-David G. Lowe and Jose Luis Blanco, bundled in `inst/include`.
-
 ## License
 
-spacc is licensed under MIT. The bundled nanoflann library is licensed
-under BSD; `inst/COPYRIGHTS` lists its copyright holders.
+spacc is licensed under MIT.
 
 ## Citation
 

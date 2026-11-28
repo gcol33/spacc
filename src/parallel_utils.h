@@ -12,22 +12,36 @@
 #include <Rcpp.h>
 #include <RcppParallel.h>
 #include <algorithm>
+#include <cfenv>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 #include "core/accumulation_core.h"
+#include "core/hill_core.h"
 
 // Presents [0, n) as n_blocks contiguous blocks of near-equal size: block b
 // covers [b * n / n_blocks, (b + 1) * n / n_blocks).
+//
+// Each block runs in the floating-point environment of the calling thread and
+// restores the worker thread's own afterwards. Worker threads can start with
+// another x87 precision than R's main thread (53 against 64 bits on Windows),
+// and a libm that evaluates log or exp on the x87 unit then rounds them
+// differently, so results would depend on the thread count.
 template<typename W>
 struct BlockWorker : public RcppParallel::Worker {
   W& worker;
   const std::size_t n, n_blocks;
+  const std::fenv_t& env;
 
-  BlockWorker(W& worker_, std::size_t n_, std::size_t n_blocks_)
-    : worker(worker_), n(n_), n_blocks(n_blocks_) {}
+  BlockWorker(W& worker_, std::size_t n_, std::size_t n_blocks_, const std::fenv_t& env_)
+    : worker(worker_), n(n_), n_blocks(n_blocks_), env(env_) {}
 
   void operator()(std::size_t begin, std::size_t end) {
+    std::fenv_t own;
+    std::fegetenv(&own);
+    std::fesetenv(&env);
     worker(begin * n / n_blocks, end * n / n_blocks);
+    std::fesetenv(&own);
   }
 };
 
@@ -40,7 +54,9 @@ inline void run_workers(std::size_t n, int n_cores, W& worker) {
   const std::size_t n_blocks =
     std::min(n, static_cast<std::size_t>(std::max(n_cores, 1)));
   if (n_blocks > 1) {
-    BlockWorker<W> blocks(worker, n, n_blocks);
+    std::fenv_t env;
+    std::fegetenv(&env);
+    BlockWorker<W> blocks(worker, n, n_blocks, env);
     RcppParallel::parallelFor(0, n_blocks, blocks, 1, static_cast<int>(n_blocks));
   } else {
     worker(0, n);
@@ -105,52 +121,112 @@ inline std::vector<double> to_std(const Rcpp::NumericVector& v) {
   return std::vector<double>(v.begin(), v.end());
 }
 
+// A site distance matrix read one row at a time, d(i, j) with j running.
+// R stores matrices by column, so row i of a symmetric matrix is read from
+// column i, contiguous in memory; an asymmetric matrix is copied transposed
+// once. Symmetry is bitwise equality of d(i, j) and d(j, i).
+class DistanceRows {
+public:
+  explicit DistanceRows(const Rcpp::NumericMatrix& m)
+    : n_(static_cast<std::size_t>(m.nrow())) {
+    const double* col = m.begin();
+    bool symmetric = m.nrow() == m.ncol();
+    for (std::size_t j = 0; symmetric && j < n_; j++) {
+      for (std::size_t i = j + 1; i < n_; i++) {
+        const double a = col[i + j * n_], b = col[j + i * n_];
+        if (std::memcmp(&a, &b, sizeof(double)) != 0) { symmetric = false; break; }
+      }
+    }
+    if (symmetric) {
+      data_ = col;
+      stride_ = n_;
+    } else {
+      const std::size_t n_col = static_cast<std::size_t>(m.ncol());
+      transposed_.resize(n_ * n_col);
+      for (std::size_t j = 0; j < n_col; j++) {
+        for (std::size_t i = 0; i < n_; i++) transposed_[j + i * n_col] = col[i + j * n_];
+      }
+      data_ = transposed_.data();
+      stride_ = n_col;
+    }
+  }
+
+  DistanceRows(const DistanceRows&) = delete;
+  DistanceRows& operator=(const DistanceRows&) = delete;
+
+  std::size_t nrow() const { return n_; }
+  double operator()(int i, int j) const {
+    return data_[static_cast<std::size_t>(i) * stride_ + static_cast<std::size_t>(j)];
+  }
+
+private:
+  std::size_t n_, stride_ = 0;
+  const double* data_ = nullptr;
+  std::vector<double> transposed_;
+};
+
+// Nonzero entries of an R site-by-species matrix (sites in rows), by site.
+template<typename V, typename Mat>
+spacc::SiteRows<V> site_rows(const Mat& species) {
+  const RcppParallel::RMatrix<typename Mat::stored_type> view(species);
+  return spacc::SiteRows<V>([&](int site, int sp) { return view(site, sp); },
+                            static_cast<int>(view.nrow()), static_cast<int>(view.ncol()));
+}
+
 // ---------------------------------------------------------------------------
 // Generic "metric along an order" worker.
 //
 // Metric must provide
 //   struct Scratch;  Scratch scratch(int n_species) const;   per-order state
-//   void at_step(std::size_t s, int step, int site,
+//   void at_step(std::size_t s, int step, const spacc::SiteRow<V>& row,
 //                const std::vector<T>& cumulative, Scratch& scratch);
 // and own (as RMatrix/RVector views) the output matrices it writes into; the
 // only mutation in at_step is through those views, each order writing its own
 // rows, so the shared metric object is safe across threads.
-// The worker walks each order, accumulating site rows into `cumulative`
-// (type T) and calling at_step after each site.
+// The worker walks each order, adding the entries of each site (`row`, the
+// site and its nonzero species) into `cumulative` (type T) and calling
+// at_step after each site.
 // ---------------------------------------------------------------------------
 
-template<typename T, typename SpeciesView, typename Metric>
+template<typename T, typename V, typename Metric>
 struct OrderMetricWorker : public RcppParallel::Worker {
-  const SpeciesView species;
+  const spacc::SiteRows<V>& rows;
   const RcppParallel::RMatrix<int> orders;
   Metric metric;
 
-  template<typename SpeciesMat>
-  OrderMetricWorker(const SpeciesMat& species_, const Rcpp::IntegerMatrix& orders_,
+  OrderMetricWorker(const spacc::SiteRows<V>& rows_, const Rcpp::IntegerMatrix& orders_,
                     const Metric& metric_)
-    : species(species_), orders(orders_), metric(metric_) {}
+    : rows(rows_), orders(orders_), metric(metric_) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    const int n_sites = static_cast<int>(species.nrow());
-    const int n_species = static_cast<int>(species.ncol());
-    auto species_at = [&](int site, int sp) { return species(site, sp); };
     for (std::size_t s = begin; s < end; s++) {
-      typename Metric::Scratch scratch = metric.scratch(n_species);
-      std::vector<T> cumulative(n_species, T(0));
-      auto order_at = [&](int step) { return orders(s, step); };
+      typename Metric::Scratch scratch = metric.scratch(rows.n_species);
+      std::vector<T> cumulative(rows.n_species, T(0));
       spacc::accumulate_along_order(
-        species_at, n_sites, n_species, order_at, cumulative,
-        [&](int step, int site) { metric.at_step(s, step, site, cumulative, scratch); });
+        rows, [&](int step) { return orders(s, step); }, cumulative,
+        [&](int step, int site) {
+          metric.at_step(s, step, spacc::site_row(rows, site), cumulative, scratch);
+        });
     }
   }
 };
 
-template<typename T, typename SpeciesMat, typename Metric>
-void run_order_metric(const SpeciesMat& species, const Rcpp::IntegerMatrix& orders,
+template<typename T, typename V, typename Metric>
+void run_order_metric(const spacc::SiteRows<V>& rows, const Rcpp::IntegerMatrix& orders,
                       const Metric& metric, int n_cores) {
-  typedef RcppParallel::RMatrix<typename SpeciesMat::stored_type> View;
-  OrderMetricWorker<T, View, Metric> worker(species, orders, metric);
+  OrderMetricWorker<T, V, Metric> worker(rows, orders, metric);
   run_workers(static_cast<std::size_t>(orders.nrow()), n_cores, worker);
+}
+
+// Bring the Hill accumulator up to date with the species of the site just
+// added to `cumulative`.
+template<typename V, typename T>
+void update_hill(spacc::HillAccumulator& hill, const spacc::SiteRow<V>& row,
+                 const std::vector<T>& cumulative) {
+  for (std::size_t k = 0; k < row.size; k++) {
+    const int sp = row.species[k];
+    hill.set(sp, static_cast<double>(cumulative[sp]));
+  }
 }
 
 #endif // SPACC_PARALLEL_UTILS_H

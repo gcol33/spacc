@@ -89,9 +89,10 @@ inline double rarefied_hill(const AbundanceSample& s, double m, double q) {
   if (m >= n) return observed_hill(s, q);
 
   if (q == 0.0) {
+    const double log_total = lchoose(n, m);
     double S = 0.0;
     for (double a : s.x) {
-      S += (n - a < m) ? 1.0 : 1.0 - std::exp(lchoose(n - a, m) - lchoose(n, m));
+      S += (n - a < m) ? 1.0 : 1.0 - std::exp(lchoose(n - a, m) - log_total);
     }
     return S;
   }
@@ -209,13 +210,15 @@ inline double coverage_at_size(const AbundanceSample& s, double m) {
   const double n = s.n;
   if (n <= 0) return 0.0;
   const double A = s.deficit_ratio();
+  const double lgamma_n = std::lgamma(n);
   auto at_integer = [&](double k) {
     if (k >= n) return 1.0 - s.f1 / n * A;
+    const double lgamma_n_k = std::lgamma(n - k);
     double deficit = 0.0;
     for (double a : s.x) {
       if (n - a < k) continue;
       deficit += a / n * std::exp(std::lgamma(n - a + 1) - std::lgamma(n - a - k + 1) -
-                                  std::lgamma(n) + std::lgamma(n - k));
+                                  lgamma_n + lgamma_n_k);
     }
     return 1.0 - deficit;
   };

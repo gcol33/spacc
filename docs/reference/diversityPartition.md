@@ -81,16 +81,17 @@ Where:
 
 Alpha and gamma use the same site weights \\w_j\\. Gamma is the Hill
 number of the weighted mean relative abundances \\\sum_j w_j p\_{ij}\\.
-Alpha is (Jost 2007, Eq. 11) \$\${}^qD\_\alpha = \left(\frac{\sum_j
-w_j^q \sum_i p\_{ij}^q}{\sum_j w_j^q}\right)^{1/(1-q)},\$\$ and
-\\\exp(\sum_j w_j H_j)\\ with the Shannon entropies \\H_j\\ at \\q =
-1\\; at \\q = 0\\ the weights drop out and alpha is the mean site
-richness. With equal weights every site counts the same whatever its
-number of individuals. With `"proportional"` weights gamma is the Hill
-number of the pooled counts, as returned by
+Alpha is (Jost 2007, Eq. 11a, p. 2431) \$\${}^qD\_\alpha =
+\left(\frac{\sum_j w_j^q \sum_i p\_{ij}^q}{\sum_j
+w_j^q}\right)^{1/(1-q)},\$\$ and \\\exp(\sum_j w_j H_j)\\ with the
+Shannon entropies \\H_j\\ at \\q = 1\\ (Eq. 11b); at \\q = 0\\ the
+weights drop out and alpha is the mean site richness. With equal weights
+every site counts the same whatever its number of individuals. With
+`"proportional"` weights gamma is the Hill number of the pooled counts,
+as returned by
 [`gammaDiversity()`](https://gillescolling.com/spacc/reference/gammaDiversity.md).
-With unequal weights the partition is exact at \\q = 0\\ and \\q = 1\\;
-at other orders alpha can exceed gamma (Jost 2007).
+With unequal weights alpha never exceeds gamma only at \\q = 0\\ and \\q
+= 1\\; at other orders it can (Jost 2007, p. 2433).
 
 Beta diversity is interpreted as the effective number of communities:
 
@@ -102,6 +103,7 @@ Beta diversity is interpreted as the effective number of communities:
 
 Jost, L. (2007). Partitioning diversity into independent alpha and beta
 components. Ecology, 88, 2427-2439.
+[doi:10.1890/06-1736.1](https://doi.org/10.1890/06-1736.1)
 
 Chao, A., Chiu, C.H. & Jost, L. (2014). Unifying species diversity,
 phylogenetic diversity, functional diversity, and related similarity and

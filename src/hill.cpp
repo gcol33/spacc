@@ -55,18 +55,21 @@ List calc_hill_at_coverage(NumericVector abundances, NumericVector C, NumericVec
 struct HillMetric {
   RMatrix<double> out;       // (n_seeds * n_q) x n_sites
   RVector<double> q;
+  double max_n;
 
-  HillMetric(NumericMatrix& out_, const NumericVector& q_) : out(out_), q(q_) {}
+  HillMetric(NumericMatrix& out_, const NumericVector& q_, double max_n_)
+    : out(out_), q(q_), max_n(max_n_) {}
 
-  struct Scratch {};
-  Scratch scratch(int) const { return Scratch(); }
+  struct Scratch { spacc::HillAccumulator hill; };
+  Scratch scratch(int n_species) const {
+    return Scratch{spacc::HillAccumulator(q.begin(), q.size(), n_species, max_n)};
+  }
 
-  void at_step(std::size_t s, int step, int, const std::vector<int>& cumulative,
-               Scratch&) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+               const std::vector<int>& cumulative, Scratch& sc) {
+    update_hill(sc.hill, row, cumulative);
     const std::size_t n_q = q.size();
-    for (std::size_t qi = 0; qi < n_q; qi++) {
-      out(s * n_q + qi, step) = spacc::calc_hill_number(cumulative, q[qi]);
-    }
+    for (std::size_t qi = 0; qi < n_q; qi++) out(s * n_q + qi, step) = sc.hill.hill(qi);
   }
 };
 
@@ -75,8 +78,9 @@ List cpp_order_hill_parallel(IntegerMatrix species_mat, IntegerMatrix orders,
                              NumericVector q_values, int n_cores = 1) {
   const int n_seeds = orders.nrow(), n_q = q_values.size();
   NumericMatrix flat(n_seeds * n_q, species_mat.nrow());
-  HillMetric metric(flat, q_values);
-  run_order_metric<int>(species_mat, orders, metric, n_cores);
+  const spacc::SiteRows<int> rows = site_rows<int>(species_mat);
+  HillMetric metric(flat, q_values, rows.max_total);
+  run_order_metric<int>(rows, orders, metric, n_cores);
   return split_components(flat, n_seeds, n_q, q_names(q_values));
 }
 
@@ -108,47 +112,45 @@ struct HillBetaMetric {
   static constexpr int kObserved = 3;       // gamma, alpha, beta
   static constexpr int kStandardized = 7;   // + four dissimilarities
 
-  RMatrix<int> species;
   RMatrix<double> out;       // (n_seeds * n_comp * n_q) x n_sites, per seed [comp][q]
   RMatrix<double> coverage;  // n_seeds x n_sites, standardisation coverage per step
   RVector<double> q;
   bool standardize;
   double target;             // fixed coverage, or NaN for the per-step reference
   int n_comp;
+  double max_n;
 
-  HillBetaMetric(const IntegerMatrix& species_, NumericMatrix& out_,
-                 NumericMatrix& coverage_, const NumericVector& q_,
-                 bool standardize_, double target_)
-    : species(species_), out(out_), coverage(coverage_), q(q_),
+  HillBetaMetric(NumericMatrix& out_, NumericMatrix& coverage_, const NumericVector& q_,
+                 bool standardize_, double target_, double max_n_)
+    : out(out_), coverage(coverage_), q(q_),
       standardize(standardize_), target(target_),
-      n_comp(standardize_ ? kStandardized : kObserved) {}
+      n_comp(standardize_ ? kStandardized : kObserved), max_n(max_n_) {}
 
   struct Scratch {
     std::vector<double> alpha_accum;   // per q: sum of log(hill_i) (q = 1) or hill_i^(1-q)
-    std::vector<int> site_abund;
+    std::vector<int> site_abund;       // abundances of the species at the site
     spacc::AbundanceSample joint;      // species-by-site cells of the accumulated sites
+    spacc::HillAccumulator gamma;      // Hill numbers of the pooled sample
   };
   Scratch scratch(int n_species) const {
-    Scratch sc;
-    sc.alpha_accum.assign(q.size(), 0.0);
-    sc.site_abund.assign(n_species, 0);
-    return sc;
+    return Scratch{std::vector<double>(q.size(), 0.0), std::vector<int>(),
+                   spacc::AbundanceSample(),
+                   spacc::HillAccumulator(q.begin(), q.size(), n_species, max_n)};
   }
 
-  void at_step(std::size_t s, int step, int site, const std::vector<int>& pooled,
-               Scratch& sc) {
-    if (standardize) standardized_step(s, step, site, pooled, sc);
-    else observed_step(s, step, site, pooled, sc);
+  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+               const std::vector<int>& pooled, Scratch& sc) {
+    if (standardize) standardized_step(s, step, row, pooled, sc);
+    else observed_step(s, step, row, pooled, sc);
   }
 
   // Gamma of the pooled sample and alpha of the joint sample (Chiu et al.
   // 2014: joint Hill number / N), both at the same coverage C. Without a
   // fixed target, C is the lower of the two observed coverages, so both are
   // read off the observed sample or its rarefaction.
-  void standardized_step(std::size_t s, int step, int site, const std::vector<int>& pooled,
-                         Scratch& sc) {
-    const int n_species = species.ncol();
-    for (int sp = 0; sp < n_species; sp++) sc.joint.add(species(site, sp));
+  void standardized_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+                         const std::vector<int>& pooled, Scratch& sc) {
+    for (std::size_t k = 0; k < row.size; k++) sc.joint.add(row.value[k]);
     spacc::AbundanceSample gamma_sample(pooled);
 
     const double N = step + 1;
@@ -175,16 +177,16 @@ struct HillBetaMetric {
     }
   }
 
-  void observed_step(std::size_t s, int step, int site, const std::vector<int>& pooled,
-                     Scratch& sc) {
-    const int n_species = species.ncol();
-    for (int sp = 0; sp < n_species; sp++) sc.site_abund[sp] = species(site, sp);
+  void observed_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+                     const std::vector<int>& pooled, Scratch& sc) {
+    sc.site_abund.assign(row.value, row.value + row.size);
+    update_hill(sc.gamma, row, pooled);
 
     const std::size_t n_q = q.size();
     const int k = step + 1;
     const std::size_t base = s * kObserved * n_q;
     for (std::size_t qi = 0; qi < n_q; qi++) {
-      const double gamma_q = spacc::calc_hill_number(pooled, q[qi]);
+      const double gamma_q = sc.gamma.hill(qi);
       const double hill_site = spacc::calc_hill_number(sc.site_abund, q[qi]);
       const bool shannon = std::abs(q[qi] - 1.0) < 1e-10;
 
@@ -220,9 +222,11 @@ List cpp_order_hill_beta_parallel(IntegerMatrix species_mat, IntegerMatrix order
   const int n_comp = standardize ? HillBetaMetric::kStandardized : HillBetaMetric::kObserved;
   NumericMatrix flat(n_seeds * n_comp * n_q, n_sites);
   NumericMatrix coverage(standardize ? n_seeds : 0, standardize ? n_sites : 0);
-  HillBetaMetric metric(species_mat, flat, coverage, q_values, standardize,
-                        ISNAN(coverage_target) ? std::nan("") : coverage_target);
-  run_order_metric<int>(species_mat, orders, metric, n_cores);
+  const spacc::SiteRows<int> rows = site_rows<int>(species_mat);
+  HillBetaMetric metric(flat, coverage, q_values, standardize,
+                        ISNAN(coverage_target) ? std::nan("") : coverage_target,
+                        rows.max_total);
+  run_order_metric<int>(rows, orders, metric, n_cores);
 
   const char* all_names[HillBetaMetric::kStandardized] =
     {"gamma", "alpha", "beta", "1-CqN", "1-UqN", "1-VqN", "1-SqN"};
@@ -244,21 +248,31 @@ struct HillCoverageMetric {
   RMatrix<double> hills;     // (n_seeds * n_q) x n_sites
   RMatrix<double> coverage;  // n_seeds x n_sites
   RVector<double> q;
+  double max_n;
 
   HillCoverageMetric(NumericMatrix& hills_, NumericMatrix& coverage_,
-                     const NumericVector& q_)
-    : hills(hills_), coverage(coverage_), q(q_) {}
+                     const NumericVector& q_, double max_n_)
+    : hills(hills_), coverage(coverage_), q(q_), max_n(max_n_) {}
 
-  struct Scratch {};
-  Scratch scratch(int) const { return Scratch(); }
+  struct Scratch {
+    spacc::HillAccumulator hill;
+    spacc::ChaoCounts counts;
+  };
+  Scratch scratch(int n_species) const {
+    return Scratch{spacc::HillAccumulator(q.begin(), q.size(), n_species, max_n),
+                   spacc::ChaoCounts()};
+  }
 
-  void at_step(std::size_t s, int step, int, const std::vector<int>& cumulative,
-               Scratch&) {
-    coverage(s, step) = spacc::calc_chao_coverage(cumulative);
-    const std::size_t n_q = q.size();
-    for (std::size_t qi = 0; qi < n_q; qi++) {
-      hills(s * n_q + qi, step) = spacc::calc_hill_number(cumulative, q[qi]);
+  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
+               const std::vector<int>& cumulative, Scratch& sc) {
+    for (std::size_t k = 0; k < row.size; k++) {
+      const int now = cumulative[row.species[k]];
+      sc.counts.change(now - row.value[k], now);
     }
+    update_hill(sc.hill, row, cumulative);
+    coverage(s, step) = sc.counts.coverage();
+    const std::size_t n_q = q.size();
+    for (std::size_t qi = 0; qi < n_q; qi++) hills(s * n_q + qi, step) = sc.hill.hill(qi);
   }
 };
 
@@ -268,8 +282,9 @@ List cpp_order_hill_coverage_parallel(IntegerMatrix species_mat, IntegerMatrix o
   const int n_seeds = orders.nrow(), n_q = q_values.size();
   NumericMatrix hills_flat(n_seeds * n_q, species_mat.nrow());
   NumericMatrix coverage(n_seeds, species_mat.nrow());
-  HillCoverageMetric metric(hills_flat, coverage, q_values);
-  run_order_metric<int>(species_mat, orders, metric, n_cores);
+  const spacc::SiteRows<int> rows = site_rows<int>(species_mat);
+  HillCoverageMetric metric(hills_flat, coverage, q_values, rows.max_total);
+  run_order_metric<int>(rows, orders, metric, n_cores);
   return List::create(
     Named("hills") = split_components(hills_flat, n_seeds, n_q, q_names(q_values)),
     Named("coverage") = coverage

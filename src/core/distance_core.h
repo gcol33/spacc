@@ -9,6 +9,7 @@
 #include <cmath>
 #include <string>
 #include <limits>
+#include <vector>
 
 namespace spacc {
 
@@ -16,10 +17,14 @@ inline double to_radians(double degrees) {
   return degrees * PI / 180.0;
 }
 
-inline double euclidean_distance(double x1, double y1, double x2, double y2) {
+inline double squared_euclidean(double x1, double y1, double x2, double y2) {
   double dx = x1 - x2;
   double dy = y1 - y2;
-  return std::sqrt(dx * dx + dy * dy);
+  return dx * dx + dy * dy;
+}
+
+inline double euclidean_distance(double x1, double y1, double x2, double y2) {
+  return std::sqrt(squared_euclidean(x1, y1, x2, y2));
 }
 
 // Great-circle distance in kilometres between two (lat, lon) points in degrees.
@@ -46,6 +51,18 @@ struct PointDistance {
   double operator()(double x1, double y1, double x2, double y2) const {
     return haversine ? haversine_distance(y1, x1, y2, x2)
                      : euclidean_distance(x1, y1, x2, y2);
+  }
+};
+
+// Distance between sites i and j, always evaluated from the lower index to the
+// higher one: d(i, j) and d(j, i) are the same double, the entry a site
+// distance matrix holds for the pair. Keeps references to the coordinates.
+struct SiteDistance {
+  const std::vector<double>& x;
+  const std::vector<double>& y;
+  PointDistance dist;
+  double operator()(int i, int j) const {
+    return i <= j ? dist(x[i], y[i], x[j], y[j]) : dist(x[j], y[j], x[i], y[i]);
   }
 };
 

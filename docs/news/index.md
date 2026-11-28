@@ -15,7 +15,44 @@
   species took 7 s instead of 58 s; its 2,000 refits fell from about 55
   s to 1.6 s, and the penalty fits of the Poisson mixture (about 4 s)
   are unchanged.
-- What changed in the computation:
+- Accumulation kernels read only the species present at each site, and
+  Hill numbers, coverage and the presence-only phylogenetic and
+  functional metrics are updated per added species instead of recomputed
+  over all species. At 50,000 sites (500 species, 50 seeds, one thread):
+  `spacc(method = "knn")` 6.0 s to 0.42 s,
+  [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.md)
+  31 s to 1.8 s,
+  [`spaccCoverage()`](https://gillescolling.com/spacc/reference/spaccCoverage.md)
+  10 s to 0.36 s,
+  [`spaccPhylo()`](https://gillescolling.com/spacc/reference/spaccPhylo.md)
+  284 s to 2.7 s. Hill numbers agree with the previous version to about
+  2e-14 (relative, summation order); all other outputs are identical.
+- [`spaccWavefront()`](https://gillescolling.com/spacc/reference/spaccWavefront.md),
+  [`distanceDecay()`](https://gillescolling.com/spacc/reference/distanceDecay.md),
+  taxonomic
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md),
+  [`zetaDiversity()`](https://gillescolling.com/spacc/reference/zetaDiversity.md),
+  [`betaDecay()`](https://gillescolling.com/spacc/reference/betaDecay.md)
+  and the Gaussian method no longer build an n x n distance matrix from
+  coordinates; distances are evaluated from the coordinates with the
+  same rounding.
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
+  at 50,000 sites: 26.5 s and 19 GB to 0.48 s and 0.3 GB, identical
+  results.
+- The Gaussian method runs in parallel over seeds and reproduces the
+  serial orders and random-number stream exactly (10,000 sites, 16
+  threads: 350 s to 12 s).
+- Nearest-neighbour searches under haversine distance run the ball tree
+  on unit vectors and decide among the chord-nearest candidates with the
+  haversine formula (`kncn`, 50,000 sites, one thread: 570 s to 28 s);
+  orders are unchanged.
+- The curveball, independent swap, spatial swap and torus null models of
+  [`ses()`](https://gillescolling.com/spacc/reference/ses.md) are
+  compiled code drawing the same random numbers as before (1,000 sites,
+  curveball: 65 s to 1.1 s).
+- What changed in the
+  [`arc()`](https://gillescolling.com/spacc/reference/arc.md)
+  computation:
   - Each curve is fitted by Newton steps with the exact Hessian, with
     Levenberg-Marquardt steps where the Hessian is not positive
     definite, starting from the fit to the previous curve portion.
@@ -36,8 +73,8 @@
   contributes `1 / (number of sites it occupies)`, so the map sums to
   total richness.
 - [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md)
-  implements the species-fragmented area relationship of Hanski, Zurita
-  & Bidegain (2013), `S = c A^z exp(-b / lambda)` with `lambda` the
+  implements the species-fragmented area relationship of Hanski et
+  al. (2013), `S = c A^z exp(-b / lambda)` with `lambda` the
   metapopulation capacity of the accumulated fragments. The old fit used
   the number of fragments capped at the number of patches. New arguments
   `dispersal` and `scaling`; the coefficient is `b` (was `f`); the
@@ -111,6 +148,27 @@
   p-values use `(1 + b) / (n + 1)` and are never 0.
 - `plot(show_seeds = TRUE)` drew lines mixing values from different
   seeds.
+- `spacc(support = )` subsets a `spacc_dist` matrix and the `time`
+  vector together with the sites; both failed before.
+- [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
+  computes its orders exactly as
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) does
+  (the tree backend above the size threshold) and returns them as
+  `orders`.
+- [`ses()`](https://gillescolling.com/spacc/reference/ses.md) works on
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
+  objects (every permutation failed), and the null curves keep `time`,
+  `w_space`, `w_time`, `sigma` and `cone_width` of the observed curve.
+- Results no longer depend on the number of threads: worker threads run
+  in the caller’s floating-point environment. On Windows, parallel
+  log/exp-based results (Hill numbers at q = 1,
+  [`arc()`](https://gillescolling.com/spacc/reference/arc.md) bootstrap
+  refits) differed from serial ones in the last digits.
+- Citations checked against the sources: `compare(method = "bootstrap")`
+  is the two-sided form of Efron & Tibshirani (1993, Algorithm 16.2);
+  exact equation and page references for the permutation p-values
+  (Davison & Hinkley 1997), the Jost (2007) weights and the great-circle
+  bearing (Snyder 1987).
 
 ### Behaviour changes
 
@@ -118,6 +176,15 @@
   takes one (they were counted as absences).
 - With haversine distances the tree backend starts at 2,000 sites for
   `nn_walk` (500 otherwise), where the measured times cross.
+- [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md) requires
+  `dispersal`, the mean dispersal distance of the taxon, taken from
+  independent data as in Hanski et al. (2013); the fitted `b` depends
+  strongly on it and no source gives a general value.
+- `spacc(time = )` works with `"knn"`, `"kncn"`, `"nn_walk"`,
+  `"gaussian"` and `"cone"`: the space-time distance is used like a
+  `spacc_dist` matrix, and a `spacc_dist` input supplies its spatial
+  part. `"random"` and `"collector"` read no distance and give an error
+  with `time`, as do `focal_points`.
 
 ### Numerical differences from 0.11.0
 

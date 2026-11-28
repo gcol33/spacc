@@ -163,12 +163,16 @@ spacc(
 - time:
 
   Optional. Numeric vector of length `nrow(x)` giving a temporal
-  coordinate for each site. When provided, a combined spatiotemporal
-  distance matrix is computed as
-  `w_space * d_spatial + w_time * d_temporal` and used for accumulation.
-  Forces exact (brute-force) backend since spatial trees cannot handle
-  composite distances. Only supported for methods that use a distance
-  matrix: `"nn_walk"`, `"gaussian"`.
+  coordinate for each site. When provided, the space-time distance
+  `w_space * d_spatial + w_time * |t_i - t_j|` between sites replaces
+  the spatial distance for every method that orders sites by distance
+  (`"knn"`, `"kncn"`, `"nn_walk"`, `"gaussian"`, `"cone"`), exactly as a
+  `spacc_dist` input would (see Details). `d_spatial` is the supplied
+  `spacc_dist` matrix, or the `distance` between the coordinates.
+  `"knn"` then uses sites as focal points, since a continuous focal
+  point has no time, and `"cone"` reads directions from the coordinates.
+  `"random"` and `"collector"` never read a distance, so `time` is an
+  error with them.
 
 - w_space:
 
@@ -260,8 +264,9 @@ Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The `orders` element of the result lets
 the same traversals be reused, for example through the `order` argument.
 
-When `coords` is a `spacc_dist` object, every method takes its distances
-from that matrix, which only holds distances between sites:
+When `coords` is a `spacc_dist` object, or `time` is given, every method
+takes its distances from that matrix (the space-time distance under
+`time`), which only holds distances between sites:
 
 - `knn` uses sites as focal points (drawn with replacement) and ranks
   the other sites by their distance from the focal site, so

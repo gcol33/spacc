@@ -255,11 +255,15 @@ categorical split. Default <code>NULL</code> (no grouping).</p></dd>
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
 <dd><p>Optional. Numeric vector of length <code>nrow(x)</code> giving a temporal
-coordinate for each site. When provided, a combined spatiotemporal distance
-matrix is computed as <code>w_space * d_spatial + w_time * d_temporal</code> and used
-for accumulation. Forces exact (brute-force) backend since spatial trees
-cannot handle composite distances. Only supported for methods that use a
-distance matrix: <code>"nn_walk"</code>, <code>"gaussian"</code>.</p></dd>
+coordinate for each site. When provided, the space-time distance
+<code>w_space * d_spatial + w_time * |t_i - t_j|</code> between sites replaces the
+spatial distance for every method that orders sites by distance
+(<code>"knn"</code>, <code>"kncn"</code>, <code>"nn_walk"</code>, <code>"gaussian"</code>, <code>"cone"</code>), exactly as a
+<code>spacc_dist</code> input would (see Details). <code>d_spatial</code> is the supplied
+<code>spacc_dist</code> matrix, or the <code>distance</code> between the coordinates. <code>"knn"</code>
+then uses sites as focal points, since a continuous focal point has no
+time, and <code>"cone"</code> reads directions from the coordinates. <code>"random"</code> and
+<code>"collector"</code> never read a distance, so <code>time</code> is an error with them.</p></dd>
 
 
 <dt id="arg-w-space">w_space<a class="anchor" aria-label="anchor" href="#arg-w-space"></a></dt>
@@ -341,8 +345,9 @@ spatial sampling models.</p>
 <p>Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The <code>orders</code> element of the result lets the
 same traversals be reused, for example through the <code>order</code> argument.</p>
-<p>When <code>coords</code> is a <code>spacc_dist</code> object, every method takes its distances
-from that matrix, which only holds distances between sites:</p><ul><li><p><code>knn</code> uses sites as focal points (drawn with replacement) and ranks the
+<p>When <code>coords</code> is a <code>spacc_dist</code> object, or <code>time</code> is given, every method
+takes its distances from that matrix (the space-time distance under
+<code>time</code>), which only holds distances between sites:</p><ul><li><p><code>knn</code> uses sites as focal points (drawn with replacement) and ranks the
 other sites by their distance from the focal site, so <code>focal_points</code> and
 <code>focal_domain</code> are not available.</p></li>
 <li><p><code>kncn</code> adds the unvisited site with the smallest sum of squared distances

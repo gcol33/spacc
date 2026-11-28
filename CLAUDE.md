@@ -45,13 +45,18 @@ make coverage            # Unix: run with gcov coverage
 Core headers (`src/core/`), pure C++ written against accessors (lambdas), used
 by both the Rcpp layer and the Catch2 tests:
 - `types.h` - Common type definitions
-- `distance_core.h` - Euclidean/Haversine distance, `PointDistance`
+- `distance_core.h` - Euclidean/Haversine distance, `PointDistance`, and
+  `SiteDistance` (a site pair evaluated as the distance matrix evaluates it,
+  so coordinates and matrix give the same doubles)
 - `accumulation_core.h` - Order generators (`nn_walk_order`, `kncn_order`,
-  `focal_order`, `gaussian_order`, `cone_order`) and the accumulation kernels
-  (`richness_along_order`, `accumulate_along_order`, `richness_within_radius`)
+  `focal_order`, `gaussian_order`, `cone_order`), `SiteRows` (the nonzero
+  entries of the species matrix by site) and the accumulation kernels on it
+  (`richness_along_order`, `accumulate_along_order`, `richness_within_radii`)
 - `beta_core.h` - Baselga beta diversity partitioning
-- `hill_core.h` - Hill numbers
-- `coverage_core.h` - Chao-Jost and Chiu sample coverage
+- `hill_core.h` - Hill numbers, and `HillAccumulator` (Hill numbers kept up
+  to date one species change at a time, compensated sums)
+- `coverage_core.h` - Chao-Jost and Chiu sample coverage, from the counts
+  (`ChaoCounts`, `ChiuCounts`) the kernels keep per change
 - `inext_core.h` - size- and coverage-based rarefaction/extrapolation of Hill
   numbers for one abundance sample (iNEXT.3D estimators)
 - `phylo_core.h` - MPD, MNTD, Rao's Q, Faith's PD (`PhyloTree`)
@@ -66,13 +71,25 @@ Rcpp layer (`src/*.cpp`):
   the `OrderWorker` template (parallel over seeds; the tree variants build
   one spatial index per worker chunk)
 - `accumulate.cpp` - `cpp_order_parallel()` (richness along orders) and
-  `cpp_radius_parallel()` (wavefront / distance decay)
+  `cpp_radius_parallel()` (wavefront / distance decay: sites ranked once per
+  seed, radii swept in order)
 - `hill.cpp`, `coverage.cpp`, `beta.cpp`, `phylofunc.cpp` - a metric struct
   with `scratch()` and `at_step()` each, driven by `OrderMetricWorker`
-  (`parallel_utils.h`). Adding a metric = one struct + one export.
-- `distance.cpp` - distance matrix export
+  (`parallel_utils.h`), which hands `at_step()` the site's nonzero entries
+  (`SiteRow`) so a metric updates in the cost of the site's species. Adding a
+  metric = one struct + one export.
+- `distance.cpp` - distance matrix export, and statistics over all site pairs
+  without the matrix (maximum, median positive distance, k nearest sites)
+- `nullmodels.cpp` - curveball, independent and spatial swap, torus mapping
+  for `ses()`, drawing from R's RNG exactly as the R reference code
 - `arc.cpp` - `arc()` point estimate, bootstrap refits and Poisson-mixture
   penalty fits (parallel over draws / penalties)
+
+Methods that only need distances from one site (knn, cone, wavefront, the
+consecutive distances of beta, Gaussian weights, zeta neighbourhoods) read
+them from the coordinates through `SiteDistance`; a supplied matrix is read
+row by row through `DistanceRows`. Of the order generators only the exact
+`nn_walk` scan below the tree threshold builds the full matrix.
 
 Adding an accumulation method: write the order generator in
 `accumulation_core.h`, export it from `orders.cpp`, add its branch to
@@ -119,7 +136,7 @@ Use them instead of re-deriving quantiles or ribbons in a new class.
 ### Two-Tier C++ Backend
 
 - **Exact (brute-force)**: Uses precomputed distance matrix. Auto-selected for ≤500 sites.
-- **Ball tree** (`src/balltree.h`): one tree for Euclidean and haversine; each node counts its unvisited sites, visited sites are removed, ties go to the lowest index, so tree and exact orders are identical. Auto-selected above 500 sites (2,000 for `nn_walk` under haversine, `.tree_threshold()` in `R/spatial-orders.R`).
+- **Ball tree** (`src/balltree.h`): one tree for Euclidean and haversine; each node counts its unvisited sites, visited sites are removed, ties go to the lowest index, so tree and exact orders are identical. Under haversine the tree lives on unit vectors (chord distance); the chord-nearest site bounds a small candidate set, decided by the haversine formula. Auto-selected above 500 sites (2,000 for `nn_walk` under haversine, `.tree_threshold()` in `R/spatial-orders.R`).
 - Overridable via `backend` argument. A supplied distance matrix (`spacc_dist`
   input, spatiotemporal composite) always takes the exact backend.
 

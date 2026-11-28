@@ -115,7 +115,13 @@
 <h3 id="performance-0-11-1">Performance<a class="anchor" aria-label="anchor" href="#performance-0-11-1"></a></h3>
 <ul><li>
 <code><a href="../reference/arc.html">arc()</a></code> computes its point estimate faster; the estimator is the same. On 2,500 grid cells of GBIF occurrence records (55 km cells, five taxonomic groups) the mean time of <code>arc(x, n_boot = 0, parallel = FALSE)</code> fell from 22.0 ms to 0.60 ms. By the number of records of species seen at most <code>K</code> times: 1.5 to 0.15 ms for 3 to 10 records, 4.5 to 0.28 ms for 11 to 100, 33 to 0.86 ms for 101 to 1,000 and 92 to 1.9 ms above 1,000. The bootstrap interval (<code>n_boot = 2000</code>, one core) of a sample with 337 species took 7 s instead of 58 s; its 2,000 refits fell from about 55 s to 1.6 s, and the penalty fits of the Poisson mixture (about 4 s) are unchanged.</li>
-<li>What changed in the computation:
+<li>Accumulation kernels read only the species present at each site, and Hill numbers, coverage and the presence-only phylogenetic and functional metrics are updated per added species instead of recomputed over all species. At 50,000 sites (500 species, 50 seeds, one thread): <code>spacc(method = "knn")</code> 6.0 s to 0.42 s, <code><a href="../reference/spaccHill.html">spaccHill()</a></code> 31 s to 1.8 s, <code><a href="../reference/spaccCoverage.html">spaccCoverage()</a></code> 10 s to 0.36 s, <code><a href="../reference/spaccPhylo.html">spaccPhylo()</a></code> 284 s to 2.7 s. Hill numbers agree with the previous version to about 2e-14 (relative, summation order); all other outputs are identical.</li>
+<li>
+<code><a href="../reference/spaccWavefront.html">spaccWavefront()</a></code>, <code><a href="../reference/distanceDecay.html">distanceDecay()</a></code>, taxonomic <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>, <code><a href="../reference/zetaDiversity.html">zetaDiversity()</a></code>, <code><a href="../reference/betaDecay.html">betaDecay()</a></code> and the Gaussian method no longer build an n x n distance matrix from coordinates; distances are evaluated from the coordinates with the same rounding. <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> at 50,000 sites: 26.5 s and 19 GB to 0.48 s and 0.3 GB, identical results.</li>
+<li>The Gaussian method runs in parallel over seeds and reproduces the serial orders and random-number stream exactly (10,000 sites, 16 threads: 350 s to 12 s).</li>
+<li>Nearest-neighbour searches under haversine distance run the ball tree on unit vectors and decide among the chord-nearest candidates with the haversine formula (<code>kncn</code>, 50,000 sites, one thread: 570 s to 28 s); orders are unchanged.</li>
+<li>The curveball, independent swap, spatial swap and torus null models of <code><a href="../reference/ses.html">ses()</a></code> are compiled code drawing the same random numbers as before (1,000 sites, curveball: 65 s to 1.1 s).</li>
+<li>What changed in the <code><a href="../reference/arc.html">arc()</a></code> computation:
 <ul><li>Each curve is fitted by Newton steps with the exact Hessian, with Levenberg-Marquardt steps where the Hessian is not positive definite, starting from the fit to the previous curve portion. Several starting values are tried for the first portion only, on 100 of its points.</li>
 <li>The events of the weight flow (a weight reaching a bound, a bound weight released) are located as the first sign change of a sum of exponentials; 0.11.0 scanned a grid of 920 times and bisected.</li>
 <li>The exponential and the normal tail are evaluated inline (Cephes coefficients; Cody 1969).</li>
@@ -127,7 +133,7 @@
 <ul><li>
 <code>spaccEndemism(map = TRUE)</code> gave every site total richness. Per-site values are now endemism richness (Kier et al. 2009): each species contributes <code>1 / (number of sites it occupies)</code>, so the map sums to total richness.</li>
 <li>
-<code><a href="../reference/sfar.html">sfar()</a></code> implements the species-fragmented area relationship of Hanski, Zurita &amp; Bidegain (2013), <code>S = c A^z exp(-b / lambda)</code> with <code>lambda</code> the metapopulation capacity of the accumulated fragments. The old fit used the number of fragments capped at the number of patches. New arguments <code>dispersal</code> and <code>scaling</code>; the coefficient is <code>b</code> (was <code>f</code>); the unused <code>model</code> argument is gone.</li>
+<code><a href="../reference/sfar.html">sfar()</a></code> implements the species-fragmented area relationship of Hanski et al. (2013), <code>S = c A^z exp(-b / lambda)</code> with <code>lambda</code> the metapopulation capacity of the accumulated fragments. The old fit used the number of fragments capped at the number of patches. New arguments <code>dispersal</code> and <code>scaling</code>; the coefficient is <code>b</code> (was <code>f</code>); the unused <code>model</code> argument is gone.</li>
 <li>
 <code><a href="../reference/sesars.html">sesars()</a></code> sums effort along each seed’s accumulation order (it summed effort in increasing order of effort). Citation corrected to de la Sancha &amp; Boyle (2019, PLOS ONE); Azovsky (2011) added.</li>
 <li>
@@ -152,11 +158,23 @@
 <code>compare(method = "bootstrap")</code> returns a bootstrap p-value (Efron &amp; Tibshirani 1993, Algorithm 16.2) and the percentile interval of the area difference (<code>auc_diff_ci</code>); it returned 0.05 or 0.5. Permutation p-values use <code>(1 + b) / (n + 1)</code> and are never 0.</li>
 <li>
 <code>plot(show_seeds = TRUE)</code> drew lines mixing values from different seeds.</li>
+<li>
+<code>spacc(support = )</code> subsets a <code>spacc_dist</code> matrix and the <code>time</code> vector together with the sites; both failed before.</li>
+<li>
+<code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> computes its orders exactly as <code><a href="../reference/spacc.html">spacc()</a></code> does (the tree backend above the size threshold) and returns them as <code>orders</code>.</li>
+<li>
+<code><a href="../reference/ses.html">ses()</a></code> works on <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> objects (every permutation failed), and the null curves keep <code>time</code>, <code>w_space</code>, <code>w_time</code>, <code>sigma</code> and <code>cone_width</code> of the observed curve.</li>
+<li>Results no longer depend on the number of threads: worker threads run in the caller’s floating-point environment. On Windows, parallel log/exp-based results (Hill numbers at q = 1, <code><a href="../reference/arc.html">arc()</a></code> bootstrap refits) differed from serial ones in the last digits.</li>
+<li>Citations checked against the sources: <code>compare(method = "bootstrap")</code> is the two-sided form of Efron &amp; Tibshirani (1993, Algorithm 16.2); exact equation and page references for the permutation p-values (Davison &amp; Hinkley 1997), the Jost (2007) weights and the great-circle bearing (Snyder 1987).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="behaviour-changes-0-11-1">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-0-11-1"></a></h3>
 <ul><li>Missing values in a species matrix are an error in every function that takes one (they were counted as absences).</li>
 <li>With haversine distances the tree backend starts at 2,000 sites for <code>nn_walk</code> (500 otherwise), where the measured times cross.</li>
+<li>
+<code><a href="../reference/sfar.html">sfar()</a></code> requires <code>dispersal</code>, the mean dispersal distance of the taxon, taken from independent data as in Hanski et al. (2013); the fitted <code>b</code> depends strongly on it and no source gives a general value.</li>
+<li>
+<code>spacc(time = )</code> works with <code>"knn"</code>, <code>"kncn"</code>, <code>"nn_walk"</code>, <code>"gaussian"</code> and <code>"cone"</code>: the space-time distance is used like a <code>spacc_dist</code> matrix, and a <code>spacc_dist</code> input supplies its spatial part. <code>"random"</code> and <code>"collector"</code> read no distance and give an error with <code>time</code>, as do <code>focal_points</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="numerical-differences-from-0-11-1">Numerical differences from 0.11.0<a class="anchor" aria-label="anchor" href="#numerical-differences-from-0-11-1"></a></h3>

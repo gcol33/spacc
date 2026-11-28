@@ -145,15 +145,25 @@ SES is computed as: \$\$SES = \frac{observed -
 \bar{null}}{sd\_{null}}\$\$
 
 The two-tailed permutation p-value doubles the smaller of the two
-one-tailed p-values, each counted with the observed value included among
-the permutations (Phipson & Smyth 2010): \$\$p = \min\left(1, \frac{2
-\cdot (\min(b\_{\le}, b\_{\ge}) + 1)}{n\_{perm} + 1}\right)\$\$ where
-\\b\_{\le}\\ is the number of null values at or below the observed value
-and \\b\_{\ge}\\ the number at or above it. A null value equal to the
-observed one counts in both tails, so an observed value that every null
-value equals has \\p = 1\\. The smallest attainable p-value is \\2 /
-(n\_{perm} + 1)\\. Permutations on which the analysis fails are dropped,
-and \\n\_{perm}\\ is then the number of valid ones (`n_valid`).
+one-tailed p-values \\(b + 1)/(n\_{perm} + 1)\\, each counted with the
+observed value included among the permutations (Phipson & Smyth 2010,
+Sections 4 and 5): \$\$p = \min\left(1, \frac{2 \cdot (\min(b\_{\le},
+b\_{\ge}) + 1)}{n\_{perm} + 1}\right)\$\$ where \\b\_{\le}\\ is the
+number of null values at or below the observed value and \\b\_{\ge}\\
+the number at or above it. A null value equal to the observed one counts
+in both tails, so an observed value that every null value equals has \\p
+= 1\\. The smallest attainable p-value is \\2 / (n\_{perm} + 1)\\.
+Permutations on which the analysis fails are dropped, and \\n\_{perm}\\
+is then the number of valid ones (`n_valid`).
+
+Under the null hypothesis the observed value is equally likely to take
+any of the \\n\_{perm} + 1\\ ranks, and this p-value is exactly the
+probability of a rank at least as far into either tail, so a test at
+level \\\alpha\\ rejects with probability at most \\\alpha\\.
+[`vegan::oecosimu()`](https://vegandevs.github.io/vegan/reference/oecosimu.html)
+computes \\(2 \min(b\_{\le}, b\_{\ge}) + 1)/(n\_{perm} + 1)\\, which is
+smaller by \\1/(n\_{perm} + 1)\\: with 99 permutations its smallest
+value is 0.01, which a null observation reaches with probability 0.02.
 
 **Null model algorithms:**
 

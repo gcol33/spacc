@@ -24,8 +24,25 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_radius_parallel
-List cpp_radius_parallel(IntegerMatrix species_pa, NumericMatrix dist_mat, IntegerVector seeds, NumericVector radii, int n_cores);
-RcppExport SEXP _spacc_cpp_radius_parallel(SEXP species_paSEXP, SEXP dist_matSEXP, SEXP seedsSEXP, SEXP radiiSEXP, SEXP n_coresSEXP) {
+List cpp_radius_parallel(IntegerMatrix species_pa, NumericVector x, NumericVector y, IntegerVector seeds, NumericVector radii, std::string distance, int n_cores);
+RcppExport SEXP _spacc_cpp_radius_parallel(SEXP species_paSEXP, SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP radiiSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type species_pa(species_paSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type radii(radiiSEXP);
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_radius_parallel(species_pa, x, y, seeds, radii, distance, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_radius_matrix_parallel
+List cpp_radius_matrix_parallel(IntegerMatrix species_pa, NumericMatrix dist_mat, IntegerVector seeds, NumericVector radii, int n_cores);
+RcppExport SEXP _spacc_cpp_radius_matrix_parallel(SEXP species_paSEXP, SEXP dist_matSEXP, SEXP seedsSEXP, SEXP radiiSEXP, SEXP n_coresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -34,7 +51,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type radii(radiiSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_radius_parallel(species_pa, dist_mat, seeds, radii, n_cores));
+    rcpp_result_gen = Rcpp::wrap(cpp_radius_matrix_parallel(species_pa, dist_mat, seeds, radii, n_cores));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -110,6 +127,51 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type use_jaccard(use_jaccardSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_beta_order_parallel(species_pa, dist_mat, orders, use_jaccard, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_beta_coords_order_parallel
+List cpp_beta_coords_order_parallel(IntegerMatrix species_pa, NumericVector x, NumericVector y, IntegerMatrix orders, bool use_jaccard, std::string distance, int n_cores);
+RcppExport SEXP _spacc_cpp_beta_coords_order_parallel(SEXP species_paSEXP, SEXP xSEXP, SEXP ySEXP, SEXP ordersSEXP, SEXP use_jaccardSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type species_pa(species_paSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type orders(ordersSEXP);
+    Rcpp::traits::input_parameter< bool >::type use_jaccard(use_jaccardSEXP);
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_beta_coords_order_parallel(species_pa, x, y, orders, use_jaccard, distance, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_pairwise_beta
+List cpp_pairwise_beta(IntegerMatrix species_pa, NumericVector x, NumericVector y, bool use_jaccard, std::string distance);
+RcppExport SEXP _spacc_cpp_pairwise_beta(SEXP species_paSEXP, SEXP xSEXP, SEXP ySEXP, SEXP use_jaccardSEXP, SEXP distanceSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type species_pa(species_paSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< bool >::type use_jaccard(use_jaccardSEXP);
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_pairwise_beta(species_pa, x, y, use_jaccard, distance));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_pairwise_beta_matrix
+List cpp_pairwise_beta_matrix(IntegerMatrix species_pa, NumericMatrix dist_mat, bool use_jaccard);
+RcppExport SEXP _spacc_cpp_pairwise_beta_matrix(SEXP species_paSEXP, SEXP dist_matSEXP, SEXP use_jaccardSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type species_pa(species_paSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type dist_mat(dist_matSEXP);
+    Rcpp::traits::input_parameter< bool >::type use_jaccard(use_jaccardSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_pairwise_beta_matrix(species_pa, dist_mat, use_jaccard));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -193,6 +255,49 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_max_site_distance
+double cpp_max_site_distance(NumericVector x, NumericVector y, std::string method, int n_cores);
+RcppExport SEXP _spacc_cpp_max_site_distance(SEXP xSEXP, SEXP ySEXP, SEXP methodSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< std::string >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_max_site_distance(x, y, method, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_positive_distance_middle
+NumericVector cpp_positive_distance_middle(NumericVector x, NumericVector y, std::string method, int n_cores);
+RcppExport SEXP _spacc_cpp_positive_distance_middle(SEXP xSEXP, SEXP ySEXP, SEXP methodSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< std::string >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_positive_distance_middle(x, y, method, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_nearest_sites
+IntegerVector cpp_nearest_sites(NumericVector x, NumericVector y, int focal, int k, std::string method);
+RcppExport SEXP _spacc_cpp_nearest_sites(SEXP xSEXP, SEXP ySEXP, SEXP focalSEXP, SEXP kSEXP, SEXP methodSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type focal(focalSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< std::string >::type method(methodSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_nearest_sites(x, y, focal, k, method));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_hill_number
 double calc_hill_number(NumericVector abundances, double q);
 RcppExport SEXP _spacc_calc_hill_number(SEXP abundancesSEXP, SEXP qSEXP) {
@@ -272,6 +377,45 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type q_values(q_valuesSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_order_hill_coverage_parallel(species_mat, orders, q_values, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_curveball
+IntegerMatrix cpp_curveball(IntegerMatrix pa, int n_trades);
+RcppExport SEXP _spacc_cpp_curveball(SEXP paSEXP, SEXP n_tradesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type pa(paSEXP);
+    Rcpp::traits::input_parameter< int >::type n_trades(n_tradesSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_curveball(pa, n_trades));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_independent_swap
+IntegerMatrix cpp_independent_swap(IntegerMatrix pa, double n_swaps, Rcpp::Nullable<IntegerMatrix> pairs);
+RcppExport SEXP _spacc_cpp_independent_swap(SEXP paSEXP, SEXP n_swapsSEXP, SEXP pairsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type pa(paSEXP);
+    Rcpp::traits::input_parameter< double >::type n_swaps(n_swapsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<IntegerMatrix> >::type pairs(pairsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_independent_swap(pa, n_swaps, pairs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_nearest_point
+IntegerVector cpp_nearest_point(NumericVector qx, NumericVector qy, NumericVector x, NumericVector y);
+RcppExport SEXP _spacc_cpp_nearest_point(SEXP qxSEXP, SEXP qySEXP, SEXP xSEXP, SEXP ySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type qx(qxSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type qy(qySEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_nearest_point(qx, qy, x, y));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -376,15 +520,34 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_gaussian_order
-IntegerMatrix cpp_gaussian_order(NumericMatrix dist_mat, IntegerVector seeds, double sigma);
-RcppExport SEXP _spacc_cpp_gaussian_order(SEXP dist_matSEXP, SEXP seedsSEXP, SEXP sigmaSEXP) {
+List cpp_gaussian_order(NumericVector x, NumericVector y, IntegerVector seeds, double sigma, NumericVector draws, std::string distance, int n_cores);
+RcppExport SEXP _spacc_cpp_gaussian_order(SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP sigmaSEXP, SEXP drawsSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type draws(drawsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_gaussian_order(x, y, seeds, sigma, draws, distance, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_gaussian_matrix_order
+List cpp_gaussian_matrix_order(NumericMatrix dist_mat, IntegerVector seeds, double sigma, NumericVector draws, int n_cores);
+RcppExport SEXP _spacc_cpp_gaussian_matrix_order(SEXP dist_matSEXP, SEXP seedsSEXP, SEXP sigmaSEXP, SEXP drawsSEXP, SEXP n_coresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericMatrix >::type dist_mat(dist_matSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
     Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_gaussian_order(dist_mat, seeds, sigma));
+    Rcpp::traits::input_parameter< NumericVector >::type draws(drawsSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_gaussian_matrix_order(dist_mat, seeds, sigma, draws, n_cores));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -628,24 +791,34 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_order_parallel", (DL_FUNC) &_spacc_cpp_order_parallel, 3},
-    {"_spacc_cpp_radius_parallel", (DL_FUNC) &_spacc_cpp_radius_parallel, 5},
+    {"_spacc_cpp_radius_parallel", (DL_FUNC) &_spacc_cpp_radius_parallel, 7},
+    {"_spacc_cpp_radius_matrix_parallel", (DL_FUNC) &_spacc_cpp_radius_matrix_parallel, 5},
     {"_spacc_cpp_area_along_orders", (DL_FUNC) &_spacc_cpp_area_along_orders, 4},
     {"_spacc_cpp_arc_point", (DL_FUNC) &_spacc_cpp_arc_point, 5},
     {"_spacc_cpp_arc_draws", (DL_FUNC) &_spacc_cpp_arc_draws, 5},
     {"_spacc_cpp_arc_penalty", (DL_FUNC) &_spacc_cpp_arc_penalty, 6},
     {"_spacc_cpp_beta_order_parallel", (DL_FUNC) &_spacc_cpp_beta_order_parallel, 5},
+    {"_spacc_cpp_beta_coords_order_parallel", (DL_FUNC) &_spacc_cpp_beta_coords_order_parallel, 7},
+    {"_spacc_cpp_pairwise_beta", (DL_FUNC) &_spacc_cpp_pairwise_beta, 5},
+    {"_spacc_cpp_pairwise_beta_matrix", (DL_FUNC) &_spacc_cpp_pairwise_beta_matrix, 3},
     {"_spacc_calc_coverage", (DL_FUNC) &_spacc_calc_coverage, 1},
     {"_spacc_cpp_more_undetected", (DL_FUNC) &_spacc_cpp_more_undetected, 4},
     {"_spacc_calc_chiu_coverage", (DL_FUNC) &_spacc_calc_chiu_coverage, 4},
     {"_spacc_cpp_order_coverage_parallel", (DL_FUNC) &_spacc_cpp_order_coverage_parallel, 5},
     {"_spacc_interpolate_at_coverage", (DL_FUNC) &_spacc_interpolate_at_coverage, 3},
     {"_spacc_cpp_distance_matrix", (DL_FUNC) &_spacc_cpp_distance_matrix, 3},
+    {"_spacc_cpp_max_site_distance", (DL_FUNC) &_spacc_cpp_max_site_distance, 4},
+    {"_spacc_cpp_positive_distance_middle", (DL_FUNC) &_spacc_cpp_positive_distance_middle, 4},
+    {"_spacc_cpp_nearest_sites", (DL_FUNC) &_spacc_cpp_nearest_sites, 5},
     {"_spacc_calc_hill_number", (DL_FUNC) &_spacc_calc_hill_number, 2},
     {"_spacc_calc_hill_at_size", (DL_FUNC) &_spacc_calc_hill_at_size, 3},
     {"_spacc_calc_hill_at_coverage", (DL_FUNC) &_spacc_calc_hill_at_coverage, 3},
     {"_spacc_cpp_order_hill_parallel", (DL_FUNC) &_spacc_cpp_order_hill_parallel, 4},
     {"_spacc_cpp_order_hill_beta_parallel", (DL_FUNC) &_spacc_cpp_order_hill_beta_parallel, 6},
     {"_spacc_cpp_order_hill_coverage_parallel", (DL_FUNC) &_spacc_cpp_order_hill_coverage_parallel, 4},
+    {"_spacc_cpp_curveball", (DL_FUNC) &_spacc_cpp_curveball, 2},
+    {"_spacc_cpp_independent_swap", (DL_FUNC) &_spacc_cpp_independent_swap, 3},
+    {"_spacc_cpp_nearest_point", (DL_FUNC) &_spacc_cpp_nearest_point, 4},
     {"_spacc_cpp_focal_order", (DL_FUNC) &_spacc_cpp_focal_order, 6},
     {"_spacc_cpp_focal_matrix_order", (DL_FUNC) &_spacc_cpp_focal_matrix_order, 3},
     {"_spacc_cpp_nn_walk_order", (DL_FUNC) &_spacc_cpp_nn_walk_order, 3},
@@ -653,7 +826,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_kncn_order", (DL_FUNC) &_spacc_cpp_kncn_order, 5},
     {"_spacc_cpp_kncn_tree_order", (DL_FUNC) &_spacc_cpp_kncn_tree_order, 5},
     {"_spacc_cpp_kncn_matrix_order", (DL_FUNC) &_spacc_cpp_kncn_matrix_order, 3},
-    {"_spacc_cpp_gaussian_order", (DL_FUNC) &_spacc_cpp_gaussian_order, 3},
+    {"_spacc_cpp_gaussian_order", (DL_FUNC) &_spacc_cpp_gaussian_order, 7},
+    {"_spacc_cpp_gaussian_matrix_order", (DL_FUNC) &_spacc_cpp_gaussian_matrix_order, 5},
     {"_spacc_cpp_cone_order", (DL_FUNC) &_spacc_cpp_cone_order, 7},
     {"_spacc_cpp_cone_matrix_order", (DL_FUNC) &_spacc_cpp_cone_matrix_order, 8},
     {"_spacc_calc_mpd", (DL_FUNC) &_spacc_calc_mpd, 4},

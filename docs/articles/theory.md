@@ -359,9 +359,14 @@ a temporal term:
 w\_{\text{time}} \\ \|t_i - t_j\|. \\
 
 The weights `w_space` and `w_time` trade geographic against temporal
-proximity. A spatial tree cannot index this composite distance, so this
-mode always uses the exact backend and is available for the methods that
-read a distance matrix (`nn_walk`, `gaussian`).
+proximity. With a `spacc_dist` input, \\d\_{\text{space}}\\ is that
+matrix. The composite is used like a precomputed matrix (below): every
+method that orders sites by distance reads it, `knn` takes sites as
+focal points because a point between sites has no time, and `cone` reads
+directions from the coordinates and distances from the composite.
+`random` and `collector` never read a distance, so `time` is an error
+with them. A spatial tree cannot index the composite, so this mode
+always uses the exact backend.
 
 **Precomputed.** A `spacc_dist` object from
 [`distances()`](https://gillescolling.com/spacc/reference/distances.md)

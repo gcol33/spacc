@@ -254,26 +254,28 @@ coordinates, a stand-in for mapped habitat patches. Every accumulation
 step of every seed is treated as one landscape: its area is the number
 of sites accumulated, and its degree of fragmentation is the
 metapopulation capacity \\\lambda\\ of the fragments those sites lie in
-([SFAR and SESARS models](#sfar-and-sesars-models)). `dispersal` sets
-the average dispersal distance of the species in coordinate units; left
-out, it is the mean distance between the patch centroids, which the
-output prints.
+([SFAR and SESARS models](#sfar-and-sesars-models)). `dispersal` is the
+average dispersal distance of the species in coordinate units. It has no
+default, because it belongs to the taxon: Hanski et al. (2013) took 300
+m for forest birds from independent field data. The simulated species
+have no dispersal of their own, so the example assumes 10 units, a tenth
+of the map edge.
 
 ``` r
 
 set.seed(123)
 patches <- kmeans(coords, centers = 5)$cluster
 
-sfar_fit <- sfar(sac, patches)
+sfar_fit <- sfar(sac, patches, dispersal = 10)
 sfar_fit
 #> SFAR: Species-Fragmented Area Relationship
 #> -------------------------------------------- 
 #> Fragments: 5
-#> Dispersal distance: 59.03
-#> R-squared: 0.699
+#> Dispersal distance: 10
+#> R-squared: 0.693
 #> 
-#> Model: S = 14.40 * A^0.243 * exp(-0.2832 / lambda)
-#> Fragmentation effect (b): 0.2832
+#> Model: S = 13.77 * A^0.255 * exp(-0.01402 / lambda)
+#> Fragmentation effect (b): 0.01402
 #>   Fragmentation reduces richness beyond area loss
 ```
 
@@ -286,13 +288,13 @@ landscapes of low capacity hold fewer species than their area predicts.
 
 round(sfar_fit$coef, 3)
 #> log_c     z     b 
-#> 2.667 0.243 0.283
+#> 2.623 0.255 0.014
 head(sfar_fit$data, 4)
 #>    seed area richness n_fragments  capacity
-#> 7     1    7       14           2  5.628822
-#> 8     1    8       18           2 13.498842
-#> 9     1    9       18           2 15.953551
-#> 10    1   10       18           2 18.009656
+#> 7     1    7       14           2 0.4577546
+#> 8     1    8       18           2 1.1431954
+#> 9     1    9       18           2 1.1916468
+#> 10    1   10       18           2 1.0752562
 ```
 
 ``` r
@@ -304,32 +306,48 @@ plot(sfar_fit)
 area-plus-fragmentation prediction drawn as a
 line.](area-relationships_files/figure-html/plot-sfar-1.svg)
 
-The area exponent is \\z = 0.24\\ and the fragmentation coefficient \\b
-= 0.28\\ is positive. How much the fragmentation term adds shows in a
+The area exponent is \\z = 0.26\\ and the fragmentation coefficient \\b
+= 0.014\\ is positive. How much the fragmentation term adds shows in a
 comparison with a power law in area alone, fitted to the same
 landscapes.
 
 ``` r
 
 sar_only <- lm(log(richness) ~ log(area), data = sfar_fit$data)
-round(c(sar = summary(sar_only)$r.squared, sfar = sfar_fit$r_squared), 3)
-#>   sar  sfar 
-#> 0.692 0.699
+round(c(sar = summary(sar_only)$r.squared, sfar = sfar_fit$r_squared), 4)
+#>    sar   sfar 
+#> 0.6922 0.6926
 summary(sfar_fit$data$capacity)
-#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-#>    0.7333  213.9049  630.1073  700.7474 1147.9935 1701.0952
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>  0.1602 12.2464 28.3622 32.8803 56.3053 70.0696
 ```
 
-The fragmentation term raises \\R^2\\ from 0.692 to 0.699. The capacity
-runs from below 1 to about 1700 with a median near 630, so \\1/\lambda\\
-is far from zero only in the landscapes of a few sites at the start of
-each order, and the term mostly describes those first steps. The k-means
-patches are an arbitrary partition of a continuous surface, so the
-positive \\b\\ is no evidence of a fragmentation effect in this region.
-The informative case is a set of isolated habitat patches, where
-landscapes of similar area differ in how small and how far apart their
-fragments are; \\b\\ then measures how much richness the poorly
-connected landscapes lose.
+The fragmentation term raises \\R^2\\ only from 0.6922 to 0.6926. The
+capacity runs from 0.16 to about 70 with a median near 28, so
+\\1/\lambda\\ is far from zero only in the landscapes of a few sites at
+the start of each order, and the term mostly describes those first
+steps.
+
+The dispersal distance enters every capacity through the kernel, so `b`
+is read for that distance only. A longer distance connects the fragments
+more strongly, raises every capacity and changes the coefficient that
+fits them.
+
+``` r
+
+sapply(c(5, 10, 25, 50, 100), function(d) {
+  round(unname(sfar(sac, patches, dispersal = d)$coef["b"]), 3)
+})
+#> [1] 0.004 0.014 0.165 0.265 0.329
+```
+
+Between 5 and 100 units the coefficient grows from 0.004 to 0.33, about
+eightyfold, while the data stay the same. The k-means patches are an
+arbitrary partition of a continuous surface, so the positive \\b\\ is no
+evidence of a fragmentation effect in this region. The informative case
+is a set of isolated habitat patches, where landscapes of similar area
+differ in how small and how far apart their fragments are; \\b\\ then
+measures how much richness the poorly connected landscapes lose.
 
 ### Correcting for survey effort
 
@@ -557,8 +575,8 @@ differently surveyed sites separate the two effects.
   metapopulation capacity. Estimating \\b\\ separately from \\z\\ needs
   landscapes of similar area that differ in capacity, which fragments of
   unequal size and spacing provide. Set `dispersal` from data on the
-  taxon: the default is a neutral scale and the capacity changes with
-  it.
+  taxon (mark-recapture, telemetry or published dispersal kernels), and
+  report `b` together with the distance used.
 
 - SESARS needs effort to span at least one order of magnitude (a 10-fold
   range from the least to the most surveyed site). When effort is nearly

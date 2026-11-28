@@ -57,6 +57,31 @@ static List run_metric_list(const NumericMatrix& flat, int n_seeds,
 }
 
 
+// Which species have a positive cumulative abundance. update() reads the
+// species of the site just added and reports whether the set changed (always
+// at the first site).
+struct PresenceTracker {
+  std::vector<char> present;
+  bool first = true;
+
+  explicit PresenceTracker(int n_species) : present(n_species, 0) {}
+
+  bool update(const spacc::SiteRow<double>& site, const std::vector<double>& cumulative) {
+    bool changed = first;
+    first = false;
+    for (std::size_t k = 0; k < site.size; k++) {
+      const int sp = site.species[k];
+      const char now = cumulative[sp] > 0;
+      if (now != present[sp]) {
+        present[sp] = now;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+};
+
+
 // ===========================================================================
 // PHYLOGENETIC DIVERSITY
 // ===========================================================================
@@ -148,25 +173,38 @@ struct PhyloMetric {
     }
   }
 
-  struct Scratch {};
-  Scratch scratch(int) const { return Scratch(); }
+  // MPD, MNTD, PD and EvoHeritage read only which species are present, so
+  // they are recomputed at the steps that change the species set and carried
+  // over otherwise.
+  struct Scratch {
+    PresenceTracker presence;
+    std::vector<double> last;   // presence-only values at the latest change
+  };
+  Scratch scratch(int n_species) const {
+    return Scratch{PresenceTracker(n_species), std::vector<double>(n_metrics, NA_REAL)};
+  }
 
-  void at_step(std::size_t s, int step, int, const std::vector<double>& cumulative,
-               Scratch&) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<double>& site,
+               const std::vector<double>& cumulative, Scratch& sc) {
     auto d = [&](int i, int j) { return phylo_dist(i, j); };
-    auto one = [](int) { return 1.0; };
-    auto tip_present = [&](int tip) {
-      const int sp = species_of_tip[tip];
-      return sp >= 0 && cumulative[sp] > 0;
-    };
     const std::size_t row = s * n_metrics;
-    std::vector<int> present;
-    if (mpd_idx >= 0 || mntd_idx >= 0) present = spacc::present_species(cumulative);
-    if (mpd_idx >= 0)  out(row + mpd_idx, step) = spacc::mean_pairwise_distance(d, present, one);
-    if (mntd_idx >= 0) out(row + mntd_idx, step) = spacc::mean_nearest_taxon_distance(d, present, one);
-    if (pd_idx >= 0)   out(row + pd_idx, step) = tree->faith_pd(tip_present);
-    for (std::size_t k = 0; k < evo_idx.size(); k++) {
-      out(row + evo_idx[k], step) = tree->evo_heritage(tip_present, evo_rho[k]);
+    if (sc.presence.update(site, cumulative)) {
+      auto one = [](int) { return 1.0; };
+      auto tip_present = [&](int tip) {
+        const int sp = species_of_tip[tip];
+        return sp >= 0 && cumulative[sp] > 0;
+      };
+      std::vector<int> present;
+      if (mpd_idx >= 0 || mntd_idx >= 0) present = spacc::present_species(cumulative);
+      if (mpd_idx >= 0)  sc.last[mpd_idx] = spacc::mean_pairwise_distance(d, present, one);
+      if (mntd_idx >= 0) sc.last[mntd_idx] = spacc::mean_nearest_taxon_distance(d, present, one);
+      if (pd_idx >= 0)   sc.last[pd_idx] = tree->faith_pd(tip_present);
+      for (std::size_t k = 0; k < evo_idx.size(); k++) {
+        sc.last[evo_idx[k]] = tree->evo_heritage(tip_present, evo_rho[k]);
+      }
+    }
+    for (int m = 0; m < n_metrics; m++) {
+      if (m != rao_idx) out(row + m, step) = sc.last[m];
     }
     if (rao_idx >= 0)  out(row + rao_idx, step) = spacc::rao_quadratic_entropy(
                          d, [&](int i) { return cumulative[i]; }, static_cast<int>(cumulative.size()));
@@ -195,7 +233,7 @@ List cpp_phylo_order_parallel(NumericMatrix species_pa, IntegerMatrix orders,
   NumericMatrix flat(n_seeds * metrics.size(), species_pa.nrow());
   std::fill(flat.begin(), flat.end(), NA_REAL);
   PhyloMetric metric(phylo_dist_mat, flat, metric_names(metrics), rho, tree, species_tip);
-  run_order_metric<double>(species_pa, orders, metric, n_cores);
+  run_order_metric<double>(site_rows<double>(species_pa), orders, metric, n_cores);
   return run_metric_list(flat, n_seeds, metrics);
 }
 
@@ -255,8 +293,8 @@ struct RedundancyMetric {
   struct Scratch {};
   Scratch scratch(int) const { return Scratch(); }
 
-  void at_step(std::size_t s, int step, int, const std::vector<double>& cumulative,
-               Scratch&) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<double>&,
+               const std::vector<double>& cumulative, Scratch&) {
     const std::size_t n_q = q.size();
     const std::size_t base = s * 3 * n_q;
     for (std::size_t qi = 0; qi < n_q; qi++) {
@@ -306,7 +344,7 @@ List cpp_redundancy_order_parallel(NumericMatrix species_mat, IntegerMatrix orde
   const int n_seeds = orders.nrow(), n_q = q_values.size(), n_sites = species_mat.nrow();
   NumericMatrix flat(n_seeds * 3 * n_q, n_sites);
   RedundancyMetric metric(flat, q_values, tree, similarity, species_tip);
-  run_order_metric<double>(species_mat, orders, metric, n_cores);
+  run_order_metric<double>(site_rows<double>(species_mat), orders, metric, n_cores);
 
   return split_component_blocks(flat, n_seeds,
                                 CharacterVector::create("taxonomic", "dimension", "redundancy"),
@@ -387,19 +425,30 @@ struct FuncMetric {
     }
   }
 
-  struct Scratch {};
-  Scratch scratch(int) const { return Scratch(); }
+  // The present species are listed again, and FRic, which reads only them,
+  // recomputed, at the steps that change the species set.
+  struct Scratch {
+    PresenceTracker presence;
+    std::vector<int> present;
+    double fric;
+  };
+  Scratch scratch(int n_species) const {
+    return Scratch{PresenceTracker(n_species), std::vector<int>(), NA_REAL};
+  }
 
-  void at_step(std::size_t s, int step, int, const std::vector<double>& cumulative,
-               Scratch&) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<double>& site,
+               const std::vector<double>& cumulative, Scratch& sc) {
     auto trait = [&](int i, int t) { return traits(i, t); };
     auto abundance = [&](int i) { return cumulative[i]; };
     const int n_traits = traits.ncol();
     const std::size_t row = s * n_metrics;
-    std::vector<int> present;
-    if (fdis_idx >= 0 || fric_idx >= 0 || k_any) present = spacc::present_species(cumulative);
+    const std::vector<int>& present = sc.present;
+    if (sc.presence.update(site, cumulative)) {
+      sc.present = spacc::present_species(cumulative);
+      if (fric_idx >= 0) sc.fric = spacc::functional_range_volume(trait, n_traits, present);
+    }
     if (fdis_idx >= 0) out(row + fdis_idx, step) = spacc::functional_dispersion(trait, n_traits, present, abundance);
-    if (fric_idx >= 0) out(row + fric_idx, step) = spacc::functional_range_volume(trait, n_traits, present);
+    if (fric_idx >= 0) out(row + fric_idx, step) = sc.fric;
     if (rao_idx >= 0)  out(row + rao_idx, step) = spacc::rao_trait_entropy(
                          trait, n_traits, static_cast<int>(cumulative.size()), abundance);
     if (k_any) {
@@ -421,6 +470,6 @@ List cpp_func_order_parallel(NumericMatrix species_mat, IntegerMatrix orders,
   NumericMatrix flat(n_seeds * metrics.size(), species_mat.nrow());
   std::fill(flat.begin(), flat.end(), NA_REAL);
   FuncMetric metric(traits, flat, metric_names(metrics), axis_length);
-  run_order_metric<double>(species_mat, orders, metric, n_cores);
+  run_order_metric<double>(site_rows<double>(species_mat), orders, metric, n_cores);
   return run_metric_list(flat, n_seeds, metrics);
 }

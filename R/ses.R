@@ -480,73 +480,13 @@ randomize_matrix <- function(m, method, coords = NULL) {
 
 # Independent swap algorithm (Gotelli 2000)
 independent_swap <- function(m, n_swaps) {
-  nr <- nrow(m)
-  nc <- ncol(m)
-
-  for (s in seq_len(n_swaps)) {
-    # Pick 2 random rows and 2 random columns
-    rows <- sample(nr, 2)
-    cols <- sample(nc, 2)
-
-    submat <- m[rows, cols]
-
-    # Check for 2x2 checkerboard pattern to swap
-    if ((submat[1, 1] == 1 && submat[2, 2] == 1 &&
-         submat[1, 2] == 0 && submat[2, 1] == 0) ||
-        (submat[1, 1] == 0 && submat[2, 2] == 0 &&
-         submat[1, 2] == 1 && submat[2, 1] == 1)) {
-      # Swap
-      m[rows[1], cols[1]] <- 1L - m[rows[1], cols[1]]
-      m[rows[2], cols[2]] <- 1L - m[rows[2], cols[2]]
-      m[rows[1], cols[2]] <- 1L - m[rows[1], cols[2]]
-      m[rows[2], cols[1]] <- 1L - m[rows[2], cols[1]]
-    }
-  }
-  m
+  cpp_independent_swap(m, n_swaps)
 }
 
 
 # Curveball algorithm (Strona et al. 2014)
 curveball <- function(m) {
-  nr <- nrow(m)
-
-  # Get column indices of 1s for each row
-  row_cols <- lapply(seq_len(nr), function(i) which(m[i, ] == 1L))
-
-  n_trades <- 5L * nr
-
-  for (t in seq_len(n_trades)) {
-    # Pick two random rows
-    ab <- sample(nr, 2)
-    a <- ab[1]
-    b <- ab[2]
-
-    # Find exclusive columns
-    only_a <- setdiff(row_cols[[a]], row_cols[[b]])
-    only_b <- setdiff(row_cols[[b]], row_cols[[a]])
-
-    n_a <- length(only_a)
-    n_b <- length(only_b)
-    n_trade <- min(n_a, n_b)
-    if (n_trade == 0) next
-
-    # Randomly select number and which columns to trade
-    # safe_sample avoids sample(x, n) interpreting scalar x as 1:x
-    n_swap <- sample.int(n_trade, 1)
-    swap_a <- if (n_a == 1) only_a else only_a[sample.int(n_a, n_swap)]
-    swap_b <- if (n_b == 1) only_b else only_b[sample.int(n_b, n_swap)]
-
-    # Trade: row a gives swap_a, receives swap_b; row b gives swap_b, receives swap_a
-    row_cols[[a]] <- sort(c(setdiff(row_cols[[a]], swap_a), swap_b))
-    row_cols[[b]] <- sort(c(setdiff(row_cols[[b]], swap_b), swap_a))
-  }
-
-  # Reconstruct matrix
-  result <- matrix(0L, nrow = nr, ncol = ncol(m))
-  for (i in seq_len(nr)) {
-    result[i, row_cols[[i]]] <- 1L
-  }
-  result
+  cpp_curveball(m, 5L * nrow(m))
 }
 
 
@@ -569,12 +509,7 @@ torus_shift <- function(pa, coords) {
   new_y <- ((coords$y - y_range[1] + dy) %% y_width) + y_range[1]
 
   # For each shifted site, find nearest original site
-  # Simple O(n^2) matching - fine for typical use
-  mapping <- integer(n)
-  for (i in seq_len(n)) {
-    dists <- (new_x[i] - coords$x)^2 + (new_y[i] - coords$y)^2
-    mapping[i] <- which.min(dists)
-  }
+  mapping <- cpp_nearest_point(new_x, new_y, coords$x, coords$y)
 
   # Reassign rows
   pa[mapping, , drop = FALSE]
@@ -604,26 +539,9 @@ spatial_swap <- function(pa, coords, n_swaps = NULL) {
 
   if (is.null(n_swaps)) n_swaps <- 5L * sum(pa)
 
-  for (s in seq_len(n_swaps)) {
-    # Pick a random proximate pair
-    pair_idx <- sample.int(n_pairs, 1)
-    rows <- valid_pairs[pair_idx, ]
-    cols <- sample(nc, 2)
-
-    submat <- pa[rows, cols]
-
-    # Check for checkerboard pattern to swap
-    if ((submat[1, 1] == 1 && submat[2, 2] == 1 &&
-         submat[1, 2] == 0 && submat[2, 1] == 0) ||
-        (submat[1, 1] == 0 && submat[2, 2] == 0 &&
-         submat[1, 2] == 1 && submat[2, 1] == 1)) {
-      pa[rows[1], cols[1]] <- 1L - pa[rows[1], cols[1]]
-      pa[rows[2], cols[2]] <- 1L - pa[rows[2], cols[2]]
-      pa[rows[1], cols[2]] <- 1L - pa[rows[1], cols[2]]
-      pa[rows[2], cols[1]] <- 1L - pa[rows[2], cols[1]]
-    }
-  }
-  pa
+  # Swaps between a random proximate pair of sites
+  storage.mode(valid_pairs) <- "integer"
+  cpp_independent_swap(pa, n_swaps, unname(valid_pairs))
 }
 
 

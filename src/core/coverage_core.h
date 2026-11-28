@@ -51,6 +51,16 @@ int count_total_individuals(const std::vector<T>& abundances) {
 // extrapolation of the same sample use. One individual says nothing about
 // what it left undetected and gives 0.
 // Returns value in [0, 1] where 1 = complete coverage
+// The estimate from the sample size n and the singleton and doubleton counts.
+inline double chao_coverage_from_counts(const AbundanceSample& counts) {
+  if (counts.n <= 1) return 0.0;
+
+  const double C = 1.0 - counts.f1 / counts.n * counts.deficit_ratio();
+
+  // Clamp to [0, 1]
+  return std::max(0.0, std::min(1.0, C));
+}
+
 template<typename T>
 double calc_chao_coverage(const std::vector<T>& abundances) {
   AbundanceSample counts;
@@ -60,14 +70,21 @@ double calc_chao_coverage(const std::vector<T>& abundances) {
     if (a == 1) counts.f1++;
     if (a == 2) counts.f2++;
   }
-
-  if (counts.n <= 1) return 0.0;
-
-  const double C = 1.0 - counts.f1 / counts.n * counts.deficit_ratio();
-
-  // Clamp to [0, 1]
-  return std::max(0.0, std::min(1.0, C));
+  return chao_coverage_from_counts(counts);
 }
+
+// The counts calc_chao_coverage() reads, kept up to date while the
+// abundances change one species at a time.
+struct ChaoCounts {
+  AbundanceSample counts;
+
+  void change(int old_a, int new_a) {
+    counts.n += new_a - old_a;
+    counts.f1 += (new_a == 1) - (old_a == 1);
+    counts.f2 += (new_a == 2) - (old_a == 2);
+  }
+  double coverage() const { return chao_coverage_from_counts(counts); }
+};
 
 // Undetected richness of the MoRE estimator (Chiu 2023, MEE, Eq. 5) for t
 // units drawn without replacement, sampling fraction w = t / T:
@@ -82,6 +99,51 @@ inline double more_undetected(int Q1, int Q2, int t, double w) {
     return m * (1.0 - w) * Q1 * Q1 / (Q2 + w * excess);
   }
   return m * (1.0 - w) / w * (Q1 - 1);
+}
+
+// Totals of the sample-based coverage: individuals n_plus over the detected
+// species, species detected in exactly one (Q1) and two (Q2) units, and the
+// individuals G1 of the species detected in one unit.
+struct ChiuCounts {
+  int n_plus = 0, Q1 = 0, Q2 = 0, G1 = 0;
+
+  // Add (sign = 1) or remove (sign = -1) the contribution of one species with
+  // abundance a and incidence q.
+  void contribute(int a, int q, int sign) {
+    if (a == 0) return;
+    n_plus += sign * a;
+    if (q == 1) {
+      Q1 += sign;
+      G1 += sign * a;
+    }
+    if (q == 2) Q2 += sign;
+  }
+  void change(int old_a, int old_q, int new_a, int new_q) {
+    contribute(old_a, old_q, -1);
+    contribute(new_a, new_q, 1);
+  }
+};
+
+inline double chiu_coverage_from_counts(const ChiuCounts& c, int T_sites, double n_units) {
+  if (T_sites >= n_units) return 1.0;
+  if (T_sites <= 1) return 0.0;
+
+  if (c.n_plus == 0) return 0.0;
+
+  // C = n+ / (n+ + a0_hat), a0_hat = f0 * G1 / Q1
+  // When Q1 == 0 (no uniques), coverage is 1.0
+  if (c.Q1 == 0) return 1.0;
+
+  // Cap Q2 at minimum 1 to avoid division by zero
+  const int Q2_safe = std::max(1, c.Q2);
+  const double f0 = std::isinf(n_units)
+    ? static_cast<double>(T_sites - 1) / T_sites * c.Q1 * c.Q1 / (2.0 * Q2_safe)
+    : more_undetected(c.Q1, c.Q2, T_sites, T_sites / n_units);
+  double a0_hat = f0 * c.G1 / c.Q1;
+
+  double C = static_cast<double>(c.n_plus) / (c.n_plus + a0_hat);
+
+  return std::max(0.0, std::min(1.0, C));
 }
 
 // Calculate Chiu (2023) sample-based coverage estimator
@@ -108,42 +170,11 @@ double calc_chiu_coverage(const std::vector<T>& abundances,
                           const std::vector<int>& incidences,
                           int T_sites,
                           double n_units = std::numeric_limits<double>::infinity()) {
-  if (T_sites >= n_units) return 1.0;
-  if (T_sites <= 1) return 0.0;
-
-  int n_plus = 0;  // total individuals across all accumulated sites
-  int Q1 = 0;      // species detected in exactly 1 unit
-  int Q2 = 0;      // species detected in exactly 2 units
-  int G1 = 0;      // total abundance of species detected in exactly 1 unit
-
+  ChiuCounts c;
   for (size_t i = 0; i < abundances.size(); i++) {
-    int a = static_cast<int>(abundances[i]);
-    if (a == 0) continue;
-    n_plus += a;
-    int q = incidences[i];
-    if (q == 1) {
-      Q1++;
-      G1 += a;
-    }
-    if (q == 2) Q2++;
+    c.contribute(static_cast<int>(abundances[i]), incidences[i], 1);
   }
-
-  if (n_plus == 0) return 0.0;
-
-  // C = n+ / (n+ + a0_hat), a0_hat = f0 * G1 / Q1
-  // When Q1 == 0 (no uniques), coverage is 1.0
-  if (Q1 == 0) return 1.0;
-
-  // Cap Q2 at minimum 1 to avoid division by zero
-  const int Q2_safe = std::max(1, Q2);
-  const double f0 = std::isinf(n_units)
-    ? static_cast<double>(T_sites - 1) / T_sites * Q1 * Q1 / (2.0 * Q2_safe)
-    : more_undetected(Q1, Q2, T_sites, T_sites / n_units);
-  double a0_hat = f0 * G1 / Q1;
-
-  double C = static_cast<double>(n_plus) / (n_plus + a0_hat);
-
-  return std::max(0.0, std::min(1.0, C));
+  return chiu_coverage_from_counts(c, T_sites, n_units);
 }
 
 // Calculate coverage deficit (1 - coverage)

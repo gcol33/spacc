@@ -351,7 +351,7 @@ sites: 8 bytes per pair.</p>
 <span><span class="va">build_time</span> <span class="op">&lt;-</span> <span class="fu">timed</span><span class="op">(</span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seconds <span class="op">=</span> <span class="va">build_time</span>, megabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seconds megabytes </span></span>
-<span><span class="co">#&gt;      0.33    200.00</span></span></code></pre></div>
+<span><span class="co">#&gt;      0.45    200.00</span></span></code></pre></div>
 <p>Every ordering rule then takes its distances from the matrix. A
 supplied matrix always takes the exact backend, so for
 <code>nn_walk</code> above a few thousand sites it is slower than the

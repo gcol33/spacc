@@ -243,8 +243,9 @@ Default <code>TRUE</code>.</p></dd>
     <p>SES is computed as:
 $$SES = \frac{observed - \bar{null}}{sd_{null}}$$</p>
 <p>The two-tailed permutation p-value doubles the smaller of the two
-one-tailed p-values, each counted with the observed value included among
-the permutations (Phipson &amp; Smyth 2010):
+one-tailed p-values \((b + 1)/(n_{perm} + 1)\), each counted with the
+observed value included among the permutations (Phipson &amp; Smyth 2010,
+Sections 4 and 5):
 $$p = \min\left(1, \frac{2 \cdot (\min(b_{\le}, b_{\ge}) + 1)}{n_{perm} + 1}\right)$$
 where \(b_{\le}\) is the number of null values at or below the observed
 value and \(b_{\ge}\) the number at or above it. A null value equal to
@@ -252,6 +253,14 @@ the observed one counts in both tails, so an observed value that every
 null value equals has \(p = 1\). The smallest attainable p-value is
 \(2 / (n_{perm} + 1)\). Permutations on which the analysis fails are
 dropped, and \(n_{perm}\) is then the number of valid ones (<code>n_valid</code>).</p>
+<p>Under the null hypothesis the observed value is equally likely to take
+any of the \(n_{perm} + 1\) ranks, and this p-value is exactly the
+probability of a rank at least as far into either tail, so a test at
+level \(\alpha\) rejects with probability at most \(\alpha\).
+<code><a href="https://vegandevs.github.io/vegan/reference/oecosimu.html" class="external-link">vegan::oecosimu()</a></code> computes \((2 \min(b_{\le}, b_{\ge}) + 1)/(n_{perm} + 1)\),
+which is smaller by \(1/(n_{perm} + 1)\): with 99 permutations its
+smallest value is 0.01, which a null observation reaches with probability
+0.02.</p>
 <p><strong>Null model algorithms:</strong></p><ul><li><p><code>"frequency"</code>: Tests whether species composition matters given observed
 species frequencies</p></li>
 <li><p><code>"richness"</code>: Tests whether species identity matters given observed site

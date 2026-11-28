@@ -122,7 +122,7 @@ metapopulation capacity of the fragmented landscape (Hanski et al. 2013).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sfar</span><span class="op">(</span><span class="va">object</span>, <span class="va">patches</span>, dispersal <span class="op">=</span> <span class="cn">NULL</span>, scaling <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sfar</span><span class="op">(</span><span class="va">object</span>, <span class="va">patches</span>, <span class="va">dispersal</span>, scaling <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -140,19 +140,21 @@ length equal to the number of sites.</p></dd>
 
 
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
-<dd><p>Positive number. Average dispersal distance of the
-species, \(1/\alpha\) of the dispersal kernel, in the units of the
-coordinates (kilometres for <code>distance = "haversine"</code>). The default
-<code>NULL</code> uses the mean distance between the centroids of the fragments,
-a neutral scale for a first look; set it from data on the taxon for a
-fit that is to be interpreted.</p></dd>
+<dd><p>Positive number, required. Average dispersal distance of
+the species, \(1/\alpha\) of the dispersal kernel, in the units of the
+coordinates (kilometres for <code>distance = "haversine"</code>). It has no default
+because it is a property of the taxon: Hanski et al. (2013, p. 12717)
+take 300 m for forest birds from independent empirical data, and Hanski
+&amp; Ovaskainen (2000, p. 758) take \(\alpha = 1\) km\(^{-1}\) for the
+Glanville fritillary from mark-release-recapture studies. The capacity,
+and with it <code>b</code>, changes with this value.</p></dd>
 
 
 <dt id="arg-scaling">scaling<a class="anchor" aria-label="anchor" href="#arg-scaling"></a></dt>
 <dd><p>Numeric vector of length 2. Exponents \(x\) and \(y\)
 that scale the effect of fragment area in the metapopulation capacity.
-The default <code>c(1.5, 1)</code> is the pair Hanski et al. (2013) use for birds
-and mammals; their simulations use <code>c(2, 1)</code>.</p></dd>
+The default <code>c(1.5, 1)</code> is the pair Hanski et al. (2013, pp. 12718-12719)
+use for birds and mammals; their simulations use <code>c(2, 1)</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -216,8 +218,11 @@ left out of the fit.</p>
     <p>Hanski, I., Zurita, G.A., Bellocq, M.I. &amp; Rybicki, J. (2013).
 Species-fragmented area relationship. Proceedings of the National Academy
 of Sciences, 110, 12715-12720. <a href="https://doi.org/10.1073/pnas.1311491110" class="external-link">doi:10.1073/pnas.1311491110</a></p>
+<p>Hanski, I. &amp; Ovaskainen, O. (2000). The metapopulation capacity of a
+fragmented landscape. Nature, 404, 755-758. <a href="https://doi.org/10.1038/35008063" class="external-link">doi:10.1038/35008063</a></p>
 <p>Rybicki, J. &amp; Hanski, I. (2013). Species-area relationships and extinctions
-caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.</p>
+caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.
+<a href="https://doi.org/10.1111/ele.12065" class="external-link">doi:10.1111/ele.12065</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -231,7 +236,7 @@ caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.</p>
 <span><span class="va">species</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">*</span> <span class="fl">30</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="va">sac</span> <span class="op">&lt;-</span> <span class="fu"><a href="spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span><span class="op">)</span></span>
 <span><span class="va">patches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/kmeans.html" class="external-link">kmeans</a></span><span class="op">(</span><span class="va">coords</span>, centers <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">$</span><span class="va">cluster</span></span>
-<span><span class="va">sfar_result</span> <span class="op">&lt;-</span> <span class="fu">sfar</span><span class="op">(</span><span class="va">sac</span>, <span class="va">patches</span><span class="op">)</span></span>
+<span><span class="va">sfar_result</span> <span class="op">&lt;-</span> <span class="fu">sfar</span><span class="op">(</span><span class="va">sac</span>, <span class="va">patches</span>, dispersal <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sfar_result</span><span class="op">)</span></span>
 <span><span class="co"># }</span></span>
 <span></span></code></pre></div>

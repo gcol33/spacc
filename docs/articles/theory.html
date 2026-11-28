@@ -884,10 +884,16 @@ d(i,j) = w_{\text{space}} \, d_{\text{space}}(i,j) + w_{\text{time}} \,
 |t_i - t_j|.
 \]</span></p>
 <p>The weights <code>w_space</code> and <code>w_time</code> trade
-geographic against temporal proximity. A spatial tree cannot index this
-composite distance, so this mode always uses the exact backend and is
-available for the methods that read a distance matrix
-(<code>nn_walk</code>, <code>gaussian</code>).</p>
+geographic against temporal proximity. With a <code>spacc_dist</code>
+input, <span class="math inline">\(d_{\text{space}}\)</span> is that
+matrix. The composite is used like a precomputed matrix (below): every
+method that orders sites by distance reads it, <code>knn</code> takes
+sites as focal points because a point between sites has no time, and
+<code>cone</code> reads directions from the coordinates and distances
+from the composite. <code>random</code> and <code>collector</code> never
+read a distance, so <code>time</code> is an error with them. A spatial
+tree cannot index the composite, so this mode always uses the exact
+backend.</p>
 <p><strong>Precomputed.</strong> A <code>spacc_dist</code> object from
 <code><a href="../reference/distances.html">distances()</a></code> supplies the matrix directly, and every method
 takes its distances from it. <code>nn_walk</code> and

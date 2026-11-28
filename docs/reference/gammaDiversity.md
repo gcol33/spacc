@@ -32,6 +32,7 @@ Hill numbers on the combined community.
 
 Jost, L. (2007). Partitioning diversity into independent alpha and beta
 components. Ecology, 88, 2427-2439.
+[doi:10.1890/06-1736.1](https://doi.org/10.1890/06-1736.1)
 
 ## See also
 

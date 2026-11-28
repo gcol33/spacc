@@ -130,9 +130,19 @@ An object of class `spacc_beta` containing:
   With `pool`: the same four matrices for the pooled assemblages
   (n_seeds x n_pools-1), plus `pool` and `n_pools`; else `NULL`
 
+- orders:
+
+  Matrix of 1-based site indices (n_seeds x n_sites): the order in which
+  each seed visited the sites, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md)
+
 - n_seeds, n_sites, method, index:
 
   Parameters used
+
+- distance_type:
+
+  The `distance` argument used
 
 ## Details
 

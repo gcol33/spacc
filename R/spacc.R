@@ -611,12 +611,9 @@ spaccWavefront <- function(x,
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  if (is.null(dist_mat)) {
-    dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
-  }
 
   n_sites <- nrow(x)
-  if (is.null(dr)) dr <- max(dist_mat) / n_steps
+  if (is.null(dr)) dr <- .max_site_distance(coord_data, dist_mat, distance) / n_steps
   radius <- r0 + (seq_len(n_steps) - 1) * dr
 
   species_pa <- (x > 0) * 1L
@@ -625,7 +622,7 @@ spaccWavefront <- function(x,
   if (progress) cli_info(sprintf("Running wavefront expansion (%d seeds, %d steps)", n_seeds, n_steps))
 
   seeds <- sample.int(n_sites, n_seeds, replace = TRUE)
-  result <- cpp_radius_parallel(species_pa, dist_mat, seeds - 1L, radius)
+  result <- .radius_curves(species_pa, coord_data, dist_mat, distance, seeds, radius)
 
   if (progress) cli_success("Done")
 
@@ -646,6 +643,23 @@ spaccWavefront <- function(x,
     ),
     class = "spacc_wavefront"
   )
+}
+
+
+# Largest distance between two sites: from a supplied distance matrix, or
+# from the coordinates without building one.
+.max_site_distance <- function(coord_data, dist_mat, distance) {
+  if (!is.null(dist_mat)) return(max(dist_mat))
+  cpp_max_site_distance(coord_data$x, coord_data$y, distance)
+}
+
+# Richness and site count within each radius of each seed (1-based), with
+# distances from a supplied matrix or from the coordinates.
+.radius_curves <- function(species_pa, coord_data, dist_mat, distance, seeds, radii) {
+  if (!is.null(dist_mat)) {
+    return(cpp_radius_matrix_parallel(species_pa, dist_mat, seeds - 1L, radii))
+  }
+  cpp_radius_parallel(species_pa, coord_data$x, coord_data$y, seeds - 1L, radii, distance)
 }
 
 
@@ -723,13 +737,11 @@ distanceDecay <- function(x,
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  if (is.null(dist_mat)) {
-    dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
-  }
 
   n_sites <- nrow(x)
   if (is.null(breaks)) {
-    breaks <- seq(0, max(dist_mat), length.out = 51)[-1]  # exclude 0
+    breaks <- seq(0, .max_site_distance(coord_data, dist_mat, distance),
+                  length.out = 51)[-1]  # exclude 0
   }
 
   species_pa <- (x > 0) * 1L
@@ -738,7 +750,7 @@ distanceDecay <- function(x,
   if (progress) cli_info(sprintf("Computing distance-decay (%d seeds, %d distances)", n_seeds, length(breaks)))
 
   seeds <- sample.int(n_sites, n_seeds, replace = TRUE)
-  curves <- cpp_radius_parallel(species_pa, dist_mat, seeds - 1L, breaks)$curves
+  curves <- .radius_curves(species_pa, coord_data, dist_mat, distance, seeds, breaks)$curves
 
   if (progress) cli_success("Done")
 

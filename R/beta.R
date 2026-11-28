@@ -187,7 +187,7 @@ spaccBeta <- function(x,
 
   # Every variant reports the cumulative distance along the orders
   dist_mat <- site$dist_mat
-  if (is.null(dist_mat)) {
+  if (is.null(dist_mat) && (!is.null(traits) || !is.null(tree) || !is.null(pool))) {
     if (progress) cli_info("Computing site distances")
     dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
   }
@@ -400,7 +400,12 @@ beta_taxonomic <- function(species_pa, dist_mat, orders, index, n_cores,
                                   index, nrow(orders)))
 
   run <- function(orders) {
-    cpp_beta_order_parallel(species_pa, dist_mat, orders - 1L, use_jaccard, n_cores)
+    if (is.null(dist_mat)) {
+      cpp_beta_coords_order_parallel(species_pa, coord_data$x, coord_data$y, orders - 1L,
+                                     use_jaccard, distance, n_cores)
+    } else {
+      cpp_beta_order_parallel(species_pa, dist_mat, orders - 1L, use_jaccard, n_cores)
+    }
   }
   result <- run(orders)
 

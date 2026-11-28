@@ -5,8 +5,12 @@ cpp_order_parallel <- function(species_pa, orders, n_cores = 1L) {
     .Call(`_spacc_cpp_order_parallel`, species_pa, orders, n_cores)
 }
 
-cpp_radius_parallel <- function(species_pa, dist_mat, seeds, radii, n_cores = 1L) {
-    .Call(`_spacc_cpp_radius_parallel`, species_pa, dist_mat, seeds, radii, n_cores)
+cpp_radius_parallel <- function(species_pa, x, y, seeds, radii, distance = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_radius_parallel`, species_pa, x, y, seeds, radii, distance, n_cores)
+}
+
+cpp_radius_matrix_parallel <- function(species_pa, dist_mat, seeds, radii, n_cores = 1L) {
+    .Call(`_spacc_cpp_radius_matrix_parallel`, species_pa, dist_mat, seeds, radii, n_cores)
 }
 
 cpp_area_along_orders <- function(x, y, orders, method) {
@@ -27,6 +31,18 @@ cpp_arc_penalty <- function(A, in_sample, out_sample, penalties, y_obs, n_cores 
 
 cpp_beta_order_parallel <- function(species_pa, dist_mat, orders, use_jaccard = FALSE, n_cores = 1L) {
     .Call(`_spacc_cpp_beta_order_parallel`, species_pa, dist_mat, orders, use_jaccard, n_cores)
+}
+
+cpp_beta_coords_order_parallel <- function(species_pa, x, y, orders, use_jaccard = FALSE, distance = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_beta_coords_order_parallel`, species_pa, x, y, orders, use_jaccard, distance, n_cores)
+}
+
+cpp_pairwise_beta <- function(species_pa, x, y, use_jaccard = FALSE, distance = "euclidean") {
+    .Call(`_spacc_cpp_pairwise_beta`, species_pa, x, y, use_jaccard, distance)
+}
+
+cpp_pairwise_beta_matrix <- function(species_pa, dist_mat, use_jaccard = FALSE) {
+    .Call(`_spacc_cpp_pairwise_beta_matrix`, species_pa, dist_mat, use_jaccard)
 }
 
 calc_coverage <- function(abundances) {
@@ -53,6 +69,18 @@ cpp_distance_matrix <- function(x, y, method = "euclidean") {
     .Call(`_spacc_cpp_distance_matrix`, x, y, method)
 }
 
+cpp_max_site_distance <- function(x, y, method = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_max_site_distance`, x, y, method, n_cores)
+}
+
+cpp_positive_distance_middle <- function(x, y, method = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_positive_distance_middle`, x, y, method, n_cores)
+}
+
+cpp_nearest_sites <- function(x, y, focal, k, method = "euclidean") {
+    .Call(`_spacc_cpp_nearest_sites`, x, y, focal, k, method)
+}
+
 calc_hill_number <- function(abundances, q) {
     .Call(`_spacc_calc_hill_number`, abundances, q)
 }
@@ -75,6 +103,18 @@ cpp_order_hill_beta_parallel <- function(species_mat, orders, q_values, n_cores 
 
 cpp_order_hill_coverage_parallel <- function(species_mat, orders, q_values, n_cores = 1L) {
     .Call(`_spacc_cpp_order_hill_coverage_parallel`, species_mat, orders, q_values, n_cores)
+}
+
+cpp_curveball <- function(pa, n_trades) {
+    .Call(`_spacc_cpp_curveball`, pa, n_trades)
+}
+
+cpp_independent_swap <- function(pa, n_swaps, pairs = NULL) {
+    .Call(`_spacc_cpp_independent_swap`, pa, n_swaps, pairs)
+}
+
+cpp_nearest_point <- function(qx, qy, x, y) {
+    .Call(`_spacc_cpp_nearest_point`, qx, qy, x, y)
 }
 
 cpp_focal_order <- function(x, y, focus_x, focus_y, distance = "euclidean", n_cores = 1L) {
@@ -105,8 +145,12 @@ cpp_kncn_matrix_order <- function(dist_mat, seeds, n_cores = 1L) {
     .Call(`_spacc_cpp_kncn_matrix_order`, dist_mat, seeds, n_cores)
 }
 
-cpp_gaussian_order <- function(dist_mat, seeds, sigma) {
-    .Call(`_spacc_cpp_gaussian_order`, dist_mat, seeds, sigma)
+cpp_gaussian_order <- function(x, y, seeds, sigma, draws, distance = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_gaussian_order`, x, y, seeds, sigma, draws, distance, n_cores)
+}
+
+cpp_gaussian_matrix_order <- function(dist_mat, seeds, sigma, draws, n_cores = 1L) {
+    .Call(`_spacc_cpp_gaussian_matrix_order`, dist_mat, seeds, sigma, draws, n_cores)
 }
 
 cpp_cone_order <- function(x, y, seeds, angles, width, distance = "euclidean", n_cores = 1L) {

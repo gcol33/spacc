@@ -316,3 +316,30 @@ TEST_CASE("calc_chiu_coverage", "[coverage]") {
     REQUIRE(calc_chiu_coverage(abundances, incidences, 10, 10.0) == Approx(1.0));
   }
 }
+
+
+TEST_CASE("Chao and Chiu counts kept per change equal the full estimates", "[coverage]") {
+  const int n_species = 25;
+  std::vector<int> abundance(n_species, 0), incidence(n_species, 0);
+  ChaoCounts chao;
+  ChiuCounts chiu;
+  unsigned state = 11u;
+  for (int site = 1; site <= 300; site++) {
+    // one site: a few species with small abundances
+    for (int k = 0; k < 4; k++) {
+      state = state * 1664525u + 1013904223u;
+      const int sp = static_cast<int>((state >> 8) % n_species);
+      const int a = 1 + static_cast<int>((state >> 3) % 2);
+      const int before = abundance[sp], q_before = incidence[sp];
+      abundance[sp] += a;
+      incidence[sp]++;
+      chao.change(before, abundance[sp]);
+      chiu.change(before, q_before, abundance[sp], incidence[sp]);
+    }
+    REQUIRE(chao.coverage() == calc_chao_coverage(abundance));
+    REQUIRE(chiu_coverage_from_counts(chiu, site, 1000.0) ==
+            calc_chiu_coverage(abundance, incidence, site, 1000.0));
+    REQUIRE(chiu_coverage_from_counts(chiu, site, std::numeric_limits<double>::infinity()) ==
+            calc_chiu_coverage(abundance, incidence, site));
+  }
+}
