@@ -107,8 +107,8 @@ the abundance matrix across sites and returns the expected richness
 \\E\[S_n\]\\ in a random subsample of \\n\\ individuals, over a grid of
 sample sizes. The expectation is exact (Hurlbert 1971; formula in
 [Rarefaction formulas](#rarefaction-formulas)). The returned
-`spacc_rare` object also carries a bootstrap standard deviation and 95%
-bounds, from resampling individuals with replacement.
+`spacc_rare` object also carries a bootstrap standard error and 95%
+bounds, the expectation plus or minus 1.96 standard errors.
 
 ``` r
 
@@ -129,14 +129,14 @@ the sample sizes, the expected diversity and the bootstrap interval.
 rare_df <- as.data.frame(rare)
 head(rare_df, 4)
 #>     n  expected           sd     lower     upper
-#> 1   1  1.000000 1.609270e-11  1.000000  1.000000
-#> 2  37  8.793568 1.014584e-01  8.587915  9.001863
-#> 3  73 10.608084 1.451885e-01 10.347514 10.886775
-#> 4 110 11.710485 1.855025e-01 11.389599 12.061978
+#> 1   1  1.000000 1.625488e-11  1.000000  1.000000
+#> 2  37  8.793568 1.088367e-01  8.580249  9.006888
+#> 3  73 10.608084 1.537504e-01 10.306734 10.909435
+#> 4 110 11.710485 1.861883e-01 11.345556 12.075414
 tail(rare_df, 2)
 #>        n expected        sd    lower    upper
-#> 99  3551 19.98977 0.7857498 17.46536 19.99976
-#> 100 3587 20.00000 0.7877855 17.47500 20.00000
+#> 99  3551 19.98977 0.9034842 18.21894 21.76059
+#> 100 3587 20.00000 0.9089343 18.21849 21.78151
 ```
 
 ``` r
@@ -195,7 +195,10 @@ first:
 - [mao_tau()](https://gillescolling.com/spacc/reference/mao_tau.md) is
   the exact expected sample-based rarefaction of Colwell et al. (2004),
   with columns `sites`, `expected`, `sd` and analytical 95% bounds
-  `lower` and `upper`.
+  `lower` and `upper`. The standard deviation is their unconditional one
+  (Eq. 6), which treats the sites as a sample of a larger assemblage
+  whose richness is estimated with Chao2, so it stays above 0 at the
+  full number of sites.
 
 - [coleman()](https://gillescolling.com/spacc/reference/coleman.md) is
   the expectation of Coleman et al. (1982), with columns `sites`,
@@ -211,10 +214,10 @@ mt <- mao_tau(species)
 cm <- coleman(species)
 cl <- collector(species)
 head(mt, 3)
-#>   sites expected       sd      lower    upper
-#> 1     1  9.65000 5.052475 -0.2528503 19.55285
-#> 2     2 11.76497 2.651109  6.5687986 16.96114
-#> 3     3 12.95099 1.539817  9.9329532 15.96903
+#>   sites expected       sd    lower    upper
+#> 1     1  9.65000 1.723569 6.271805 13.02819
+#> 2     2 11.76497 1.726477 8.381078 15.14887
+#> 3     3 12.95099 1.679002 9.660149 16.24184
 ```
 
 ``` r
@@ -399,10 +402,18 @@ Averaging the richness of many random subsamples of size \\n\\ would
 converge to \\E\[S_n\]\\; the formula gives that limit in closed form,
 faster and without Monte Carlo noise. A curve that has flattened by \\n
 = N/2\\ indicates a community whose common species are saturated, so
-doubling the remaining effort would add few species. The bootstrap
-interval resamples individuals with replacement and recomputes the
-expectation, which captures the sampling variation in the underlying
-frequencies.
+doubling the remaining effort would add few species. The standard error
+comes from the bootstrap of Chao et al. (2014), the one iNEXT uses.
+Resampling the \\N\\ observed individuals can only lose species, so near
+\\n = N\\ every replicate would lie below the curve. The replicates are
+drawn instead from an estimated assemblage: the undetected species, as
+many as Chao1 estimates, share the estimated coverage deficit, and the
+relative abundances of the detected species are lowered to make room for
+them. Each replicate is a sample of \\N\\ individuals from that
+assemblage, rarefied like the data, and the standard error is the
+standard deviation over replicates. The bounds describe the assemblage
+the sample came from, so the interval has a width at \\n = N\\ too,
+where the expectation is \\S\_{obs}\\.
 
 ### Hill numbers of order q
 
@@ -465,6 +476,11 @@ diversity](https://gillescolling.com/spacc/articles/hill-numbers.md)).
 - Aiello-Lammens, M.E., Boria, R.A., Radosavljevic, A., et al. (2015).
   spThin: an R package for spatial thinning of species occurrence
   records for use in ecological niche models. *Ecography*, 38, 541-545.
+
+- Chao, A., Gotelli, N.J., Hsieh, T.C., et al. (2014). Rarefaction and
+  extrapolation with Hill numbers: a framework for sampling and
+  estimation in species diversity studies. *Ecological Monographs*, 84,
+  45-67.
 
 - Coleman, B.D., Mares, M.A., Willig, M.R. & Hsieh, Y.H. (1982).
   Randomness, area, and species richness. *Ecology*, 63, 1121-1133.

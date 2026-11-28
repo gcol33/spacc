@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -417,7 +417,7 @@ under the two mean curves by permuting seeds between them.</p>
 <span><span class="co">#&gt; Comparison: sac vs rnd </span></span>
 <span><span class="co">#&gt; ---------------------------------------- </span></span>
 <span><span class="co">#&gt; Method: permutation (n=199)</span></span>
-<span><span class="co">#&gt; AUC difference: -114.9 (p &lt; 0.001***)</span></span>
+<span><span class="co">#&gt; AUC difference: -114.9 (p = 0.005**)</span></span>
 <span><span class="co">#&gt; Saturation: sac at 18 sites, rnd at 9 sites</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; rnd saturates faster.</span></span></code></pre></div>
@@ -464,7 +464,7 @@ Each entry shows the message and the corrected call.</p>
 <p>A site table with the identifier still in it is not numeric:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plot"</span>, <span class="va">sp_cols</span><span class="op">)</span><span class="op">]</span>, <span class="va">xy</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `spacc()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Species matrix must be numeric (presence/absence or abundance data)</span></span></code></pre></div>
 <p>Keep only the species columns, as <code>x</code> in <a href="#reading-your-own-data">Reading your own data</a> does:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -638,7 +638,7 @@ coverage levels.</p>
 <code class="sourceCode R"><span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccCoverage.html">spaccCoverage</a></span><span class="op">(</span><span class="va">abund</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpolateCoverage.html">interpolateCoverage</a></span><span class="op">(</span><span class="va">cov</span>, target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      C90      C95 </span></span>
-<span><span class="co">#&gt; 36.19220 38.02075</span></span></code></pre></div>
+<span><span class="co">#&gt; 35.94299 38.02075</span></span></code></pre></div>
 <p><a href="articles/coverage.html">Standardising by sample coverage</a>
 explains the estimators and when to standardise by coverage.</p>
 </div>

@@ -18,8 +18,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Accumulating beta diversity">
-<meta name="description" content="Split the change in composition along an accumulation curve into turnover and nestedness, count effectively distinct communities with Hill numbers, and weight turnover by traits or lineages.">
-<meta property="og:description" content="Split the change in composition along an accumulation curve into turnover and nestedness, count effectively distinct communities with Hill numbers, and weight turnover by traits or lineages.">
+<meta name="description" content="Split the change in composition along an accumulation curve into turnover and nestedness, count effectively distinct communities with Hill numbers, and repeat the partition in trait space or on a phylogeny.">
+<meta property="og:description" content="Split the change in composition along an accumulation curve into turnover and nestedness, count effectively distinct communities with Hill numbers, and repeat the partition in trait space or on a phylogeny.">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,8 +151,8 @@ already seen (turnover), or it can hold a species-poor subset of them
 (nestedness). This article tracks both along spatial orders following
 Baselga (2010), repeats the partition between groups of sites, counts
 the effectively distinct communities with Hill numbers (Jost 2007),
-removes the sampling effect from that count, and weights turnover by
-traits or by a phylogeny. Installation is covered in <a href="../spacc.html">Get started</a>; the phylogenetic example also
+removes the sampling effect from that count, and repeats the partition
+in trait space and on a phylogeny. Installation is covered in <a href="../spacc.html">Get started</a>; the phylogenetic example also
 needs the <a href="https://cran.r-project.org/package=ape" class="external-link">ape</a>
 package.</p>
 <ol style="list-style-type: decimal">
@@ -164,7 +164,7 @@ curve with <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>.</
 step with <code><a href="../reference/spaccHillBeta.html">spaccHillBeta()</a></code>.</p></li>
 <li><p><strong>Standardise</strong> that count to equal sample coverage
 with <code>standardize = "coverage"</code>.</p></li>
-<li><p><strong>Weight</strong> turnover by traits or lineages with the
+<li><p><strong>Partition</strong> trait volume or branch length with the
 <code>traits</code> or <code>tree</code> argument of
 <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>.</p></li>
 </ol>
@@ -650,14 +650,18 @@ the four dissimilarities of Chao et al. (2023), which
 Sørensen-type one.</p>
 </div>
 <div class="section level3">
-<h3 id="weighting-turnover-by-traits-and-lineages">Weighting turnover by traits and lineages<a class="anchor" aria-label="anchor" href="#weighting-turnover-by-traits-and-lineages"></a>
+<h3 id="partitioning-trait-volume-and-branch-length">Partitioning trait volume and branch length<a class="anchor" aria-label="anchor" href="#partitioning-trait-volume-and-branch-length"></a>
 </h3>
 <p>Replacing a species with one of near-identical traits changes the
 species list but hardly the functions the community performs. Passing
-<code>traits</code> to <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> weights the partition by
-how far, in trait space, the species found on only one side lie from the
-species both sides share. The traits here are two simulated continuous
-variables, one row per species.</p>
+<code>traits</code> to <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> runs the same partition
+on the trait space the assemblages fill (Villéger et al. 2013): in place
+of the species the accumulated set and the new site share, it takes the
+volume of trait space they share, and in place of the species found on
+one side only, the volume each fills alone. The volume of an assemblage
+is its functional richness as <a href="../reference/spaccFunc.html">spaccFunc()</a> computes it, the box
+spanned by the ranges of its species on each trait. The traits here are
+two simulated continuous variables, one row per species.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">traits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>body_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_species</span><span class="op">)</span>,</span>
@@ -665,11 +669,19 @@ variables, one row per species.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">traits</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">beta_func</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccBeta.html">spaccBeta</a></span><span class="op">(</span><span class="va">pa</span>, <span class="va">coords</span>, traits <span class="op">=</span> <span class="va">traits</span>,</span>
-<span>                       n_seeds <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>                       n_seeds <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">beta_func</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">59</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    sites beta_total beta_turnover beta_nestedness</span></span>
+<span><span class="co">#&gt; 1      1  0.1821135    0.03772214       0.1443914</span></span>
+<span><span class="co">#&gt; 5      5  0.1917556    0.01447917       0.1772764</span></span>
+<span><span class="co">#&gt; 10    10  0.1876868    0.00000000       0.1876868</span></span>
+<span><span class="co">#&gt; 20    20  0.1204621    0.00000000       0.1204621</span></span>
+<span><span class="co">#&gt; 30    30  0.1719717    0.00000000       0.1719717</span></span>
+<span><span class="co">#&gt; 59    59  0.4102554    0.00000000       0.4102554</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">beta_func</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Functional beta diversity against sites accumulated, with total, turnover and nestedness curves lying below the taxonomic ones."><title>Functional beta diversity against sites accumulated, with total, turnover and nestedness curves lying below the taxonomic ones.</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Functional beta diversity against sites accumulated, with total, turnover and nestedness curves; turnover is close to zero after the first steps."><title>Functional beta diversity against sites accumulated, with total, turnover and nestedness curves; turnover is close to zero after the first steps.</title>
   <g class="svglite">
     <defs>
       <style type="text/css"><![CDATA[
@@ -708,55 +720,71 @@ variables, one row per species.</p>
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f4-cpNjkuOTB8NDU4LjU0fDQwLjA1fDIxMS41OQ==">
-        <rect x="69.90" y="40.05" width="388.63" height="171.53"/>
+      <clipPath id="f4-cpNjEuNDV8NDU4LjU0fDQwLjA1fDIxMS41OQ==">
+        <rect x="61.45" y="40.05" width="397.08" height="171.53"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f4-cpNjkuOTB8NDU4LjU0fDQwLjA1fDIxMS41OQ==)">
-      <polyline points="87.57,142.75 93.66,150.59 99.75,143.30 105.84,144.53 111.93,151.87 118.03,149.22 124.12,122.40 130.21,155.48 136.30,118.19 142.39,126.27 148.48,147.75 154.57,124.68 160.67,107.83 166.76,119.45 172.85,129.94 178.94,129.22 185.03,134.95 191.12,131.28 197.21,112.52 203.31,134.12 209.40,127.74 215.49,122.31 221.58,135.40 227.67,109.49 233.76,122.85 239.85,116.73 245.95,128.68 252.04,126.34 258.13,119.63 264.22,114.83 270.31,111.09 276.40,110.32 282.49,120.41 288.59,98.64 294.68,125.17 300.77,111.64 306.86,112.89 312.95,109.59 319.04,100.84 325.13,99.82 331.23,114.69 337.32,94.15 343.41,99.64 349.50,86.97 355.59,99.42 361.68,92.14 367.77,97.32 373.87,89.30 379.96,65.48 386.05,90.10 392.14,76.96 398.23,72.56 404.32,80.28 410.41,70.93 416.50,61.91 422.60,65.12 428.69,61.78 434.78,60.72 440.87,47.85 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
-      <polyline points="87.57,166.79 93.66,180.50 99.75,186.21 105.84,190.57 111.93,193.61 118.03,193.63 124.12,198.93 130.21,197.62 136.30,201.55 142.39,200.05 148.48,201.90 154.57,202.63 160.67,200.35 166.76,201.98 172.85,203.21 178.94,201.67 185.03,202.10 191.12,201.40 197.21,203.79 203.31,203.32 209.40,202.66 215.49,202.24 221.58,203.17 227.67,203.79 233.76,203.24 239.85,203.79 245.95,203.79 252.04,203.79 258.13,203.79 264.22,203.79 270.31,203.79 276.40,203.79 282.49,203.79 288.59,203.79 294.68,203.79 300.77,203.79 306.86,203.79 312.95,203.79 319.04,203.79 325.13,203.79 331.23,203.79 337.32,203.79 343.41,203.79 349.50,203.79 355.59,203.79 361.68,203.79 367.77,203.79 373.87,203.79 379.96,203.79 386.05,203.79 392.14,203.79 398.23,203.79 404.32,203.79 410.41,203.79 416.50,203.79 422.60,203.79 428.69,203.79 434.78,203.79 440.87,203.79 " style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
-      <polyline points="87.57,179.75 93.66,173.88 99.75,160.87 105.84,157.75 111.93,162.05 118.03,159.38 124.12,127.26 130.21,161.65 136.30,120.43 142.39,130.01 148.48,149.64 154.57,125.84 160.67,111.28 166.76,121.26 172.85,130.52 178.94,131.34 185.03,136.64 191.12,133.67 197.21,112.52 203.31,134.59 209.40,128.87 215.49,123.86 221.58,136.02 227.67,109.49 233.76,123.40 239.85,116.73 245.95,128.68 252.04,126.34 258.13,119.63 264.22,114.83 270.31,111.09 276.40,110.32 282.49,120.41 288.59,98.64 294.68,125.17 300.77,111.64 306.86,112.89 312.95,109.59 319.04,100.84 325.13,99.82 331.23,114.69 337.32,94.15 343.41,99.64 349.50,86.97 355.59,99.42 361.68,92.14 367.77,97.32 373.87,89.30 379.96,65.48 386.05,90.10 392.14,76.96 398.23,72.56 404.32,80.28 410.41,70.93 416.50,61.91 422.60,65.12 428.69,61.78 434.78,60.72 440.87,47.85 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
+    <g clip-path="url(#f4-cpNjEuNDV8NDU4LjU0fDQwLjA1fDIxMS41OQ==)">
+      <polyline points="79.50,134.57 85.72,140.84 91.95,121.65 98.17,119.66 104.40,130.90 110.62,108.99 116.84,153.57 123.07,123.20 129.29,174.02 135.52,132.45 141.74,132.30 147.96,153.10 154.19,100.88 160.41,150.26 166.63,125.18 172.86,148.40 179.08,154.87 185.31,157.34 191.53,157.39 197.75,158.00 203.98,155.89 210.20,138.96 216.43,136.37 222.65,121.39 228.87,141.09 235.10,152.30 241.32,132.17 247.55,136.61 253.77,146.63 259.99,138.42 266.22,149.16 272.44,127.34 278.66,153.26 284.89,118.20 291.11,124.61 297.34,162.71 303.56,130.85 309.78,99.06 316.01,126.34 322.23,126.81 328.46,105.40 334.68,119.38 340.90,129.05 347.13,100.49 353.35,114.74 359.58,96.93 365.80,92.27 372.02,78.34 378.25,114.44 384.47,71.99 390.70,80.94 396.92,95.08 403.14,64.26 409.37,100.15 415.59,96.28 421.81,49.79 428.04,85.65 434.26,49.20 440.49,47.85 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
+      <polyline points="79.50,189.45 85.72,190.81 91.95,202.51 98.17,190.76 104.40,198.29 110.62,200.64 116.84,199.14 123.07,203.79 129.29,203.37 135.52,203.79 141.74,203.79 147.96,203.79 154.19,203.79 160.41,203.79 166.63,203.79 172.86,203.79 179.08,203.79 185.31,203.79 191.53,203.79 197.75,203.79 203.98,203.79 210.20,203.79 216.43,203.79 222.65,203.79 228.87,203.79 235.10,203.79 241.32,203.79 247.55,203.79 253.77,203.79 259.99,203.79 266.22,203.79 272.44,203.79 278.66,203.79 284.89,203.79 291.11,203.79 297.34,203.79 303.56,203.79 309.78,203.79 316.01,203.79 322.23,203.79 328.46,203.79 334.68,203.79 340.90,203.79 347.13,203.79 353.35,203.79 359.58,203.79 365.80,203.79 372.02,203.79 378.25,203.79 384.47,203.79 390.70,203.79 396.92,203.79 403.14,203.79 409.37,203.79 415.59,203.79 421.81,203.79 428.04,203.79 434.26,203.79 440.49,203.79 " style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
+      <polyline points="79.50,148.91 85.72,153.82 91.95,122.93 98.17,132.69 104.40,136.41 110.62,112.15 116.84,158.22 123.07,123.20 129.29,174.44 135.52,132.45 141.74,132.30 147.96,153.10 154.19,100.88 160.41,150.26 166.63,125.18 172.86,148.40 179.08,154.87 185.31,157.34 191.53,157.39 197.75,158.00 203.98,155.89 210.20,138.96 216.43,136.37 222.65,121.39 228.87,141.09 235.10,152.30 241.32,132.17 247.55,136.61 253.77,146.63 259.99,138.42 266.22,149.16 272.44,127.34 278.66,153.26 284.89,118.20 291.11,124.61 297.34,162.71 303.56,130.85 309.78,99.06 316.01,126.34 322.23,126.81 328.46,105.40 334.68,119.38 340.90,129.05 347.13,100.49 353.35,114.74 359.58,96.93 365.80,92.27 372.02,78.34 378.25,114.44 384.47,71.99 390.70,80.94 396.92,95.08 403.14,64.26 409.37,100.15 415.59,96.28 421.81,49.79 428.04,85.65 434.26,49.20 440.49,47.85 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
     </g>
     <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <text x="61.39" y="209.23" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.00</text>
-      <text x="61.39" y="174.91" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.05</text>
-      <text x="61.39" y="140.58" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.10</text>
-      <text x="61.39" y="106.26" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.15</text>
-      <text x="61.39" y="71.94" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.20</text>
-      <text x="75.39" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
-      <text x="136.30" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
-      <text x="197.21" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
-      <text x="258.13" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
-      <text x="319.04" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
-      <text x="379.96" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
-      <text x="440.87" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">60</text>
-      <text x="264.22" y="252.51" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Sites accumulated</text>
+      <text x="52.93" y="209.23" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.0</text>
+      <text x="52.93" y="171.22" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.1</text>
+      <text x="52.93" y="133.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.2</text>
+      <text x="52.93" y="95.20" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.3</text>
+      <text x="52.93" y="57.18" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.4</text>
+      <text x="67.05" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="129.29" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
+      <text x="191.53" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="253.77" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
+      <text x="316.01" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="378.25" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
+      <text x="440.49" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">60</text>
+      <text x="259.99" y="252.51" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Sites accumulated</text>
       <text transform="translate(23.07,125.82) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Beta diversity (sorensen)</text>
-      <text x="70.20" y="301.79" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Component</text>
-      <line x1="179.88" y1="294.99" x2="196.01" y2="294.99" style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
-      <line x1="251.06" y1="294.99" x2="267.19" y2="294.99" style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
-      <line x1="350.40" y1="294.99" x2="366.53" y2="294.99" style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
-      <text x="207.49" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Total</text>
-      <text x="278.67" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Turnover</text>
-      <text x="378.01" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Nestedness</text>
-      <text x="69.90" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Spatial Beta Diversity Accumulation</text>
+      <text x="65.97" y="301.79" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Component</text>
+      <line x1="175.65" y1="294.99" x2="191.78" y2="294.99" style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
+      <line x1="246.84" y1="294.99" x2="262.96" y2="294.99" style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
+      <line x1="346.17" y1="294.99" x2="362.30" y2="294.99" style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
+      <text x="203.26" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Total</text>
+      <text x="274.44" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Turnover</text>
+      <text x="373.78" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Nestedness</text>
+      <text x="61.45" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Spatial Beta Diversity Accumulation</text>
     </g>
   </g>
 </svg>
 </div></p>
-<p>The curves have the shape of the taxonomic ones at a lower level. The
-weight at each step is a mean trait distance divided by the largest
-trait distance between any two species, and with traits drawn
-independently of the species’ positions it stays well below 1.</p>
-<p>Passing <code>tree</code> does the same with distances on a
-phylogeny, so swapping close relatives counts for less than swapping
-distant lineages. The tree here is a random coalescent tree from ape
-with one tip per species.</p>
+<p>Functional turnover is small from the start, 0.04 of a total of 0.18
+at the first step against 0.15 of 0.23 for species, and is zero by step
+10, where species turnover is still 0.01. The traits are drawn
+independently of where the species live, so a few sites already hold
+species near the extremes of both traits, and the box of a new site then
+lies inside the box of the accumulated set. What remains is nestedness:
+a single site fills less of the trait space than the region, and the
+total reaches 0.41 at the last step.</p>
+<p>Passing <code>tree</code> runs the partition on branch length
+(Leprieur et al. 2012): the branches of the tree the two assemblages
+share, and the branches each holds alone. An assemblage holds every
+branch between one of its species and the root, so two close relatives
+share most of their branches and swapping one for the other counts for
+less than swapping distant lineages. The tree needs branch lengths and a
+root. The one here is a random coalescent tree from ape with one tip per
+species.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/rtree.html" class="external-link">rcoal</a></span><span class="op">(</span><span class="va">n_species</span>, tip.label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">beta_phylo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccBeta.html">spaccBeta</a></span><span class="op">(</span><span class="va">pa</span>, <span class="va">coords</span>, tree <span class="op">=</span> <span class="va">tree</span>,</span>
-<span>                        n_seeds <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>                        n_seeds <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">beta_phylo</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">59</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    sites beta_total beta_turnover beta_nestedness</span></span>
+<span><span class="co">#&gt; 1      1  0.1240047  5.373773e-02      0.07026697</span></span>
+<span><span class="co">#&gt; 5      5  0.1366524  1.828080e-02      0.11837155</span></span>
+<span><span class="co">#&gt; 10    10  0.1319166  2.888996e-03      0.12902761</span></span>
+<span><span class="co">#&gt; 20    20  0.1223806  5.336259e-05      0.12232722</span></span>
+<span><span class="co">#&gt; 30    30  0.1359317  0.000000e+00      0.13593168</span></span>
+<span><span class="co">#&gt; 59    59  0.2817790  0.000000e+00      0.28177900</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">beta_phylo</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
@@ -804,16 +832,15 @@ with one tip per species.</p>
       </clipPath>
     </defs>
     <g clip-path="url(#f5-cpNjEuNDV8NDU4LjU0fDQwLjA1fDIxMS41OQ==)">
-      <polyline points="79.50,121.81 85.72,129.07 91.95,114.98 98.17,131.09 104.40,125.40 110.62,124.79 116.84,123.24 123.07,123.52 129.29,123.50 135.52,111.94 141.74,112.10 147.96,112.99 154.19,103.92 160.41,124.95 166.63,127.85 172.86,131.89 179.08,136.34 185.31,123.49 191.53,112.68 197.75,134.45 203.98,106.70 210.20,107.08 216.43,118.31 222.65,117.53 228.87,116.88 235.10,133.32 241.32,119.34 247.55,125.15 253.77,114.12 259.99,115.03 266.22,98.36 272.44,96.07 278.66,105.42 284.89,110.63 291.11,109.50 297.34,101.52 303.56,99.31 309.78,100.82 316.01,104.78 322.23,105.57 328.46,94.29 334.68,84.04 340.90,99.19 347.13,81.81 353.35,93.83 359.58,76.05 365.80,78.62 372.02,76.36 378.25,75.95 384.47,75.80 390.70,70.29 396.92,72.90 403.14,72.54 409.37,60.68 415.59,70.31 421.81,57.38 428.04,57.57 434.26,58.22 440.49,47.85 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
-      <polyline points="79.50,145.17 85.72,176.65 91.95,169.30 98.17,174.88 104.40,180.94 110.62,188.12 116.84,194.79 123.07,193.03 129.29,193.04 135.52,200.97 141.74,197.53 147.96,200.87 154.19,199.34 160.41,199.12 166.63,203.02 172.86,193.68 179.08,199.46 185.31,195.91 191.53,203.79 197.75,201.45 203.98,203.79 210.20,203.02 216.43,203.07 222.65,201.55 228.87,203.79 235.10,202.27 241.32,203.79 247.55,203.05 253.77,203.79 259.99,203.79 266.22,203.79 272.44,203.79 278.66,203.79 284.89,203.79 291.11,203.79 297.34,203.79 303.56,203.79 309.78,203.79 316.01,203.79 322.23,203.79 328.46,203.79 334.68,203.79 340.90,203.79 347.13,203.79 353.35,203.79 359.58,203.79 365.80,203.79 372.02,203.79 378.25,203.79 384.47,203.79 390.70,203.79 396.92,203.79 403.14,203.79 409.37,203.79 415.59,203.79 421.81,203.79 428.04,203.79 434.26,203.79 440.49,203.79 " style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
-      <polyline points="79.50,180.43 85.72,156.22 91.95,149.48 98.17,160.00 104.40,148.24 110.62,140.46 116.84,132.24 123.07,134.27 129.29,134.24 135.52,114.75 141.74,118.36 147.96,115.90 154.19,108.37 160.41,129.62 166.63,128.62 172.86,142.00 179.08,140.67 185.31,131.37 191.53,112.68 197.75,136.79 203.98,106.70 210.20,107.85 216.43,119.02 222.65,119.76 228.87,116.88 235.10,134.84 241.32,119.34 247.55,125.89 253.77,114.12 259.99,115.03 266.22,98.36 272.44,96.07 278.66,105.42 284.89,110.63 291.11,109.50 297.34,101.52 303.56,99.31 309.78,100.82 316.01,104.78 322.23,105.57 328.46,94.29 334.68,84.04 340.90,99.19 347.13,81.81 353.35,93.83 359.58,76.05 365.80,78.62 372.02,76.36 378.25,75.95 384.47,75.80 390.70,70.29 396.92,72.90 403.14,72.54 409.37,60.68 415.59,70.31 421.81,57.38 428.04,57.57 434.26,58.22 440.49,47.85 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
+      <polyline points="79.50,138.77 85.72,146.63 91.95,130.99 98.17,122.68 104.40,132.14 110.62,107.54 116.84,151.10 123.07,129.38 129.29,162.35 135.52,134.62 141.74,135.07 147.96,134.69 154.19,119.19 160.41,138.82 166.63,121.71 172.86,151.63 179.08,151.09 185.31,148.89 191.53,146.11 197.75,139.62 203.98,151.51 210.20,125.97 216.43,119.66 222.65,136.21 228.87,140.09 235.10,130.75 241.32,138.33 247.55,131.73 253.77,133.94 259.99,132.52 266.22,130.40 272.44,107.34 278.66,147.99 284.89,127.88 291.11,129.00 297.34,137.83 303.56,126.56 309.78,97.57 316.01,105.14 322.23,118.50 328.46,121.62 334.68,118.59 340.90,124.16 347.13,96.48 353.35,119.79 359.58,106.09 365.80,101.03 372.02,111.62 378.25,110.66 384.47,87.30 390.70,72.32 396.92,96.64 403.14,80.81 409.37,96.61 415.59,93.03 421.81,65.17 428.04,62.79 434.26,47.85 440.49,56.04 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
+      <polyline points="79.50,175.61 85.72,191.93 91.95,190.64 98.17,193.82 104.40,194.20 110.62,192.68 116.84,198.46 123.07,199.68 129.29,200.97 135.52,202.28 141.74,203.64 147.96,202.82 154.19,203.79 160.41,201.21 166.63,202.86 172.86,203.00 179.08,202.10 185.31,201.39 191.53,203.79 197.75,203.76 203.98,203.71 210.20,203.66 216.43,203.54 222.65,203.54 228.87,203.79 235.10,203.79 241.32,203.57 247.55,203.79 253.77,203.79 259.99,203.79 266.22,203.79 272.44,203.79 278.66,203.79 284.89,203.79 291.11,203.79 297.34,203.79 303.56,203.79 309.78,203.79 316.01,203.79 322.23,203.79 328.46,203.79 334.68,203.79 340.90,203.79 347.13,203.79 353.35,203.79 359.58,203.79 365.80,203.79 372.02,203.79 378.25,203.79 384.47,203.79 390.70,203.79 396.92,203.79 403.14,203.79 409.37,203.79 415.59,203.79 421.81,203.79 428.04,203.79 434.26,203.79 440.49,203.79 " style="stroke-width: 2.13; stroke: #1565C0; stroke-linecap: butt;"/>
+      <polyline points="79.50,166.95 85.72,158.49 91.95,144.14 98.17,132.65 104.40,141.72 110.62,118.66 116.84,156.43 123.07,133.49 129.29,165.17 135.52,136.14 141.74,135.22 147.96,135.66 154.19,119.19 160.41,141.40 166.63,122.65 172.86,152.42 179.08,152.79 185.31,151.29 191.53,146.11 197.75,139.65 203.98,151.59 210.20,126.10 216.43,119.91 222.65,136.46 228.87,140.09 235.10,130.75 241.32,138.56 247.55,131.73 253.77,133.94 259.99,132.52 266.22,130.40 272.44,107.34 278.66,147.99 284.89,127.88 291.11,129.00 297.34,137.83 303.56,126.56 309.78,97.57 316.01,105.14 322.23,118.50 328.46,121.62 334.68,118.59 340.90,124.16 347.13,96.48 353.35,119.79 359.58,106.09 365.80,101.03 372.02,111.62 378.25,110.66 384.47,87.30 390.70,72.32 396.92,96.64 403.14,80.81 409.37,96.61 415.59,93.03 421.81,65.17 428.04,62.79 434.26,47.85 440.49,56.04 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
     </g>
     <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="52.93" y="209.23" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.0</text>
-      <text x="52.93" y="169.64" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.2</text>
-      <text x="52.93" y="130.05" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.4</text>
-      <text x="52.93" y="90.46" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.6</text>
-      <text x="52.93" y="50.87" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.8</text>
+      <text x="52.93" y="156.79" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.1</text>
+      <text x="52.93" y="104.36" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.2</text>
+      <text x="52.93" y="51.92" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.3</text>
       <text x="67.05" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="129.29" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="191.53" y="230.98" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
@@ -843,19 +870,21 @@ with one tip per species.</p>
 <span>      phylogenetic <span class="op">=</span> <span class="fu">last_step</span><span class="op">(</span><span class="va">beta_phylo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              beta_total beta_turnover beta_nestedness</span></span>
 <span><span class="co">#&gt; taxonomic     0.6083405             0       0.6083405</span></span>
-<span><span class="co">#&gt; functional    0.2271802             0       0.2271802</span></span>
-<span><span class="co">#&gt; phylogenetic  0.7877931             0       0.7877931</span></span></code></pre></div>
-<p>Functional beta is about a third of taxonomic beta, and phylogenetic
-beta is higher than taxonomic beta. The phylogenetic variant replaces
-the species counts <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span> by sums of pairwise distances, which
-grow with the number of pairs instead of the number of species (see <a href="#how-the-partitions-are-computed">How the partitions are
-computed</a>), so its level is not on the taxonomic scale. Compare the
-variants by how each changes along the curve and between datasets.
-Turnover that registers taxonomically but barely functionally or
-phylogenetically suggests the region swaps species that are ecologically
-and evolutionarily interchangeable; turnover on all three suggests it
-replaces distinct lineages with distinct ecological roles, as expected
-at a biogeographic boundary.</p>
+<span><span class="co">#&gt; functional    0.4102554             0       0.4102554</span></span>
+<span><span class="co">#&gt; phylogenetic  0.2817790             0       0.2817790</span></span></code></pre></div>
+<p>The three variants share one scale, from 0 for two assemblages with
+the same species, trait volume or branches to 1 for two with none in
+common. At the last step all three are nestedness, 0.61 for species,
+0.41 for trait volume and 0.28 for branch length: the last site holds
+about a quarter of the regional species, which fill about 40% of the
+regional trait volume and hold more than half of the branch length of
+the tree, because the branches near the root are shared by many species.
+Phylogenetic beta is below taxonomic beta at every step shown for the
+same reason. Turnover that registers taxonomically but barely
+functionally or phylogenetically suggests the region swaps species that
+are ecologically and evolutionarily interchangeable; turnover on all
+three suggests it replaces distinct lineages with distinct ecological
+roles, as expected at a biogeographic boundary.</p>
 </div>
 </div>
 <div class="section level2">
@@ -878,14 +907,30 @@ With <code>index = "jaccard"</code> the total is <span class="math inline">\((b 
 absent from the accumulated set (<span class="math inline">\(c =
 0\)</span>), so a site that is a subset of what came before contributes
 only nestedness.</p>
-<p>With <code>traits</code>, both components at a step are multiplied by
-the mean Euclidean trait distance between the species found on one side
-only and the shared species, divided by the largest trait distance
-between any two species. With <code>tree</code>, <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>
-and <span class="math inline">\(c\)</span> are replaced by sums of
-pairwise phylogenetic distances: among the shared species for <span class="math inline">\(a\)</span>, and from the species found on one side
-only to the shared species for <span class="math inline">\(b\)</span>
-and <span class="math inline">\(c\)</span>.</p>
+<p>With <code>tree</code>, <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span> are branch lengths (Leprieur et
+al. 2012). Let <span class="math inline">\(PD(X)\)</span> be the summed
+length of the branches between the species of <span class="math inline">\(X\)</span> and the root. For the accumulated set
+<span class="math inline">\(A\)</span> and the new site <span class="math inline">\(B\)</span>, <span class="math inline">\(a = PD(A)
++ PD(B) - PD(A \cup B)\)</span> is the length they share, <span class="math inline">\(b = PD(A \cup B) - PD(B)\)</span> and <span class="math inline">\(c = PD(A \cup B) - PD(A)\)</span>. The Sørensen
+total is then one minus the PhyloSor similarity of Bryant et al. (2008),
+and the values equal those of <code><a href="https://rdrr.io/pkg/betapart/man/phylo.beta.pair.html" class="external-link">betapart::phylo.beta.pair()</a></code>
+for the same two assemblages. A star tree with equal branch lengths
+gives the taxonomic partition.</p>
+<p>With <code>traits</code>, <span class="math inline">\(a\)</span>,
+<span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span> are volumes of trait space (Villéger et
+al. 2013). The volume <span class="math inline">\(V(X)\)</span> of an
+assemblage is the product of the ranges of its species on each trait,
+and 0 unless it has more species than there are traits. The volume two
+assemblages share is the product of the overlaps of their ranges, trait
+by trait, so <span class="math inline">\(a = V(A \cap B)\)</span>, <span class="math inline">\(b = V(A) - a\)</span> and <span class="math inline">\(c = V(B) - a\)</span>. Villéger et al. (2013) and
+<code><a href="https://rdrr.io/pkg/betapart/man/functional.beta.pair.html" class="external-link">betapart::functional.beta.pair()</a></code> use the convex hull of the
+species in trait space, which the box contains. The two agree for a
+single trait and wherever the hulls are boxes; otherwise the box counts
+the corners of trait space that no species occupies as filled. On the
+example of <code>functional.beta.pair()</code>, whose community D has a
+hull that is not a box, the Sørensen totals of the pairs with D are
+0.85, 0.14 and 0.75 from boxes against 0.83, 0.40 and 0.74 from
+hulls.</p>
 <p><code><a href="../reference/spaccHillBeta.html">spaccHillBeta()</a></code> uses the decomposition of Jost (2007).
 At step <span class="math inline">\(k\)</span>, gamma is the Hill number
 of the <span class="math inline">\(k\)</span> accumulated sites pooled,
@@ -920,18 +965,24 @@ reporting and 100 or more when the band itself is the result; this
 article uses 15 to 20 to keep the build fast. Read turnover only with 30
 or more sites; beta from fewer than about 5 sites rests on very few
 comparisons.</p>
-<p><strong>Traits and trees.</strong> Use at least 2 traits. A
-phylogenetic partition needs a tree covering every species in the
-matrix; tips are matched to the column names of <code>x</code>.</p>
+<p><strong>Traits and trees.</strong> A site needs more species than
+there are traits to have a volume, so keep the number of traits well
+below the species count of single sites; a site without volume scores a
+total of 1 against an accumulated set that has one, all of it
+nestedness. Traits may be on different scales, since a ratio of box
+volumes does not change when a trait is rescaled. A phylogenetic
+partition needs a rooted tree with branch lengths that covers every
+species in the matrix; tips are matched to the column names of
+<code>x</code>. A matrix of pairwise distances is accepted in place of
+the tree when it is ultrametric, as the tip distances of a dated tree
+are.</p>
 <p><strong>When not to use these.</strong> <code>map = TRUE</code>,
 which runs every site as a starting site and maps the final values, is
-available for taxonomic beta only. Functional and phylogenetic beta are
-not on the scale of taxonomic beta: the trait weight lowers the total,
-and the phylogenetic sums of distances can raise it, so compare each
-variant with itself. Both weightings are computed against the shared
-species, so at a step where the new site shares no species with the
-accumulated set the functional weight is skipped and the phylogenetic
-partition is 0.</p>
+available for taxonomic beta only. The box around an assemblage is
+larger than its convex hull when traits are correlated, so with strongly
+correlated traits the functional partition overstates the shared volume;
+reduce them to uncorrelated axes first, or compute hull-based values for
+pairs of sites with betapart.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -977,7 +1028,7 @@ partition is 0.</p>
 <code>spaccBeta(tree = )</code>
 </td>
 <td>presence/absence + traits or tree</td>
-<td>weighted partition</td>
+<td>partition of trait volume or branch length</td>
 </tr>
 </tbody>
 </table>
@@ -1006,6 +1057,11 @@ components of beta diversity. Global Ecology and Biogeography, 19,
 <li>Baselga, A. (2012). The relationship between species replacement,
 dissimilarity derived from nestedness, and nestedness. Global Ecology
 and Biogeography, 21, 1223-1232.</li>
+<li>Bryant, J.A., Lamanna, C., Morlon, H., Kerkhoff, A.J., Enquist,
+B.J., et al. (2008). Microbes on mountainsides: contrasting elevational
+patterns of bacterial and plant diversity. Proceedings of the National
+Academy of Sciences of the United States of America, 105,
+11505-11511.</li>
 <li>Chao, A., Gotelli, N.J., Hsieh, T.C., et al. (2014). Rarefaction and
 extrapolation with Hill numbers: a framework for sampling and estimation
 in species diversity studies. Ecological Monographs, 84, 45-67.</li>
@@ -1020,6 +1076,15 @@ homogenisation with habitat degradation. Diversity and Distributions,
 </li>
 <li>Jost, L. (2007). Partitioning diversity into independent alpha and
 beta components. Ecology, 88, 2427-2439.</li>
+<li>Leprieur, F., Albouy, C., De Bortoli, J., Cowman, P.F., Bellwood,
+D.R., et al. (2012). Quantifying phylogenetic beta diversity:
+distinguishing between “true” turnover of lineages and phylogenetic
+diversity gradients. PLoS ONE, 7, e42760. <a href="https://doi.org/10.1371/journal.pone.0042760" class="external-link uri">https://doi.org/10.1371/journal.pone.0042760</a>
+</li>
+<li>Villéger, S., Grenouillet, G. &amp; Brosse, S. (2013). Decomposing
+functional beta-diversity reveals that low functional beta-diversity is
+driven by low functional turnover in European fish assemblages. Global
+Ecology and Biogeography, 22, 671-681.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

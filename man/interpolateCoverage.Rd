@@ -19,6 +19,16 @@ showing interpolated richness for each seed.
 \description{
 Estimate species richness at specified coverage levels by interpolation.
 }
+\details{
+Each seed's curve gives richness and coverage after 1, 2, ... sites. A
+target between the coverages of two consecutive sites is read off by linear
+interpolation in coverage. A target below the coverage of the seed's first
+site is reached inside that site, so the value is the coverage-based
+rarefaction of that site's individuals (Chao & Jost 2012): the expected
+richness of a random subsample of the size whose expected coverage equals
+the target, as in \code{iNEXT::estimateD(base = "coverage")}. A target above the
+seed's final coverage gives \code{NA}; \code{\link[=extrapolateCoverage]{extrapolateCoverage()}} goes beyond it.
+}
 \references{
 Chao, A. & Jost, L. (2012). Coverage-based rarefaction and extrapolation:
 standardizing samples by completeness rather than size. Ecology, 93, 2533-2547.

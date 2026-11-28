@@ -19,7 +19,8 @@ compare(
 \item{y}{A \code{spacc} object.}
 
 \item{method}{Character. Comparison method: \code{"permutation"} (default),
-\code{"bootstrap"}, or \code{"auc"} (area under curve difference).}
+\code{"bootstrap"}, or \code{"auc"} (area under curve difference, no test). See
+Details.}
 
 \item{normalize}{Logical. If \code{TRUE}, each seed's curve is divided by its
 final value before computing AUC, so that curves are compared on a
@@ -34,13 +35,37 @@ of accumulation rather than absolute species counts. Default \code{FALSE}.}
 An object of class \code{spacc_comp} containing:
 \item{x_name, y_name}{Names of compared objects}
 \item{auc_diff}{Difference in area under curve}
-\item{p_value}{P-value from permutation test}
+\item{p_value}{Two-sided p-value of the permutation or bootstrap test;
+\code{NA} for \code{method = "auc"}}
+\item{auc_diff_ci}{For \code{method = "bootstrap"}, the 95\% percentile
+bootstrap interval of the area difference; \code{NULL} otherwise}
 \item{saturation_diff}{Difference in saturation points}
 \item{method}{Comparison method used}
 \item{normalized}{Whether curves were normalized before comparison}
 }
 \description{
 Test whether two species accumulation curves differ significantly.
+}
+\details{
+The area under the mean curve is the mean over seeds of each seed's own
+area, so both tests compare the mean per-seed area of the two objects.
+
+\code{"permutation"} shuffles the seeds between the two objects and recomputes
+the area difference \code{n_perm} times. It tests whether the two sets of
+curves come from the same distribution.
+
+\code{"bootstrap"} is the bootstrap test of equal means of Efron and Tibshirani
+(1993, Algorithm 16.2), which does not assume that the two objects have the
+same variance between seeds. The per-seed areas of each object are shifted
+to the pooled mean, so that the null hypothesis holds, and resampled with
+replacement within each object \code{n_perm} times. The statistic is the area
+difference divided by its standard error, \code{sqrt(var_x / n_x + var_y / n_y)}.
+It needs at least two seeds in each object.
+
+Both p-values are two-sided and computed as \code{(1 + b) / (n_perm + 1)}, where
+\code{b} counts the replicates whose statistic is at least as large in absolute
+value as the observed one (Davison and Hinkley 1997, chapter 4; Phipson
+and Smyth 2010). The smallest possible value is \code{1 / (n_perm + 1)}.
 }
 \examples{
 \donttest{
@@ -63,4 +88,14 @@ and comparing incidence-based species accumulation curves. Ecology, 85,
 Gotelli, N.J. & Colwell, R.K. (2011). Estimating species richness. In:
 Biological Diversity: Frontiers in Measurement and Assessment, pp. 39-54.
 Oxford University Press.
+
+Efron, B. & Tibshirani, R.J. (1993). An Introduction to the Bootstrap.
+Chapman & Hall, New York.
+
+Davison, A.C. & Hinkley, D.V. (1997). Bootstrap Methods and their
+Application. Cambridge University Press.
+
+Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+Statistical Applications in Genetics and Molecular Biology, 9, Article 39.
 }

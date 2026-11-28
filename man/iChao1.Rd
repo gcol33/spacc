@@ -31,7 +31,9 @@ to reduce bias for small samples.
 The improved Chao1 estimator adds a correction term using f3 and f4:
 \deqn{S_{iChao1} = S_{Chao1} + \frac{f_3}{4 f_4} \max\left(f_1 - \frac{f_2 f_3}{2 f_4}, 0\right)}
 
-When \eqn{f_4 = 0}, the estimator collapses to Chao1.
+When \eqn{f_4 = 0}, or the correction is 0, the estimator and its standard
+error are those of Chao1. Otherwise the standard error is the delta-method
+one over the frequency counts \eqn{f_1, \ldots, f_4}.
 }
 \examples{
 species <- matrix(rpois(50 * 30, 2), nrow = 50)

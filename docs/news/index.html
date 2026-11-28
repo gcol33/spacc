@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,6 +109,61 @@
       <small>Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.1" id="spacc-0111">spacc 0.11.1<a class="anchor" aria-label="anchor" href="#spacc-0111"></a></h2>
+<div class="section level3">
+<h3 id="performance-0-11-1">Performance<a class="anchor" aria-label="anchor" href="#performance-0-11-1"></a></h3>
+<ul><li>
+<code><a href="../reference/arc.html">arc()</a></code> computes its point estimate faster; the estimator is the same. On 2,500 grid cells of GBIF occurrence records (55 km cells, five taxonomic groups) the mean time of <code>arc(x, n_boot = 0, parallel = FALSE)</code> fell from 22.0 ms to 0.60 ms. By the number of records of species seen at most <code>K</code> times: 1.5 to 0.15 ms for 3 to 10 records, 4.5 to 0.28 ms for 11 to 100, 33 to 0.86 ms for 101 to 1,000 and 92 to 1.9 ms above 1,000. The bootstrap interval (<code>n_boot = 2000</code>, one core) of a sample with 337 species took 7 s instead of 58 s; its 2,000 refits fell from about 55 s to 1.6 s, and the penalty fits of the Poisson mixture (about 4 s) are unchanged.</li>
+<li>What changed in the computation:
+<ul><li>Each curve is fitted by Newton steps with the exact Hessian, with Levenberg-Marquardt steps where the Hessian is not positive definite, starting from the fit to the previous curve portion. Several starting values are tried for the first portion only, on 100 of its points.</li>
+<li>The events of the weight flow (a weight reaching a bound, a bound weight released) are located as the first sign change of a sum of exponentials; 0.11.0 scanned a grid of 920 times and bisected.</li>
+<li>The exponential and the normal tail are evaluated inline (Cephes coefficients; Cody 1969).</li>
+<li>The rate curve is differenced term by term, without subtracting two nearly equal sums.</li>
+</ul></li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-11-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-11-1"></a></h3>
+<ul><li>
+<code>spaccEndemism(map = TRUE)</code> gave every site total richness. Per-site values are now endemism richness (Kier et al. 2009): each species contributes <code>1 / (number of sites it occupies)</code>, so the map sums to total richness.</li>
+<li>
+<code><a href="../reference/sfar.html">sfar()</a></code> implements the species-fragmented area relationship of Hanski, Zurita &amp; Bidegain (2013), <code>S = c A^z exp(-b / lambda)</code> with <code>lambda</code> the metapopulation capacity of the accumulated fragments. The old fit used the number of fragments capped at the number of patches. New arguments <code>dispersal</code> and <code>scaling</code>; the coefficient is <code>b</code> (was <code>f</code>); the unused <code>model</code> argument is gone.</li>
+<li>
+<code><a href="../reference/sesars.html">sesars()</a></code> sums effort along each seed’s accumulation order (it summed effort in increasing order of effort). Citation corrected to de la Sancha &amp; Boyle (2019, PLOS ONE); Azovsky (2011) added.</li>
+<li>
+<code><a href="../reference/ses.html">ses()</a></code> p-values: two-sided <code>(b + 1) / (n + 1)</code> (Phipson &amp; Smyth 2010) with ties counted in both tails; a step where all null curves equal the observed one now gets p = 1. Code and help agree.</li>
+<li>Phylogenetic beta in <code>spaccBeta(tree = )</code> partitions shared and unique branch length (Leprieur et al. 2012) and matches <code><a href="https://rdrr.io/pkg/betapart/man/phylo.beta.pair.html" class="external-link">betapart::phylo.beta.pair()</a></code>; complete turnover scored 0 before. Non-ultrametric distance matrices and unrooted trees are rejected.</li>
+<li>Functional beta partitions shared and unique trait volume (Villéger et al.
+<ol start="2013" style="list-style-type: decimal"><li>on the range-box FRic; the trait weight was skipped when no species were shared. The FRic help describes the range product it computes.</li>
+</ol></li>
+<li>
+<code><a href="../reference/interpolateCoverage.html">interpolateCoverage()</a></code>, <code><a href="../reference/extrapolateCoverage.html">extrapolateCoverage()</a></code> and <code><a href="../reference/spaccHillCoverage.html">spaccHillCoverage()</a></code> rarefy the first site’s individuals for targets below its coverage (they returned the first site’s richness); matches <code><a href="https://rdrr.io/pkg/iNEXT/man/estimateD.html" class="external-link">iNEXT::estimateD()</a></code>. Chao-Jost coverage with no doubletons uses the iNEXT form.</li>
+<li>
+<code><a href="../reference/extrapolateCoverage.html">extrapolateCoverage()</a></code> prints distinct labels for targets such as 0.99 and 0.999.</li>
+<li>Intervals: <code><a href="../reference/bootstrap_richness.html">bootstrap_richness()</a></code> uses the Smith &amp; van Belle (1984) variance (equal to <code><a href="https://vegandevs.github.io/vegan/reference/specpool.html" class="external-link">vegan::specpool()</a></code>), and loses <code>n_boot</code>; <code><a href="../reference/rarefy.html">rarefy()</a></code> bootstraps from the estimated assemblage (Chao et al. 2014); <code><a href="../reference/mao_tau.html">mao_tau()</a></code> uses Colwell et al. (2004) Eq. 6 (equal to <code>vegan::specaccum(conditioned = FALSE)</code>), so no bound falls below zero.</li>
+<li>Standard errors: <code><a href="../reference/chao1.html">chao1()</a></code> (coefficient 1/2 on the r² term, Chao 1987; equals iNEXT), <code><a href="../reference/jackknife.html">jackknife()</a></code> both orders (Burnham &amp; Overton; equal to SpadeR), <code><a href="../reference/ace.html">ace()</a></code> (Chao &amp; Lee delta method), <code><a href="../reference/iChao1.html">iChao1()</a></code> and <code><a href="../reference/iChao2.html">iChao2()</a></code> (delta method). <code><a href="../reference/iChao2.html">iChao2()</a></code> gains the missing <code>(t - 3)</code> factors.</li>
+<li>
+<code><a href="../reference/diversityPartition.html">diversityPartition()</a></code> builds gamma with the same site weights as alpha and uses <code>w^q</code> weights for unequal alpha weights (Jost 2007).</li>
+<li>The tree backend no longer slows down for <code>kncn</code>: one ball tree for Euclidean and haversine removes visited sites (5,000 sites, 50 seeds: 37 s to 0.03 s). Tree and exact backends return identical orders. nanoflann is no longer bundled.</li>
+<li>
+<code>n_cores</code> caps the number of threads (it switched only between serial and all threads).</li>
+<li>A <code>spacc_dist</code> matrix is the distance of every order, including <code>knn</code>, <code>kncn</code> and <code>cone</code> (they used coordinates). <code>cone</code> with haversine distances uses great-circle bearings.</li>
+<li>
+<code>compare(method = "bootstrap")</code> returns a bootstrap p-value (Efron &amp; Tibshirani 1993, Algorithm 16.2) and the percentile interval of the area difference (<code>auc_diff_ci</code>); it returned 0.05 or 0.5. Permutation p-values use <code>(1 + b) / (n + 1)</code> and are never 0.</li>
+<li>
+<code>plot(show_seeds = TRUE)</code> drew lines mixing values from different seeds.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="behaviour-changes-0-11-1">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-0-11-1"></a></h3>
+<ul><li>Missing values in a species matrix are an error in every function that takes one (they were counted as absences).</li>
+<li>With haversine distances the tree backend starts at 2,000 sites for <code>nn_walk</code> (500 otherwise), where the measured times cross.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="numerical-differences-from-0-11-1">Numerical differences from 0.11.0<a class="anchor" aria-label="anchor" href="#numerical-differences-from-0-11-1"></a></h3>
+<ul><li>Estimates differ from 0.11.0 by a median of 3e-10 (relative). Among 3,296 test count vectors whose estimate is below 1000 times the observed richness the largest difference is 3.1e-6: there the new estimate agrees to 3e-10 with the same fits run in extended precision to the end of their descent, and 0.11.0 had stopped a fit early. Over all 3,296 the new estimates are within 1.6e-9 of the extended-precision values, those of 0.11.0 within 3.1e-6. The inputs for which no estimate can be computed are the same.</li>
+<li>When every species is seen exactly once the rate curve is constant and the least-squares fits have no minimum. <code><a href="../reference/arc.html">arc()</a></code> returned a number tens of orders of magnitude above the observed richness for such input and still does, but not the same number.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.0" id="spacc-0110">spacc 0.11.0<a class="anchor" aria-label="anchor" href="#spacc-0110"></a></h2><p class="text-muted">CRAN release: 2026-10-11</p>
 <div class="section level3">

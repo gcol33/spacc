@@ -144,10 +144,16 @@ An object of class `spacc_ses` containing:
 SES is computed as: \$\$SES = \frac{observed -
 \bar{null}}{sd\_{null}}\$\$
 
-A two-tailed p-value is calculated as the proportion of null values at
-least as extreme as the observed value: \$\$p = \frac{2 \cdot \min(r,
-n\_{perm} + 1 - r)}{n\_{perm} + 1}\$\$ where \\r\\ is the rank of the
-observed value among null values.
+The two-tailed permutation p-value doubles the smaller of the two
+one-tailed p-values, each counted with the observed value included among
+the permutations (Phipson & Smyth 2010): \$\$p = \min\left(1, \frac{2
+\cdot (\min(b\_{\le}, b\_{\ge}) + 1)}{n\_{perm} + 1}\right)\$\$ where
+\\b\_{\le}\\ is the number of null values at or below the observed value
+and \\b\_{\ge}\\ the number at or above it. A null value equal to the
+observed one counts in both tails, so an observed value that every null
+value equals has \\p = 1\\. The smallest attainable p-value is \\2 /
+(n\_{perm} + 1)\\. Permutations on which the analysis fails are dropped,
+and \\n\_{perm}\\ is then the number of valid ones (`n_valid`).
 
 **Null model algorithms:**
 
@@ -180,6 +186,11 @@ focal points, so observed and null curves share one design.
 
 Gotelli, N.J. (2000). Null model analysis of species co-occurrence
 patterns. Ecology, 81, 2606-2621.
+
+Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+Statistical Applications in Genetics and Molecular Biology, 9(1).
+[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
 
 Strona, G., Nappo, D., Boccacci, F., Fattorini, S. & San-Miguel-Ayanz,
 J. (2014). A fast and unbiased procedure to randomize ecological binary

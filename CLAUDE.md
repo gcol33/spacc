@@ -119,7 +119,7 @@ Use them instead of re-deriving quantiles or ribbons in a new class.
 ### Two-Tier C++ Backend
 
 - **Exact (brute-force)**: Uses precomputed distance matrix. Auto-selected for ≤500 sites.
-- **KD-tree/Ball-tree**: Spatial indexing, no distance matrix needed. Auto-selected for >500 sites.
+- **Ball tree** (`src/balltree.h`): one tree for Euclidean and haversine; each node counts its unvisited sites, visited sites are removed, ties go to the lowest index, so tree and exact orders are identical. Auto-selected above 500 sites (2,000 for `nn_walk` under haversine, `.tree_threshold()` in `R/spatial-orders.R`).
 - Overridable via `backend` argument. A supplied distance matrix (`spacc_dist`
   input, spatiotemporal composite) always takes the exact backend.
 
@@ -130,8 +130,10 @@ Both `groups` (species split) and `support = "auto"` (country split) return grou
 ### Parallelism
 
 Each seed runs independently via RcppParallel (no shared state); `run_workers()`
-in `src/parallel_utils.h` runs a Worker on the thread pool for `n_cores > 1`
-and serially otherwise, so there are no separate `_single` implementations.
+in `src/parallel_utils.h` cuts the range into `min(n, n_cores)` blocks, one
+task each (TinyThread on Windows ignores a thread-count argument, so the
+blocks are what caps the threads), and runs serially for `n_cores = 1`; there
+are no separate `_single` implementations.
 Multiple seeds produce a matrix of curves used for percentile-based confidence
 intervals. The Gaussian order generator is serial because it draws from R's
 RNG.

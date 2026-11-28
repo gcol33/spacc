@@ -37,6 +37,9 @@ spacc(
 
   A site-by-species matrix (rows = sites, cols = species) with
   presence/absence (0/1) or abundance data. Can also be a data.frame.
+  Missing values (`NA`) are an error: replace them by 0 where the
+  species was looked for and not found, or drop the sites that were not
+  surveyed.
 
 - coords:
 
@@ -47,7 +50,9 @@ spacc(
   - An `sf` object with point geometries (CRS is preserved)
 
   - A `spacc_dist` object from
-    [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
+    [`distances()`](https://gillescolling.com/spacc/reference/distances.md).
+    Its distances are then the ones every method uses, in place of
+    `distance` (see Details).
 
 - n_seeds:
 
@@ -69,29 +74,36 @@ spacc(
 
   - `"gaussian"`: Probabilistic selection weighted by distance
 
-  - `"cone"`: Directional expansion within angular constraint
+  - `"cone"`: Directional expansion: sites whose direction from the seed
+    lies within `cone_width` of a random direction are added first, by
+    increasing distance, then the remaining sites
 
   - `"collector"`: Sites in data order (no randomization, single curve)
 
 - distance:
 
-  Character. Distance method: `"euclidean"` or `"haversine"`.
+  Character. Distance method: `"euclidean"` for projected coordinates or
+  `"haversine"` (great-circle distance in km) for longitude in `x` and
+  latitude in `y`. With `"haversine"`, the `"cone"` method reads
+  directions as great-circle bearings.
 
 - backend:
 
   Character. Nearest-neighbor backend for `nn_walk` and `kncn`:
 
   - `"auto"` (default): Uses exact (brute-force) for \<=500 sites,
-    spatial tree for \>500 sites.
+    spatial tree for \>500 sites. For `nn_walk` with haversine distance
+    the switch is at 2,000 sites.
 
-  - `"exact"`: Always use brute-force with precomputed distance matrix.
+  - `"exact"`: Always scan all unvisited sites (`nn_walk` from a
+    precomputed distance matrix).
 
-  - `"kdtree"`: Always use spatial tree. Uses k-d tree (nanoflann) for
-    Euclidean distances and ball tree for haversine distances. Faster
-    for large datasets, no distance matrix needed. A supplied distance
-    matrix (`spacc_dist` coordinates or the spatiotemporal composite
-    built from `time`) is always used as given, so those inputs take the
-    exact backend.
+  - `"kdtree"`: Always use the spatial tree, a ball tree from which
+    visited sites are removed, for Euclidean and haversine distances.
+    Faster for large datasets, no distance matrix needed. Both backends
+    return the same orders. A supplied distance matrix (`spacc_dist`
+    coordinates or the spatiotemporal composite built from `time`) is
+    always used as given, so those inputs take the exact backend.
 
 - support:
 
@@ -132,7 +144,8 @@ spacc(
 
 - n_cores:
 
-  Integer. Number of cores. Default `NULL` uses `detectCores() - 1`.
+  Integer. Number of threads the seeds are spread over. Default `NULL`
+  uses `detectCores() - 1`.
 
 - progress:
 
@@ -246,6 +259,23 @@ methods represent different spatial sampling models.
 Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The `orders` element of the result lets
 the same traversals be reused, for example through the `order` argument.
+
+When `coords` is a `spacc_dist` object, every method takes its distances
+from that matrix, which only holds distances between sites:
+
+- `knn` uses sites as focal points (drawn with replacement) and ranks
+  the other sites by their distance from the focal site, so
+  `focal_points` and `focal_domain` are not available.
+
+- `kncn` adds the unvisited site with the smallest sum of squared
+  distances to the visited sites. For Euclidean distances this is the
+  site nearest their centroid, so the orders equal those computed from
+  coordinates.
+
+- `cone` reads distances from the matrix and the direction of each site
+  from the coordinates stored in the object (great-circle bearings when
+  the matrix holds haversine or geodesic distances). A matrix without
+  coordinates has no directions, and `cone` stops with an error.
 
 ## References
 

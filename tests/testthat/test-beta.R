@@ -191,9 +191,9 @@ test_that("spaccBeta phylogenetic returns correct structure", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  phylo_dist <- matrix(runif(8 * 8), nrow = 8)
-  phylo_dist <- (phylo_dist + t(phylo_dist)) / 2
-  diag(phylo_dist) <- 0
+  skip_if_not_installed("ape")
+  # tip distances of a dated tree: an ultrametric matrix
+  phylo_dist <- as.matrix(cophenetic(hclust(dist(matrix(rnorm(8 * 2), 8)), "average")))
 
   result <- spaccBeta(species, coords, tree = phylo_dist, n_seeds = 3,
                             parallel = FALSE, progress = FALSE, seed = 1)
@@ -210,9 +210,9 @@ test_that("spaccBeta phylogenetic jaccard works", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  phylo_dist <- matrix(runif(8 * 8), nrow = 8)
-  phylo_dist <- (phylo_dist + t(phylo_dist)) / 2
-  diag(phylo_dist) <- 0
+  skip_if_not_installed("ape")
+  # tip distances of a dated tree: an ultrametric matrix
+  phylo_dist <- as.matrix(cophenetic(hclust(dist(matrix(rnorm(8 * 2), 8)), "average")))
 
   result <- spaccBeta(species, coords, tree = phylo_dist, n_seeds = 3,
                             index = "jaccard",
@@ -246,4 +246,177 @@ test_that("spaccBeta functional errors on missing species in traits", {
               parallel = FALSE, progress = FALSE),
     "Some species"
   )
+})
+
+
+# Phylogenetic and functional partitions -------------------------------------
+
+test_that("phylogenetic beta partitions shared and unique branch length", {
+  skip_if_not_installed("ape")
+
+  tree <- ape::read.tree(text = "((A:1,B:1):1,(C:1,D:1):1);")
+  sites <- rbind(c(1, 1, 0, 0), c(0, 0, 1, 1), c(1, 0, 0, 0), c(0, 1, 0, 0))
+  colnames(sites) <- c("A", "B", "C", "D")
+  coords <- data.frame(x = c(0, 1), y = 0)
+  first_step <- function(rows, ...) {
+    b <- spaccBeta(sites[rows, ], coords, tree = tree, n_seeds = 1,
+                   parallel = FALSE, progress = FALSE, seed = 1, ...)
+    c(b$beta_total[1], b$beta_turnover[1], b$beta_nestedness[1])
+  }
+
+  # {A, B} and {C, D} have no branch in common: complete turnover
+  expect_equal(first_step(1:2), c(1, 1, 0))
+  # {A} and {B} share the branch above their ancestor (1) and hold 1 each
+  expect_equal(first_step(3:4), c(0.5, 0.5, 0))
+  # {A, B} and {A}: 2 shared, 1 unique to the first, none to the second
+  expect_equal(first_step(c(1, 3)), c(0.2, 0, 0.2))
+  expect_equal(first_step(c(1, 3), index = "jaccard"), c(1 / 3, 0, 1 / 3))
+})
+
+
+test_that("phylogenetic beta matches betapart along an accumulation", {
+  skip_if_not_installed("ape")
+  skip_if_not_installed("betapart")
+
+  set.seed(3)
+  n <- 10
+  tree <- ape::rcoal(14)
+  x <- matrix(rbinom(n * 14, 1, 0.3), n)
+  x[rowSums(x) == 0, 1] <- 1L
+  colnames(x) <- tree$tip.label
+  orders <- rbind(seq_len(n), rev(seq_len(n)))
+  dist_mat <- as.matrix(dist(seq_len(n)))
+
+  for (index in c("sorensen", "jaccard")) {
+    got <- spacc:::beta_phylogenetic(x, tree, dist_mat, orders, index, FALSE)
+    for (s in seq_len(nrow(orders))) {
+      pool <- x[orders[s, 1], ]
+      for (step in seq_len(n - 1)) {
+        site <- x[orders[s, step + 1], ]
+        ref <- betapart::phylo.beta.pair(rbind(pool, site), tree, index.family = index)
+        expect_equal(c(got$beta_turnover[s, step], got$beta_nestedness[s, step],
+                       got$beta_total[s, step]),
+                     as.numeric(unlist(ref)), tolerance = 1e-10)
+        pool <- pmax(pool, site)
+      }
+    }
+  }
+})
+
+
+test_that("phylogenetic beta on a star tree is taxonomic beta", {
+  skip_if_not_installed("ape")
+
+  set.seed(5)
+  x <- matrix(rbinom(12 * 10, 1, 0.4), 12)
+  colnames(x) <- paste0("sp", 1:10)
+  coords <- data.frame(x = runif(12), y = runif(12))
+  star <- ape::stree(10, "star", tip.label = colnames(x))
+  star$edge.length <- rep(1, 10)
+  star$root.edge <- 0
+
+  taxonomic <- spaccBeta(x, coords, n_seeds = 4, parallel = FALSE, progress = FALSE, seed = 1)
+  on_star <- spaccBeta(x, coords, tree = star, n_seeds = 4, parallel = FALSE,
+                       progress = FALSE, seed = 1)
+  expect_equal(on_star$beta_total, taxonomic$beta_total)
+  expect_equal(on_star$beta_turnover, taxonomic$beta_turnover)
+})
+
+
+test_that("phylogenetic beta takes an ultrametric distance matrix as its tree", {
+  skip_if_not_installed("ape")
+
+  set.seed(6)
+  tree <- ape::rcoal(8)
+  x <- matrix(rbinom(10 * 8, 1, 0.4), 10)
+  colnames(x) <- tree$tip.label
+  coords <- data.frame(x = runif(10), y = runif(10))
+  run <- function(tree) spaccBeta(x, coords, tree = tree, n_seeds = 3, parallel = FALSE,
+                                  progress = FALSE, seed = 1)
+
+  from_tree <- run(tree)
+  from_matrix <- run(ape::cophenetic.phylo(tree)[colnames(x), colnames(x)])
+  expect_equal(from_matrix$beta_total, from_tree$beta_total)
+  expect_equal(from_matrix$beta_nestedness, from_tree$beta_nestedness)
+
+  not_a_tree <- matrix(runif(64), 8)
+  not_a_tree <- (not_a_tree + t(not_a_tree)) / 2
+  diag(not_a_tree) <- 0
+  expect_error(run(not_a_tree), "ultrametric")
+  expect_error(run(ape::unroot(tree)), "rooted")
+})
+
+
+test_that("functional beta partitions shared and unique trait volume", {
+  # One trait, so a volume is a range
+  traits <- matrix(c(0, 4, 2, 6, 10, 11, 1, 3), ncol = 1,
+                   dimnames = list(letters[1:8], "size"))
+  sites <- matrix(0L, 4, 8, dimnames = list(NULL, letters[1:8]))
+  sites[1, c("a", "b")] <- 1L   # range [0, 4]
+  sites[2, c("c", "d")] <- 1L   # range [2, 6]
+  sites[3, c("e", "f")] <- 1L   # range [10, 11]
+  sites[4, c("g", "h")] <- 1L   # range [1, 3]
+  coords <- data.frame(x = c(0, 1), y = 0)
+  first_step <- function(rows, ...) {
+    b <- spaccBeta(sites[rows, ], coords, traits = traits, n_seeds = 1,
+                   parallel = FALSE, progress = FALSE, seed = 1, ...)
+    c(b$beta_total[1], b$beta_turnover[1], b$beta_nestedness[1])
+  }
+
+  # [0, 4] and [2, 6] share no species but overlap on [2, 4]: a = 2, b = c = 2
+  expect_equal(first_step(1:2), c(0.5, 0.5, 0))
+  expect_equal(first_step(1:2, index = "jaccard"), c(2 / 3, 2 / 3, 0))
+  # disjoint ranges: complete turnover
+  expect_equal(first_step(c(1, 3)), c(1, 1, 0))
+  # [1, 3] lies inside [0, 4]: a = 2, b = 2, c = 0, nestedness only
+  expect_equal(first_step(c(1, 4)), c(1 / 3, 0, 1 / 3))
+})
+
+
+test_that("functional beta equals betapart where the convex hulls are boxes", {
+  # Communities A, B and C of the example of betapart::functional.beta.pair():
+  # four species at the corners of a rectangle each
+  traits <- cbind(c(1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5), c(1, 2, 4, 1, 2, 3, 5, 1, 4, 3, 5))
+  dimnames(traits) <- list(paste0("sp", 1:11), c("trait1", "trait2"))
+  comm <- matrix(0L, 3, 11, dimnames = list(c("A", "B", "C"), rownames(traits)))
+  comm["A", c(1, 2, 4, 5)] <- 1L
+  comm["B", c(1, 3, 8, 9)] <- 1L
+  comm["C", c(6, 7, 10, 11)] <- 1L
+  coords <- data.frame(x = c(0, 1), y = 0)
+  first_step <- function(rows) {
+    b <- spaccBeta(comm[rows, ], coords, traits = traits, n_seeds = 1,
+                   parallel = FALSE, progress = FALSE, seed = 1)
+    c(sim = b$beta_turnover[1], sne = b$beta_nestedness[1], sor = b$beta_total[1])
+  }
+
+  # A = [1,2]^2 (volume 1) inside B = [1,4]^2 (volume 9)
+  expect_equal(first_step(c("A", "B")), c(sim = 0, sne = 0.8, sor = 0.8))
+  # A and C = [3,5]^2 do not overlap
+  expect_equal(first_step(c("A", "C")), c(sim = 1, sne = 0, sor = 1))
+  # B and C overlap on [3,4]^2: a = 1, b = 8, c = 3
+  expect_equal(first_step(c("B", "C")), c(sim = 0.75, sne = 11 / 13 - 0.75, sor = 11 / 13))
+
+  skip_on_cran()
+  skip_if_not_installed("betapart")
+  ref <- betapart::functional.beta.pair(comm, traits, index.family = "sorensen")
+  pair <- function(d, i, j) as.matrix(d)[i, j]
+  for (rows in list(c("A", "B"), c("A", "C"), c("B", "C"))) {
+    got <- first_step(rows)
+    expect_equal(got[["sor"]], pair(ref$funct.beta.sor, rows[1], rows[2]), tolerance = 1e-6)
+    expect_equal(got[["sim"]], pair(ref$funct.beta.sim, rows[1], rows[2]), tolerance = 1e-6)
+  }
+})
+
+
+test_that("functional beta gives no volume to fewer species than traits + 1", {
+  traits <- cbind(c(0, 1, 0, 1, 5), c(0, 0, 1, 1, 5))
+  rownames(traits) <- paste0("sp", 1:5)
+  sites <- matrix(0L, 2, 5, dimnames = list(NULL, rownames(traits)))
+  sites[1, 1:4] <- 1L
+  sites[2, c(1, 5)] <- 1L   # two species, two traits: no volume
+  b <- spaccBeta(sites, data.frame(x = 0:1, y = 0), traits = traits, n_seeds = 2,
+                 parallel = FALSE, progress = FALSE, seed = 1)
+  # the four-species site holds all the volume: total 1, nestedness only
+  expect_equal(b$beta_total[, 1], c(1, 1))
+  expect_equal(b$beta_turnover[, 1], c(0, 0))
 })

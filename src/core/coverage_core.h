@@ -7,6 +7,7 @@
 #define SPACC_CORE_COVERAGE_H
 
 #include "types.h"
+#include "inext_core.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -43,37 +44,26 @@ int count_total_individuals(const std::vector<T>& abundances) {
   return n;
 }
 
-// Calculate Chao-Jost sample coverage estimator
+// Calculate Chao-Jost sample coverage estimator, C = 1 - f1/n A with
+//   A = (n-1) f1 / ((n-1) f1 + 2 f2)            with doubletons,
+//   A = (n-1)(f1-1) / ((n-1)(f1-1) + 2)         with singletons only,
+// the ratio AbundanceSample::deficit_ratio() that the rarefaction and
+// extrapolation of the same sample use. One individual says nothing about
+// what it left undetected and gives 0.
 // Returns value in [0, 1] where 1 = complete coverage
 template<typename T>
 double calc_chao_coverage(const std::vector<T>& abundances) {
-  int n = 0;   // total individuals
-  int f1 = 0;  // singletons
-  int f2 = 0;  // doubletons
-
+  AbundanceSample counts;
   for (size_t i = 0; i < abundances.size(); i++) {
     int a = static_cast<int>(abundances[i]);
-    n += a;
-    if (a == 1) f1++;
-    if (a == 2) f2++;
+    counts.n += a;
+    if (a == 1) counts.f1++;
+    if (a == 2) counts.f2++;
   }
 
-  if (n == 0) return 0.0;
-  if (n == 1) return 0.0;
+  if (counts.n <= 1) return 0.0;
 
-  double C;
-  if (f2 > 0) {
-    // Chao & Jost estimator with doubletons
-    C = 1.0 - (static_cast<double>(f1) / n) *
-              ((static_cast<double>(n - 1) * f1) /
-               (static_cast<double>(n - 1) * f1 + 2.0 * f2));
-  } else if (f1 > 0) {
-    // Without doubletons
-    C = 1.0 - (static_cast<double>(f1) / n) *
-              (static_cast<double>(n - 1) / n);
-  } else {
-    C = 1.0;
-  }
+  const double C = 1.0 - counts.f1 / counts.n * counts.deficit_ratio();
 
   // Clamp to [0, 1]
   return std::max(0.0, std::min(1.0, C));
@@ -164,8 +154,11 @@ double calc_coverage_deficit(const std::vector<T>& abundances) {
 }
 
 // Interpolate richness at target coverage level
-// Given vectors of richness and coverage at each step,
-// find the richness at a target coverage
+// Given vectors of richness and coverage at each step, find the richness at
+// a target coverage: linear in coverage between the two consecutive steps
+// that first enclose the target. NaN where the curve holds no such pair: a
+// target above the final coverage, or below the coverage of the first step
+// (reached inside the first sampling unit, which the curve does not resolve).
 inline double interpolate_richness_at_coverage(
     const std::vector<double>& richness,
     const std::vector<double>& coverage,
@@ -174,13 +167,8 @@ inline double interpolate_richness_at_coverage(
   size_t n = richness.size();
   if (n == 0) return 0.0;
 
-  if (target > coverage[n-1]) {
-    // Target above max coverage - cannot interpolate
-    return -1.0;  // Indicates NA
-  }
-
-  if (target <= coverage[0]) {
-    return richness[0];
+  if (target > coverage[n-1] || target < coverage[0]) {
+    return std::numeric_limits<double>::quiet_NaN();
   }
 
   // Find bracketing indices

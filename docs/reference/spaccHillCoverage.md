@@ -137,9 +137,11 @@ sample coverage and Hill numbers for all requested orders are
 calculated.
 
 When `target_coverage` is specified, Hill numbers are interpolated at
-those coverage levels using the existing `interpolate_at_coverage()` C++
-function, enabling fair comparison between sites with different sampling
-completeness.
+those coverage levels as in
+[`interpolateCoverage()`](https://gillescolling.com/spacc/reference/interpolateCoverage.md):
+linearly in coverage between consecutive sites, and by rarefaction of
+the first site's individuals below that site's coverage. This enables
+fair comparison between sites with different sampling completeness.
 
 ## References
 

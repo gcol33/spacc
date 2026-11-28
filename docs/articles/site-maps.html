@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,8 +149,9 @@ region as a whole. Started from each site in turn, the same curve
 describes that site’s neighbourhood, and summarising each curve by a few
 numbers gives a map of where species accumulate fastest. This article
 computes such per-site maps for one simulated region, exports them to sf
-for a GIS workflow, and follows richness along an expanding radius with
-the wavefront diagnostic. Installation is covered in <a href="../spacc.html">Get started</a>; the plots need ggplot2 and the
+for a GIS workflow, maps how much each site contributes to the region’s
+narrow-ranged species, and follows richness along an expanding radius
+with the wavefront diagnostic. Installation is covered in <a href="../spacc.html">Get started</a>; the plots need ggplot2 and the
 export needs sf. The region-wide endemism curve is in <a href="area-relationships.html">Relating diversity to area</a>, and the
 spatial scale of a mapped metric is partitioned in <a href="spatial-structure.html">Partitioning spatial structure</a>.</p>
 <ol style="list-style-type: decimal">
@@ -633,27 +634,36 @@ for the simulated units.</p>
 <span><span class="co">#&gt; [1] "sf"         "data.frame"</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="following-an-expanding-wavefront">Following an expanding wavefront<a class="anchor" aria-label="anchor" href="#following-an-expanding-wavefront"></a>
+<h3 id="mapping-irreplaceable-sites">Mapping irreplaceable sites<a class="anchor" aria-label="anchor" href="#mapping-irreplaceable-sites"></a>
 </h3>
-<p><a href="../reference/spaccWavefront.html">spaccWavefront()</a>
-accumulates species inside a radius that expands from seed points. The
-method comes from invasion biology (Shigesada &amp; Kawasaki 1997),
-where it describes the species an organism encounters as its range front
-sweeps outward. As a diagnostic it shows how richness grows with
-geographic reach, while the nearest-neighbour curve shows growth with
-site count. The radius step <code>dr</code> defaults to the largest
-pairwise distance divided by <code>n_steps</code>, so the front sweeps
-the whole region in the requested number of increments.</p>
+<p>The accumulation metrics describe how fast species are gained around
+a site. Which species a site holds is a separate question: a site that
+carries species found at few other sites cannot be replaced by another
+one. <a href="../reference/spaccEndemism.html">spaccEndemism()</a> with
+<code>map = TRUE</code> scores this with the endemism richness of Kier
+et al. (2009). Every species counts as one range equivalent, shared
+equally among the sites it occupies, and the endemism richness of a site
+is the sum of the shares it holds: a species found only there adds 1, a
+species found at ten sites adds 0.1.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">wf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccWavefront.html">spaccWavefront</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, n_steps <span class="op">=</span> <span class="fl">40</span>,</span>
+<code class="sourceCode R"><span><span class="va">end</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccEndemism.html">spaccEndemism</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, map <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                     progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">wf</span></span>
-<span><span class="co">#&gt; spacc wavefront: 80 sites, 40 species, 20 seeds</span></span>
-<span><span class="co">#&gt; Radius: 0.00 to 124.00 (40 steps)</span></span></code></pre></div>
+<span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">end</span><span class="op">$</span><span class="va">site_values</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">endemism</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;  0.0000  0.2663  0.5097  0.5000  0.6923  1.4856</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">endemism</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 40</span></span></code></pre></div>
+<p>The values add up to the 40 species of the region, so each one is the
+number of species a site accounts for; the column
+<code>endemism_prop</code> divides it by total richness. The per-site
+table has the layout of <code>met$metrics</code>, and
+<code>plot(type = "map")</code> and <code><a href="../reference/as_sf.html">as_sf()</a></code> work as for the
+accumulation metrics.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">wf</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">end</span>, type <span class="op">=</span> <span class="st">"map"</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Mean number of species captured against radius from seed points, rising steeply at small radii and flattening, with a confidence band."><title>Mean number of species captured against radius from seed points, rising steeply at small radii and flattening, with a confidence band.</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Sites of the 100 by 100 region coloured by endemism richness, with the highest values at a few sites."><title>Sites of the 100 by 100 region coloured by endemism richness, with the highest values at a few sites.</title>
   <g class="svglite">
     <defs>
       <style type="text/css"><![CDATA[
@@ -689,48 +699,174 @@ the whole region in the requested number of increments.</p>
       </clipPath>
     </defs>
     <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
-    </g>
+</g>
     <defs>
-      <clipPath id="f3-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
-        <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
+      <clipPath id="f3-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw">
+        <rect x="29.82" y="0.00" width="408.36" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
-      <polygon points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
-      <polyline points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
-      <polyline points="440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
-      <polyline points="75.47,236.91 84.83,234.00 94.18,225.28 103.54,215.84 112.89,208.81 122.25,195.25 131.60,184.11 140.95,172.24 150.31,159.65 159.66,148.99 169.02,142.45 178.37,136.40 187.73,127.92 197.08,120.41 206.43,113.87 215.79,110.72 225.14,106.61 234.50,101.04 243.85,97.89 253.21,94.26 262.56,92.56 271.92,90.38 281.27,88.93 290.62,87.23 299.98,83.60 309.33,82.15 318.69,80.45 328.04,79.24 337.40,78.03 346.75,78.03 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
+    <g clip-path="url(#f3-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw)">
+      <rect rx="4" x="29.82" y="0.00" width="408.36" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <text x="48.71" y="227.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
-      <text x="48.71" y="178.65" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
-      <text x="48.71" y="130.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
-      <text x="48.71" y="81.77" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
-      <text x="75.47" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
-      <text x="193.15" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
-      <text x="310.84" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
-      <text x="428.52" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">120</text>
-      <text x="257.88" y="310.53" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Radius</text>
-      <text transform="translate(23.07,168.37) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Cumulative species</text>
-      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20 seeds, r0=0.0, dr=3.18</text>
-      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Wavefront Species Accumulation</text>
+</g>
+    <defs>
+      <clipPath id="f3-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==">
+        <rect x="95.51" y="67.13" width="207.73" height="202.48"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f3-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==)">
+      <circle cx="279.62" cy="149.21" r="3.81" style="stroke-width: 1.22; stroke: #2C888B; fill: #2C888B;"/>
+      <circle cx="283.88" cy="230.25" r="3.81" style="stroke-width: 1.22; stroke: #2B8C8A; fill: #2B8C8A;"/>
+      <circle cx="159.38" cy="191.78" r="3.81" style="stroke-width: 1.22; stroke: #2E738D; fill: #2E738D;"/>
+      <circle cx="263.48" cy="136.96" r="3.81" style="stroke-width: 1.22; stroke: #2B7B8D; fill: #2B7B8D;"/>
+      <circle cx="227.39" cy="112.06" r="3.81" style="stroke-width: 1.22; stroke: #39638B; fill: #39638B;"/>
+      <circle cx="203.93" cy="152.64" r="3.81" style="stroke-width: 1.22; stroke: #2F738D; fill: #2F738D;"/>
+      <circle cx="245.53" cy="215.75" r="3.81" style="stroke-width: 1.22; stroke: #91D54C; fill: #91D54C;"/>
+      <circle cx="130.41" cy="243.24" r="3.81" style="stroke-width: 1.22; stroke: #23A684; fill: #23A684;"/>
+      <circle cx="230.31" cy="244.07" r="3.81" style="stroke-width: 1.22; stroke: #3F4F89; fill: #3F4F89;"/>
+      <circle cx="239.50" cy="202.07" r="3.81" style="stroke-width: 1.22; stroke: #289B87; fill: #289B87;"/>
+      <circle cx="192.20" cy="132.79" r="3.81" style="stroke-width: 1.22; stroke: #35698C; fill: #35698C;"/>
+      <circle cx="242.19" cy="260.40" r="3.81" style="stroke-width: 1.22; stroke: #2B7B8D; fill: #2B7B8D;"/>
+      <circle cx="283.42" cy="220.56" r="3.81" style="stroke-width: 1.22; stroke: #26A186; fill: #26A186;"/>
+      <circle cx="153.50" cy="81.99" r="3.81" style="stroke-width: 1.22; stroke: #452F73; fill: #452F73;"/>
+      <circle cx="193.07" cy="83.40" r="3.81" style="stroke-width: 1.22; stroke: #452F74; fill: #452F74;"/>
+      <circle cx="284.44" cy="120.04" r="3.81" style="stroke-width: 1.22; stroke: #433D81; fill: #433D81;"/>
+      <circle cx="291.75" cy="196.74" r="3.81" style="stroke-width: 1.22; stroke: #2F728D; fill: #2F728D;"/>
+      <circle cx="127.12" cy="161.93" r="3.81" style="stroke-width: 1.22; stroke: #69C562; fill: #69C562;"/>
+      <circle cx="195.50" cy="118.15" r="3.81" style="stroke-width: 1.22; stroke: #35698C; fill: #35698C;"/>
+      <circle cx="211.82" cy="142.02" r="3.81" style="stroke-width: 1.22; stroke: #2A798E; fill: #2A798E;"/>
+      <circle cx="277.56" cy="140.67" r="3.81" style="stroke-width: 1.22; stroke: #2B778E; fill: #2B778E;"/>
+      <circle cx="131.18" cy="218.91" r="3.81" style="stroke-width: 1.22; stroke: #2AAA82; fill: #2AAA82;"/>
+      <circle cx="293.79" cy="219.03" r="3.81" style="stroke-width: 1.22; stroke: #2A7A8E; fill: #2A7A8E;"/>
+      <circle cx="285.71" cy="186.06" r="3.81" style="stroke-width: 1.22; stroke: #2C768E; fill: #2C768E;"/>
+      <circle cx="120.42" cy="80.19" r="3.81" style="stroke-width: 1.22; stroke: #45135D; fill: #45135D;"/>
+      <circle cx="203.00" cy="76.33" r="3.81" style="stroke-width: 1.22; stroke: #3E5489; fill: #3E5489;"/>
+      <circle cx="179.28" cy="118.94" r="3.81" style="stroke-width: 1.22; stroke: #414787; fill: #414787;"/>
+      <circle cx="277.89" cy="120.20" r="3.81" style="stroke-width: 1.22; stroke: #404A88; fill: #404A88;"/>
+      <circle cx="190.14" cy="157.97" r="3.81" style="stroke-width: 1.22; stroke: #3A618B; fill: #3A618B;"/>
+      <circle cx="264.55" cy="260.01" r="3.81" style="stroke-width: 1.22; stroke: #414687; fill: #414687;"/>
+      <circle cx="245.73" cy="143.98" r="3.81" style="stroke-width: 1.22; stroke: #2F728D; fill: #2F728D;"/>
+      <circle cx="259.78" cy="100.40" r="3.81" style="stroke-width: 1.22; stroke: #3E568A; fill: #3E568A;"/>
+      <circle cx="178.88" cy="116.71" r="3.81" style="stroke-width: 1.22; stroke: #3F4F89; fill: #3F4F89;"/>
+      <circle cx="235.70" cy="173.86" r="3.81" style="stroke-width: 1.22; stroke: #24A585; fill: #24A585;"/>
+      <circle cx="105.40" cy="157.97" r="3.81" style="stroke-width: 1.22; stroke: #424184; fill: #424184;"/>
+      <circle cx="263.96" cy="157.67" r="3.81" style="stroke-width: 1.22; stroke: #289D87; fill: #289D87;"/>
+      <circle cx="106.05" cy="260.18" r="3.81" style="stroke-width: 1.22; stroke: #46296E; fill: #46296E;"/>
+      <circle cx="144.37" cy="192.42" r="3.81" style="stroke-width: 1.22; stroke: #ABD946; fill: #ABD946;"/>
+      <circle cx="278.05" cy="143.37" r="3.81" style="stroke-width: 1.22; stroke: #433D80; fill: #433D80;"/>
+      <circle cx="221.66" cy="101.90" r="3.81" style="stroke-width: 1.22; stroke: #36698C; fill: #36698C;"/>
+      <circle cx="177.24" cy="192.22" r="3.81" style="stroke-width: 1.22; stroke: #27A086; fill: #27A086;"/>
+      <circle cx="188.00" cy="181.91" r="3.81" style="stroke-width: 1.22; stroke: #2C878B; fill: #2C878B;"/>
+      <circle cx="111.81" cy="150.76" r="3.81" style="stroke-width: 1.22; stroke: #2B9089; fill: #2B9089;"/>
+      <circle cx="290.85" cy="147.66" r="3.81" style="stroke-width: 1.22; stroke: #414888; fill: #414888;"/>
+      <circle cx="187.23" cy="122.80" r="3.81" style="stroke-width: 1.22; stroke: #452D71; fill: #452D71;"/>
+      <circle cx="287.80" cy="184.90" r="3.81" style="stroke-width: 1.22; stroke: #44377A; fill: #44377A;"/>
+      <circle cx="274.45" cy="84.63" r="3.81" style="stroke-width: 1.22; stroke: #462369; fill: #462369;"/>
+      <circle cx="227.05" cy="76.34" r="3.81" style="stroke-width: 1.22; stroke: #462268; fill: #462268;"/>
+      <circle cx="290.36" cy="215.78" r="3.81" style="stroke-width: 1.22; stroke: #2B8C8A; fill: #2B8C8A;"/>
+      <circle cx="223.01" cy="121.88" r="3.81" style="stroke-width: 1.22; stroke: #2A9489; fill: #2A9489;"/>
+      <circle cx="168.42" cy="87.61" r="3.81" style="stroke-width: 1.22; stroke: #451961; fill: #451961;"/>
+      <circle cx="170.97" cy="145.02" r="3.81" style="stroke-width: 1.22; stroke: #2B7B8D; fill: #2B7B8D;"/>
+      <circle cx="180.86" cy="139.66" r="3.81" style="stroke-width: 1.22; stroke: #37678C; fill: #37678C;"/>
+      <circle cx="254.73" cy="81.16" r="3.81" style="stroke-width: 1.22; stroke: #452B70; fill: #452B70;"/>
+      <circle cx="112.10" cy="97.78" r="3.81" style="stroke-width: 1.22; stroke: #440154; fill: #440154;"/>
+      <circle cx="247.87" cy="149.55" r="3.81" style="stroke-width: 1.22; stroke: #2B8F8A; fill: #2B8F8A;"/>
+      <circle cx="234.19" cy="103.34" r="3.81" style="stroke-width: 1.22; stroke: #356A8C; fill: #356A8C;"/>
+      <circle cx="137.40" cy="238.70" r="3.81" style="stroke-width: 1.22; stroke: #2C898B; fill: #2C898B;"/>
+      <circle cx="154.59" cy="114.22" r="3.81" style="stroke-width: 1.22; stroke: #462268; fill: #462268;"/>
+      <circle cx="203.04" cy="141.17" r="3.81" style="stroke-width: 1.22; stroke: #37678C; fill: #37678C;"/>
+      <circle cx="233.87" cy="232.05" r="3.81" style="stroke-width: 1.22; stroke: #299A87; fill: #299A87;"/>
+      <circle cx="292.63" cy="245.10" r="3.81" style="stroke-width: 1.22; stroke: #404C88; fill: #404C88;"/>
+      <circle cx="249.92" cy="171.69" r="3.81" style="stroke-width: 1.22; stroke: #2A9788; fill: #2A9788;"/>
+      <circle cx="213.00" cy="111.38" r="3.81" style="stroke-width: 1.22; stroke: #2D758E; fill: #2D758E;"/>
+      <circle cx="267.16" cy="120.15" r="3.81" style="stroke-width: 1.22; stroke: #3F4F89; fill: #3F4F89;"/>
+      <circle cx="140.89" cy="104.14" r="3.81" style="stroke-width: 1.22; stroke: #404D88; fill: #404D88;"/>
+      <circle cx="156.54" cy="227.90" r="3.81" style="stroke-width: 1.22; stroke: #336D8D; fill: #336D8D;"/>
+      <circle cx="263.05" cy="79.75" r="3.81" style="stroke-width: 1.22; stroke: #461D64; fill: #461D64;"/>
+      <circle cx="237.23" cy="204.29" r="3.81" style="stroke-width: 1.22; stroke: #FDE725; fill: #FDE725;"/>
+      <circle cx="150.66" cy="231.93" r="3.81" style="stroke-width: 1.22; stroke: #326F8D; fill: #326F8D;"/>
+      <circle cx="112.87" cy="122.85" r="3.81" style="stroke-width: 1.22; stroke: #45165F; fill: #45165F;"/>
+      <circle cx="131.52" cy="198.46" r="3.81" style="stroke-width: 1.22; stroke: #2A788E; fill: #2A788E;"/>
+      <circle cx="146.04" cy="111.49" r="3.81" style="stroke-width: 1.22; stroke: #461C63; fill: #461C63;"/>
+      <circle cx="196.34" cy="185.00" r="3.81" style="stroke-width: 1.22; stroke: #2B828C; fill: #2B828C;"/>
+      <circle cx="142.41" cy="130.66" r="3.81" style="stroke-width: 1.22; stroke: #433F82; fill: #433F82;"/>
+      <circle cx="242.24" cy="112.06" r="3.81" style="stroke-width: 1.22; stroke: #453578; fill: #453578;"/>
+      <circle cx="106.16" cy="224.51" r="3.81" style="stroke-width: 1.22; stroke: #443679; fill: #443679;"/>
+      <circle cx="176.47" cy="254.88" r="3.81" style="stroke-width: 1.22; stroke: #3E5589; fill: #3E5589;"/>
+      <circle cx="203.04" cy="234.49" r="3.81" style="stroke-width: 1.22; stroke: #2C768E; fill: #2C768E;"/>
+      <circle cx="104.95" cy="130.35" r="3.81" style="stroke-width: 1.22; stroke: #45165F; fill: #45165F;"/>
+    </g>
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+      <text x="86.99" y="265.88" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="86.99" y="218.07" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
+      <text x="86.99" y="170.25" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
+      <text x="86.99" y="122.43" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">75</text>
+      <text x="86.99" y="74.62" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">100</text>
+      <text x="104.65" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="152.46" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
+      <text x="200.28" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
+      <text x="248.10" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">75</text>
+      <text x="295.91" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">100</text>
+      <text x="199.37" y="310.53" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">X coordinate</text>
+      <text transform="translate(52.89,168.37) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Y coordinate</text>
+      <text x="331.63" y="120.04" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">endemism</text>
+      <image width="20.16" height="100.80" x="331.63" y="131.51" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAEsCAYAAAACUNnVAAAA2ElEQVQ4jZWRyRVDIQhFL/SS/stKFUIWOSoomp8NR3gDg7T3y9UQ1FxQQ0mpPEz5G+21FsgkbZa11WUxIALtahCtiAZzllYCoO7SA/JHeqVYqeAnZRxs+tkJtUDpe1iwJ6f5P5ZPmWca2jbSeStxUBxUXPqLWQOlABZFheLSDQqgVgy0BEAFqYGoSBQ/NT/2gP61cdWuEF+CR8p2ukTG/UJZGn3JBWU7ne9oseCc4M4jr3W8c+UXBxoAnmt7iN0yumoLShm4dHvkMijWa76glhUztaydBrahH9ZJlv7ajQdXAAAAAElFTkSuQmCC"/>
+      <polyline points="347.75,232.14 351.79,232.14 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <polyline points="347.75,198.33 351.79,198.33 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <polyline points="347.75,164.51 351.79,164.51 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <polyline points="335.66,232.14 331.63,232.14 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <polyline points="335.66,198.33 331.63,198.33 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <polyline points="335.66,164.51 331.63,164.51 " style="stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;"/>
+      <text x="361.25" y="237.57" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.0</text>
+      <text x="361.25" y="203.76" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.5</text>
+      <text x="361.25" y="169.95" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">1.0</text>
+      <text x="95.51" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80 sites</text>
+      <text x="95.51" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Per-site endemism</text>
     </g>
   </g>
 </svg>
 </div></p>
-<p>The curve rises steeply at small radii when seeds land in
-species-dense neighbourhoods and flattens as the front reaches sparse
-ground. A front that saturates early relative to its largest radius
-indicates a pool concentrated near the seeds. Here the front holds 25 of
-the 40 species at a radius of about 29 units 36 at 60 units and all 40
-at the full extent of 124 units.</p>
-<p><code>xaxis = "sites"</code> plots the same expansion against the
-number of sites included.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">wf</span>, xaxis <span class="op">=</span> <span class="st">"sites"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">ev</span><span class="op">$</span><span class="va">richness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ev</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ev</span><span class="op">$</span><span class="va">endemism</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site_id"</span>, <span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"richness"</span>, <span class="st">"endemism"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    site_id        x        y richness  endemism</span></span>
+<span><span class="co">#&gt; 69      69 69.32048 29.36238       17 1.4856270</span></span>
+<span><span class="co">#&gt; 38      38 20.76590 35.56660       10 1.2877305</span></span>
+<span><span class="co">#&gt; 7        7 73.65883 23.37034       13 1.2320528</span></span>
+<span><span class="co">#&gt; 18      18 11.74874 51.50633       11 1.1048483</span></span>
+<span><span class="co">#&gt; 22      22 13.87102 21.71577        7 0.9034414</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">endemism</span>, <span class="va">ev</span><span class="op">$</span><span class="va">richness</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.8289048</span></span></code></pre></div>
+<p>Endemism richness and site richness are correlated at 0.83, since a
+site with more species collects more shares. The ranking still differs
+from a richness ranking wherever the species of a site are
+narrow-ranged: the highest value, 1.49 range equivalents, is three times
+the median of 0.51, and one site with no species scores 0. The endemism
+curve over a growing area is in <a href="area-relationships.html">Relating diversity to area</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="following-an-expanding-wavefront">Following an expanding wavefront<a class="anchor" aria-label="anchor" href="#following-an-expanding-wavefront"></a>
+</h3>
+<p><a href="../reference/spaccWavefront.html">spaccWavefront()</a>
+accumulates species inside a radius that expands from seed points. The
+method comes from invasion biology (Shigesada &amp; Kawasaki 1997),
+where it describes the species an organism encounters as its range front
+sweeps outward. As a diagnostic it shows how richness grows with
+geographic reach, while the nearest-neighbour curve shows growth with
+site count. The radius step <code>dr</code> defaults to the largest
+pairwise distance divided by <code>n_steps</code>, so the front sweeps
+the whole region in the requested number of increments.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">wf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccWavefront.html">spaccWavefront</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, n_steps <span class="op">=</span> <span class="fl">40</span>,</span>
+<span>                     progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">wf</span></span>
+<span><span class="co">#&gt; spacc wavefront: 80 sites, 40 species, 20 seeds</span></span>
+<span><span class="co">#&gt; Radius: 0.00 to 124.00 (40 steps)</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">wf</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Mean number of species captured against the mean number of sites inside the expanding radius."><title>Mean number of species captured against the mean number of sites inside the expanding radius.</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Mean number of species captured against radius from seed points, rising steeply at small radii and flattening, with a confidence band."><title>Mean number of species captured against radius from seed points, rising steeply at small radii and flattening, with a confidence band.</title>
   <g class="svglite">
     <defs>
       <style type="text/css"><![CDATA[
@@ -774,12 +910,89 @@ number of sites included.</p>
       </clipPath>
     </defs>
     <g clip-path="url(#f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
+      <polygon points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
+      <polyline points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
+      <polyline points="440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
+      <polyline points="75.47,236.91 84.83,234.00 94.18,225.28 103.54,215.84 112.89,208.81 122.25,195.25 131.60,184.11 140.95,172.24 150.31,159.65 159.66,148.99 169.02,142.45 178.37,136.40 187.73,127.92 197.08,120.41 206.43,113.87 215.79,110.72 225.14,106.61 234.50,101.04 243.85,97.89 253.21,94.26 262.56,92.56 271.92,90.38 281.27,88.93 290.62,87.23 299.98,83.60 309.33,82.15 318.69,80.45 328.04,79.24 337.40,78.03 346.75,78.03 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
+    </g>
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+      <text x="48.71" y="227.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
+      <text x="48.71" y="178.65" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="48.71" y="130.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
+      <text x="48.71" y="81.77" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="75.47" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="193.15" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="310.84" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
+      <text x="428.52" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">120</text>
+      <text x="257.88" y="310.53" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Radius</text>
+      <text transform="translate(23.07,168.37) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Cumulative species</text>
+      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20 seeds, r0=0.0, dr=3.18</text>
+      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Wavefront Species Accumulation</text>
+    </g>
+  </g>
+</svg>
+</div></p>
+<p>The curve rises steeply at small radii when seeds land in
+species-dense neighbourhoods and flattens as the front reaches sparse
+ground. A front that saturates early relative to its largest radius
+indicates a pool concentrated near the seeds. Here the front holds 25 of
+the 40 species at a radius of about 29 units 36 at 60 units and all 40
+at the full extent of 124 units.</p>
+<p><code>xaxis = "sites"</code> plots the same expansion against the
+number of sites included.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">wf</span>, xaxis <span class="op">=</span> <span class="st">"sites"</span><span class="op">)</span></span></code></pre></div>
+<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Mean number of species captured against the mean number of sites inside the expanding radius."><title>Mean number of species captured against the mean number of sites inside the expanding radius.</title>
+  <g class="svglite">
+    <defs>
+      <style type="text/css"><![CDATA[
+    /* theme-aware-processed */
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite > g > rect {
+      fill: none;
+      stroke: #3E3F3A;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+      fill: #3E3F3A;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+    </defs>
+    <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
+    <defs>
+      <clipPath id="f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+        <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+      <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
+    </g>
+    <defs>
+      <clipPath id="f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
+        <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <polygon points="75.47,197.43 76.63,197.43 79.41,192.34 83.12,168.37 87.52,163.28 93.77,134.46 104.20,124.77 113.00,105.40 128.05,105.40 141.72,95.71 152.61,90.86 169.52,90.86 187.12,85.78 204.26,85.78 219.55,85.78 233.91,83.24 248.73,78.63 268.65,78.63 282.78,76.33 295.99,76.33 311.28,76.33 324.25,76.33 333.74,76.33 348.80,76.33 359.69,76.33 369.88,76.33 380.76,76.33 390.73,76.33 401.61,76.33 407.40,76.33 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 440.29,76.33 439.60,76.33 439.14,76.33 437.75,76.33 436.13,76.33 433.81,76.33 431.26,76.33 426.86,76.33 422.00,76.33 415.51,76.33 407.40,90.86 401.61,90.86 390.73,95.71 380.76,95.71 369.88,95.71 359.69,95.71 348.80,110.24 333.74,115.08 324.25,119.93 311.28,119.93 295.99,124.77 282.78,144.15 268.65,144.15 248.73,182.90 233.91,182.90 219.55,182.90 204.26,182.90 187.12,192.59 169.52,197.43 152.61,202.27 141.72,207.12 128.05,207.12 113.00,214.51 104.20,226.49 93.77,229.04 87.52,260.40 83.12,260.40 79.41,260.40 76.63,260.40 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
       <polyline points="75.47,197.43 76.63,197.43 79.41,192.34 83.12,168.37 87.52,163.28 93.77,134.46 104.20,124.77 113.00,105.40 128.05,105.40 141.72,95.71 152.61,90.86 169.52,90.86 187.12,85.78 204.26,85.78 219.55,85.78 233.91,83.24 248.73,78.63 268.65,78.63 282.78,76.33 295.99,76.33 311.28,76.33 324.25,76.33 333.74,76.33 348.80,76.33 359.69,76.33 369.88,76.33 380.76,76.33 390.73,76.33 401.61,76.33 407.40,76.33 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,76.33 439.60,76.33 439.14,76.33 437.75,76.33 436.13,76.33 433.81,76.33 431.26,76.33 426.86,76.33 422.00,76.33 415.51,76.33 407.40,90.86 401.61,90.86 390.73,95.71 380.76,95.71 369.88,95.71 359.69,95.71 348.80,110.24 333.74,115.08 324.25,119.93 311.28,119.93 295.99,124.77 282.78,144.15 268.65,144.15 248.73,182.90 233.91,182.90 219.55,182.90 204.26,182.90 187.12,192.59 169.52,197.43 152.61,202.27 141.72,207.12 128.05,207.12 113.00,214.51 104.20,226.49 93.77,229.04 87.52,260.40 83.12,260.40 79.41,260.40 76.63,260.40 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="75.47,236.91 76.63,234.00 79.41,225.28 83.12,215.84 87.52,208.81 93.77,195.25 104.20,184.11 113.00,172.24 128.05,159.65 141.72,148.99 152.61,142.45 169.52,136.40 187.12,127.92 204.26,120.41 219.55,113.87 233.91,110.72 248.73,106.61 268.65,101.04 282.78,97.89 295.99,94.26 311.28,92.56 324.25,90.38 333.74,88.93 348.80,87.23 359.69,83.60 369.88,82.15 380.76,80.45 390.73,79.24 401.61,78.03 407.40,78.03 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="227.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="178.65" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
       <text x="48.71" y="130.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
@@ -828,6 +1041,10 @@ before it reaches the next cluster.</p>
 </tbody>
 </table>
 <table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
 <thead><tr class="header">
 <th>Question</th>
 <th>Function</th>
@@ -838,6 +1055,10 @@ before it reaches the next cluster.</p>
 <td><code><a href="../reference/spaccMetrics.html">spaccMetrics()</a></code></td>
 </tr>
 <tr class="even">
+<td>Which sites hold narrow-ranged species?</td>
+<td><code>spaccEndemism(map = TRUE)</code></td>
+</tr>
+<tr class="odd">
 <td>How does richness grow with geographic reach?</td>
 <td><code><a href="../reference/spaccWavefront.html">spaccWavefront()</a></code></td>
 </tr>
@@ -851,8 +1072,12 @@ the chosen metric and maps them with <code>plot(type = "map")</code> (<a href="n
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
-<li>Shigesada, N. &amp; Kawasaki, K. (1997). <em>Biological Invasions:
-Theory and Practice</em>. Oxford University Press.</li>
+<li><p>Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global
+assessment of endemism and species richness across island and mainland
+regions. <em>Proceedings of the National Academy of Sciences</em>, 106,
+9322-9327.</p></li>
+<li><p>Shigesada, N. &amp; Kawasaki, K. (1997). <em>Biological
+Invasions: Theory and Practice</em>. Oxford University Press.</p></li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

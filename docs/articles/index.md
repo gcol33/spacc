@@ -44,7 +44,8 @@
 
   Split the change in composition along an accumulation curve into
   turnover and nestedness, count effectively distinct communities with
-  Hill numbers, and weight turnover by traits or lineages.
+  Hill numbers, and repeat the partition in trait space or on a
+  phylogeny.
 
 - [Accumulating phylogenetic and functional
   diversity](https://gillescolling.com/spacc/articles/phylo-functional.md):

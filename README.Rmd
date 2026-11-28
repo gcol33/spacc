@@ -30,7 +30,7 @@ spacc supports:
 - **Seven expansion orders.** Fixed-focus nearest neighbours, nearest-centroid expansion, a nearest-neighbour walk, distance-weighted and direction-weighted growth, the classical random order and the data order, chosen through `method`.
 - **Diversity beyond richness.** Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along the same spatial order; [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html) is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on longitude and latitude with no projection step, and an sf polygon through `focal_domain` restricts the focal points to a known study boundary.
-- **Large site sets.** Above 500 sites the nearest-neighbour methods switch from a distance matrix to a k-d tree from [nanoflann](https://github.com/jlblancoc/nanoflann), or a ball tree for haversine distances ([How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
+- **Large site sets.** Above 500 sites (2,000 for a nearest-neighbour walk on haversine distances) the nearest-neighbour methods switch from a distance matrix to a ball tree that drops visited sites as the walk proceeds, for Euclidean and haversine distances alike ([How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
 - **Fitting and comparing curves.** [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.html) fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and `compare()` tests two curves by permutation, bootstrap or area under the curve.
 
 Existing curves from `vegan::specaccum()` enter through `as_spacc()`, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in [How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html), and a methods section can cite those papers for the estimators and spacc for the spatial ordering.
@@ -64,7 +64,7 @@ Then install spacc from GitHub:
 pak::pak("gcol33/spacc")
 ```
 
-The build needs GNU make and a C++17 compiler, which the build tools above provide. The nanoflann library ships as a header inside the package, and RcppParallel brings its own threading library, so no system libraries are needed.
+The build needs GNU make and a C++17 compiler, which the build tools above provide. RcppParallel brings its own threading library, so no system libraries are needed.
 
 ## Usage
 
@@ -157,13 +157,9 @@ If this package saved you some time, buying me a coffee is a nice way to say tha
 
 [![Buy Me A Coffee](https://img.shields.io/badge/-Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/gcol33)
 
-## Acknowledgements
-
-The k-d tree search uses [nanoflann](https://github.com/jlblancoc/nanoflann) by Marius Muja, David G. Lowe and Jose Luis Blanco, bundled in `inst/include`.
-
 ## License
 
-spacc is licensed under MIT. The bundled nanoflann library is licensed under BSD; `inst/COPYRIGHTS` lists its copyright holders.
+spacc is licensed under MIT.
 
 ## Citation
 

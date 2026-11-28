@@ -5,8 +5,9 @@ region as a whole. Started from each site in turn, the same curve
 describes that site’s neighbourhood, and summarising each curve by a few
 numbers gives a map of where species accumulate fastest. This article
 computes such per-site maps for one simulated region, exports them to sf
-for a GIS workflow, and follows richness along an expanding radius with
-the wavefront diagnostic. Installation is covered in [Get
+for a GIS workflow, maps how much each site contributes to the region’s
+narrow-ranged species, and follows richness along an expanding radius
+with the wavefront diagnostic. Installation is covered in [Get
 started](https://gillescolling.com/spacc/spacc.md); the plots need
 ggplot2 and the export needs sf. The region-wide endemism curve is in
 [Relating diversity to
@@ -196,6 +197,69 @@ class(met_sf)
 #> [1] "sf"         "data.frame"
 ```
 
+### Mapping irreplaceable sites
+
+The accumulation metrics describe how fast species are gained around a
+site. Which species a site holds is a separate question: a site that
+carries species found at few other sites cannot be replaced by another
+one.
+[spaccEndemism()](https://gillescolling.com/spacc/reference/spaccEndemism.md)
+with `map = TRUE` scores this with the endemism richness of Kier et
+al. (2009). Every species counts as one range equivalent, shared equally
+among the sites it occupies, and the endemism richness of a site is the
+sum of the shares it holds: a species found only there adds 1, a species
+found at ten sites adds 0.1.
+
+``` r
+
+end <- spaccEndemism(species, coords, n_seeds = 20, map = TRUE,
+                     progress = FALSE, seed = 1)
+ev <- end$site_values
+summary(ev$endemism)
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>  0.0000  0.2663  0.5097  0.5000  0.6923  1.4856
+sum(ev$endemism)
+#> [1] 40
+```
+
+The values add up to the 40 species of the region, so each one is the
+number of species a site accounts for; the column `endemism_prop`
+divides it by total richness. The per-site table has the layout of
+`met$metrics`, and `plot(type = "map")` and
+[`as_sf()`](https://gillescolling.com/spacc/reference/as_sf.md) work as
+for the accumulation metrics.
+
+``` r
+
+plot(end, type = "map")
+```
+
+![Sites of the 100 by 100 region coloured by endemism richness, with the
+highest values at a few
+sites.](site-maps_files/figure-html/plot-endemism-map-1.svg)
+
+``` r
+
+ev$richness <- rowSums(species)
+head(ev[order(-ev$endemism), c("site_id", "x", "y", "richness", "endemism")], 5)
+#>    site_id        x        y richness  endemism
+#> 69      69 69.32048 29.36238       17 1.4856270
+#> 38      38 20.76590 35.56660       10 1.2877305
+#> 7        7 73.65883 23.37034       13 1.2320528
+#> 18      18 11.74874 51.50633       11 1.1048483
+#> 22      22 13.87102 21.71577        7 0.9034414
+cor(ev$endemism, ev$richness)
+#> [1] 0.8289048
+```
+
+Endemism richness and site richness are correlated at 0.83, since a site
+with more species collects more shares. The ranking still differs from a
+richness ranking wherever the species of a site are narrow-ranged: the
+highest value, 1.49 range equivalents, is three times the median of
+0.51, and one site with no species scores 0. The endemism curve over a
+growing area is in [Relating diversity to
+area](https://gillescolling.com/spacc/articles/area-relationships.md).
+
 ### Following an expanding wavefront
 
 [spaccWavefront()](https://gillescolling.com/spacc/reference/spaccWavefront.md)
@@ -262,6 +326,7 @@ reaches the next cluster.
 | Question | Function |
 |----|----|
 | Where are the accumulation hotspots? | [`spaccMetrics()`](https://gillescolling.com/spacc/reference/spaccMetrics.md) |
+| Which sites hold narrow-ranged species? | `spaccEndemism(map = TRUE)` |
 | How does richness grow with geographic reach? | [`spaccWavefront()`](https://gillescolling.com/spacc/reference/spaccWavefront.md) |
 
 A metrics map can be tested against randomised communities:
@@ -272,6 +337,10 @@ against null
 models](https://gillescolling.com/spacc/articles/null-models.md)).
 
 ## References
+
+- Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global assessment of
+  endemism and species richness across island and mainland regions.
+  *Proceedings of the National Academy of Sciences*, 106, 9322-9327.
 
 - Shigesada, N. & Kawasaki, K. (1997). *Biological Invasions: Theory and
   Practice*. Oxford University Press.

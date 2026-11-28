@@ -49,7 +49,7 @@ with C++ backend for performance."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -150,13 +150,16 @@ with C++ backend for performance.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A site-by-species matrix (rows = sites, cols = species) with
-presence/absence (0/1) or abundance data. Can also be a data.frame.</p></dd>
+presence/absence (0/1) or abundance data. Can also be a data.frame.
+Missing values (<code>NA</code>) are an error: replace them by 0 where the species
+was looked for and not found, or drop the sites that were not surveyed.</p></dd>
 
 
 <dt id="arg-coords">coords<a class="anchor" aria-label="anchor" href="#arg-coords"></a></dt>
 <dd><p>Site coordinates. Can be:</p><ul><li><p>A data.frame with columns <code>x</code> and <code>y</code></p></li>
 <li><p>An <code>sf</code> object with point geometries (CRS is preserved)</p></li>
-<li><p>A <code>spacc_dist</code> object from <code><a href="distances.html">distances()</a></code></p></li>
+<li><p>A <code>spacc_dist</code> object from <code><a href="distances.html">distances()</a></code>. Its distances are then the
+ones every method uses, in place of <code>distance</code> (see Details).</p></li>
 </ul></dd>
 
 
@@ -172,25 +175,32 @@ uncertainty quantification. Default 50.</p></dd>
 closest unvisited site)</p></li>
 <li><p><code>"random"</code>: Random order (null model)</p></li>
 <li><p><code>"gaussian"</code>: Probabilistic selection weighted by distance</p></li>
-<li><p><code>"cone"</code>: Directional expansion within angular constraint</p></li>
+<li><p><code>"cone"</code>: Directional expansion: sites whose direction from the seed
+lies within <code>cone_width</code> of a random direction are added first, by
+increasing distance, then the remaining sites</p></li>
 <li><p><code>"collector"</code>: Sites in data order (no randomization, single curve)</p></li>
 </ul></dd>
 
 
 <dt id="arg-distance">distance<a class="anchor" aria-label="anchor" href="#arg-distance"></a></dt>
-<dd><p>Character. Distance method: <code>"euclidean"</code> or <code>"haversine"</code>.</p></dd>
+<dd><p>Character. Distance method: <code>"euclidean"</code> for projected
+coordinates or <code>"haversine"</code> (great-circle distance in km) for longitude
+in <code>x</code> and latitude in <code>y</code>. With <code>"haversine"</code>, the <code>"cone"</code> method reads
+directions as great-circle bearings.</p></dd>
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>Character. Nearest-neighbor backend for <code>nn_walk</code> and <code>kncn</code>:</p><ul><li><p><code>"auto"</code> (default): Uses exact (brute-force) for &lt;=500 sites,
-spatial tree for &gt;500 sites.</p></li>
-<li><p><code>"exact"</code>: Always use brute-force with precomputed distance matrix.</p></li>
-<li><p><code>"kdtree"</code>: Always use spatial tree. Uses k-d tree (nanoflann) for
-Euclidean distances and ball tree for haversine distances. Faster for
+spatial tree for &gt;500 sites. For <code>nn_walk</code> with haversine distance the
+switch is at 2,000 sites.</p></li>
+<li><p><code>"exact"</code>: Always scan all unvisited sites (<code>nn_walk</code> from a
+precomputed distance matrix).</p></li>
+<li><p><code>"kdtree"</code>: Always use the spatial tree, a ball tree from which visited
+sites are removed, for Euclidean and haversine distances. Faster for
 large datasets, no distance matrix needed.
-A supplied distance matrix (<code>spacc_dist</code> coordinates or the
-spatiotemporal composite built from <code>time</code>) is always used as given, so
-those inputs take the exact backend.</p></li>
+Both backends return the same orders. A supplied distance matrix
+(<code>spacc_dist</code> coordinates or the spatiotemporal composite built from
+<code>time</code>) is always used as given, so those inputs take the exact backend.</p></li>
 </ul></dd>
 
 
@@ -226,7 +236,8 @@ Set to <code>FALSE</code> for political/hard boundary.</p></dd>
 
 
 <dt id="arg-n-cores">n_cores<a class="anchor" aria-label="anchor" href="#arg-n-cores"></a></dt>
-<dd><p>Integer. Number of cores. Default <code>NULL</code> uses <code>detectCores() - 1</code>.</p></dd>
+<dd><p>Integer. Number of threads the seeds are spread over.
+Default <code>NULL</code> uses <code>detectCores() - 1</code>.</p></dd>
 
 
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
@@ -330,7 +341,18 @@ spatial sampling models.</p>
 <p>Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The <code>orders</code> element of the result lets the
 same traversals be reused, for example through the <code>order</code> argument.</p>
-    </div>
+<p>When <code>coords</code> is a <code>spacc_dist</code> object, every method takes its distances
+from that matrix, which only holds distances between sites:</p><ul><li><p><code>knn</code> uses sites as focal points (drawn with replacement) and ranks the
+other sites by their distance from the focal site, so <code>focal_points</code> and
+<code>focal_domain</code> are not available.</p></li>
+<li><p><code>kncn</code> adds the unvisited site with the smallest sum of squared distances
+to the visited sites. For Euclidean distances this is the site nearest
+their centroid, so the orders equal those computed from coordinates.</p></li>
+<li><p><code>cone</code> reads distances from the matrix and the direction of each site
+from the coordinates stored in the object (great-circle bearings when the
+matrix holds haversine or geodesic distances). A matrix without
+coordinates has no directions, and <code>cone</code> stops with an error.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Arrhenius, O. (1921). Species and area. Journal of Ecology, 9, 95-99.</p>

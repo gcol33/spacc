@@ -180,3 +180,32 @@ TEST_CASE("find_nearest_unvisited works correctly", "[distance]") {
     REQUIRE(nearest == 1);  // First with min distance
   }
 }
+
+TEST_CASE("initial_bearing and PointDirection", "[distance]") {
+  SECTION("cardinal directions from the equator") {
+    REQUIRE(initial_bearing(0, 0, 10, 0) == Approx(0.0));            // north
+    REQUIRE(initial_bearing(0, 0, 0, 10) == Approx(PI / 2));         // east
+    REQUIRE(initial_bearing(0, 0, -10, 0) == Approx(PI));            // south
+    REQUIRE(initial_bearing(0, 0, 0, -10) == Approx(-PI / 2));       // west
+  }
+
+  SECTION("along a parallel the great circle starts poleward of east") {
+    // From (60 N, 0) to (60 N, 40 E): tan(bearing) = sin(dlon) /
+    // (sin(lat) * (1 - cos(dlon))) = 0.642788 / (0.866025 * 0.233956) = 3.17251,
+    // a bearing of 72.505 degrees.
+    REQUIRE(initial_bearing(60, 0, 60, 40) == Approx(to_radians(72.5048)).epsilon(1e-5));
+  }
+
+  SECTION("PointDirection is counter-clockwise from east in both geometries") {
+    PointDirection plane{false}, sphere{true};
+    REQUIRE(plane(0, 0, 1, 0) == Approx(0.0));
+    REQUIRE(plane(0, 0, 0, 1) == Approx(PI / 2));
+    REQUIRE(plane(0, 0, -1, 0) == Approx(PI));
+    // (x, y) = (lon, lat): east, north, south
+    REQUIRE(sphere(0, 0, 10, 0) == Approx(0.0));
+    REQUIRE(sphere(0, 0, 0, 10) == Approx(PI / 2));
+    REQUIRE(sphere(0, 0, 0, -10) == Approx(-PI / 2));
+    // Over a small extent near the equator the two agree
+    REQUIRE(sphere(10, 0, 10.01, 0.01) == Approx(plane(10, 0, 10.01, 0.01)).epsilon(1e-6));
+  }
+}

@@ -24,6 +24,69 @@
   - The rate curve is differenced term by term, without subtracting two
     nearly equal sums.
 
+## Bug fixes
+
+- `spaccEndemism(map = TRUE)` gave every site total richness. Per-site values
+  are now endemism richness (Kier et al. 2009): each species contributes
+  `1 / (number of sites it occupies)`, so the map sums to total richness.
+- `sfar()` implements the species-fragmented area relationship of Hanski,
+  Zurita & Bidegain (2013), `S = c A^z exp(-b / lambda)` with `lambda` the
+  metapopulation capacity of the accumulated fragments. The old fit used the
+  number of fragments capped at the number of patches. New arguments
+  `dispersal` and `scaling`; the coefficient is `b` (was `f`); the unused
+  `model` argument is gone.
+- `sesars()` sums effort along each seed's accumulation order (it summed
+  effort in increasing order of effort). Citation corrected to de la Sancha &
+  Boyle (2019, PLOS ONE); Azovsky (2011) added.
+- `ses()` p-values: two-sided `(b + 1) / (n + 1)` (Phipson & Smyth 2010) with
+  ties counted in both tails; a step where all null curves equal the observed
+  one now gets p = 1. Code and help agree.
+- Phylogenetic beta in `spaccBeta(tree = )` partitions shared and unique branch
+  length (Leprieur et al. 2012) and matches `betapart::phylo.beta.pair()`;
+  complete turnover scored 0 before. Non-ultrametric distance matrices and
+  unrooted trees are rejected.
+- Functional beta partitions shared and unique trait volume (Villéger et al.
+  2013) on the range-box FRic; the trait weight was skipped when no species
+  were shared. The FRic help describes the range product it computes.
+- `interpolateCoverage()`, `extrapolateCoverage()` and `spaccHillCoverage()`
+  rarefy the first site's individuals for targets below its coverage (they
+  returned the first site's richness); matches `iNEXT::estimateD()`. Chao-Jost
+  coverage with no doubletons uses the iNEXT form.
+- `extrapolateCoverage()` prints distinct labels for targets such as 0.99 and
+  0.999.
+- Intervals: `bootstrap_richness()` uses the Smith & van Belle (1984)
+  variance (equal to `vegan::specpool()`), and loses `n_boot`; `rarefy()`
+  bootstraps from the estimated assemblage (Chao et al. 2014); `mao_tau()` uses
+  Colwell et al. (2004) Eq. 6 (equal to `vegan::specaccum(conditioned =
+  FALSE)`), so no bound falls below zero.
+- Standard errors: `chao1()` (coefficient 1/2 on the r² term, Chao 1987; equals
+  iNEXT), `jackknife()` both orders (Burnham & Overton; equal to SpadeR),
+  `ace()` (Chao & Lee delta method), `iChao1()` and `iChao2()` (delta method).
+  `iChao2()` gains the missing `(t - 3)` factors.
+- `diversityPartition()` builds gamma with the same site weights as alpha and
+  uses `w^q` weights for unequal alpha weights (Jost 2007).
+- The tree backend no longer slows down for `kncn`: one ball tree for Euclidean
+  and haversine removes visited sites (5,000 sites, 50 seeds: 37 s to 0.03 s).
+  Tree and exact backends return identical orders. nanoflann is no longer
+  bundled.
+- `n_cores` caps the number of threads (it switched only between serial and
+  all threads).
+- A `spacc_dist` matrix is the distance of every order, including `knn`,
+  `kncn` and `cone` (they used coordinates). `cone` with haversine distances
+  uses great-circle bearings.
+- `compare(method = "bootstrap")` returns a bootstrap p-value (Efron &
+  Tibshirani 1993, Algorithm 16.2) and the percentile interval of the area
+  difference (`auc_diff_ci`); it returned 0.05 or 0.5. Permutation p-values use
+  `(1 + b) / (n + 1)` and are never 0.
+- `plot(show_seeds = TRUE)` drew lines mixing values from different seeds.
+
+## Behaviour changes
+
+- Missing values in a species matrix are an error in every function that takes
+  one (they were counted as absences).
+- With haversine distances the tree backend starts at 2,000 sites for
+  `nn_walk` (500 otherwise), where the measured times cross.
+
 ## Numerical differences from 0.11.0
 
 - Estimates differ from 0.11.0 by a median of 3e-10 (relative). Among 3,296

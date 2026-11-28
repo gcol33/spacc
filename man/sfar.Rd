@@ -4,39 +4,73 @@
 \alias{sfar}
 \title{Fit the species-fragmented area relationship (SFAR)}
 \usage{
-sfar(object, patches, model = c("power", "log"), ...)
+sfar(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...)
 }
 \arguments{
-\item{object}{A \code{spacc} object.}
+\item{object}{An ungrouped \code{spacc} object.}
 
 \item{patches}{Factor or integer vector assigning each site to a habitat
-fragment (patch). Must have length equal to the number of sites.}
+fragment (patch), in the row order of the species matrix. Must have
+length equal to the number of sites.}
 
-\item{model}{Character. SFAR model:
-\itemize{
-\item \code{"power"} (default): S = c * A^z * n^(-f)
-\item \code{"log"}: log(S) = log(c) + z\emph{log(A) - f}log(n)
-}}
+\item{dispersal}{Positive number. Average dispersal distance of the
+species, \eqn{1/\alpha} of the dispersal kernel, in the units of the
+coordinates (kilometres for \code{distance = "haversine"}). The default
+\code{NULL} uses the mean distance between the centroids of the fragments,
+a neutral scale for a first look; set it from data on the taxon for a
+fit that is to be interpreted.}
 
-\item{...}{Additional arguments.}
+\item{scaling}{Numeric vector of length 2. Exponents \eqn{x} and \eqn{y}
+that scale the effect of fragment area in the metapopulation capacity.
+The default \code{c(1.5, 1)} is the pair Hanski et al. (2013) use for birds
+and mammals; their simulations use \code{c(2, 1)}.}
+
+\item{...}{Additional arguments passed to \code{\link[stats:lm]{stats::lm()}}.}
 }
 \value{
 An object of class \code{spacc_sfar} containing:
 \item{fit}{Fitted model object}
-\item{coef}{Coefficients: c (intercept), z (area exponent), f (fragmentation exponent)}
+\item{coef}{Coefficients: \code{log_c} (log intercept), \code{z} (area exponent),
+\code{b} (fragmentation coefficient)}
+\item{data}{Data frame used for fitting, one row per seed and
+accumulation step with at least two fragments: \code{seed}, \code{area} (number
+of sites accumulated), \code{richness}, \code{n_fragments} (fragments those
+sites lie in) and \code{capacity} (their metapopulation capacity)}
 \item{n_patches}{Number of habitat fragments}
+\item{dispersal, scaling}{Kernel parameters used}
+\item{r_squared}{Coefficient of determination of the fit}
 }
 \description{
-Separate the effects of habitat loss (area reduction) from fragmentation
-(splitting into patches) on species richness. Extends the classic power-law
-SAR with an explicit fragmentation term.
+Separate the effect of habitat fragmentation from the effect of habitat
+area on species richness. Extends the power-law SAR with the
+metapopulation capacity of the fragmented landscape (Hanski et al. 2013).
 }
 \details{
-The SFAR (Hanski et al. 2013) extends the power-law SAR to quantify the
-additional effect of habitat fragmentation on species richness. The model
-S = c * A^z * n^(-f) adds a penalty term for fragmentation (n = number
-of fragments), where f > 0 indicates that fragmentation reduces richness
-beyond what area loss alone would predict.
+The SFAR multiplies the species number that the power-law SAR predicts
+for contiguous habitat by the fraction of species expected to persist at
+the given degree of fragmentation (Hanski et al. 2013, eqs. 1 and 2):
+\deqn{S = c A^z \exp(-b / \lambda), \qquad
+      \log S = \log c + z \log A - b \lambda^{-1}}
+where \eqn{A} is the total habitat area and \eqn{\lambda} the
+metapopulation capacity of the landscape. A positive \code{b} means that
+fragmentation reduces richness beyond what the area alone predicts.
+
+The metapopulation capacity is the leading eigenvalue of the matrix with
+elements \eqn{m_{ii} = 0} and
+\eqn{m_{ij} = A_i^x A_j^y f(d_{ij})}, where \eqn{A_i} is the area of
+fragment \eqn{i}, \eqn{d_{ij}} the distance between the centroids of
+fragments \eqn{i} and \eqn{j}, and
+\eqn{f(d) = \max(\exp(-\alpha d), 0.01)} the dispersal kernel. It grows
+with the pooled area and falls as the habitat is split into smaller and
+more distant fragments.
+
+Every accumulation step of every seed is one landscape: the first k sites
+of that site order. Its area is k (sites as the area proxy), its
+fragments are the patches those sites lie in, the area of a fragment is
+the number of accumulated sites in it and its centroid their mean
+position. A landscape of one fragment has \eqn{\lambda = 0} under this
+definition, since the matrix has no off-diagonal element; such steps are
+left out of the fit.
 }
 \examples{
 \donttest{
@@ -52,7 +86,7 @@ print(sfar_result)
 \references{
 Hanski, I., Zurita, G.A., Bellocq, M.I. & Rybicki, J. (2013).
 Species-fragmented area relationship. Proceedings of the National Academy
-of Sciences, 110, 12715-12720.
+of Sciences, 110, 12715-12720. \doi{10.1073/pnas.1311491110}
 
 Rybicki, J. & Hanski, I. (2013). Species-area relationships and extinctions
 caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.

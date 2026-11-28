@@ -87,8 +87,16 @@ TEST_CASE("calc_chao_coverage", "[coverage]") {
     std::vector<int> abundances = {1, 1, 1, 1, 1};
     double C = calc_chao_coverage(abundances);
     // n=5, f1=5, f2=0
-    // C = 1 - (5/5) * (4/5) = 1 - 0.8 = 0.2
-    REQUIRE(C == Approx(0.2));
+    // A = (n-1)(f1-1) / ((n-1)(f1-1) + 2) = 16/18
+    // C = 1 - (5/5) * (16/18) = 0.1111
+    REQUIRE(C == Approx(1.0 / 9.0));
+  }
+
+  SECTION("singletons without doubletons") {
+    // n=11, f1=8, f2=0: A = 10*7 / (10*7 + 2), C = 1 - (8/11) * (70/72)
+    // iNEXT::DataInfo(c(3, 1, 1, 1, 1, 1, 1, 1, 1))$SC = 0.2929
+    std::vector<int> abundances = {3, 1, 1, 1, 1, 1, 1, 1, 1};
+    REQUIRE(calc_chao_coverage(abundances) == Approx(0.2929).epsilon(0.001));
   }
 
   SECTION("with doubletons") {
@@ -167,14 +175,15 @@ TEST_CASE("interpolate_richness_at_coverage", "[coverage]") {
     std::vector<double> richness = {5, 10, 15};
     std::vector<double> coverage = {0.3, 0.6, 0.9};
 
-    REQUIRE(interpolate_richness_at_coverage(richness, coverage, 0.1) == Approx(5.0));
+    REQUIRE(std::isnan(interpolate_richness_at_coverage(richness, coverage, 0.1)));
+    REQUIRE(interpolate_richness_at_coverage(richness, coverage, 0.3) == Approx(5.0));
   }
 
-  SECTION("target above maximum returns -1") {
+  SECTION("target above maximum") {
     std::vector<double> richness = {5, 10, 15};
     std::vector<double> coverage = {0.3, 0.6, 0.9};
 
-    REQUIRE(interpolate_richness_at_coverage(richness, coverage, 0.95) == Approx(-1.0));
+    REQUIRE(std::isnan(interpolate_richness_at_coverage(richness, coverage, 0.95)));
   }
 
   SECTION("empty vectors") {

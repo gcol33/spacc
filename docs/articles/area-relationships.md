@@ -250,7 +250,14 @@ accepted as well.
 [sfar()](https://gillescolling.com/spacc/reference/sfar.md) needs a
 fitted `spacc` object and a vector assigning each site to a habitat
 fragment. The patches here come from k-means clustering of the
-coordinates, a stand-in for mapped habitat patches.
+coordinates, a stand-in for mapped habitat patches. Every accumulation
+step of every seed is treated as one landscape: its area is the number
+of sites accumulated, and its degree of fragmentation is the
+metapopulation capacity \\\lambda\\ of the fragments those sites lie in
+([SFAR and SESARS models](#sfar-and-sesars-models)). `dispersal` sets
+the average dispersal distance of the species in coordinate units; left
+out, it is the mean distance between the patch centroids, which the
+output prints.
 
 ``` r
 
@@ -262,22 +269,30 @@ sfar_fit
 #> SFAR: Species-Fragmented Area Relationship
 #> -------------------------------------------- 
 #> Fragments: 5
-#> R-squared: 0.988
+#> Dispersal distance: 59.03
+#> R-squared: 0.699
 #> 
-#> Model: S = 7.98 * A^0.268 * n^(--0.309)
-#> Fragmentation effect (f): -0.309
-#>   No additional fragmentation penalty detected
+#> Model: S = 14.40 * A^0.243 * exp(-0.2832 / lambda)
+#> Fragmentation effect (b): 0.2832
+#>   Fragmentation reduces richness beyond area loss
 ```
 
 The coefficients are in `$coef`: `log_c` is the log-scale intercept, `z`
-the area exponent and `f` the fragmentation exponent, positive when
-fragmentation costs richness.
+the area exponent and `b` the fragmentation coefficient, positive when
+landscapes of low capacity hold fewer species than their area predicts.
+`$data` holds one row per fitted landscape.
 
 ``` r
 
 round(sfar_fit$coef, 3)
-#>  log_c      z      f 
-#>  2.076  0.268 -0.309
+#> log_c     z     b 
+#> 2.667 0.243 0.283
+head(sfar_fit$data, 4)
+#>    seed area richness n_fragments  capacity
+#> 7     1    7       14           2  5.628822
+#> 8     1    8       18           2 13.498842
+#> 9     1    9       18           2 15.953551
+#> 10    1   10       18           2 18.009656
 ```
 
 ``` r
@@ -289,23 +304,42 @@ plot(sfar_fit)
 area-plus-fragmentation prediction drawn as a
 line.](area-relationships_files/figure-html/plot-sfar-1.svg)
 
-The area exponent is \\z = 0.27\\, so richness climbs with the number of
-accumulated sites. The fragmentation exponent measures the remaining
-penalty once area is accounted for. It is negative here, which the
-printed output reports as no additional fragmentation penalty: the patch
-count adds nothing beyond area. This is the expected result for k-means
-patches, which are an arbitrary partition of a continuous surface rather
-than isolated habitat islands. In a fragmented region, where each patch
-loses edge-sensitive and area-demanding species, \\f\\ turns positive
-and the SFAR line falls below the pure-area expectation. SFAR is read as
-the distance between the fitted curve and what area alone would predict.
+The area exponent is \\z = 0.24\\ and the fragmentation coefficient \\b
+= 0.28\\ is positive. How much the fragmentation term adds shows in a
+comparison with a power law in area alone, fitted to the same
+landscapes.
+
+``` r
+
+sar_only <- lm(log(richness) ~ log(area), data = sfar_fit$data)
+round(c(sar = summary(sar_only)$r.squared, sfar = sfar_fit$r_squared), 3)
+#>   sar  sfar 
+#> 0.692 0.699
+summary(sfar_fit$data$capacity)
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+#>    0.7333  213.9049  630.1073  700.7474 1147.9935 1701.0952
+```
+
+The fragmentation term raises \\R^2\\ from 0.692 to 0.699. The capacity
+runs from below 1 to about 1700 with a median near 630, so \\1/\lambda\\
+is far from zero only in the landscapes of a few sites at the start of
+each order, and the term mostly describes those first steps. The k-means
+patches are an arbitrary partition of a continuous surface, so the
+positive \\b\\ is no evidence of a fragmentation effect in this region.
+The informative case is a set of isolated habitat patches, where
+landscapes of similar area differ in how small and how far apart their
+fragments are; \\b\\ then measures how much richness the poorly
+connected landscapes lose.
 
 ### Correcting for survey effort
 
 [sesars()](https://gillescolling.com/spacc/reference/sesars.md) takes a
 fitted `spacc` object and one effort value per site (visits, hours,
 trap-nights). Effort here is drawn from a Poisson distribution,
-mimicking a survey where some sites received many visits and others few.
+mimicking a survey where some sites received more visits than others.
+Every accumulation step of every seed is one observation: the richness
+of the first \\k\\ sites of that order, \\k\\ as the area proxy, and the
+summed effort of exactly those \\k\\ sites.
 
 ``` r
 
@@ -317,13 +351,13 @@ sesars_fit
 #> SESARS: Sampling Effort Species-Area Relationship
 #> ------------------------------------------------ 
 #> Model: power
-#> R-squared: 0.995
+#> R-squared: 0.740
 #> 
 #> Coefficients:
 #>   log_c       z       w 
-#>  5.2309  2.3476 -1.7298 
+#>  3.8194  0.9538 -0.6137 
 #> 
-#> Interpretation: S = 186.97 * A^2.348 * E^-1.730
+#> Interpretation: S = 45.58 * A^0.954 * E^-0.614
 ```
 
 The coefficients are in `$coef`: `log_c` (or `c` under
@@ -336,9 +370,9 @@ richness variation the joint area-and-effort model captures.
 
 round(sesars_fit$coef, 3)
 #>  log_c      z      w 
-#>  5.231  2.348 -1.730
+#>  3.819  0.954 -0.614
 sesars_fit$r_squared
-#> [1] 0.9954067
+#> [1] 0.7400357
 ```
 
 ``` r
@@ -350,25 +384,32 @@ plot(sesars_fit)
 area-plus-effort prediction drawn as a
 line.](area-relationships_files/figure-html/plot-sesars-1.svg)
 
-The joint model explains 99.5% of the variation in accumulated richness,
-yet its exponents cannot be read separately: \\z = 2.35\\ and \\w =
--1.73\\ are large and of opposite sign. The effort range and the
-correlation between the two predictors show why.
+The joint model explains 74% of the variation in richness over the 1600
+observations (20 seeds times 80 steps), yet its exponents cannot be read
+separately: \\z = 0.95\\ and \\w = -0.61\\ have opposite signs, although
+effort was drawn independently of the species data and has no effect to
+find. The effort range, the correlation between the two predictors and a
+power law in area alone show why.
 
 ``` r
 
 range(effort)
 #> [1]  6 19
 cor(log(sesars_fit$data$area), log(sesars_fit$data$effort))
-#> [1] 0.9995217
+#> [1] 0.9978395
+coef(lm(log(richness) ~ log(area), data = sesars_fit$data))
+#> (Intercept)   log(area) 
+#>   2.3036327   0.3392383
 ```
 
 Effort spans only 6 to 19 visits, about 3-fold and below the 10-fold
-range in [Practical guidance](#practical-guidance). Cumulative effort
-also rises in step with the number of accumulated sites, so the two log
-predictors are almost perfectly correlated and the fit trades one
-exponent against the other. In this simulation effort is independent of
-the species data, so no real survey-intensity gradient is there to find.
+range in [Practical guidance](#practical-guidance). Each added site then
+brings a similar amount of effort, so the cumulative effort of an order
+stays nearly proportional to its number of sites, the case Azovsky
+(2011) calls proportional sampling. The two log predictors are
+correlated at 0.998 and the fit trades one exponent against the other:
+area alone gives \\z = 0.34\\, and the joint fit splits that slope into
+0.95 and \\-0.61\\.
 
 The informative case is a field dataset where under-surveyed regions are
 also species-poor in the raw counts. There the uncorrected species-area
@@ -429,26 +470,51 @@ restricted species. The endemism proportion \\E(A)/S(A)\\ puts this on
 one axis: the fraction of the accumulated species pool that is local to
 the area sampled.
 
+The curve follows a growing area; a single site can be scored as well.
+`spaccEndemism(map = TRUE)` adds the endemism richness of each site
+(Kier et al. 2009), in which every species is shared out equally among
+the sites it occupies and a site sums the shares it holds. It is mapped
+in [Mapping per-site metrics and
+wavefronts](https://gillescolling.com/spacc/articles/site-maps.html#mapping-irreplaceable-sites).
+
 ## SFAR and SESARS models
 
 Habitat loss and habitat fragmentation are distinct processes. Removing
 area reduces richness through the classic power law. Splitting the
 remaining area into more, smaller pieces reduces it further, through
 edge effects, isolation and minimum viable area. The SFAR (Hanski et
-al. 2013; Rybicki & Hanski 2013) separates the two with an additive
-log-linear model,
+al. 2013; Rybicki & Hanski 2013) separates the two by multiplying the
+richness that the power law predicts for contiguous habitat with the
+fraction of species expected to persist at a given degree of
+fragmentation,
 
-\\ \log(S) = c + z \log(A) - f \log(n), \\
+\\ S = c A^{z} e^{-b/\lambda}, \qquad \log(S) = \log(c) + z \log(A) -
+\frac{b}{\lambda}, \\
 
-where \\S\\ is species richness, \\A\\ is total habitat area, \\n\\ is
-the number of fragments, \\z\\ is the area exponent of the species-area
-relationship, \\f\\ is the fragmentation exponent and \\c\\ is the
-intercept on the log scale, so that \\e^{c}\\ is the richness expected
-at unit area and a single fragment. With this sign convention a positive
-\\f\\ means that, holding area fixed, more fragments support fewer
-species, and the printed model reads \\S = e^{c} A^{z} n^{-f}\\.
-Doubling the number of fragments at fixed area multiplies predicted
-richness by \\2^{-f}\\.
+where \\S\\ is species richness, \\A\\ is total habitat area, \\z\\ is
+the area exponent of the species-area relationship, \\c\\ is the
+richness expected at unit area in unfragmented habitat, \\\lambda\\ is
+the metapopulation capacity of the landscape and \\b\\ is the
+fragmentation coefficient. A positive \\b\\ means that, at equal area, a
+landscape of lower capacity supports fewer species; as \\\lambda\\ grows
+the factor \\e^{-b/\lambda}\\ approaches 1 and the model returns to the
+power law.
+
+The metapopulation capacity measures how well a set of fragments can
+sustain a species that lives as a network of local populations. It is
+the leading eigenvalue of the matrix with elements \\m\_{ii} = 0\\ and
+
+\\ m\_{ij} = A_i^{x} A_j^{y} f(d\_{ij}), \qquad f(d) =
+\max\left(e^{-\alpha d},\\ 0.01\right), \\
+
+where \\A_i\\ is the area of fragment \\i\\, \\d\_{ij}\\ is the distance
+between the centroids of fragments \\i\\ and \\j\\, and \\1/\alpha\\ is
+the average dispersal distance (`dispersal`). The exponents \\x\\ and
+\\y\\ scale the effect of fragment area on extinction, immigration and
+emigration; `scaling = c(1.5, 1)`, the default, is the pair Hanski et
+al. (2013) use for birds and mammals. The capacity rises with the pooled
+area and falls when the same area is split into smaller and more distant
+fragments.
 
 Theory predicts that fragmentation matters most when total habitat is
 already low, because the remaining area is then divided into pieces too
@@ -458,37 +524,41 @@ more species than the same area split into many fragments.
 
 Atlas and citizen-science data confound area with effort: a large region
 that is sparsely surveyed can look species-poor because few of its
-species were detected. SESARS (Dennstadt et al. 2019) adds an effort
-term,
+species were detected. SESARS adds an effort term to the power law
+(Azovsky 2011; de la Sancha & Boyle 2019),
 
 \\ \log(S) = c + z \log(A) + e \log(E), \\
 
 where \\E\\ is sampling effort and \\e\\ is the effort exponent; \\A\\,
-\\z\\, \\c\\ and \\S\\ keep their meanings. A positive \\e\\ measures
-how much of the apparent richness gradient tracks survey intensity. With
-effort in the model, \\z\\ estimates the area effect net of unequal
-sampling. `model = "additive"` fits \\S = c + z \log(A) + e \log(E)\\
-instead.
+\\z\\ and \\S\\ keep their meanings and \\c\\ is the intercept on the
+log scale. A positive \\e\\ measures how much of the apparent richness
+gradient tracks survey intensity. With effort in the model, \\z\\
+estimates the area effect net of unequal sampling. `model = "additive"`
+fits \\S = c + z \log(A) + e \log(E)\\ instead.
 
-Both functions fit their model to the mean accumulation curve of the
-`spacc` object, with the number of accumulated sites standing in for
-area (the plots label it “Cumulative sites (area proxy)”). In
+Both functions take every accumulation step of every seed as one
+observation, with the number of accumulated sites standing in for area
+(the plots show the mean over seeds against “Cumulative sites (area
+proxy)”). In
 [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md) the
-fragment count at step \\k\\ is the smaller of \\k\\ and the number of
-patches, so the patch labels enter only through the number of distinct
-patches and \\f\\ is informed by the first steps of the curve. In
-[`sesars()`](https://gillescolling.com/spacc/reference/sesars.md) the
-effort at step \\k\\ is the sum of the \\k\\ smallest per-site effort
-values. Estimating \\f\\ needs patches that are genuinely isolated and
-that vary in number across the data, the conditions in [Practical
-guidance](#practical-guidance).
+landscape at step \\k\\ is the first \\k\\ sites of the order: its
+fragments are the patches those sites lie in, the area of a fragment is
+the number of accumulated sites in it and its centroid is their mean
+position. A landscape of a single fragment has \\\lambda = 0\\, because
+the matrix then has no off-diagonal element, and is left out of the fit.
+In [`sesars()`](https://gillescolling.com/spacc/reference/sesars.md) the
+effort at step \\k\\ is the summed effort of the first \\k\\ sites of
+the order, so orders that reach the same number of sites through
+differently surveyed sites separate the two effects.
 
 ## Practical guidance
 
-- SFAR needs at least 4 fragments to estimate \\f\\ separately from
-  \\z\\, and closer to 8 to 10 for a stable exponent. With fewer patches
-  the fragmentation and area terms are nearly collinear and the split
-  between them cannot be identified.
+- SFAR needs at least 2 fragments, since a single fragment has no
+  metapopulation capacity. Estimating \\b\\ separately from \\z\\ needs
+  landscapes of similar area that differ in capacity, which fragments of
+  unequal size and spacing provide. Set `dispersal` from data on the
+  taxon: the default is a neutral scale and the capacity changes with
+  it.
 
 - SESARS needs effort to span at least one order of magnitude (a 10-fold
   range from the least to the most surveyed site). When effort is nearly
@@ -504,11 +574,11 @@ guidance](#practical-guidance).
   keeps nearly every site; a cell several times the spacing discards
   most of the data.
 
-| Method         | Minimum input       | Comfortable input           |
-|----------------|---------------------|-----------------------------|
-| Endemism curve | 20 sites            | 40 or more sites            |
-| SFAR           | 4 fragments         | 8 to 10 fragments           |
-| SESARS         | effort spanning 10x | effort spanning 30x or more |
+| Method         | Minimum input       | Comfortable input                     |
+|----------------|---------------------|---------------------------------------|
+| Endemism curve | 20 sites            | 40 or more sites                      |
+| SFAR           | 2 fragments         | fragments of unequal size and spacing |
+| SESARS         | effort spanning 10x | effort spanning 30x or more           |
 
 | Question | Function |
 |----|----|
@@ -520,7 +590,7 @@ guidance](#practical-guidance).
 
 Do not fit SFAR when patches are an arbitrary partition of continuous
 habitat, as the k-means patches here are. SFAR assumes fragments are
-real, isolated habitat units; on a continuous surface \\f\\ carries no
+real, isolated habitat units; on a continuous surface \\b\\ carries no
 biological meaning. Do not use SESARS when effort is essentially uniform
 across sites: the model reduces to an ordinary species-area relationship
 with an extra parameter that cannot be identified, and the effort
@@ -533,9 +603,14 @@ visited first.
 - Arrhenius, O. (1921). Species and area. *Journal of Ecology*, 9,
   95-99.
 
-- Dennstadt, F., Horak, J. & Martin, M.D. (2019). Predictive sampling
-  effort and species-area relationship models for estimating richness in
-  fragmented landscapes. *Diversity and Distributions*, 26, 1112-1123.
+- Azovsky, A.I. (2011). Species-area and species-sampling effort
+  relationships: disentangling the effects. *Ecography*, 34, 18-30.
+  <https://doi.org/10.1111/j.1600-0587.2010.06288.x>
+
+- de la Sancha, N.U. & Boyle, S.A. (2019). Predictive sampling effort
+  and species-area relationship models for estimating richness in
+  fragmented landscapes. *PLOS ONE*, 14, e0226529.
+  <https://doi.org/10.1371/journal.pone.0226529>
 
 - Dias, R.A., Bastazini, V.A.G., Gianuca, A.T. & Matthews, T.J. (2025).
   The spatial scaling of multiple dimensions of functional diversity in
@@ -545,6 +620,7 @@ visited first.
 - Hanski, I., Zurita, G.A., Bellocq, M.I. & Rybicki, J. (2013).
   Species-fragmented area relationship. *Proceedings of the National
   Academy of Sciences*, 110, 12715-12720.
+  <https://doi.org/10.1073/pnas.1311491110>
 
 - Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global assessment of
   endemism and species richness across island and mainland regions.

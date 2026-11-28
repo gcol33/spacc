@@ -48,15 +48,19 @@ aggregated species).
 
 [`ses()`](https://gillescolling.com/spacc/reference/ses.md) also returns
 a permutation p-value, which does not rely on the normal approximation.
-With \\r\\ the rank of the observed value among the \\n\_{\text{perm}}\\
-null values (one plus the number of null values at or below it),
+With \\b\_{\le}\\ the number of the \\n\_{\text{perm}}\\ null values at
+or below the observed value and \\b\_{\ge}\\ the number at or above it,
 
-\\ p = \frac{2 \cdot \min(r,\\ n\_{\text{perm}} + 2 -
-r)}{n\_{\text{perm}} + 1}. \\
+\\ p = \min\left(1,\\ \frac{2 \cdot (\min(b\_{\le},\\ b\_{\ge}) +
+1)}{n\_{\text{perm}} + 1}\right). \\
 
-The smallest p-value this can return is \\2/(n\_{\text{perm}} + 1)\\,
-which sets how many permutations a test needs ([Practical
-guidance](#practical-guidance)).
+Each tail counts the observed value as one more permutation, so the
+p-value is never zero (Phipson & Smyth 2010), and the smaller tail is
+doubled for the two-tailed test. A null value equal to the observed one
+counts in both tails, so a step at which every null curve equals the
+observed curve has \\p = 1\\. The smallest p-value the formula can
+return is \\2/(n\_{\text{perm}} + 1)\\, which sets how many permutations
+a test needs ([Practical guidance](#practical-guidance)).
 
 ### Simulating a structured community
 
@@ -302,6 +306,11 @@ next to every SES value.
 
 - Gotelli, N.J. (2000). Null model analysis of species co-occurrence
   patterns. *Ecology*, 81, 2606-2621.
+
+- Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be
+  zero: calculating exact p-values when permutations are randomly drawn.
+  *Statistical Applications in Genetics and Molecular Biology*, 9(1).
+  <https://doi.org/10.2202/1544-6115.1585>
 
 - Ridder, G., Hardy, O.J. & Ovaskainen, O. (2024). Generating spatially
   realistic environmental null models with the shift-&-rotate approach

@@ -40,9 +40,10 @@
 #' sample coverage and Hill numbers for all requested orders are calculated.
 #'
 #' When `target_coverage` is specified, Hill numbers are interpolated at
-#' those coverage levels using the existing `interpolate_at_coverage()` C++
-#' function, enabling fair comparison between sites with different sampling
-#' completeness.
+#' those coverage levels as in [interpolateCoverage()]: linearly in coverage
+#' between consecutive sites, and by rarefaction of the first site's
+#' individuals below that site's coverage. This enables fair comparison
+#' between sites with different sampling completeness.
 #'
 #' @references
 #' Chao, A. & Jost, L. (2012). Coverage-based rarefaction and extrapolation:
@@ -90,7 +91,7 @@ spaccHillCoverage <- function(x,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   stopifnot(
     "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
     "n_seeds must be positive" = n_seeds > 0
@@ -132,7 +133,8 @@ spaccHillCoverage <- function(x,
       mat <- matrix(NA, nrow = n_seeds, ncol = length(targets))
       colnames(mat) <- paste0("C", targets)
       for (s in seq_len(n_seeds)) {
-        mat[s, ] <- interpolate_at_coverage(hills[[qi]][s, ], coverage_mat[s, ], targets)
+        mat[s, ] <- .curve_at_coverage(hills[[qi]][s, ], coverage_mat[s, ],
+                                       x[ordering$orders[s, 1], ], targets, q[qi])
       }
       mat
     })
@@ -144,6 +146,7 @@ spaccHillCoverage <- function(x,
       hills = hills,
       coverage = coverage_mat,
       pooled = colSums(x),
+      first_site = x[ordering$orders[, 1], , drop = FALSE],
       standardized = standardized,
       q = q,
       target_coverage = target_coverage,

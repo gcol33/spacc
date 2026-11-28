@@ -104,6 +104,38 @@ void kncn_order(const std::vector<double>& x, const std::vector<double>& y,
   }
 }
 
+// Nearest-centroid walk from pairwise distances alone: the next site is the
+// unvisited one with the smallest sum of squared distances to the visited
+// sites. For Euclidean distances this is the site nearest their centroid,
+// because sum_i |x - x_i|^2 = k |x - c|^2 + sum_i |x_i - c|^2 for the centroid
+// c of x_1..x_k, and the last term does not depend on x.
+template<class DistFn>
+void kncn_matrix_order(const DistFn& d, int n_sites, int seed,
+                       std::vector<int>& order) {
+  order.assign(n_sites, -1);
+  VisitedFlags visited(n_sites, false);
+  std::vector<double> sum_sq(n_sites, 0.0);
+  int current = seed;
+  visited[current] = true;
+  order[0] = current;
+  for (int step = 1; step < n_sites; step++) {
+    double best = std::numeric_limits<double>::infinity();
+    int nearest = -1;
+    for (int j = 0; j < n_sites; j++) {
+      if (visited[j]) continue;
+      const double dj = d(current, j);
+      sum_sq[j] += dj * dj;
+      if (sum_sq[j] < best) {
+        best = sum_sq[j];
+        nearest = j;
+      }
+    }
+    current = nearest;
+    visited[current] = true;
+    order[step] = current;
+  }
+}
+
 // Fixed-focus order: every site ranked by its distance from one focal point,
 // ties broken by site index.
 template<class DistToFocusFn>
@@ -163,23 +195,27 @@ void gaussian_order(const DistFn& d, int n_sites, int seed, double sigma,
   }
 }
 
-// Directional cone: sites inside the angular window around `angle` (seen from
-// the seed) are visited first by increasing distance, then the remaining sites
-// by increasing distance.
-inline void cone_order(const std::vector<double>& x, const std::vector<double>& y,
-                       int seed, double angle, double width,
-                       std::vector<int>& order) {
-  const int n_sites = static_cast<int>(x.size());
+// Directional cone: sites whose direction from the seed lies within `width`
+// of `angle` are visited first by increasing distance, then the remaining
+// sites by increasing distance. `dist_from_seed(i)` is the distance of site i
+// from the seed and `direction_from_seed(i)` its direction in radians (any
+// fixed zero and sense, shared with `angle`); ties in distance go to the
+// lower site index.
+template<class DistFn, class DirFn>
+void cone_order(int n_sites, int seed, double angle, double width,
+                const DistFn& dist_from_seed, const DirFn& direction_from_seed,
+                std::vector<int>& order) {
   std::vector<std::pair<double, int>> in_cone, out_cone;
   in_cone.reserve(n_sites);
   out_cone.reserve(n_sites);
   for (int i = 0; i < n_sites; i++) {
-    double dx = x[i] - x[seed], dy = y[i] - y[seed];
-    double dist = std::sqrt(dx * dx + dy * dy);
-    double diff = std::fabs(std::atan2(dy, dx) - angle);
-    if (diff > PI) diff = 2.0 * PI - diff;
-    if (diff <= width || i == seed) in_cone.emplace_back(dist, i);
-    else out_cone.emplace_back(dist, i);
+    if (i == seed) {
+      in_cone.emplace_back(0.0, i);
+      continue;
+    }
+    const double diff = std::fabs(std::remainder(direction_from_seed(i) - angle, 2.0 * PI));
+    if (diff <= width) in_cone.emplace_back(dist_from_seed(i), i);
+    else out_cone.emplace_back(dist_from_seed(i), i);
   }
   std::sort(in_cone.begin(), in_cone.end());
   std::sort(out_cone.begin(), out_cone.end());

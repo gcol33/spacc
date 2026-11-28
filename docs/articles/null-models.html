@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -187,14 +187,19 @@ accrue than the null predicts (spatial overdispersion); a negative SES
 means fewer accrue (clustering, or redundant encounters of aggregated
 species).</p>
 <p><code><a href="../reference/ses.html">ses()</a></code> also returns a permutation p-value, which does not
-rely on the normal approximation. With <span class="math inline">\(r\)</span> the rank of the observed value among
-the <span class="math inline">\(n_{\text{perm}}\)</span> null values
-(one plus the number of null values at or below it),</p>
+rely on the normal approximation. With <span class="math inline">\(b_{\le}\)</span> the number of the <span class="math inline">\(n_{\text{perm}}\)</span> null values at or below
+the observed value and <span class="math inline">\(b_{\ge}\)</span> the
+number at or above it,</p>
 <p><span class="math display">\[
-p = \frac{2 \cdot \min(r,\, n_{\text{perm}} + 2 - r)}{n_{\text{perm}} +
-1}.
+p = \min\left(1,\; \frac{2 \cdot (\min(b_{\le},\, b_{\ge}) +
+1)}{n_{\text{perm}} + 1}\right).
 \]</span></p>
-<p>The smallest p-value this can return is <span class="math inline">\(2/(n_{\text{perm}} + 1)\)</span>, which sets how
+<p>Each tail counts the observed value as one more permutation, so the
+p-value is never zero (Phipson &amp; Smyth 2010), and the smaller tail
+is doubled for the two-tailed test. A null value equal to the observed
+one counts in both tails, so a step at which every null curve equals the
+observed curve has <span class="math inline">\(p = 1\)</span>. The
+smallest p-value the formula can return is <span class="math inline">\(2/(n_{\text{perm}} + 1)\)</span>, which sets how
 many permutations a test needs (<a href="#practical-guidance">Practical
 guidance</a>).</p>
 </div>
@@ -666,6 +671,10 @@ to the hypothesis, and name the model next to every SES value.</p>
 <ul>
 <li><p>Gotelli, N.J. (2000). Null model analysis of species
 co-occurrence patterns. <em>Ecology</em>, 81, 2606-2621.</p></li>
+<li><p>Phipson, B. &amp; Smyth, G.K. (2010). Permutation p-values should
+never be zero: calculating exact p-values when permutations are randomly
+drawn. <em>Statistical Applications in Genetics and Molecular
+Biology</em>, 9(1). <a href="https://doi.org/10.2202/1544-6115.1585" class="external-link uri">https://doi.org/10.2202/1544-6115.1585</a></p></li>
 <li><p>Ridder, G., Hardy, O.J. &amp; Ovaskainen, O. (2024). Generating
 spatially realistic environmental null models with the
 shift-&amp;-rotate approach helps evaluate false positives in species

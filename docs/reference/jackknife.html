@@ -49,7 +49,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,6 +145,13 @@ Automatically binarized.</p></dd>
 $$S_{jack1} = S_{obs} + Q_1 \frac{n-1}{n}$$</p>
 <p>Second-order jackknife:
 $$S_{jack2} = S_{obs} + \frac{Q_1(2n-3)}{n} - \frac{Q_2(n-2)^2}{n(n-1)}$$</p>
+<p>Both are linear in the incidence frequency counts,
+\(S_{jack} = \sum_i a_i Q_i\), with \(a_i = 1\) except for the
+coefficients of \(Q_1\) and \(Q_2\) above. The standard error is that
+of Burnham &amp; Overton (1978),
+$$var(S_{jack}) = \sum_i a_i^2 Q_i - S_{jack},$$
+and the interval is the estimate plus or minus 1.96 standard errors, with
+the lower bound no smaller than the observed richness.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

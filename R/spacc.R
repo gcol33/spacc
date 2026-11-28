@@ -5,10 +5,13 @@
 #'
 #' @param x A site-by-species matrix (rows = sites, cols = species) with
 #'   presence/absence (0/1) or abundance data. Can also be a data.frame.
+#'   Missing values (`NA`) are an error: replace them by 0 where the species
+#'   was looked for and not found, or drop the sites that were not surveyed.
 #' @param coords Site coordinates. Can be:
 #'   - A data.frame with columns `x` and `y`
 #'   - An `sf` object with point geometries (CRS is preserved)
-#'   - A `spacc_dist` object from [distances()]
+#'   - A `spacc_dist` object from [distances()]. Its distances are then the
+#'     ones every method uses, in place of `distance` (see Details).
 #' @param n_seeds Integer. Number of random focal points or starting sites for
 #'   uncertainty quantification. Default 50.
 #' @param method Character. Accumulation method:
@@ -18,7 +21,9 @@
 #'     closest unvisited site)
 #'   - `"random"`: Random order (null model)
 #'   - `"gaussian"`: Probabilistic selection weighted by distance
-#'   - `"cone"`: Directional expansion within angular constraint
+#'   - `"cone"`: Directional expansion: sites whose direction from the seed
+#'     lies within `cone_width` of a random direction are added first, by
+#'     increasing distance, then the remaining sites
 #'   - `"collector"`: Sites in data order (no randomization, single curve)
 #' @param order Optional user-defined accumulation order(s). When supplied,
 #'   `method` is ignored and sites are accumulated in the given sequence(s)
@@ -28,7 +33,10 @@
 #'     produces a curve, treated like seeds for uncertainty quantification.
 #'   Each ordering must be a permutation of `seq_len(nrow(x))`. Cannot be
 #'   combined with `support` or `time`. Default `NULL`.
-#' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
+#' @param distance Character. Distance method: `"euclidean"` for projected
+#'   coordinates or `"haversine"` (great-circle distance in km) for longitude
+#'   in `x` and latitude in `y`. With `"haversine"`, the `"cone"` method reads
+#'   directions as great-circle bearings.
 #' @param support Optional. Spatial support for core/halo classification via
 #'   [areaOfEffect::aoe()]. Can be:
 #'   - `"auto"`: Auto-detect countries and run per-country accumulation,
@@ -44,18 +52,21 @@
 #'   Set to `FALSE` for political/hard boundary.
 #' @param backend Character. Nearest-neighbor backend for `nn_walk` and `kncn`:
 #'   - `"auto"` (default): Uses exact (brute-force) for <=500 sites,
-#'     spatial tree for >500 sites.
-#'   - `"exact"`: Always use brute-force with precomputed distance matrix.
-#'   - `"kdtree"`: Always use spatial tree. Uses k-d tree (nanoflann) for
-#'     Euclidean distances and ball tree for haversine distances. Faster for
+#'     spatial tree for >500 sites. For `nn_walk` with haversine distance the
+#'     switch is at 2,000 sites.
+#'   - `"exact"`: Always scan all unvisited sites (`nn_walk` from a
+#'     precomputed distance matrix).
+#'   - `"kdtree"`: Always use the spatial tree, a ball tree from which visited
+#'     sites are removed, for Euclidean and haversine distances. Faster for
 #'     large datasets, no distance matrix needed.
-#'   A supplied distance matrix (`spacc_dist` coordinates or the
-#'   spatiotemporal composite built from `time`) is always used as given, so
-#'   those inputs take the exact backend.
+#'   Both backends return the same orders. A supplied distance matrix
+#'   (`spacc_dist` coordinates or the spatiotemporal composite built from
+#'   `time`) is always used as given, so those inputs take the exact backend.
 #' @param sigma Numeric. Bandwidth for Gaussian method. Default auto-calculated.
 #' @param cone_width Numeric. Half-width in radians for cone method. Default pi/4.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
-#' @param n_cores Integer. Number of cores. Default `NULL` uses `detectCores() - 1`.
+#' @param n_cores Integer. Number of threads the seeds are spread over.
+#'   Default `NULL` uses `detectCores() - 1`.
 #' @param progress Logical. Show progress bar? Default `TRUE`.
 #' @param groups Optional. A factor, character, or integer vector of length
 #'   `ncol(x)` assigning each species (column) to a group. When provided,
@@ -107,6 +118,19 @@
 #' Every method is a rule for ordering the sites; the species data are then
 #' accumulated along those orders. The `orders` element of the result lets the
 #' same traversals be reused, for example through the `order` argument.
+#'
+#' When `coords` is a `spacc_dist` object, every method takes its distances
+#' from that matrix, which only holds distances between sites:
+#' - `knn` uses sites as focal points (drawn with replacement) and ranks the
+#'   other sites by their distance from the focal site, so `focal_points` and
+#'   `focal_domain` are not available.
+#' - `kncn` adds the unvisited site with the smallest sum of squared distances
+#'   to the visited sites. For Euclidean distances this is the site nearest
+#'   their centroid, so the orders equal those computed from coordinates.
+#' - `cone` reads distances from the matrix and the direction of each site
+#'   from the coordinates stored in the object (great-circle bearings when the
+#'   matrix holds haversine or geodesic distances). A matrix without
+#'   coordinates has no directions, and `cone` stops with an error.
 #'
 #' @examples
 #' \donttest{
@@ -165,17 +189,15 @@ spacc <- function(x,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
-  if (!is.numeric(x)) {
-    stop("Species matrix must be numeric (presence/absence or abundance data)")
-  }
+  x <- .as_species_matrix(x)
 
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
+  n_located <- if (is.null(coord_data)) nrow(dist_mat) else nrow(coord_data)
 
   stopifnot(
-    "x and coords must have same number of rows" = nrow(x) == nrow(coord_data),
+    "x and coords must have same number of rows" = nrow(x) == n_located,
     "n_seeds must be positive integer" = n_seeds > 0
   )
 
@@ -318,6 +340,29 @@ spacc <- function(x,
              cone_width = if (method == "cone") cone_width else NULL,
              time = time, w_space = w_space, w_time = w_time,
              support = support_info, call = call)
+}
+
+
+# Site-by-species input as a numeric matrix. A missing entry is an error: it
+# may stand for an absence or for a site that was not surveyed, and only the
+# user knows which.
+.as_species_matrix <- function(x) {
+  x <- as.matrix(x)
+  if (!is.numeric(x)) {
+    stop("Species matrix must be numeric (presence/absence or abundance data)",
+         call. = FALSE)
+  }
+  if (anyNA(x)) {
+    missing <- is.na(x)
+    stop(sprintf(paste0(
+      "Species matrix has %d missing value%s (NA) in %d site%s. Replace NA by 0 ",
+      "where the species was looked for and not found, or drop the sites that ",
+      "were not surveyed."),
+      sum(missing), if (sum(missing) == 1L) "" else "s",
+      sum(rowSums(missing) > 0), if (sum(rowSums(missing) > 0) == 1L) "" else "s"),
+      call. = FALSE)
+  }
+  x
 }
 
 
@@ -502,7 +547,7 @@ spaccWavefront <- function(x,
 
   if (!is.null(seed)) set.seed(seed)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
@@ -614,7 +659,7 @@ distanceDecay <- function(x,
 
   if (!is.null(seed)) set.seed(seed)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   dist_mat <- site$dist_mat

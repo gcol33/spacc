@@ -130,10 +130,10 @@ target.
 interp <- interpolateCoverage(cov_result, target = c(0.90, 0.95, 0.99))
 round(colMeans(interp), 2)
 #>   C90   C95   C99 
-#>  9.71 10.68 13.19
+#>  8.08 10.29 13.19
 round(apply(interp, 2, sd), 3)
 #>   C90   C95   C99 
-#> 1.721 1.703 2.723
+#> 1.208 1.828 2.731
 ```
 
 Each seed is a different spatial path through the sites, so two seeds
@@ -143,10 +143,15 @@ estimate at that coverage; the column standard deviation is the
 uncertainty the choice of starting point introduces, which is why the
 full matrix is returned.
 
-The interpolation runs between accumulated sites, so a target below the
-coverage of a seed’s first site returns that site’s richness. A single
-site here can already reach a high coverage, which the share of seeds
-whose first site lies above each target shows.
+The linear interpolation runs between accumulated sites. A target below
+the coverage of a seed’s first site is reached inside that site, and
+there the value is the coverage-based rarefaction of that site’s
+individuals (Chao & Jost 2012): the expected richness of a random
+subsample of the site, of the size whose expected coverage equals the
+target. `iNEXT::estimateD(base = "coverage")` returns the same value for
+the site’s abundances. A single site here can already reach a high
+coverage, which the share of seeds whose first site lies above each
+target shows.
 
 ``` r
 
@@ -157,10 +162,13 @@ c(above_90 = mean(first > 0.90), above_95 = mean(first > 0.95),
 #>      0.9      0.4      0.1
 ```
 
-The 0.90 and 0.95 columns above therefore partly report first-site
-richness, and the 0.99 column is the one read along most curves. Choose
-targets above the coverage that single sites reach, which the first
-column of `cov_result$coverage` shows; the remaining sections use 0.99.
+At 0.90 nine seeds in ten are read inside their first site, at 0.95 four
+in ten and at 0.99 one in ten. Inside the first site the subsample is a
+random draw of that site’s individuals; beyond it the sample grows by
+whole neighbouring sites. A comparison that is about how richness builds
+up across sites therefore needs a target above the coverage that single
+sites reach, which the first column of `cov_result$coverage` shows; the
+remaining sections use 0.99.
 
 ### Extrapolating past the observed coverage
 
@@ -189,14 +197,14 @@ extrap
 #> Observed richness: 14.0
 #> 
 #> Extrapolated richness:
-#>   C=95%: 8.5 (+/- 1.4)
-#>   C=99%: 11.0 (+/- 2.6)
+#>   C=95%: 8.4 (+/- 1.6)
+#>   C=99%: 10.8 (+/- 2.9)
 #>   C=100%: 17.0 (+/- 0.0)
 summary(extrap)
-#>      target_coverage mean_richness       sd    lower    upper
-#> C95             0.95      8.500684 1.404352  6.00000 10.78506
-#> C99             0.99     10.976597 2.635176  6.47500 14.00000
-#> C100            1.00     16.992147 0.000000 16.99215 16.99215
+#>      target_coverage mean_richness       sd     lower    upper
+#> C95             0.95      8.368604 1.607922  5.380739 10.78506
+#> C99             0.99     10.767557 2.936122  5.465000 14.00000
+#> C100            1.00     16.992147 0.000000 16.992147 16.99215
 ```
 
 ``` r
@@ -237,7 +245,7 @@ hc
 #> Target coverage: 0.99
 sapply(hc$standardized, mean)
 #>      q0.0      q1.0      q2.0 
-#> 13.245744  7.310695  5.610114
+#> 13.243235  7.305972  5.606869
 ```
 
 The seed-averaged effective numbers of species at 99% coverage follow
@@ -387,10 +395,10 @@ data.frame(
   low = c(raw[["low"]], round(S_lo, 1), round(S_lo_c, 1)),
   high = c(raw[["high"]], round(S_hi, 1), round(S_hi_c, 1))
 )
-#>           standardisation low high
-#> 1            Raw richness  14 20.0
-#> 2     Matched individuals  14 15.2
-#> 3 Matched coverage (0.99)  11 13.3
+#>           standardisation  low high
+#> 1            Raw richness 14.0 20.0
+#> 2     Matched individuals 14.0 15.2
+#> 3 Matched coverage (0.99) 10.8 13.3
 ```
 
 The three rows answer three questions about the same two tiers. The raw
@@ -401,10 +409,10 @@ difference in effort. The matched-coverage row asks how many species
 each tier holds at equal completeness, which can favour the low-effort
 tier if its smaller sample happened to be more even. Both tiers come
 from the same 20-species pool, so they are equally diverse: the raw gap
-of six species shrinks to about one at matched individuals and to about
-two at matched coverage. In field data the truth is unknown, and the
-comparison to report is the standardised one, with the quantity held
-constant stated.
+of six species shrinks to about one at matched individuals and to 2.5 at
+matched coverage. In field data the truth is unknown, and the comparison
+to report is the standardised one, with the quantity held constant
+stated.
 
 Matched individuals and matched coverage do not always agree, and a
 difference between them is informative. When they diverge, the tiers
@@ -430,7 +438,9 @@ rests on the Good-Turing argument that singletons carry the signal about
 undetected species: many singletons relative to doubletons mean the rare
 tail is poorly sampled and coverage is low. When \\f_1 = 0\\ every
 observed species has been seen more than once, the correction vanishes
-and \\C = 1\\.
+and \\C = 1\\. Without doubletons (\\f_2 = 0\\) the second fraction is
+\\\frac{(N-1)(f_1-1)}{(N-1)(f_1-1) + 2}\\, as in iNEXT, and a sample of
+one individual is given a coverage of 0.
 
 The deficit \\1 - C\\ estimates the probability that the next individual
 sampled belongs to a species not yet recorded. A deficit of 0.05 means
@@ -478,11 +488,11 @@ appropriate estimator than the individual-based default.
   stable; at 0.99 the curves are near their asymptote and the comparison
   adds little over the estimators in [Estimating total
   richness](https://gillescolling.com/spacc/articles/richness-estimators.md).
-  When single sites already exceed the target, as in the example, move
-  the target up, since
+  When single sites already exceed the target, as in the example,
   [`interpolateCoverage()`](https://gillescolling.com/spacc/reference/interpolateCoverage.md)
-  returns the first site’s richness for any target below that site’s
-  coverage.
+  reads the value inside the first site, as a rarefaction of its
+  individuals; move the target up when the comparison is about the
+  accumulation across sites.
 
 - Limit extrapolation to about 2 to 3 times the observed sample size, or
   to a coverage no more than a few points past the observed maximum.

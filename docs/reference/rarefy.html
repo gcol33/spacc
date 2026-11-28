@@ -49,7 +49,7 @@ This complements the sample-based accumulation in spacc()."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,7 +142,8 @@ rarefied Simpson diversity.</p></dd>
 
 
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
-<dd><p>Integer. Number of bootstrap replicates for CI. Default 100.</p></dd>
+<dd><p>Integer. Number of bootstrap replicates for the standard
+error. Default 100.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -155,10 +156,11 @@ rarefied Simpson diversity.</p></dd>
 <dd><p>Expected diversity (Hill number of order q)</p></dd>
 
 <dt>sd</dt>
-<dd><p>Standard deviation</p></dd>
+<dd><p>Bootstrap standard error</p></dd>
 
 <dt>lower, upper</dt>
-<dd><p>95 percent confidence bounds</p></dd>
+<dd><p>95 percent confidence bounds, <code>expected</code> plus or
+minus 1.96 <code>sd</code></p></dd>
 
 <dt>q</dt>
 <dd><p>Order of diversity used</p></dd>
@@ -174,6 +176,16 @@ with the exponential of the expected Shannon entropy at q = 1. At q = 0 this
 is the Hurlbert (1971) formula. Sizes above the sample size are
 extrapolated towards the asymptotic estimators (Chao et al. 2014; integer
 <code>q</code> only).</p>
+<p>The standard error follows the bootstrap of Chao et al. (2014), as in
+<code><a href="https://rdrr.io/pkg/iNEXT/man/iNEXT.html" class="external-link">iNEXT::iNEXT()</a></code>. Resampling the observed individuals can only lose
+species, so its replicates lie below the estimate. The replicates are
+drawn instead from an estimated assemblage that also holds the undetected
+species: their number is the Chao1 estimate, the probability mass they
+share is the estimated coverage deficit, and the relative abundances of the
+detected species are lowered to make room for it. The interval is the
+estimate plus or minus 1.96 standard errors. It describes the assemblage
+the sample was drawn from, so it has positive width at the full sample
+size too.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

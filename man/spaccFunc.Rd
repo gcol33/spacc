@@ -33,7 +33,8 @@ spaccFunc(
 \item{metric}{Character vector. Metrics to compute:
 \itemize{
 \item \code{"fdis"}: Functional Dispersion (mean distance to centroid)
-\item \code{"fric"}: Functional Richness (convex hull volume approximation)
+\item \code{"fric"}: Functional Richness (volume of the box spanned by the
+trait ranges)
 \item \code{"rao"}: Rao's quadratic entropy (abundance-weighted mean pairwise
 Euclidean trait distance)
 \item \code{"K"}: aggregated functional diversity (Wojcik et al. 2024), reported
@@ -86,8 +87,12 @@ Functional diversity metrics quantify trait space occupation:
 \itemize{
 \item \strong{FDis (Functional Dispersion)}: Abundance-weighted mean distance from
 the community centroid in trait space. Captures functional divergence.
-\item \strong{FRic (Functional Richness)}: Volume of trait space occupied (convex hull).
-Requires more species than traits to compute.
+\item \strong{FRic (Functional Richness)}: Volume of the box spanned by the present
+species in trait space, the product of their ranges on each trait. The
+box contains the convex hull that functional richness is often defined
+by, and equals it for a single trait. It is 0 until there are more
+species than traits and the species differ on every trait. Traits enter
+on their own scales.
 \item \strong{K (aggregated functional diversity)}: the geometric mean of four
 facets between 0 and 1, each equal to 1 when species are spread
 uniformly along the trait axis with equal abundances (Wojcik et al.

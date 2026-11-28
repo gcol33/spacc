@@ -177,7 +177,7 @@ compare(sac, rnd, n_perm = 199)
 #> Comparison: sac vs rnd 
 #> ---------------------------------------- 
 #> Method: permutation (n=199)
-#> AUC difference: -114.9 (p < 0.001***)
+#> AUC difference: -114.9 (p = 0.005**)
 #> Saturation: sac at 18 sites, rnd at 9 sites
 #> 
 #> rnd saturates faster.
@@ -238,7 +238,7 @@ A site table with the identifier still in it is not numeric:
 ``` r
 
 spacc(dat[, c("plot", sp_cols)], xy, progress = FALSE)
-#> Error in `spacc()`:
+#> Error:
 #> ! Species matrix must be numeric (presence/absence or abundance data)
 ```
 
@@ -365,7 +365,7 @@ reads the richness reached at chosen coverage levels.
 cov <- spaccCoverage(abund, coords, n_seeds = 20, progress = FALSE)
 colMeans(interpolateCoverage(cov, target = c(0.90, 0.95)))
 #>      C90      C95 
-#> 36.19220 38.02075
+#> 35.94299 38.02075
 ```
 
 [Standardising by sample

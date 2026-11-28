@@ -51,7 +51,7 @@ beyond it (Chao et al. 2014)."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,7 +168,9 @@ order <code>q</code> (n_seeds x n_targets)</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A target at or below a seed's final coverage is read off that seed's
-spatial accumulation curve by linear interpolation in coverage. Above it,
+spatial accumulation curve as in <code><a href="interpolateCoverage.html">interpolateCoverage()</a></code>: by linear
+interpolation in coverage between sites, and by rarefaction of the first
+site below that site's coverage. Above the final coverage,
 every seed has accumulated the same pooled sample, so the value is the
 coverage-based extrapolation of the pooled abundances (Chao et al. 2014):
 the sample size reaching the target coverage is found from the

@@ -16,14 +16,16 @@ diversity for. Default \code{NULL} computes for all levels from 1 to total.}
 (species richness). q=1 gives rarefied Shannon diversity, q=2 gives
 rarefied Simpson diversity.}
 
-\item{n_boot}{Integer. Number of bootstrap replicates for CI. Default 100.}
+\item{n_boot}{Integer. Number of bootstrap replicates for the standard
+error. Default 100.}
 }
 \value{
 An object of class \code{spacc_rare} containing:
 \item{n}{Sample sizes}
 \item{expected}{Expected diversity (Hill number of order q)}
-\item{sd}{Standard deviation}
-\item{lower, upper}{95 percent confidence bounds}
+\item{sd}{Bootstrap standard error}
+\item{lower, upper}{95 percent confidence bounds, \code{expected} plus or
+minus 1.96 \code{sd}}
 \item{q}{Order of diversity used}
 }
 \description{
@@ -39,6 +41,17 @@ with the exponential of the expected Shannon entropy at q = 1. At q = 0 this
 is the Hurlbert (1971) formula. Sizes above the sample size are
 extrapolated towards the asymptotic estimators (Chao et al. 2014; integer
 \code{q} only).
+
+The standard error follows the bootstrap of Chao et al. (2014), as in
+\code{iNEXT::iNEXT()}. Resampling the observed individuals can only lose
+species, so its replicates lie below the estimate. The replicates are
+drawn instead from an estimated assemblage that also holds the undetected
+species: their number is the Chao1 estimate, the probability mass they
+share is the estimated coverage deficit, and the relative abundances of the
+detected species are lowered to make room for it. The interval is the
+estimate plus or minus 1.96 standard errors. It describes the assemblage
+the sample was drawn from, so it has positive width at the full sample
+size too.
 }
 \examples{
 \donttest{

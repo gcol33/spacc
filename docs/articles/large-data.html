@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -189,10 +189,13 @@ change; the ratios between backends are the part to read.</p>
 <p>The rules <code>nn_walk</code> and <code>kncn</code> repeatedly ask
 which unvisited site is nearest to a point. With
 <code>backend = "auto"</code>, the default, <code><a href="../reference/spacc.html">spacc()</a></code> answers
-these queries from a full distance matrix (the exact backend) for up to
-500 sites and from a spatial tree above 500: a k-d tree for Euclidean
-distances, a ball tree for haversine distances. The <code>backend</code>
-element of the result records the choice.</p>
+these queries by a scan over all unvisited sites (the exact backend) for
+up to 500 sites and from a spatial tree above 500. The tree is a ball
+tree, which works for Euclidean and haversine distances alike; each
+visited site is removed from it, so a query only meets sites that are
+still unvisited. The <code>backend</code> element of the result records
+the choice; the tree is labelled <code>kdtree</code>, the value of the
+<code>backend</code> argument that selects it.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">400</span><span class="op">)</span></span>
 <span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
@@ -207,16 +210,20 @@ point and needs neither a matrix nor a tree; its backend reads
 <code>fixed_focus</code>. <code>gaussian</code> always uses the distance
 matrix, and <code>cone</code>, <code>random</code> and
 <code>collector</code> use neither.</p>
-<p>Both backends follow the same rule, so they give the same orders up
-to sites at exactly equal distance. With the same seed the orders here
-are identical:</p>
+<p>Both backends follow the same rule and break ties between sites at
+exactly equal distance the same way, by the lower site index, so with
+the same seed they return identical orders:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
-<span>           backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
-<span>           backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">orders</span>, <span class="va">k</span><span class="op">$</span><span class="va">orders</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">same_orders</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="va">method</span>,</span>
+<span>             backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="va">method</span>,</span>
+<span>             backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">orders</span>, <span class="va">k</span><span class="op">$</span><span class="va">orders</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nn_walk <span class="op">=</span> <span class="fu">same_orders</span><span class="op">(</span><span class="st">"nn_walk"</span><span class="op">)</span>, kncn <span class="op">=</span> <span class="fu">same_orders</span><span class="op">(</span><span class="st">"kncn"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; nn_walk    kncn </span></span>
+<span><span class="co">#&gt;    TRUE    TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="run-times-by-backend">Run times by backend<a class="anchor" aria-label="anchor" href="#run-times-by-backend"></a>
@@ -277,16 +284,14 @@ are identical:</p>
 </table>
 <p>For <code>nn_walk</code> the tree is the faster backend, and the gap
 grows with the number of sites, because the exact backend scans a full
-row of the matrix at every step. For <code>kncn</code> the order is
-reversed: the exact backend, which computes distances to the centroid
-from the coordinates without a matrix, is faster at every size measured,
-by a factor of several hundred at 5,000 sites on this machine. Since
-<code>auto</code> picks the tree above 500 sites, pass
-<code>backend = "exact"</code> for <code>kncn</code> on large surveys.
-<code>knn</code> is the fastest rule throughout.</p>
+row of the matrix at every step. For <code>kncn</code> the exact backend
+computes the distance from the centroid to every unvisited site at every
+step, without a matrix; the two backends take the same time at 2,000
+sites, and the tree is ahead at 5,000. <code>knn</code> is the fastest
+rule throughout.</p>
 <p>At 20,000 sites the exact backend of <code>nn_walk</code> needs a
 matrix of 20,000 by 20,000 values, 3.2 GB, so it is left out here. The
-other fast paths:</p>
+other paths:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">big</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">20000</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>knn <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"knn"</span>,</span>
@@ -294,11 +299,45 @@ other fast paths:</p>
 <span>  kncn_exact <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"kncn"</span>,</span>
 <span>                           backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                           progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  kncn_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"kncn"</span>,</span>
+<span>                          backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>                          progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  nn_walk_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
 <span>                             backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                             progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          knn   kncn_exact nn_walk_tree </span></span>
-<span><span class="co">#&gt;         0.05         2.11         0.39</span></span></code></pre></div>
+<span><span class="co">#&gt;          knn   kncn_exact    kncn_tree nn_walk_tree </span></span>
+<span><span class="co">#&gt;         0.22        21.05         1.41         0.34</span></span></code></pre></div>
+<p>At this size the scan of the exact backend shows for
+<code>kncn</code> as well, and the tree, which <code>auto</code> picks,
+is the faster of the two.</p>
+<p>Under haversine distance a tree query evaluates great-circle
+distances, while the exact backend of <code>nn_walk</code> reads them
+from its matrix. The tree then overtakes the scan at a larger site
+count, so for <code>nn_walk</code> with haversine distance
+<code>auto</code> switches at 2,000 sites instead of 500. The chunk
+below runs both backends on one thread:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lonlat_survey</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">x</span> <span class="op">*</span> <span class="fl">0.4</span> <span class="op">-</span> <span class="fl">10</span>, y <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">y</span> <span class="op">*</span> <span class="fl">0.35</span> <span class="op">+</span> <span class="fl">35</span><span class="op">)</span></span>
+<span>  <span class="va">d</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">hav</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"kdtree"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">4000</span><span class="op">)</span>,</span>
+<span>                   stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">hav</span><span class="op">$</span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">backend</span>, <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">lonlat_survey</span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">species</span>, <span class="va">d</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
+<span>              distance <span class="op">=</span> <span class="st">"haversine"</span>, backend <span class="op">=</span> <span class="va">backend</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>              n_cores <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="va">hav</span><span class="op">$</span><span class="va">backend</span>, <span class="va">hav</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">hav</span></span>
+<span><span class="co">#&gt;   backend    n seconds</span></span>
+<span><span class="co">#&gt; 1   exact 1000    0.92</span></span>
+<span><span class="co">#&gt; 2  kdtree 1000    0.63</span></span>
+<span><span class="co">#&gt; 3   exact 4000   29.90</span></span>
+<span><span class="co">#&gt; 4  kdtree 4000    4.53</span></span></code></pre></div>
+<p>At 1,000 sites the exact backend is the faster one, at 4,000 sites
+the tree.</p>
 </div>
 <div class="section level2">
 <h2 id="precomputing-distances">Precomputing distances<a class="anchor" aria-label="anchor" href="#precomputing-distances"></a>
@@ -307,18 +346,17 @@ other fast paths:</p>
 <code>spacc_dist</code> object that every accumulation function accepts
 in place of coordinates. Its size grows with the square of the number of
 sites: 8 bytes per pair.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d5</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
 <span><span class="va">build_time</span> <span class="op">&lt;-</span> <span class="fu">timed</span><span class="op">(</span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seconds <span class="op">=</span> <span class="va">build_time</span>, megabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seconds megabytes </span></span>
-<span><span class="co">#&gt;      0.15    200.00</span></span></code></pre></div>
-<p>The matrix is used by <code>nn_walk</code> and <code>gaussian</code>;
-<code>knn</code>, <code>kncn</code> and <code>cone</code> compute their
-orders from the coordinates stored in the object. A supplied matrix
-always takes the exact backend, so for <code>nn_walk</code> above a few
-thousand sites it is slower than the tree the coordinates would get:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt;      0.33    200.00</span></span></code></pre></div>
+<p>Every ordering rule then takes its distances from the matrix. A
+supplied matrix always takes the exact backend, so for
+<code>nn_walk</code> above a few thousand sites it is slower than the
+tree the coordinates would get:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>matrix <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">species</span>, <span class="va">dm</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                       progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  coords_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">species</span>, <span class="va">d5</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
@@ -331,7 +369,7 @@ otherwise repeat at every call; at 5,000 sites that build is the time
 printed above. <code>gaussian</code> itself scans all unvisited sites at
 every step, draws from R’s random number generator and runs on one
 thread:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="va">dm2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d2</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>coords <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d2</span><span class="op">$</span><span class="va">species</span>, <span class="va">d2</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
@@ -345,34 +383,33 @@ of a <code>gaussian</code> run. A precomputed matrix is also the way to
 bring in distances that are not Euclidean or haversine, through the
 <code>fun</code> argument of <code><a href="../reference/distances.html">distances()</a></code> or from an
 <code>sf</code> layer in longitude and latitude, which gives geodesic
-distances in metres; of the ordering rules, only <code>nn_walk</code>
-and <code>gaussian</code> read them.</p>
+distances in metres. A matrix only holds distances between sites, which
+changes three rules, as described in <a href="data-preparation.html#coordinate-formats">Preparing
+site-by-species data</a>: <code>knn</code> takes sites as focal points,
+<code>kncn</code> works from sums of squared distances, and
+<code>cone</code> reads directions from the stored coordinates.</p>
 </div>
 <div class="section level2">
 <h2 id="threads">Threads<a class="anchor" aria-label="anchor" href="#threads"></a>
 </h2>
 <p>The seeds run independently, so they are spread over threads.
+<code>n_cores</code> is the number of threads: the seeds are cut into
+that many blocks of equal size and each block runs on its own thread.
 <code>n_cores = 1</code> (or <code>parallel = FALSE</code>) runs them
-one after another. Any larger <code>n_cores</code> runs them on the <a href="https://rcppcore.github.io/RcppParallel/" class="external-link">RcppParallel</a> thread
-pool, which uses all threads unless it is limited with
-<code>RcppParallel::setThreadOptions(numThreads = ...)</code>. The
-default is <code>detectCores() - 1</code>, which therefore uses the full
-pool.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+one after another. The default is <code>detectCores() - 1</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">16</span><span class="op">)</span></span>
 <span><span class="va">secs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">th</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">RcppParallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/RcppParallel/man/setThreadOptions.html" class="external-link">setThreadOptions</a></span><span class="op">(</span>numThreads <span class="op">=</span> <span class="va">t</span><span class="op">)</span></span>
 <span>  <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">species</span>, <span class="va">d5</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
-<span>              backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">64</span>, n_cores <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>              backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">64</span>, n_cores <span class="op">=</span> <span class="va">t</span>,</span>
 <span>              progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu">RcppParallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/RcppParallel/man/setThreadOptions.html" class="external-link">setThreadOptions</a></span><span class="op">(</span>numThreads <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">secs</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">th</span>, <span class="st">"threads"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  1 threads  4 threads 16 threads </span></span>
-<span><span class="co">#&gt;       7.83       2.33       1.00</span></span></code></pre></div>
+<span><span class="co">#&gt;      58.61      14.07       5.25</span></span></code></pre></div>
 <p>The run time falls with the number of threads, though by less than
-the thread count. On a shared machine, limit the pool before a large run
-so that other jobs keep their cores.</p>
+the thread count. On a shared machine, set <code>n_cores</code> below
+the default before a large run so that other jobs keep their cores.</p>
 </div>
 <div class="section level2">
 <h2 id="settings-for-large-surveys">Settings for large surveys<a class="anchor" aria-label="anchor" href="#settings-for-large-surveys"></a>
@@ -388,8 +425,8 @@ sites.</li>
 picks the tree above 500 sites; do not pass a <code>spacc_dist</code>
 object for it on large surveys.</li>
 <li>
-<code>kncn</code> needs <code>backend = "exact"</code>, which uses
-no matrix and took about 2 seconds for 50 seeds on 20,000 sites.</li>
+<code>kncn</code> keeps <code>backend = "auto"</code> as well;
+neither of its backends builds a matrix.</li>
 <li>
 <code>gaussian</code> holds the full matrix in memory and runs on
 one thread; its run time at 2,000 sites is in <a href="#precomputing-distances">Precomputing distances</a>.</li>

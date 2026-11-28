@@ -49,7 +49,7 @@ components using multiplicative partitioning of Hill numbers."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,7 +135,8 @@ components using multiplicative partitioning of Hill numbers.</p>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>Character or numeric. Site weights for alpha calculation:</p><ul><li><p><code>"equal"</code>: Equal weights (default)</p></li>
+<dd><p>Character or numeric. Site weights, used for alpha and
+for gamma:</p><ul><li><p><code>"equal"</code>: Equal weights (default)</p></li>
 <li><p><code>"proportional"</code>: Weights proportional to site abundance</p></li>
 <li><p>Numeric vector of custom weights</p></li>
 </ul></dd>
@@ -176,7 +177,18 @@ When provided, enables <code><a href="as_sf.html">as_sf()</a></code> and <code>p
 <li><p><strong>Beta</strong>: Effective number of distinct communities (1 = all identical,
 n_sites = all completely different)</p></li>
 <li><p><strong>Gamma</strong>: Total effective number of species in the region</p></li>
-</ul><p>Beta diversity is interpreted as the effective number of communities:</p><ul><li><p>Beta = 1: All sites have identical composition</p></li>
+</ul><p>Alpha and gamma use the same site weights \(w_j\). Gamma is the Hill
+number of the weighted mean relative abundances \(\sum_j w_j p_{ij}\).
+Alpha is (Jost 2007, Eq. 11)
+$${}^qD_\alpha = \left(\frac{\sum_j w_j^q \sum_i p_{ij}^q}{\sum_j w_j^q}\right)^{1/(1-q)},$$
+and \(\exp(\sum_j w_j H_j)\) with the Shannon entropies \(H_j\) at
+\(q = 1\); at \(q = 0\) the weights drop out and alpha is the mean
+site richness. With equal weights every site counts the same whatever its
+number of individuals. With <code>"proportional"</code> weights gamma is the Hill
+number of the pooled counts, as returned by <code><a href="gammaDiversity.html">gammaDiversity()</a></code>. With
+unequal weights the partition is exact at \(q = 0\) and \(q = 1\);
+at other orders alpha can exceed gamma (Jost 2007).</p>
+<p>Beta diversity is interpreted as the effective number of communities:</p><ul><li><p>Beta = 1: All sites have identical composition</p></li>
 <li><p>Beta = n_sites: Sites share no species</p></li>
 </ul></div>
     <div class="section level2">

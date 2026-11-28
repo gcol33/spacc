@@ -119,6 +119,10 @@ An object of class `spacc_coverage` containing:
 
   Species abundances pooled over all sites
 
+- first_site:
+
+  Species abundances of each seed's first site (n_seeds x n_species)
+
 - coverage_type:
 
   Coverage estimator used (`"chao"` or `"chiu"`)
@@ -138,8 +142,12 @@ abundance represented by observed species. It provides a measure of
 sampling completeness that is independent of sample size.
 
 The **Chao-Jost (2012)** estimator counts singletons (f1) and doubletons
-(f2) in the cumulative abundance vector. It assumes individuals are
-sampled independently, which may not hold for plot-based spatial data.
+(f2) in the cumulative abundance vector of \\n\\ individuals, \$\$C =
+1 - \frac{f_1}{n} \frac{(n-1) f_1}{(n-1) f_1 + 2 f_2},\$\$ with the
+second factor \\\frac{(n-1)(f_1-1)}{(n-1)(f_1-1) + 2}\\ when there are
+no doubletons, as in iNEXT; one individual gives 0. It assumes
+individuals are sampled independently, which may not hold for plot-based
+spatial data.
 
 The **Chiu (2023)** estimator uses incidence frequency counts instead:
 Q1 (species in exactly 1 site), Q2 (species in exactly 2 sites), and G1

@@ -13,7 +13,7 @@ source("../setup.R")
 docs_setup()
 ```
 
-An accumulation curve averaged over random starting sites describes a region as a whole. Started from each site in turn, the same curve describes that site's neighbourhood, and summarising each curve by a few numbers gives a map of where species accumulate fastest. This article computes such per-site maps for one simulated region, exports them to sf for a GIS workflow, and follows richness along an expanding radius with the wavefront diagnostic. Installation is covered in [Get started](../spacc.html); the plots need ggplot2 and the export needs sf. The region-wide endemism curve is in [Relating diversity to area](area-relationships.html), and the spatial scale of a mapped metric is partitioned in [Partitioning spatial structure](spatial-structure.html).
+An accumulation curve averaged over random starting sites describes a region as a whole. Started from each site in turn, the same curve describes that site's neighbourhood, and summarising each curve by a few numbers gives a map of where species accumulate fastest. This article computes such per-site maps for one simulated region, exports them to sf for a GIS workflow, maps how much each site contributes to the region's narrow-ranged species, and follows richness along an expanding radius with the wavefront diagnostic. Installation is covered in [Get started](../spacc.html); the plots need ggplot2 and the export needs sf. The region-wide endemism curve is in [Relating diversity to area](area-relationships.html), and the spatial scale of a mapped metric is partitioned in [Partitioning spatial structure](spatial-structure.html).
 
 1. **Compute** per-site accumulation metrics with `spaccMetrics()`.
 
@@ -121,6 +121,32 @@ met_sf <- as_sf(met, crs = 32631)
 class(met_sf)
 ```
 
+### Mapping irreplaceable sites
+
+The accumulation metrics describe how fast species are gained around a site. Which species a site holds is a separate question: a site that carries species found at few other sites cannot be replaced by another one. [spaccEndemism()](../reference/spaccEndemism.html) with `map = TRUE` scores this with the endemism richness of Kier et al. (2009). Every species counts as one range equivalent, shared equally among the sites it occupies, and the endemism richness of a site is the sum of the shares it holds: a species found only there adds 1, a species found at ten sites adds 0.1.
+
+```{r endemism-map}
+end <- spaccEndemism(species, coords, n_seeds = 20, map = TRUE,
+                     progress = FALSE, seed = 1)
+ev <- end$site_values
+summary(ev$endemism)
+sum(ev$endemism)
+```
+
+The values add up to the 40 species of the region, so each one is the number of species a site accounts for; the column `endemism_prop` divides it by total richness. The per-site table has the layout of `met$metrics`, and `plot(type = "map")` and `as_sf()` work as for the accumulation metrics.
+
+```{r plot-endemism-map, fig.alt = "Sites of the 100 by 100 region coloured by endemism richness, with the highest values at a few sites."}
+plot(end, type = "map")
+```
+
+```{r endemism-top}
+ev$richness <- rowSums(species)
+head(ev[order(-ev$endemism), c("site_id", "x", "y", "richness", "endemism")], 5)
+cor(ev$endemism, ev$richness)
+```
+
+Endemism richness and site richness are correlated at 0.83, since a site with more species collects more shares. The ranking still differs from a richness ranking wherever the species of a site are narrow-ranged: the highest value, 1.49 range equivalents, is three times the median of 0.51, and one site with no species scores 0. The endemism curve over a growing area is in [Relating diversity to area](area-relationships.html).
+
 ### Following an expanding wavefront
 
 [spaccWavefront()](../reference/spaccWavefront.html) accumulates species inside a radius that expands from seed points. The method comes from invasion biology (Shigesada & Kawasaki 1997), where it describes the species an organism encounters as its range front sweeps outward. As a diagnostic it shows how richness grows with geographic reach, while the nearest-neighbour curve shows growth with site count. The radius step `dr` defaults to the largest pairwise distance divided by `n_steps`, so the front sweeps the whole region in the requested number of increments.
@@ -155,10 +181,13 @@ The contrast between the two axes describes the sampling layout. A curve that cl
 | Question | Function |
 |---|---|
 | Where are the accumulation hotspots? | `spaccMetrics()` |
+| Which sites hold narrow-ranged species? | `spaccEndemism(map = TRUE)` |
 | How does richness grow with geographic reach? | `spaccWavefront()` |
 
 A metrics map can be tested against randomised communities: [ses()](../reference/ses.html) accepts a `spacc_metrics` object, computes one effect size per site for the chosen metric and maps them with `plot(type = "map")` ([Testing turnover against null models](null-models.html)).
 
 ## References
+
+- Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global assessment of endemism and species richness across island and mainland regions. *Proceedings of the National Academy of Sciences*, 106, 9322-9327.
 
 - Shigesada, N. & Kawasaki, K. (1997). *Biological Invasions: Theory and Practice*. Oxford University Press.

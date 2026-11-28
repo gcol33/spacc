@@ -370,3 +370,26 @@ test_that("as_sf.spacc_profile errors without per_site", {
   result <- diversityProfile(species, q = c(0, 1), type = "regional", coords = coords)
   expect_error(as_sf(result), "No per-site data")
 })
+
+
+# Site weights in the partition -----------------------------------------------
+
+test_that("diversityPartition weights gamma like alpha", {
+  # Two sites without a shared species and very different numbers of
+  # individuals: two equally weighted, completely distinct communities
+  x <- rbind(c(1000, rep(0, 10)), c(0, rep(1, 10)))
+  part <- diversityPartition(x, q = c(0, 1, 2))
+  expect_equal(unname(part$beta), c(2, 2, 2))
+  # gamma: Hill numbers of the mean relative abundances (0.5, 10 x 0.05)
+  expect_equal(unname(part$gamma),
+               c(11, exp(-0.5 * log(0.5) - 10 * 0.05 * log(0.05)), 1 / (0.25 + 10 * 0.0025)))
+  expect_equal(unname(part$alpha), c(5.5, sqrt(10), 2 / (1 + 1 / 10)))
+
+  # proportional weights: gamma of the pooled counts; at q = 0 the weights
+  # drop out of alpha (Jost 2007), so beta is 2 again
+  prop <- diversityPartition(x, q = c(0, 1), weights = "proportional")
+  expect_equal(unname(prop$gamma), unname(gammaDiversity(x, q = c(0, 1))))
+  expect_equal(unname(prop$alpha[1]), 5.5)
+  expect_equal(unname(prop$beta[1]), 2)
+  expect_true(all(prop$beta >= 1))
+})

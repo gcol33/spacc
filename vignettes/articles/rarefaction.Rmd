@@ -63,7 +63,7 @@ Mean individuals per site track the effort, about 20, 60 and 100. Mean richness 
 
 ### Rarefying individuals
 
-[rarefy()](../reference/rarefy.html) pools the abundance matrix across sites and returns the expected richness $E[S_n]$ in a random subsample of $n$ individuals, over a grid of sample sizes. The expectation is exact (Hurlbert 1971; formula in [Rarefaction formulas](#rarefaction-formulas)). The returned `spacc_rare` object also carries a bootstrap standard deviation and 95% bounds, from resampling individuals with replacement.
+[rarefy()](../reference/rarefy.html) pools the abundance matrix across sites and returns the expected richness $E[S_n]$ in a random subsample of $n$ individuals, over a grid of sample sizes. The expectation is exact (Hurlbert 1971; formula in [Rarefaction formulas](#rarefaction-formulas)). The returned `spacc_rare` object also carries a bootstrap standard error and 95% bounds, the expectation plus or minus 1.96 standard errors.
 
 ```{r rarefy}
 rare <- rarefy(species)
@@ -105,7 +105,7 @@ c(q0.5 = max(rare_half$expected), q3 = max(rare_q3$expected))
 
 Sample-based rarefaction subsamples sites instead of individuals. Three analytical curves need no simulation, and all three binarise the matrix first:
 
-- [mao_tau()](../reference/mao_tau.html) is the exact expected sample-based rarefaction of Colwell et al. (2004), with columns `sites`, `expected`, `sd` and analytical 95% bounds `lower` and `upper`.
+- [mao_tau()](../reference/mao_tau.html) is the exact expected sample-based rarefaction of Colwell et al. (2004), with columns `sites`, `expected`, `sd` and analytical 95% bounds `lower` and `upper`. The standard deviation is their unconditional one (Eq. 6), which treats the sites as a sample of a larger assemblage whose richness is estimated with Chao2, so it stays above 0 at the full number of sites.
 
 - [coleman()](../reference/coleman.html) is the expectation of Coleman et al. (1982), with columns `sites`, `expected` and `sd`.
 
@@ -218,7 +218,7 @@ $$
 
 Here $E[S_n]$ is the expected richness at subsample size $n$, $N$ the total number of individuals pooled across the sites being compared, $N_i$ the abundance of species $i$, and $S_{obs}$ the number of species in the full pooled sample. The curve starts at 1 when $n = 1$, rises monotonically and reaches $S_{obs}$ exactly at $n = N$. spacc computes it on a log scale to avoid overflow in the binomial coefficients.
 
-Averaging the richness of many random subsamples of size $n$ would converge to $E[S_n]$; the formula gives that limit in closed form, faster and without Monte Carlo noise. A curve that has flattened by $n = N/2$ indicates a community whose common species are saturated, so doubling the remaining effort would add few species. The bootstrap interval resamples individuals with replacement and recomputes the expectation, which captures the sampling variation in the underlying frequencies.
+Averaging the richness of many random subsamples of size $n$ would converge to $E[S_n]$; the formula gives that limit in closed form, faster and without Monte Carlo noise. A curve that has flattened by $n = N/2$ indicates a community whose common species are saturated, so doubling the remaining effort would add few species. The standard error comes from the bootstrap of Chao et al. (2014), the one iNEXT uses. Resampling the $N$ observed individuals can only lose species, so near $n = N$ every replicate would lie below the curve. The replicates are drawn instead from an estimated assemblage: the undetected species, as many as Chao1 estimates, share the estimated coverage deficit, and the relative abundances of the detected species are lowered to make room for them. Each replicate is a sample of $N$ individuals from that assemblage, rarefied like the data, and the standard error is the standard deviation over replicates. The bounds describe the assemblage the sample came from, so the interval has a width at $n = N$ too, where the expectation is $S_{obs}$.
 
 ### Hill numbers of order q
 
@@ -249,6 +249,8 @@ The choice of $q$ follows from the research question. Richness counts a species 
 ## References
 
 - Aiello-Lammens, M.E., Boria, R.A., Radosavljevic, A., et al. (2015). spThin: an R package for spatial thinning of species occurrence records for use in ecological niche models. *Ecography*, 38, 541-545.
+
+- Chao, A., Gotelli, N.J., Hsieh, T.C., et al. (2014). Rarefaction and extrapolation with Hill numbers: a framework for sampling and estimation in species diversity studies. *Ecological Monographs*, 84, 45-67.
 
 - Coleman, B.D., Mares, M.A., Willig, M.R. & Hsieh, Y.H. (1982). Randomness, area, and species richness. *Ecology*, 63, 1121-1133.
 

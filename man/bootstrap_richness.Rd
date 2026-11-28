@@ -4,13 +4,11 @@
 \alias{bootstrap_richness}
 \title{Estimate richness with the bootstrap estimator}
 \usage{
-bootstrap_richness(x, n_boot = 200L)
+bootstrap_richness(x)
 }
 \arguments{
 \item{x}{A site-by-species matrix (presence/absence or abundance).
 Automatically binarized.}
-
-\item{n_boot}{Integer. Number of bootstrap replicates for SE. Default 200.}
 }
 \value{
 An object of class \code{spacc_estimate}.
@@ -23,10 +21,19 @@ Uses species detection probabilities to estimate undetected species.
 The bootstrap estimator is:
 \deqn{S_{boot} = S_{obs} + \sum_{i=1}^{S_{obs}} (1 - p_i)^n}
 where \eqn{p_i} is the proportion of sites where species \eqn{i} occurs.
+It is the expectation, over resamples of the \eqn{n} sites with
+replacement, of the species a resample misses, so no resampling is needed.
+
+The variance is the closed form of Smith & van Belle (1984),
+\deqn{var(S_{boot}) = \sum_i (1 - p_i)^n \left(1 - (1 - p_i)^n\right) +
+  \sum_{i \ne j} \left(q_{ij}^n - (1 - p_i)^n (1 - p_j)^n\right),}
+with \eqn{q_{ij}} the proportion of sites where neither species \eqn{i}
+nor \eqn{j} occurs. The interval is the estimate plus or minus 1.96
+standard errors, with the lower bound no smaller than the observed richness.
 }
 \examples{
 species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
-bootstrap_richness(species, n_boot = 100)
+bootstrap_richness(species)
 
 }
 \references{

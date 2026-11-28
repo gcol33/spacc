@@ -125,3 +125,35 @@ test_that("spatialRarefaction mean is non-decreasing", {
   diffs <- diff(result$mean)
   expect_true(sum(diffs < -0.5) == 0)
 })
+
+
+# Mao Tau variance ------------------------------------------------------------
+
+test_that("mao_tau uses the unconditional variance of Colwell et al. (2004)", {
+  inc <- c(rep(1, 9), rep(2, 5), rep(3, 4), rep(4, 2), 5, 6, 8, 10, 12)
+  n <- 12
+  pa <- matrix(0L, n, length(inc))
+  for (k in seq_along(inc)) pa[((k + seq_len(inc[k]) - 2) %% n) + 1, k] <- 1L
+
+  result <- mao_tau(pa)
+
+  # One site: tau = sum(f_i / n), sigma^2 = sum((f_i / n)^2) - tau^2 / S_chao2,
+  # S_chao2 = 25 + (11/12) 9^2 / (2 * 5)
+  tau1 <- sum(inc) / n
+  S_total <- 25 + 11 / 12 * 81 / 10
+  expect_equal(result$expected[1], tau1)
+  expect_equal(result$sd[1], sqrt(sum((inc / n)^2) - tau1^2 / S_total))
+  expect_equal(result$lower, result$expected - 1.96 * result$sd)
+  expect_equal(result$upper, result$expected + 1.96 * result$sd)
+
+  # the bounds enclose the expectation and stay positive from the first site
+  expect_true(all(result$lower <= result$expected & result$expected <= result$upper))
+  expect_gt(result$lower[1], 0)
+  # the sites are a sample of a larger assemblage: uncertainty remains at n
+  expect_gt(result$sd[n], 0)
+
+  skip_if_not_installed("vegan")
+  ref <- vegan::specaccum(pa, method = "exact", conditioned = FALSE, gamma = "chao")
+  expect_equal(result$expected, as.numeric(ref$richness))
+  expect_equal(result$sd, as.numeric(ref$sd))
+})

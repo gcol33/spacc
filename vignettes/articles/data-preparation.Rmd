@@ -96,12 +96,37 @@ d
 spacc(x, d, method = "nn_walk", n_seeds = 4, progress = FALSE)
 ```
 
-The matrix itself drives `method = "nn_walk"` and `"gaussian"`. The
-methods `knn`, `kncn` and `cone` compute their orders from the coordinates
-stored in the object, with the `distance` argument of the call.
-`distances()` on an `sf` layer with longitude and latitude computes
-geodesic distances in metres; [Running on many sites](large-data.html)
-covers when precomputing pays off.
+Every method then takes its distances from the matrix, and the `distance`
+argument of the call is not used. `distances()` on an `sf` layer with
+longitude and latitude computes geodesic distances in metres, so this is
+also the way to run the default method on such a layer with distances
+measured on the ground:
+
+```{r dist-sf, eval = requireNamespace("sf", quietly = TRUE)}
+d_geo <- distances(pts)
+round(as.matrix(d_geo)[1, ])
+spacc(x, d_geo, n_seeds = 4, seed = 1, progress = FALSE)$orders
+```
+
+A matrix holds distances between sites and nothing else, which changes
+three methods:
+
+- `knn` cannot measure from a focal point placed between the sites, so it
+  takes sites as focal points, drawn with replacement, and ranks the other
+  sites by their distance from the focal site. Each row of `orders` above
+  starts at its focal site. `focal_points` and `focal_domain` need
+  coordinates as input.
+- `kncn` has no centroid to measure from. It adds the unvisited site with
+  the smallest sum of squared distances to the sites already visited,
+  which for Euclidean distances is the site nearest their centroid.
+- `cone` takes distances from the matrix and the direction of each site
+  from the coordinates stored in the object, as bearings on the sphere
+  when the matrix holds haversine or geodesic distances. A `spacc_dist`
+  object built by hand without coordinates has no directions, and `cone`
+  stops with an error.
+
+[Running on many sites](large-data.html) covers when precomputing pays
+off.
 
 ## From occurrence records to a matrix
 
@@ -246,9 +271,18 @@ Some problems raise no error. Coordinates sorted differently from the
 species table have the right number of rows and are accepted, so the
 species are attached to the wrong sites; the keyed `match()` above
 prevents this. Negative values count as absences, because only counts
-above zero are presences. A missing entry also counts as an absence,
-again without a warning, so decide what a missing entry means in your
-data and replace it before the call.
+above zero are presences.
+
+A missing entry is an error. `NA` can stand for a species that was looked
+for and not found or for a site that was not surveyed, and the two call
+for different repairs: replace the first kind by 0 and drop the sites of
+the second kind.
+
+```{r err-na, error = TRUE}
+with_na <- mat
+with_na[2, 1:2] <- NA
+spacc(with_na, xy, progress = FALSE)
+```
 
 ```{r na-check}
 anyNA(mat)

@@ -188,15 +188,122 @@ TEST_CASE("gaussian_order", "[accumulation]") {
 }
 
 
-TEST_CASE("cone_order", "[accumulation]") {
-  // Seed at the origin; sites east (in cone), far east, and north (out of cone)
-  std::vector<double> x = {0.0, 1.0, 3.0, 0.0};
-  std::vector<double> y = {0.0, 0.0, 0.0, 1.0};
-  std::vector<int> order;
-  cone_order(x, y, 0, 0.0, PI / 4, order);
+TEST_CASE("kncn_matrix_order", "[accumulation]") {
+  SECTION("three sites: same order as the centroid rule") {
+    std::vector<double> x = {0, 2, 1};
+    std::vector<double> y = {0, 0, 2};
+    PointDistance euclid{false};
+    std::vector<int> order;
+    kncn_matrix_order([&](int i, int j) { return euclid(x[i], y[i], x[j], y[j]); },
+                      3, 0, order);
+    REQUIRE(order == std::vector<int>{0, 1, 2});
+  }
 
-  REQUIRE(order == std::vector<int>{0, 1, 2, 3});
-  REQUIRE(is_permutation(order, 4));
+  SECTION("Euclidean distances reproduce the centroid walk") {
+    // Sum of squared distances to the visited sites ranks candidates exactly
+    // as their distance to the centroid does.
+    const int n = 150;
+    std::vector<double> x(n), y(n);
+    unsigned state = 7u;
+    for (int i = 0; i < n; i++) {
+      state = state * 1664525u + 1013904223u;
+      x[i] = (state >> 8) / 16777216.0;
+      state = state * 1664525u + 1013904223u;
+      y[i] = (state >> 8) / 16777216.0;
+    }
+    PointDistance euclid{false};
+    for (int seed : {0, 42, 149}) {
+      std::vector<int> by_centroid, by_matrix;
+      kncn_order(x, y, seed,
+        [&](double cx, double cy, const VisitedFlags& visited) {
+          return nearest_unvisited_point(cx, cy, x, y, visited, euclid);
+        }, by_centroid);
+      kncn_matrix_order([&](int i, int j) { return euclid(x[i], y[i], x[j], y[j]); },
+                        n, seed, by_matrix);
+      REQUIRE(by_matrix == by_centroid);
+    }
+  }
+
+  SECTION("a non-Euclidean matrix is followed as given") {
+    // Site 2 is far from site 0 but close to site 1; site 3 is the reverse.
+    // After {0, 1}: sum of squares is 9 + 1 = 10 for site 2 and 4 + 16 = 20
+    // for site 3.
+    DistanceMatrix d = {
+      {0.0, 1.0, 3.0, 2.0},
+      {1.0, 0.0, 1.0, 4.0},
+      {3.0, 1.0, 0.0, 1.0},
+      {2.0, 4.0, 1.0, 0.0}
+    };
+    std::vector<int> order;
+    kncn_matrix_order(Dist{d}, 4, 0, order);
+    REQUIRE(order == std::vector<int>{0, 1, 2, 3});
+  }
+}
+
+
+TEST_CASE("cone_order", "[accumulation]") {
+  SECTION("planar: sites inside the wedge come first, by distance") {
+    // Seed at the origin; sites east (in cone), far east, and north (out of cone)
+    std::vector<double> x = {0.0, 1.0, 3.0, 0.0};
+    std::vector<double> y = {0.0, 0.0, 0.0, 1.0};
+    PointDistance dist{false};
+    PointDirection direction{false};
+    std::vector<int> order;
+    auto run = [&](double angle) {
+      cone_order(4, 0, angle, PI / 4,
+        [&](int i) { return dist(x[0], y[0], x[i], y[i]); },
+        [&](int i) { return direction(x[0], y[0], x[i], y[i]); }, order);
+      return order;
+    };
+    REQUIRE(run(0.0) == std::vector<int>{0, 1, 2, 3});
+    // Pointing north, the northern site overtakes both eastern ones
+    REQUIRE(run(PI / 2) == std::vector<int>{0, 3, 1, 2});
+    // An angle given one full turn further on selects the same wedge
+    REQUIRE(run(PI / 2 + 2 * PI) == std::vector<int>{0, 3, 1, 2});
+  }
+
+  SECTION("distances from a matrix, directions from coordinates") {
+    std::vector<double> x = {0.0, 1.0, 3.0, 0.0};
+    std::vector<double> y = {0.0, 0.0, 0.0, 1.0};
+    // In the matrix the far eastern site (2) is nearer the seed than site 1.
+    DistanceMatrix d = {
+      {0.0, 5.0, 2.0, 1.0},
+      {5.0, 0.0, 1.0, 1.0},
+      {2.0, 1.0, 0.0, 1.0},
+      {1.0, 1.0, 1.0, 0.0}
+    };
+    PointDirection direction{false};
+    std::vector<int> order;
+    cone_order(4, 0, 0.0, PI / 4,
+      [&](int i) { return d[0][i]; },
+      [&](int i) { return direction(x[0], y[0], x[i], y[i]); }, order);
+    REQUIRE(order == std::vector<int>{0, 2, 1, 3});
+  }
+
+  SECTION("haversine: the wedge follows great-circle bearings") {
+    // Seed at 60 N. Site 1 lies due east along the great circle (bearing 90
+    // degrees) and ends south of the seed's parallel; site 2 sits on the
+    // seed's parallel 40 degrees of longitude east, whose initial bearing is
+    // 72.5 degrees. A wedge of half-width 10 degrees pointing east (angle 0)
+    // holds site 1 only, although site 2 is the nearer one and has planar
+    // angle exactly 0.
+    std::vector<double> lon = {0.0, 60.0, 40.0};
+    std::vector<double> lat = {60.0, 40.8933946491309, 60.0};
+    PointDistance dist{true};
+    PointDirection sphere{true}, plane{false};
+    std::vector<int> order;
+    const double width = 10.0 * PI / 180.0;
+    auto d0 = [&](int i) { return dist(lon[0], lat[0], lon[i], lat[i]); };
+    REQUIRE(d0(2) < d0(1));
+
+    cone_order(3, 0, 0.0, width, d0,
+      [&](int i) { return sphere(lon[0], lat[0], lon[i], lat[i]); }, order);
+    REQUIRE(order == std::vector<int>{0, 1, 2});
+
+    cone_order(3, 0, 0.0, width, d0,
+      [&](int i) { return plane(lon[0], lat[0], lon[i], lat[i]); }, order);
+    REQUIRE(order == std::vector<int>{0, 2, 1});
+  }
 }
 
 

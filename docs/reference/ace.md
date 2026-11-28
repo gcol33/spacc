@@ -33,6 +33,11 @@ abundant (abundance \> threshold) groups. The estimate is: \$\$S\_{ACE}
 \gamma^2\$\$ where \\C\_{ACE}\\ is the sample coverage of rare species
 and \\\gamma^2\\ is the estimated coefficient of variation.
 
+The standard error is the delta-method one of Chao & Lee (1992): the
+estimate is a function of the frequency counts \\f_1, \ldots, f_k\\ of
+the rare species (\\k\\ the threshold) and of the number of abundant
+species, which are treated as multinomial over the estimated richness.
+
 ## References
 
 Chao, A. & Lee, S.M. (1992). Estimating the number of classes via sample

@@ -81,6 +81,10 @@ cpp_focal_order <- function(x, y, focus_x, focus_y, distance = "euclidean", n_co
     .Call(`_spacc_cpp_focal_order`, x, y, focus_x, focus_y, distance, n_cores)
 }
 
+cpp_focal_matrix_order <- function(dist_mat, focus, n_cores = 1L) {
+    .Call(`_spacc_cpp_focal_matrix_order`, dist_mat, focus, n_cores)
+}
+
 cpp_nn_walk_order <- function(dist_mat, seeds, n_cores = 1L) {
     .Call(`_spacc_cpp_nn_walk_order`, dist_mat, seeds, n_cores)
 }
@@ -97,12 +101,20 @@ cpp_kncn_tree_order <- function(x, y, seeds, distance = "euclidean", n_cores = 1
     .Call(`_spacc_cpp_kncn_tree_order`, x, y, seeds, distance, n_cores)
 }
 
+cpp_kncn_matrix_order <- function(dist_mat, seeds, n_cores = 1L) {
+    .Call(`_spacc_cpp_kncn_matrix_order`, dist_mat, seeds, n_cores)
+}
+
 cpp_gaussian_order <- function(dist_mat, seeds, sigma) {
     .Call(`_spacc_cpp_gaussian_order`, dist_mat, seeds, sigma)
 }
 
-cpp_cone_order <- function(x, y, seeds, angles, width) {
-    .Call(`_spacc_cpp_cone_order`, x, y, seeds, angles, width)
+cpp_cone_order <- function(x, y, seeds, angles, width, distance = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_cone_order`, x, y, seeds, angles, width, distance, n_cores)
+}
+
+cpp_cone_matrix_order <- function(dist_mat, x, y, seeds, angles, width, direction = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_cone_matrix_order`, dist_mat, x, y, seeds, angles, width, direction, n_cores)
 }
 
 calc_mpd <- function(dist_mat, species_present, abundance_weighted = FALSE, abundances = numeric()) {

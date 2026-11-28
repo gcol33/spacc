@@ -49,6 +49,29 @@ struct PointDistance {
   }
 };
 
+// Initial great-circle bearing from point 1 to point 2 ((lat, lon) in
+// degrees), in radians clockwise from north.
+inline double initial_bearing(double lat1, double lon1, double lat2, double lon2) {
+  double rlat1 = to_radians(lat1);
+  double rlat2 = to_radians(lat2);
+  double dlon = to_radians(lon2 - lon1);
+  return std::atan2(std::sin(dlon) * std::cos(rlat2),
+                    std::cos(rlat1) * std::sin(rlat2) -
+                    std::sin(rlat1) * std::cos(rlat2) * std::cos(dlon));
+}
+
+// Direction from point 1 towards point 2, in radians counter-clockwise from
+// east (the +x axis): the planar angle, or for haversine the initial
+// great-circle bearing expressed in the same convention. Coordinates as in
+// PointDistance.
+struct PointDirection {
+  bool haversine;
+  double operator()(double x1, double y1, double x2, double y2) const {
+    return haversine ? PI / 2.0 - initial_bearing(y1, x1, y2, x2)
+                     : std::atan2(y2 - y1, x2 - x1);
+  }
+};
+
 // Full symmetric distance matrix. For haversine: x = longitude, y = latitude.
 inline DistanceMatrix compute_distance_matrix(
     const std::vector<double>& x,

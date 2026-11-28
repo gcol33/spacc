@@ -291,6 +291,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_focal_matrix_order
+IntegerMatrix cpp_focal_matrix_order(NumericMatrix dist_mat, IntegerVector focus, int n_cores);
+RcppExport SEXP _spacc_cpp_focal_matrix_order(SEXP dist_matSEXP, SEXP focusSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type dist_mat(dist_matSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type focus(focusSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_focal_matrix_order(dist_mat, focus, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_nn_walk_order
 IntegerMatrix cpp_nn_walk_order(NumericMatrix dist_mat, IntegerVector seeds, int n_cores);
 RcppExport SEXP _spacc_cpp_nn_walk_order(SEXP dist_matSEXP, SEXP seedsSEXP, SEXP n_coresSEXP) {
@@ -349,6 +362,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_kncn_matrix_order
+IntegerMatrix cpp_kncn_matrix_order(NumericMatrix dist_mat, IntegerVector seeds, int n_cores);
+RcppExport SEXP _spacc_cpp_kncn_matrix_order(SEXP dist_matSEXP, SEXP seedsSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type dist_mat(dist_matSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_kncn_matrix_order(dist_mat, seeds, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_gaussian_order
 IntegerMatrix cpp_gaussian_order(NumericMatrix dist_mat, IntegerVector seeds, double sigma);
 RcppExport SEXP _spacc_cpp_gaussian_order(SEXP dist_matSEXP, SEXP seedsSEXP, SEXP sigmaSEXP) {
@@ -363,8 +389,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_cone_order
-IntegerMatrix cpp_cone_order(NumericVector x, NumericVector y, IntegerVector seeds, NumericVector angles, double width);
-RcppExport SEXP _spacc_cpp_cone_order(SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP anglesSEXP, SEXP widthSEXP) {
+IntegerMatrix cpp_cone_order(NumericVector x, NumericVector y, IntegerVector seeds, NumericVector angles, double width, std::string distance, int n_cores);
+RcppExport SEXP _spacc_cpp_cone_order(SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP anglesSEXP, SEXP widthSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -373,7 +399,27 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type angles(anglesSEXP);
     Rcpp::traits::input_parameter< double >::type width(widthSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_cone_order(x, y, seeds, angles, width));
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_cone_order(x, y, seeds, angles, width, distance, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_cone_matrix_order
+IntegerMatrix cpp_cone_matrix_order(NumericMatrix dist_mat, NumericVector x, NumericVector y, IntegerVector seeds, NumericVector angles, double width, std::string direction, int n_cores);
+RcppExport SEXP _spacc_cpp_cone_matrix_order(SEXP dist_matSEXP, SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP anglesSEXP, SEXP widthSEXP, SEXP directionSEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type dist_mat(dist_matSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type angles(anglesSEXP);
+    Rcpp::traits::input_parameter< double >::type width(widthSEXP);
+    Rcpp::traits::input_parameter< std::string >::type direction(directionSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_cone_matrix_order(dist_mat, x, y, seeds, angles, width, direction, n_cores));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -601,12 +647,15 @@ static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_order_hill_beta_parallel", (DL_FUNC) &_spacc_cpp_order_hill_beta_parallel, 6},
     {"_spacc_cpp_order_hill_coverage_parallel", (DL_FUNC) &_spacc_cpp_order_hill_coverage_parallel, 4},
     {"_spacc_cpp_focal_order", (DL_FUNC) &_spacc_cpp_focal_order, 6},
+    {"_spacc_cpp_focal_matrix_order", (DL_FUNC) &_spacc_cpp_focal_matrix_order, 3},
     {"_spacc_cpp_nn_walk_order", (DL_FUNC) &_spacc_cpp_nn_walk_order, 3},
     {"_spacc_cpp_nn_walk_tree_order", (DL_FUNC) &_spacc_cpp_nn_walk_tree_order, 5},
     {"_spacc_cpp_kncn_order", (DL_FUNC) &_spacc_cpp_kncn_order, 5},
     {"_spacc_cpp_kncn_tree_order", (DL_FUNC) &_spacc_cpp_kncn_tree_order, 5},
+    {"_spacc_cpp_kncn_matrix_order", (DL_FUNC) &_spacc_cpp_kncn_matrix_order, 3},
     {"_spacc_cpp_gaussian_order", (DL_FUNC) &_spacc_cpp_gaussian_order, 3},
-    {"_spacc_cpp_cone_order", (DL_FUNC) &_spacc_cpp_cone_order, 5},
+    {"_spacc_cpp_cone_order", (DL_FUNC) &_spacc_cpp_cone_order, 7},
+    {"_spacc_cpp_cone_matrix_order", (DL_FUNC) &_spacc_cpp_cone_matrix_order, 8},
     {"_spacc_calc_mpd", (DL_FUNC) &_spacc_calc_mpd, 4},
     {"_spacc_calc_mntd", (DL_FUNC) &_spacc_calc_mntd, 4},
     {"_spacc_calc_rao", (DL_FUNC) &_spacc_calc_rao, 2},

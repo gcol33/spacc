@@ -52,10 +52,13 @@ ratios between backends are the part to read.
 The rules `nn_walk` and `kncn` repeatedly ask which unvisited site is
 nearest to a point. With `backend = "auto"`, the default,
 [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) answers
-these queries from a full distance matrix (the exact backend) for up to
-500 sites and from a spatial tree above 500: a k-d tree for Euclidean
-distances, a ball tree for haversine distances. The `backend` element of
-the result records the choice.
+these queries by a scan over all unvisited sites (the exact backend) for
+up to 500 sites and from a spatial tree above 500. The tree is a ball
+tree, which works for Euclidean and haversine distances alike; each
+visited site is removed from it, so a query only meets sites that are
+still unvisited. The `backend` element of the result records the choice;
+the tree is labelled `kdtree`, the value of the `backend` argument that
+selects it.
 
 ``` r
 
@@ -74,18 +77,22 @@ needs neither a matrix nor a tree; its backend reads `fixed_focus`.
 `gaussian` always uses the distance matrix, and `cone`, `random` and
 `collector` use neither.
 
-Both backends follow the same rule, so they give the same orders up to
-sites at exactly equal distance. With the same seed the orders here are
-identical:
+Both backends follow the same rule and break ties between sites at
+exactly equal distance the same way, by the lower site index, so with
+the same seed they return identical orders:
 
 ``` r
 
-e <- spacc(large$species, large$coords, method = "nn_walk",
-           backend = "exact", n_seeds = 20, seed = 1, progress = FALSE)
-k <- spacc(large$species, large$coords, method = "nn_walk",
-           backend = "kdtree", n_seeds = 20, seed = 1, progress = FALSE)
-identical(e$orders, k$orders)
-#> [1] TRUE
+same_orders <- function(method) {
+  e <- spacc(large$species, large$coords, method = method,
+             backend = "exact", n_seeds = 20, seed = 1, progress = FALSE)
+  k <- spacc(large$species, large$coords, method = method,
+             backend = "kdtree", n_seeds = 20, seed = 1, progress = FALSE)
+  identical(e$orders, k$orders)
+}
+c(nn_walk = same_orders("nn_walk"), kncn = same_orders("kncn"))
+#> nn_walk    kncn 
+#>    TRUE    TRUE
 ```
 
 ## Run times by backend
@@ -118,15 +125,13 @@ for (i in seq_len(nrow(grid))) {
 
 For `nn_walk` the tree is the faster backend, and the gap grows with the
 number of sites, because the exact backend scans a full row of the
-matrix at every step. For `kncn` the order is reversed: the exact
-backend, which computes distances to the centroid from the coordinates
-without a matrix, is faster at every size measured, by a factor of
-several hundred at 5,000 sites on this machine. Since `auto` picks the
-tree above 500 sites, pass `backend = "exact"` for `kncn` on large
-surveys. `knn` is the fastest rule throughout.
+matrix at every step. For `kncn` the exact backend computes the distance
+from the centroid to every unvisited site at every step, without a
+matrix; the two backends take the same time at 2,000 sites, and the tree
+is ahead at 5,000. `knn` is the fastest rule throughout.
 
 At 20,000 sites the exact backend of `nn_walk` needs a matrix of 20,000
-by 20,000 values, 3.2 GB, so it is left out here. The other fast paths:
+by 20,000 values, 3.2 GB, so it is left out here. The other paths:
 
 ``` r
 
@@ -136,12 +141,50 @@ c(knn = timed(spacc(big$species, big$coords, method = "knn",
   kncn_exact = timed(spacc(big$species, big$coords, method = "kncn",
                            backend = "exact", n_seeds = 50,
                            progress = FALSE)),
+  kncn_tree = timed(spacc(big$species, big$coords, method = "kncn",
+                          backend = "kdtree", n_seeds = 50,
+                          progress = FALSE)),
   nn_walk_tree = timed(spacc(big$species, big$coords, method = "nn_walk",
                              backend = "kdtree", n_seeds = 50,
                              progress = FALSE)))
-#>          knn   kncn_exact nn_walk_tree 
-#>         0.05         2.11         0.39
+#>          knn   kncn_exact    kncn_tree nn_walk_tree 
+#>         0.22        21.05         1.41         0.34
 ```
+
+At this size the scan of the exact backend shows for `kncn` as well, and
+the tree, which `auto` picks, is the faster of the two.
+
+Under haversine distance a tree query evaluates great-circle distances,
+while the exact backend of `nn_walk` reads them from its matrix. The
+tree then overtakes the scan at a larger site count, so for `nn_walk`
+with haversine distance `auto` switches at 2,000 sites instead of 500.
+The chunk below runs both backends on one thread:
+
+``` r
+
+lonlat_survey <- function(n) {
+  d <- sim_survey(n)
+  d$coords <- data.frame(x = d$coords$x * 0.4 - 10, y = d$coords$y * 0.35 + 35)
+  d
+}
+hav <- expand.grid(backend = c("exact", "kdtree"), n = c(1000, 4000),
+                   stringsAsFactors = FALSE)
+hav$seconds <- mapply(function(backend, n) {
+  d <- lonlat_survey(n)
+  timed(spacc(d$species, d$coords, method = "nn_walk",
+              distance = "haversine", backend = backend, n_seeds = 50,
+              n_cores = 1, progress = FALSE))
+}, hav$backend, hav$n)
+hav
+#>   backend    n seconds
+#> 1   exact 1000    0.92
+#> 2  kdtree 1000    0.63
+#> 3   exact 4000   29.90
+#> 4  kdtree 4000    4.53
+```
+
+At 1,000 sites the exact backend is the faster one, at 4,000 sites the
+tree.
 
 ## Precomputing distances
 
@@ -156,13 +199,12 @@ d5 <- sim_survey(5000)
 build_time <- timed(dm <- distances(d5$coords))
 c(seconds = build_time, megabytes = round(object.size(dm) / 1e6))
 #>   seconds megabytes 
-#>      0.15    200.00
+#>      0.33    200.00
 ```
 
-The matrix is used by `nn_walk` and `gaussian`; `knn`, `kncn` and `cone`
-compute their orders from the coordinates stored in the object. A
-supplied matrix always takes the exact backend, so for `nn_walk` above a
-few thousand sites it is slower than the tree the coordinates would get:
+Every ordering rule then takes its distances from the matrix. A supplied
+matrix always takes the exact backend, so for `nn_walk` above a few
+thousand sites it is slower than the tree the coordinates would get:
 
 ``` r
 
@@ -198,37 +240,36 @@ distances that are not Euclidean or haversine, through the `fun`
 argument of
 [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
 or from an `sf` layer in longitude and latitude, which gives geodesic
-distances in metres; of the ordering rules, only `nn_walk` and
-`gaussian` read them.
+distances in metres. A matrix only holds distances between sites, which
+changes three rules, as described in [Preparing site-by-species
+data](https://gillescolling.com/spacc/articles/data-preparation.html#coordinate-formats):
+`knn` takes sites as focal points, `kncn` works from sums of squared
+distances, and `cone` reads directions from the stored coordinates.
 
 ## Threads
 
-The seeds run independently, so they are spread over threads.
-`n_cores = 1` (or `parallel = FALSE`) runs them one after another. Any
-larger `n_cores` runs them on the
-[RcppParallel](https://rcppcore.github.io/RcppParallel/) thread pool,
-which uses all threads unless it is limited with
-`RcppParallel::setThreadOptions(numThreads = ...)`. The default is
-`detectCores() - 1`, which therefore uses the full pool.
+The seeds run independently, so they are spread over threads. `n_cores`
+is the number of threads: the seeds are cut into that many blocks of
+equal size and each block runs on its own thread. `n_cores = 1` (or
+`parallel = FALSE`) runs them one after another. The default is
+`detectCores() - 1`.
 
 ``` r
 
 th <- c(1, 4, 16)
 secs <- sapply(th, function(t) {
-  RcppParallel::setThreadOptions(numThreads = t)
   timed(spacc(d5$species, d5$coords, method = "nn_walk",
-              backend = "exact", n_seeds = 64, n_cores = 2,
+              backend = "exact", n_seeds = 64, n_cores = t,
               progress = FALSE))
 })
-RcppParallel::setThreadOptions(numThreads = "auto")
 setNames(round(secs, 2), paste(th, "threads"))
 #>  1 threads  4 threads 16 threads 
-#>       7.83       2.33       1.00
+#>      58.61      14.07       5.25
 ```
 
 The run time falls with the number of threads, though by less than the
-thread count. On a shared machine, limit the pool before a large run so
-that other jobs keep their cores.
+thread count. On a shared machine, set `n_cores` below the default
+before a large run so that other jobs keep their cores.
 
 ## Settings for large surveys
 
@@ -238,8 +279,8 @@ For surveys of thousands of sites, measured on the machine above:
   size, under a tenth of a second for 50 seeds on 20,000 sites.
 - `nn_walk` keeps `backend = "auto"`, which picks the tree above 500
   sites; do not pass a `spacc_dist` object for it on large surveys.
-- `kncn` needs `backend = "exact"`, which uses no matrix and took about
-  2 seconds for 50 seeds on 20,000 sites.
+- `kncn` keeps `backend = "auto"` as well; neither of its backends
+  builds a matrix.
 - `gaussian` holds the full matrix in memory and runs on one thread; its
   run time at 2,000 sites is in [Precomputing
   distances](#precomputing-distances).

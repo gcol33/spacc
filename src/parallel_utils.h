@@ -2,23 +2,46 @@
 // Shared RcppParallel driver for the accumulation workers.
 //
 // Every per-seed computation in spacc is a Worker whose operator()(begin, end)
-// handles a range of seeds (or orders). run_workers() runs it on the
-// RcppParallel pool when more than one core is requested and serially
-// otherwise, so a single implementation serves both paths.
+// handles a range of seeds (or orders). run_workers() runs it on at most
+// n_cores threads and serially for n_cores = 1, so a single implementation
+// serves both paths.
 
 #ifndef SPACC_PARALLEL_UTILS_H
 #define SPACC_PARALLEL_UTILS_H
 
 #include <Rcpp.h>
 #include <RcppParallel.h>
+#include <algorithm>
 #include <cstdio>
 #include <vector>
 #include "core/accumulation_core.h"
 
-template<typename Worker>
-inline void run_workers(std::size_t n, int n_cores, Worker& worker) {
-  if (n_cores > 1 && n > 1) {
-    RcppParallel::parallelFor(0, n, worker);
+// Presents [0, n) as n_blocks contiguous blocks of near-equal size: block b
+// covers [b * n / n_blocks, (b + 1) * n / n_blocks).
+template<typename W>
+struct BlockWorker : public RcppParallel::Worker {
+  W& worker;
+  const std::size_t n, n_blocks;
+
+  BlockWorker(W& worker_, std::size_t n_, std::size_t n_blocks_)
+    : worker(worker_), n(n_), n_blocks(n_blocks_) {}
+
+  void operator()(std::size_t begin, std::size_t end) {
+    worker(begin * n / n_blocks, end * n / n_blocks);
+  }
+};
+
+// The range is cut into min(n, n_cores) blocks and each block is one task.
+// The thread count then equals the block count on every RcppParallel backend:
+// TinyThread starts one thread per task and takes no thread limit, and TBB
+// is given the same limit explicitly.
+template<typename W>
+inline void run_workers(std::size_t n, int n_cores, W& worker) {
+  const std::size_t n_blocks =
+    std::min(n, static_cast<std::size_t>(std::max(n_cores, 1)));
+  if (n_blocks > 1) {
+    BlockWorker<W> blocks(worker, n, n_blocks);
+    RcppParallel::parallelFor(0, n_blocks, blocks, 1, static_cast<int>(n_blocks));
   } else {
     worker(0, n);
   }

@@ -616,9 +616,9 @@ test_that("spaccBeta phylogenetic with spacc_dist coords", {
   coords <- data.frame(x = runif(15), y = runif(15))
   species <- matrix(rbinom(15 * 8, 1, 0.3), nrow = 15)
 
-  phylo_dist <- matrix(runif(8 * 8), nrow = 8)
-  phylo_dist <- (phylo_dist + t(phylo_dist)) / 2
-  diag(phylo_dist) <- 0
+  skip_if_not_installed("ape")
+  # tip distances of a dated tree: an ultrametric matrix
+  phylo_dist <- as.matrix(cophenetic(hclust(dist(matrix(rnorm(8 * 2), 8)), "average")))
 
   d <- distances(coords)
   result <- spaccBeta(species, d, tree = phylo_dist, n_seeds = 3,

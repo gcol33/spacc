@@ -30,9 +30,9 @@ spaccEndemism(
 
 \item{distance}{Character. Distance method: \code{"euclidean"} or \code{"haversine"}.}
 
-\item{map}{Logical. If \code{TRUE}, compute per-site endemism by running
-accumulation from each site as seed. Stores a \code{site_values} data.frame
-enabling \code{plot(type = "map")} and \code{\link[=as_sf]{as_sf()}}. Default \code{FALSE}.}
+\item{map}{Logical. If \code{TRUE}, compute the endemism richness of each site
+(Kier et al. 2009; see Details) and store it in a \code{site_values}
+data.frame, enabling \code{plot(type = "map")} and \code{\link[=as_sf]{as_sf()}}. Default \code{FALSE}.}
 
 \item{parallel}{Logical. Use parallel processing? Default \code{TRUE}.}
 
@@ -50,7 +50,9 @@ enabling \code{plot(type = "map")} and \code{\link[=as_sf]{as_sf()}}. Default \c
 An object of class \code{spacc_endemism} containing:
 \item{richness}{Matrix of cumulative richness (n_seeds x n_sites)}
 \item{endemism}{Matrix of endemic species count (n_seeds x n_sites)}
-\item{site_values}{Per-site endemism data.frame (if \code{map = TRUE})}
+\item{site_values}{Per-site data.frame (if \code{map = TRUE}) with \code{site_id},
+\code{x}, \code{y}, \code{endemism} (endemism richness in range equivalents) and
+\code{endemism_prop} (its share of the total over all sites)}
 \item{coords, n_seeds, n_sites, method}{Parameters used}
 }
 \description{
@@ -67,6 +69,18 @@ sampled so far.
 The endemism curve typically starts low (few endemics at small areas),
 increases as the region grows, and eventually equals total richness when
 all sites are included.
+
+The per-site map (\code{map = TRUE}) uses the endemism richness of Kier et al.
+(2009) with the site as mapping unit. Each species carries one range
+equivalent, spread equally over the sites it occupies, and the endemism
+richness of a site is the sum of the fractions it holds:
+\deqn{ER_i = \sum_{s \in i} \frac{1}{t_s}}
+where \eqn{t_s} is the number of sites species \eqn{s} occupies. A species
+found at one site only contributes 1 to that site; a species found at ten
+sites contributes 0.1 to each. The values sum to the total number of
+species over all sites, so \code{endemism_prop}, the endemism richness divided
+by total richness, is the share of the region's species a site accounts
+for. The map does not depend on the accumulation method.
 }
 \examples{
 \donttest{

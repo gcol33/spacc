@@ -43,39 +43,46 @@
 #'
 #' @export
 chao1 <- function(x) {
-  x <- as.matrix(x)
-  abundances <- colSums(x)
-  abundances <- abundances[abundances > 0]
+  r <- .chao1_from_abund(colSums(as.matrix(x)))
 
+  structure(
+    list(
+      estimator = "chao1",
+      estimate = r$estimate,
+      se = r$se,
+      lower = r$lower,
+      upper = r$upper,
+      S_obs = r$S_obs,
+      details = list(f1 = r$f1, f2 = r$f2)
+    ),
+    class = "spacc_estimate"
+  )
+}
+
+
+# Chao1 from pooled species abundances, with the variance of Chao (1987),
+#   f2 ((f1/f2)^2 / 2 + (f1/f2)^3 + (f1/f2)^4 / 4),
+# and the bias-corrected form when there are no doubletons. Shared by chao1()
+# and iChao1().
+.chao1_from_abund <- function(abundances) {
+  abundances <- abundances[abundances > 0]
   S_obs <- length(abundances)
   f1 <- sum(abundances == 1)
   f2 <- sum(abundances == 2)
 
   if (f2 > 0) {
+    ratio <- f1 / f2
     estimate <- S_obs + f1^2 / (2 * f2)
-    # Variance (Chao 1987)
-    se <- sqrt(f2 * ((f1 / f2)^2 / 4 + (f1 / f2)^3 + (f1 / f2)^4 / 4))
+    se <- sqrt(f2 * (ratio^2 / 2 + ratio^3 + ratio^4 / 4))
   } else {
-    # Bias-corrected form when f2 = 0
     estimate <- S_obs + f1 * (f1 - 1) / 2
-    se <- sqrt(f1 * (f1 - 1) / 2 + f1 * (2 * f1 - 1)^2 / 4 - f1^4 / (4 * estimate))
+    se <- sqrt(f1 * (f1 - 1) / 2 + f1 * (2 * f1 - 1)^2 / 4 -
+               f1^4 / (4 * max(estimate, 1)))
   }
 
-  # Log-transformed CI (Chao 1987)
   ci <- chao_log_ci(estimate, se, S_obs)
-
-  structure(
-    list(
-      estimator = "chao1",
-      estimate = estimate,
-      se = se,
-      lower = ci[1],
-      upper = ci[2],
-      S_obs = S_obs,
-      details = list(f1 = f1, f2 = f2)
-    ),
-    class = "spacc_estimate"
-  )
+  list(estimate = estimate, se = se, lower = ci[1], upper = ci[2],
+       S_obs = S_obs, f1 = f1, f2 = f2)
 }
 
 
@@ -136,13 +143,21 @@ chao1 <- function(x) {
   }
   estimate <- S_obs + cpp_more_undetected(Q1, Q2, t, w)
 
-  d <- c(1 + g1, 1 + g2, 1)
-  Q <- c(Q1, Q2, S_obs - Q1 - Q2)
-  se <- if (estimate > 0) sqrt(max(sum(d^2 * Q) - sum(d * Q)^2 / estimate, 0)) else 0
+  se <- .frequency_se(c(1 + g1, 1 + g2, 1), c(Q1, Q2, S_obs - Q1 - Q2), estimate)
 
   ci <- chao_log_ci(estimate, se, S_obs)
   list(estimate = estimate, se = se, lower = ci[1], upper = ci[2],
        S_obs = S_obs, Q1 = Q1, Q2 = Q2, n = t, n_units = n_units)
+}
+
+
+# Delta-method standard error of a richness estimator that is a function of
+# frequency counts: the counts are multinomial over the estimated richness S,
+# cov(Qi, Qj) = Qi (1 - Qi / S) on the diagonal and -Qi Qj / S off it, and
+# `derivative` holds the estimator's partial derivative in each count.
+.frequency_se <- function(derivative, counts, estimate) {
+  if (estimate <= 0) return(0)
+  sqrt(max(sum(derivative^2 * counts) - sum(derivative * counts)^2 / estimate, 0))
 }
 
 
@@ -212,7 +227,7 @@ chao1 <- function(x) {
 #'
 #' @export
 chao2 <- function(x, n_units = NULL) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
   n_units <- .finite_units(n_units, nrow(pa))
   r <- if (is.null(n_units)) {
@@ -255,6 +270,11 @@ chao2 <- function(x, n_units = NULL) {
 #' where \eqn{C_{ACE}} is the sample coverage of rare species and
 #' \eqn{\gamma^2} is the estimated coefficient of variation.
 #'
+#' The standard error is the delta-method one of Chao & Lee (1992): the
+#' estimate is a function of the frequency counts \eqn{f_1, \ldots, f_k} of
+#' the rare species (\eqn{k} the threshold) and of the number of abundant
+#' species, which are treated as multinomial over the estimated richness.
+#'
 #' @references
 #' Chao, A. & Lee, S.M. (1992). Estimating the number of classes via sample
 #' coverage. Journal of the American Statistical Association, 87, 210-217.
@@ -267,7 +287,7 @@ chao2 <- function(x, n_units = NULL) {
 #'
 #' @export
 ace <- function(x, threshold = 10L) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   abundances <- colSums(x)
   abundances <- abundances[abundances > 0]
 
@@ -323,17 +343,27 @@ ace <- function(x, threshold = 10L) {
     ))
   }
 
-  # Coefficient of variation squared
+  # Coefficient of variation squared: gamma^2 = G - 1, floored at 0
   freq_counts <- tabulate(rare, nbins = threshold)
   i_vals <- seq_len(threshold)
-  gamma_sq <- max(0, S_rare / C_ace *
-    sum(i_vals * (i_vals - 1) * freq_counts) / (n_rare * (n_rare - 1)) - 1)
+  pair_sum <- sum(i_vals * (i_vals - 1) * freq_counts)
+  G <- S_rare / C_ace * pair_sum / (n_rare * (n_rare - 1))
+  gamma_sq <- max(0, G - 1)
 
   estimate <- S_abund + S_rare / C_ace + f1 / C_ace * gamma_sq
 
-  # Approximate SE
-  se <- sqrt(sum((seq_len(threshold))^2 * freq_counts *
-                  (1 - freq_counts / S_rare)) / (C_ace^2))
+  # Partial derivatives of the estimate in f_1 ... f_threshold; the count of
+  # abundant species enters with derivative 1.
+  is_f1 <- i_vals == 1
+  dC <- (f1 * i_vals - is_f1 * n_rare) / n_rare^2
+  d_rare <- 1 / C_ace - S_rare * dC / C_ace^2
+  if (gamma_sq > 0) {
+    dG <- G * (1 / S_rare + i_vals * (i_vals - 1) / pair_sum - dC / C_ace -
+               i_vals / n_rare - i_vals / (n_rare - 1))
+    d_rare <- d_rare + is_f1 * gamma_sq / C_ace + f1 * dG / C_ace -
+      f1 * gamma_sq * dC / C_ace^2
+  }
+  se <- .frequency_se(c(d_rare, 1), c(freq_counts, S_abund), estimate)
 
   ci <- chao_log_ci(estimate, se, S_obs)
 
@@ -371,6 +401,14 @@ ace <- function(x, threshold = 10L) {
 #' Second-order jackknife:
 #' \deqn{S_{jack2} = S_{obs} + \frac{Q_1(2n-3)}{n} - \frac{Q_2(n-2)^2}{n(n-1)}}
 #'
+#' Both are linear in the incidence frequency counts,
+#' \eqn{S_{jack} = \sum_i a_i Q_i}, with \eqn{a_i = 1} except for the
+#' coefficients of \eqn{Q_1} and \eqn{Q_2} above. The standard error is that
+#' of Burnham & Overton (1978),
+#' \deqn{var(S_{jack}) = \sum_i a_i^2 Q_i - S_{jack},}
+#' and the interval is the estimate plus or minus 1.96 standard errors, with
+#' the lower bound no smaller than the observed richness.
+#'
 #' @references
 #' Burnham, K.P. & Overton, W.S. (1978). Estimation of the size of a closed
 #' population when capture probabilities vary among animals. Biometrika, 65,
@@ -388,7 +426,7 @@ ace <- function(x, threshold = 10L) {
 #'
 #' @export
 jackknife <- function(x, order = 1L) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
 
   if (!order %in% c(1L, 2L)) {
@@ -403,20 +441,15 @@ jackknife <- function(x, order = 1L) {
   Q1 <- sum(freq == 1)
   Q2 <- sum(freq == 2)
 
-  if (order == 1L) {
-    estimate <- S_obs + Q1 * (n - 1) / n
-    # Variance (Smith & van Belle 1984)
-    se <- sqrt(sum((n - freq)^2 * (freq == 1)) * (n - 1) / n -
-               Q1^2 / n)
-    # Simplified SE if above fails
-    if (is.na(se) || se < 0) se <- sqrt(Q1 * (n - 1)^2 / n^2)
+  # Coefficients of Q1 and Q2 in the estimate; every other count has 1
+  a <- if (order == 1L) {
+    c(1 + (n - 1) / n, 1)
   } else {
-    estimate <- S_obs + Q1 * (2 * n - 3) / n - Q2 * (n - 2)^2 / (n * (n - 1))
-    se <- sqrt(Q1 * (2 * n - 3)^2 / n^2 +
-               Q2 * (n - 2)^4 / (n * (n - 1))^2 -
-               (Q1 * (2 * n - 3) / n - Q2 * (n - 2)^2 / (n * (n - 1)))^2 / S_obs)
-    if (is.na(se) || se < 0) se <- sqrt(Q1)
+    c(1 + (2 * n - 3) / n, 1 - (n - 2)^2 / (n * (n - 1)))
   }
+  estimate <- S_obs + (a[1] - 1) * Q1 + (a[2] - 1) * Q2
+  # Burnham & Overton (1978): sum(a_i^2 Q_i) - estimate
+  se <- sqrt(max(a[1] * (a[1] - 1) * Q1 + a[2] * (a[2] - 1) * Q2, 0))
 
   ci <- c(estimate - 1.96 * se, estimate + 1.96 * se)
   ci[1] <- max(S_obs, ci[1])
@@ -443,7 +476,6 @@ jackknife <- function(x, order = 1L) {
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #'   Automatically binarized.
-#' @param n_boot Integer. Number of bootstrap replicates for SE. Default 200.
 #'
 #' @return An object of class `spacc_estimate`.
 #'
@@ -451,6 +483,15 @@ jackknife <- function(x, order = 1L) {
 #' The bootstrap estimator is:
 #' \deqn{S_{boot} = S_{obs} + \sum_{i=1}^{S_{obs}} (1 - p_i)^n}
 #' where \eqn{p_i} is the proportion of sites where species \eqn{i} occurs.
+#' It is the expectation, over resamples of the \eqn{n} sites with
+#' replacement, of the species a resample misses, so no resampling is needed.
+#'
+#' The variance is the closed form of Smith & van Belle (1984),
+#' \deqn{var(S_{boot}) = \sum_i (1 - p_i)^n \left(1 - (1 - p_i)^n\right) +
+#'   \sum_{i \ne j} \left(q_{ij}^n - (1 - p_i)^n (1 - p_j)^n\right),}
+#' with \eqn{q_{ij}} the proportion of sites where neither species \eqn{i}
+#' nor \eqn{j} occurs. The interval is the estimate plus or minus 1.96
+#' standard errors, with the lower bound no smaller than the observed richness.
 #'
 #' @references
 #' Smith, E.P. & van Belle, G. (1984). Nonparametric estimation of species
@@ -460,46 +501,37 @@ jackknife <- function(x, order = 1L) {
 #'
 #' @examples
 #' species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
-#' bootstrap_richness(species, n_boot = 100)
+#' bootstrap_richness(species)
 #'
 #' @export
-bootstrap_richness <- function(x, n_boot = 200L) {
-  x <- as.matrix(x)
+bootstrap_richness <- function(x) {
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
+  pa <- pa[, colSums(pa) > 0, drop = FALSE]
 
   n <- nrow(pa)
-  freq <- colSums(pa)
-  freq <- freq[freq > 0]
+  S_obs <- ncol(pa)
 
-  S_obs <- length(freq)
-  p <- freq / n
+  # Probability that a resample of the n sites misses each species
+  missed <- (1 - colSums(pa) / n)^n
+  estimate <- S_obs + sum(missed)
 
-  # Point estimate
-  estimate <- S_obs + sum((1 - p)^n)
-
-  # Bootstrap SE
-  boot_estimates <- vapply(seq_len(n_boot), function(b) {
-    idx <- sample(n, replace = TRUE)
-    boot_pa <- pa[idx, , drop = FALSE]
-    boot_freq <- colSums(boot_pa)
-    boot_freq <- boot_freq[boot_freq > 0]
-    boot_S <- length(boot_freq)
-    boot_p <- boot_freq / n
-    boot_S + sum((1 - boot_p)^n)
-  }, numeric(1))
-
-  se <- stats::sd(boot_estimates)
-  ci <- stats::quantile(boot_estimates, c(0.025, 0.975))
+  # Smith & van Belle (1984): the pair term uses the sites where neither
+  # species of a pair occurs
+  both_absent <- crossprod(1 - pa) / n
+  pair_cov <- both_absent^n - outer(missed, missed)
+  diag(pair_cov) <- 0
+  se <- sqrt(max(sum(missed * (1 - missed)) + sum(pair_cov), 0))
 
   structure(
     list(
       estimator = "bootstrap",
       estimate = estimate,
       se = se,
-      lower = max(S_obs, unname(ci[1])),
-      upper = unname(ci[2]),
+      lower = max(S_obs, estimate - 1.96 * se),
+      upper = estimate + 1.96 * se,
       S_obs = S_obs,
-      details = list(n_boot = n_boot, n_sites = n)
+      details = list(n_sites = n)
     ),
     class = "spacc_estimate"
   )
@@ -530,7 +562,9 @@ bootstrap_richness <- function(x, n_boot = 200L) {
 #' The improved Chao1 estimator adds a correction term using f3 and f4:
 #' \deqn{S_{iChao1} = S_{Chao1} + \frac{f_3}{4 f_4} \max\left(f_1 - \frac{f_2 f_3}{2 f_4}, 0\right)}
 #'
-#' When \eqn{f_4 = 0}, the estimator collapses to Chao1.
+#' When \eqn{f_4 = 0}, or the correction is 0, the estimator and its standard
+#' error are those of Chao1. Otherwise the standard error is the delta-method
+#' one over the frequency counts \eqn{f_1, \ldots, f_4}.
 #'
 #' @references
 #' Chiu, C.H., Wang, Y.T., Walther, B.A. & Chao, A. (2014). An improved
@@ -546,93 +580,79 @@ bootstrap_richness <- function(x, n_boot = 200L) {
 #'
 #' @export
 iChao1 <- function(x) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   abundances <- colSums(x)
   abundances <- abundances[abundances > 0]
 
-  S_obs <- length(abundances)
-  f1 <- sum(abundances == 1)
-  f2 <- sum(abundances == 2)
+  base <- .chao1_from_abund(abundances)
   f3 <- sum(abundances == 3)
   f4 <- sum(abundances == 4)
-
-  # Base Chao1 estimate
-  if (f2 > 0) {
-    S_chao1 <- S_obs + f1^2 / (2 * f2)
-    se_chao1 <- sqrt(f2 * ((f1 / f2)^2 / 4 + (f1 / f2)^3 + (f1 / f2)^4 / 4))
-  } else {
-    S_chao1 <- S_obs + f1 * (f1 - 1) / 2
-    se_chao1 <- sqrt(f1 * (f1 - 1) / 2 + f1 * (2 * f1 - 1)^2 / 4 -
-                     f1^4 / (4 * max(S_chao1, 1)))
-  }
-
-  if (f4 > 0 && f3 > 0) {
-    correction <- (f3 / (4 * f4)) * max(f1 - f2 * f3 / (2 * f4), 0)
-    estimate <- S_chao1 + correction
-
-    # Delta-method SE: combine Chao1 SE with correction term variance
-    se_correction <- sqrt((f3 / (4 * f4))^2 * f1 +
-                          (f3 / (4 * f4))^2 * (f2 * f3 / (2 * f4))^2 / max(f2, 1))
-    se <- sqrt(se_chao1^2 + se_correction^2)
-  } else {
-    estimate <- S_chao1
-    se <- se_chao1
-  }
-
-  ci <- chao_log_ci(estimate, se, S_obs)
+  r <- .improved_chao(base, base$f1, base$f2, f3, f4, k = 1, c3 = 1 / 4, c4 = 1 / 2)
 
   structure(
     list(
       estimator = "iChao1",
-      estimate = estimate,
-      se = se,
-      lower = ci[1],
-      upper = ci[2],
-      S_obs = S_obs,
-      details = list(f1 = f1, f2 = f2, f3 = f3, f4 = f4)
+      estimate = r$estimate,
+      se = r$se,
+      lower = r$lower,
+      upper = r$upper,
+      S_obs = base$S_obs,
+      details = list(f1 = base$f1, f2 = base$f2, f3 = f3, f4 = f4)
     ),
     class = "spacc_estimate"
   )
 }
 
 
+# Improved Chao estimator (Chiu et al. 2014) on top of a Chao1 or Chao2 result
+# `base`, from the counts f1 ... f4 of species seen 1 ... 4 times:
+#   base + c3 f3/f4 max(f1 - c4 f2 f3/f4, 0),
+# with c3 = 1/4, c4 = 1/2 for abundances (iChao1) and c3 = (t-3)/(4t),
+# c4 = (t-3)/(2(t-1)) for incidences in t units (iChao2). `k` is the
+# small-sample factor of the base estimator's undetected term (1 for Chao1,
+# (t-1)/t for Chao2). With a positive correction the standard error is the
+# delta-method one over f1 ... f4; without one the result is `base`.
+.improved_chao <- function(base, f1, f2, f3, f4, k, c3, c4) {
+  excess <- if (f4 > 0) f1 - c4 * f2 * f3 / f4 else 0
+  if (f4 == 0 || f3 == 0 || excess <= 0) {
+    return(base[c("estimate", "se", "lower", "upper")])
+  }
+
+  estimate <- base$estimate + c3 * f3 / f4 * excess
+
+  # Derivatives of the undetected term of the base estimator
+  if (f2 > 0) {
+    d1 <- k * f1 / f2
+    d2 <- -k * f1^2 / (2 * f2^2)
+  } else {
+    d1 <- k * (2 * f1 - 1) / 2
+    d2 <- 0
+  }
+  derivative <- c(
+    1 + d1 + c3 * f3 / f4,
+    1 + d2 - c3 * c4 * f3^2 / f4^2,
+    1 + c3 * excess / f4 - c3 * c4 * f2 * f3 / f4^2,
+    1 - c3 * f3 * excess / f4^2 + c3 * c4 * f2 * f3^2 / f4^3,
+    1
+  )
+  se <- .frequency_se(derivative, c(f1, f2, f3, f4, base$S_obs - f1 - f2 - f3 - f4), estimate)
+
+  ci <- chao_log_ci(estimate, se, base$S_obs)
+  list(estimate = estimate, se = se, lower = ci[1], upper = ci[2])
+}
+
+
 # Improved Chao2 from incidence frequencies and number of sites n. Shared by
 # iChao2() and the extrapolate() diagnostic.
 .ichao2_from_freq <- function(freq, n) {
-  freq <- freq[freq > 0]
-  S_obs <- length(freq)
-  Q1 <- sum(freq == 1)
-  Q2 <- sum(freq == 2)
+  base <- .chao2_from_freq(freq, n)
   Q3 <- sum(freq == 3)
   Q4 <- sum(freq == 4)
+  r <- .improved_chao(base, base$Q1, base$Q2, Q3, Q4, k = (n - 1) / n,
+                      c3 = (n - 3) / (4 * n), c4 = (n - 3) / (2 * (n - 1)))
 
-  m <- (n - 1) / n
-  if (Q2 > 0) {
-    S_chao2 <- S_obs + m * Q1^2 / (2 * Q2)
-    se_chao2 <- sqrt(Q2 * (0.5 * m * (Q1 / Q2)^2 +
-                            m^2 * (Q1 / Q2)^3 +
-                            0.25 * m^2 * (Q1 / Q2)^4))
-  } else {
-    S_chao2 <- S_obs + m * Q1 * (Q1 - 1) / 2
-    se_chao2 <- sqrt(m * Q1 * (Q1 - 1) / 2 +
-                     m^2 * Q1 * (2 * Q1 - 1)^2 / 4 -
-                     m^2 * Q1^4 / (4 * max(S_chao2, 1)))
-  }
-
-  if (Q4 > 0 && Q3 > 0) {
-    correction <- (Q3 / (4 * Q4)) * max(Q1 - Q2 * Q3 / (2 * Q4), 0)
-    estimate <- S_chao2 + correction
-    se_correction <- sqrt((Q3 / (4 * Q4))^2 * Q1 +
-                          (Q3 / (4 * Q4))^2 * (Q2 * Q3 / (2 * Q4))^2 / max(Q2, 1))
-    se <- sqrt(se_chao2^2 + se_correction^2)
-  } else {
-    estimate <- S_chao2
-    se <- se_chao2
-  }
-
-  ci <- chao_log_ci(estimate, se, S_obs)
-  list(estimate = estimate, se = se, lower = ci[1], upper = ci[2],
-       S_obs = S_obs, Q1 = Q1, Q2 = Q2, Q3 = Q3, Q4 = Q4, n = n)
+  list(estimate = r$estimate, se = r$se, lower = r$lower, upper = r$upper,
+       S_obs = base$S_obs, Q1 = base$Q1, Q2 = base$Q2, Q3 = Q3, Q4 = Q4, n = n)
 }
 
 
@@ -658,9 +678,12 @@ iChao1 <- function(x) {
 #'
 #' @details
 #' The improved Chao2 estimator is the incidence-based analogue of iChao1:
-#' \deqn{S_{iChao2} = S_{Chao2} + \frac{Q_3}{4 Q_4} \max\left(Q_1 - \frac{Q_2 Q_3}{2 Q_4}, 0\right)}
+#' \deqn{S_{iChao2} = S_{Chao2} + \frac{t-3}{4t} \frac{Q_3}{Q_4} \max\left(Q_1 - \frac{t-3}{2(t-1)} \frac{Q_2 Q_3}{Q_4}, 0\right)}
+#' with \eqn{t} the number of sites.
 #'
-#' When \eqn{Q_4 = 0}, the estimator collapses to Chao2.
+#' When \eqn{Q_4 = 0}, or the correction is 0, the estimator and its standard
+#' error are those of Chao2. Otherwise the standard error is the delta-method
+#' one over the frequency counts \eqn{Q_1, \ldots, Q_4}.
 #'
 #' @references
 #' Chiu, C.H., Wang, Y.T., Walther, B.A. & Chao, A. (2014). An improved
@@ -676,7 +699,7 @@ iChao1 <- function(x) {
 #'
 #' @export
 iChao2 <- function(x) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
   r <- .ichao2_from_freq(colSums(pa), nrow(pa))
 

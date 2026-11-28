@@ -103,15 +103,15 @@ chao1(species)
 #> -------------------------------- 
 #> Observed species (S_obs): 113
 #> Estimated richness:       117.0
-#> Standard error:           3.0
-#> 95% CI:                   [114.1, 127.8]
+#> Standard error:           3.3
+#> 95% CI:                   [114.0, 129.5]
 spacc::ace(species)
 #> Richness Estimator: ace
 #> -------------------------------- 
 #> Observed species (S_obs): 113
 #> Estimated richness:       119.1
-#> Standard error:           37.2
-#> 95% CI:                   [113.1, 369.8]
+#> Standard error:           3.6
+#> 95% CI:                   [115.1, 131.0]
 ```
 
 The call names its package because ape, which phylogenetic analyses
@@ -147,27 +147,26 @@ jackknife(species, order = 1)
 #> -------------------------------- 
 #> Observed species (S_obs): 113
 #> Estimated richness:       123.9
-#> Standard error:           260.4
-#> 95% CI:                   [113.0, 634.2]
+#> Standard error:           4.6
+#> 95% CI:                   [114.8, 133.0]
 jackknife(species, order = 2)
 #> Richness Estimator: jackknife2
 #> -------------------------------- 
 #> Observed species (S_obs): 113
 #> Estimated richness:       120.1
-#> Standard error:           7.5
-#> 95% CI:                   [113.0, 134.8]
+#> Standard error:           8.0
+#> 95% CI:                   [113.0, 135.8]
 ```
 
 ``` r
 
-set.seed(3)
-bootstrap_richness(species, n_boot = 100)
+bootstrap_richness(species)
 #> Richness Estimator: bootstrap
 #> -------------------------------- 
 #> Observed species (S_obs): 113
 #> Estimated richness:       119.7
-#> Standard error:           3.0
-#> 95% CI:                   [113.0, 117.3]
+#> Standard error:           2.5
+#> 95% CI:                   [114.9, 124.5]
 ```
 
 Every estimator returns a `spacc_estimate` object.
@@ -177,29 +176,28 @@ the true richness.
 
 ``` r
 
-set.seed(3)
 estimators <- list(
   chao1(species), chao2(species), spacc::ace(species),
   jackknife(species, order = 1), jackknife(species, order = 2),
-  bootstrap_richness(species, n_boot = 100)
+  bootstrap_richness(species)
 )
 tab <- do.call(rbind, lapply(estimators, as.data.frame))
 tab$gap_to_truth <- S_true - tab$estimate
 tab
-#>    estimator S_obs estimate         se    lower    upper gap_to_truth
-#> 1      chao1   113 117.0333   3.002789 114.0975 127.8232    2.9666667
-#> 2      chao2   113 116.9829   3.287717 113.9696 129.3604    3.0170833
-#> 3        ace   113 119.1117  37.166285 113.1455 369.7607    0.8882910
-#> 4 jackknife1   113 123.8625 260.367721 113.0000 634.1832   -3.8625000
-#> 5 jackknife2   113 120.1476   7.470878 113.0000 134.7905   -0.1476266
-#> 6  bootstrap   113 119.7154   2.994692 113.0000 117.3477    0.2846335
+#>    estimator S_obs estimate       se    lower    upper gap_to_truth
+#> 1      chao1   113 117.0333 3.321657 113.9844 129.5254    2.9666667
+#> 2      chao2   113 116.9829 3.287717 113.9696 129.3604    3.0170833
+#> 3        ace   113 119.1117 3.646381 115.0722 131.0253    0.8882910
+#> 4 jackknife1   113 123.8625 4.646420 114.7555 132.9695   -3.8625000
+#> 5 jackknife2   113 120.1476 7.963276 113.0000 135.7556   -0.1476266
+#> 6  bootstrap   113 119.7154 2.456076 114.9015 124.5293    0.2846335
 ```
 
 Every estimate lies above the 113 observed species. Chao1 and Chao2 sit
 lowest, about three species short of the truth, and the first-order
-jackknife highest, about four above it. ACE and the first-order
-jackknife carry standard errors far larger than their distance to the
-truth, so their intervals say little on these data.
+jackknife highest, about four above it. The standard errors run from 2.5
+for the bootstrap estimator to 8.0 for the second-order jackknife, and
+all six intervals contain the true 120.
 
 ### Improved Chao estimators
 
@@ -223,10 +221,10 @@ ich <- rbind(
 ich$gap_to_truth <- S_true - ich$estimate
 ich
 #>   estimator S_obs estimate       se    lower    upper gap_to_truth
-#> 1     chao1   113 117.0333 3.002789 114.0975 127.8232     2.966667
-#> 2    iChao1   113 117.2697 3.339807 114.1022 129.5398     2.730339
+#> 1     chao1   113 117.0333 3.321657 113.9844 129.5254     2.966667
+#> 2    iChao1   113 117.2697 4.819028 113.7226 138.2293     2.730339
 #> 3     chao2   113 116.9829 3.287717 113.9696 129.3604     3.017083
-#> 4    iChao2   113 116.9829 3.854043 113.8096 132.5952     3.017083
+#> 4    iChao2   113 116.9829 3.287717 113.9696 129.3604     3.017083
 ```
 
 The improved estimates are always at least as large as the standard
@@ -374,14 +372,14 @@ conv <- do.call(rbind, lapply(effort, function(k) {
 }))
 round(conv, 1)
 #>   sites S_obs estimate   se
-#> 1    10  69.0     97.4 14.0
-#> 2    20  86.0    109.7 12.0
-#> 3    30  96.1    118.8 11.9
-#> 4    40 102.4    121.0  9.9
-#> 5    50 105.8    120.7  8.3
-#> 6    60 108.9    117.4  5.2
-#> 7    70 111.3    117.3  4.0
-#> 8    80 113.0    117.0  3.0
+#> 1    10  69.0     97.4 14.5
+#> 2    20  86.0    109.7 12.5
+#> 3    30  96.1    118.8 12.3
+#> 4    40 102.4    121.0 10.4
+#> 5    50 105.8    120.7  8.8
+#> 6    60 108.9    117.4  5.6
+#> 7    70 111.3    117.3  4.3
+#> 8    80 113.0    117.0  3.3
 ```
 
 ``` r
@@ -409,14 +407,15 @@ The dashed line marks the true 120 and the band is the Chao1 estimate
 plus or minus one standard error. The observed count rises steeply and
 never reaches the truth. The Chao1 estimate is close to 120 from 30
 units on and ends at 117 with all 80 units, and its standard error falls
-at every step, from 14.0 to 3.0. The gap between the observed count and
+at every step, from 14.5 to 3.3. The gap between the observed count and
 the dashed line is the deficit the estimator exists to close, and from
 about 30 units on the estimate closes most of it.
 
 ### Tuning the estimators
 
-Chao1, Chao2, iChao1 and iChao2 have no free parameters; they are
-determined by the frequency counts. Three estimators have one.
+Chao1, Chao2, iChao1, iChao2 and the bootstrap estimator have no free
+parameters; they are determined by the frequency counts. Two estimators
+have one.
 
 The ACE threshold \\\tau\\ (`threshold`, default 10, following Chao &
 Lee 1992) sets the abundance boundary between the rare and the abundant
@@ -435,11 +434,11 @@ do.call(rbind, lapply(c(5, 10, 15, 20), function(th) {
   data.frame(threshold = th, estimate = round(e$estimate, 1),
              se = round(e$se, 1))
 }))
-#>   threshold estimate   se
-#> 1         5    117.7 19.8
-#> 2        10    119.1 37.2
-#> 3        15    120.0 65.5
-#> 4        20    120.7 80.3
+#>   threshold estimate  se
+#> 1         5    117.7 2.8
+#> 2        10    119.1 3.6
+#> 3        15    120.0 3.9
+#> 4        20    120.7 4.1
 ```
 
 The jackknife `order` (default 1) chooses between bias corrections. The
@@ -448,28 +447,6 @@ heterogeneous communities; the second adds a \\Q_2\\ term and corrects
 more strongly, at the price of a higher variance. A common rule moves to
 `order = 2` when the first-order estimate still sits far below an
 estimator that uses more of the counts, such as Chao2 or iChao2.
-
-The bootstrap `n_boot` (default 200) sets the number of unit resamples
-behind the standard error and the percentile interval. The point
-estimate is a closed-form sum and does not depend on it.
-
-``` r
-
-set.seed(7)
-do.call(rbind, lapply(c(50, 100, 500), function(nb) {
-  e <- bootstrap_richness(species, n_boot = nb)
-  data.frame(n_boot = nb, estimate = round(e$estimate, 1),
-             se = round(e$se, 2))
-}))
-#>   n_boot estimate   se
-#> 1     50    119.7 3.48
-#> 2    100    119.7 2.88
-#> 3    500    119.7 3.10
-```
-
-Small values such as 50 give a noisy interval and 200 or more a stable
-one. This article uses 100 elsewhere to keep build time short, which is
-light for a reported analysis.
 
 ### Agreement with iNEXT
 
@@ -489,16 +466,15 @@ data.frame(
   se = round(c(sp_c1$se, cr[["Est_s.e."]], NA), 2)
 )
 #>                source estimate   se
-#> 1        spacc::chao1   117.03 3.00
+#> 1        spacc::chao1   117.03 3.32
 #> 2 iNEXT::ChaoRichness   117.03 3.32
 #> 3               truth   120.00   NA
 ```
 
-The two point estimates agree to the displayed precision, as expected
-for the same estimator on the same counts, and both lie below the true
-120, as a lower bound on an incomplete sample should. The standard
-errors differ, 3.00 in spacc against 3.32 in iNEXT 3.0.2, so the two
-packages compute the variance differently.
+The point estimates and the standard errors agree to the displayed
+precision, as expected for the same estimator and the same variance
+(Chao 1987) on the same counts, and both estimates lie below the true
+120, as a lower bound on an incomplete sample should.
 
 ### Profiling completeness across Hill orders
 
@@ -575,7 +551,7 @@ bias-corrected form:
 The variance follows Chao (1987). With \\f_2 \> 0\\,
 
 \\ \widehat{\mathrm{var}} = f_2 \left\[
-\frac{1}{4}\left(\frac{f_1}{f_2}\right)^2 +
+\frac{1}{2}\left(\frac{f_1}{f_2}\right)^2 +
 \left(\frac{f_1}{f_2}\right)^3 +
 \frac{1}{4}\left(\frac{f_1}{f_2}\right)^4 \right\] , \\
 
@@ -623,7 +599,10 @@ count and a heterogeneity term:
 
 With no species in the rare group, ACE returns \\S\_{obs}\\. When the
 rare group is all singletons, \\C\_{ACE} \le 0\\ and spacc falls back to
-the bias-corrected Chao1 form.
+the bias-corrected Chao1 form. The standard error is the delta-method
+one of Chao & Lee (1992): \\S\_{ACE}\\ is a function of the counts
+\\f_1, \dots, f\_\tau\\ and of \\S\_{abund}\\, which are treated as
+multinomial over the estimated richness.
 
 ### Jackknife
 
@@ -640,8 +619,10 @@ weight:
 
 They are first- and second-order approximations to the bias of
 \\S\_{obs}\\; the second order corrects for curvature the first misses.
-The intervals are symmetric Gaussian bands truncated at \\S\_{obs}\\
-from below.
+Both are linear in the counts, \\S\_{jack} = \sum_i a_i Q_i\\ with \\a_i
+= 1\\ for every count but \\Q_1\\ and \\Q_2\\, and the variance is
+\\\sum_i a_i^2 Q_i - S\_{jack}\\ (Burnham & Overton 1978). The intervals
+are symmetric Gaussian bands truncated at \\S\_{obs}\\ from below.
 
 ### Bootstrap
 
@@ -654,8 +635,17 @@ proportion of units occupied by species \\i\\,
 A species present in half the units contributes almost nothing, one
 present in a single unit contributes most of its weight, so the
 correction comes from the rare end of the occurrence distribution. The
-standard error and interval come from `n_boot` resamples of the units,
-so they are empirical rather than analytic.
+estimate is the expected number of species that a resample of the \\m\\
+units with replacement would miss, in closed form, and so is its
+variance (Smith & van Belle 1984):
+
+\\ \widehat{\mathrm{var}} = \sum_i (1 - p_i)^m \left\[ 1 - (1 - p_i)^m
+\right\] + \sum\_{i \ne j} \left\[ q\_{ij}^m - (1 - p_i)^m (1 - p_j)^m
+\right\] , \\
+
+with \\q\_{ij}\\ the proportion of units in which neither species \\i\\
+nor species \\j\\ occurs. The interval is the estimate plus or minus
+1.96 standard errors, truncated at \\S\_{obs}\\ from below.
 
 ### iChao1 and iChao2
 
@@ -668,14 +658,17 @@ next two frequency counts. For iChao1, with \\f_3 \> 0\\ and \\f_4 \>
 
 For iChao2 the incidence counts take over:
 
-\\ S\_{iChao2} = S\_{Chao2} + \frac{Q_3}{4 Q_4} \max\\\left( Q_1 -
-\frac{Q_2 Q_3}{2 Q_4},\\ 0 \right) . \\
+\\ S\_{iChao2} = S\_{Chao2} + \frac{m-3}{4m}\\\frac{Q_3}{Q_4}
+\max\\\left( Q_1 - \frac{m-3}{2(m-1)}\\\frac{Q_2 Q_3}{Q_4},\\ 0 \right)
+. \\
 
 When \\f_4 = 0\\ (respectively \\Q_4 = 0\\) the correction is dropped
-and the estimator returns its Chao parent. The \\\max(\cdot, 0)\\ keeps
-the correction non-negative, so the improved estimates are always at
-least as large as the standard ones, and the gap between the two
-measures how far from saturation a sample sits.
+and the estimator returns its Chao parent, standard error included. With
+a positive correction the standard error is the delta-method one over
+the four frequency counts. The \\\max(\cdot, 0)\\ keeps the correction
+non-negative, so the improved estimates are always at least as large as
+the standard ones, and the gap between the two measures how far from
+saturation a sample sits.
 
 ### Accumulation rate curve (ARC)
 

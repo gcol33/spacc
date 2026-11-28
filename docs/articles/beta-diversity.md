@@ -7,8 +7,8 @@ already seen (turnover), or it can hold a species-poor subset of them
 (nestedness). This article tracks both along spatial orders following
 Baselga (2010), repeats the partition between groups of sites, counts
 the effectively distinct communities with Hill numbers (Jost 2007),
-removes the sampling effect from that count, and weights turnover by
-traits or by a phylogeny. Installation is covered in [Get
+removes the sampling effect from that count, and repeats the partition
+in trait space and on a phylogeny. Installation is covered in [Get
 started](https://gillescolling.com/spacc/spacc.md); the phylogenetic
 example also needs the [ape](https://cran.r-project.org/package=ape)
 package.
@@ -25,7 +25,7 @@ package.
 4.  **Standardise** that count to equal sample coverage with
     `standardize = "coverage"`.
 
-5.  **Weight** turnover by traits or lineages with the `traits` or
+5.  **Partition** trait volume or branch length with the `traits` or
     `tree` argument of
     [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md).
 
@@ -283,15 +283,21 @@ standardised result also carries the four dissimilarities of Chao et
 al. (2023), which `plot(hb_std, component = "1-CqN")` shows for the
 Sørensen-type one.
 
-### Weighting turnover by traits and lineages
+### Partitioning trait volume and branch length
 
 Replacing a species with one of near-identical traits changes the
 species list but hardly the functions the community performs. Passing
 `traits` to
 [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
-weights the partition by how far, in trait space, the species found on
-only one side lie from the species both sides share. The traits here are
-two simulated continuous variables, one row per species.
+runs the same partition on the trait space the assemblages fill
+(Villéger et al. 2013): in place of the species the accumulated set and
+the new site share, it takes the volume of trait space they share, and
+in place of the species found on one side only, the volume each fills
+alone. The volume of an assemblage is its functional richness as
+[spaccFunc()](https://gillescolling.com/spacc/reference/spaccFunc.md)
+computes it, the box spanned by the ranges of its species on each trait.
+The traits here are two simulated continuous variables, one row per
+species.
 
 ``` r
 
@@ -301,7 +307,15 @@ traits <- data.frame(body_size = rnorm(n_species),
 rownames(traits) <- colnames(species)
 
 beta_func <- spaccBeta(pa, coords, traits = traits,
-                       n_seeds = 20, progress = FALSE)
+                       n_seeds = 20, progress = FALSE, seed = 1)
+as.data.frame(beta_func)[c(1, 5, 10, 20, 30, 59), 1:4]
+#>    sites beta_total beta_turnover beta_nestedness
+#> 1      1  0.1821135    0.03772214       0.1443914
+#> 5      5  0.1917556    0.01447917       0.1772764
+#> 10    10  0.1876868    0.00000000       0.1876868
+#> 20    20  0.1204621    0.00000000       0.1204621
+#> 30    30  0.1719717    0.00000000       0.1719717
+#> 59    59  0.4102554    0.00000000       0.4102554
 ```
 
 ``` r
@@ -310,24 +324,40 @@ plot(beta_func)
 ```
 
 ![Functional beta diversity against sites accumulated, with total,
-turnover and nestedness curves lying below the taxonomic
-ones.](beta-diversity_files/figure-html/plot-beta-func-1.svg)
+turnover and nestedness curves; turnover is close to zero after the
+first steps.](beta-diversity_files/figure-html/plot-beta-func-1.svg)
 
-The curves have the shape of the taxonomic ones at a lower level. The
-weight at each step is a mean trait distance divided by the largest
-trait distance between any two species, and with traits drawn
-independently of the species’ positions it stays well below 1.
+Functional turnover is small from the start, 0.04 of a total of 0.18 at
+the first step against 0.15 of 0.23 for species, and is zero by step 10,
+where species turnover is still 0.01. The traits are drawn independently
+of where the species live, so a few sites already hold species near the
+extremes of both traits, and the box of a new site then lies inside the
+box of the accumulated set. What remains is nestedness: a single site
+fills less of the trait space than the region, and the total reaches
+0.41 at the last step.
 
-Passing `tree` does the same with distances on a phylogeny, so swapping
-close relatives counts for less than swapping distant lineages. The tree
-here is a random coalescent tree from ape with one tip per species.
+Passing `tree` runs the partition on branch length (Leprieur et
+al. 2012): the branches of the tree the two assemblages share, and the
+branches each holds alone. An assemblage holds every branch between one
+of its species and the root, so two close relatives share most of their
+branches and swapping one for the other counts for less than swapping
+distant lineages. The tree needs branch lengths and a root. The one here
+is a random coalescent tree from ape with one tip per species.
 
 ``` r
 
 set.seed(2)
 tree <- ape::rcoal(n_species, tip.label = colnames(species))
 beta_phylo <- spaccBeta(pa, coords, tree = tree,
-                        n_seeds = 20, progress = FALSE)
+                        n_seeds = 20, progress = FALSE, seed = 1)
+as.data.frame(beta_phylo)[c(1, 5, 10, 20, 30, 59), 1:4]
+#>    sites beta_total beta_turnover beta_nestedness
+#> 1      1  0.1240047  5.373773e-02      0.07026697
+#> 5      5  0.1366524  1.828080e-02      0.11837155
+#> 10    10  0.1319166  2.888996e-03      0.12902761
+#> 20    20  0.1223806  5.336259e-05      0.12232722
+#> 30    30  0.1359317  0.000000e+00      0.13593168
+#> 59    59  0.2817790  0.000000e+00      0.28177900
 ```
 
 ``` r
@@ -349,22 +379,23 @@ rbind(taxonomic = last_step(beta),
       phylogenetic = last_step(beta_phylo))
 #>              beta_total beta_turnover beta_nestedness
 #> taxonomic     0.6083405             0       0.6083405
-#> functional    0.2271802             0       0.2271802
-#> phylogenetic  0.7877931             0       0.7877931
+#> functional    0.4102554             0       0.4102554
+#> phylogenetic  0.2817790             0       0.2817790
 ```
 
-Functional beta is about a third of taxonomic beta, and phylogenetic
-beta is higher than taxonomic beta. The phylogenetic variant replaces
-the species counts \\a\\, \\b\\ and \\c\\ by sums of pairwise distances,
-which grow with the number of pairs instead of the number of species
-(see [How the partitions are
-computed](#how-the-partitions-are-computed)), so its level is not on the
-taxonomic scale. Compare the variants by how each changes along the
-curve and between datasets. Turnover that registers taxonomically but
-barely functionally or phylogenetically suggests the region swaps
-species that are ecologically and evolutionarily interchangeable;
-turnover on all three suggests it replaces distinct lineages with
-distinct ecological roles, as expected at a biogeographic boundary.
+The three variants share one scale, from 0 for two assemblages with the
+same species, trait volume or branches to 1 for two with none in common.
+At the last step all three are nestedness, 0.61 for species, 0.41 for
+trait volume and 0.28 for branch length: the last site holds about a
+quarter of the regional species, which fill about 40% of the regional
+trait volume and hold more than half of the branch length of the tree,
+because the branches near the root are shared by many species.
+Phylogenetic beta is below taxonomic beta at every step shown for the
+same reason. Turnover that registers taxonomically but barely
+functionally or phylogenetically suggests the region swaps species that
+are ecologically and evolutionarily interchangeable; turnover on all
+three suggests it replaces distinct lineages with distinct ecological
+roles, as expected at a biogeographic boundary.
 
 ## How the partitions are computed
 
@@ -385,13 +416,32 @@ c)/(a + b + c)\\ and the turnover part \\2\min(b, c)/(a + 2\min(b, c))\\
 absent from the accumulated set (\\c = 0\\), so a site that is a subset
 of what came before contributes only nestedness.
 
-With `traits`, both components at a step are multiplied by the mean
-Euclidean trait distance between the species found on one side only and
-the shared species, divided by the largest trait distance between any
-two species. With `tree`, \\a\\, \\b\\ and \\c\\ are replaced by sums of
-pairwise phylogenetic distances: among the shared species for \\a\\, and
-from the species found on one side only to the shared species for \\b\\
-and \\c\\.
+With `tree`, \\a\\, \\b\\ and \\c\\ are branch lengths (Leprieur et
+al. 2012). Let \\PD(X)\\ be the summed length of the branches between
+the species of \\X\\ and the root. For the accumulated set \\A\\ and the
+new site \\B\\, \\a = PD(A) + PD(B) - PD(A \cup B)\\ is the length they
+share, \\b = PD(A \cup B) - PD(B)\\ and \\c = PD(A \cup B) - PD(A)\\.
+The Sørensen total is then one minus the PhyloSor similarity of Bryant
+et al. (2008), and the values equal those of
+[`betapart::phylo.beta.pair()`](https://rdrr.io/pkg/betapart/man/phylo.beta.pair.html)
+for the same two assemblages. A star tree with equal branch lengths
+gives the taxonomic partition.
+
+With `traits`, \\a\\, \\b\\ and \\c\\ are volumes of trait space
+(Villéger et al. 2013). The volume \\V(X)\\ of an assemblage is the
+product of the ranges of its species on each trait, and 0 unless it has
+more species than there are traits. The volume two assemblages share is
+the product of the overlaps of their ranges, trait by trait, so \\a =
+V(A \cap B)\\, \\b = V(A) - a\\ and \\c = V(B) - a\\. Villéger et
+al. (2013) and
+[`betapart::functional.beta.pair()`](https://rdrr.io/pkg/betapart/man/functional.beta.pair.html)
+use the convex hull of the species in trait space, which the box
+contains. The two agree for a single trait and wherever the hulls are
+boxes; otherwise the box counts the corners of trait space that no
+species occupies as filled. On the example of `functional.beta.pair()`,
+whose community D has a hull that is not a box, the Sørensen totals of
+the pairs with D are 0.85, 0.14 and 0.75 from boxes against 0.83, 0.40
+and 0.74 from hulls.
 
 [`spaccHillBeta()`](https://gillescolling.com/spacc/reference/spaccHillBeta.md)
 uses the decomposition of Jost (2007). At step \\k\\, gamma is the Hill
@@ -429,18 +479,23 @@ example above shows.
 20 to keep the build fast. Read turnover only with 30 or more sites;
 beta from fewer than about 5 sites rests on very few comparisons.
 
-**Traits and trees.** Use at least 2 traits. A phylogenetic partition
-needs a tree covering every species in the matrix; tips are matched to
-the column names of `x`.
+**Traits and trees.** A site needs more species than there are traits to
+have a volume, so keep the number of traits well below the species count
+of single sites; a site without volume scores a total of 1 against an
+accumulated set that has one, all of it nestedness. Traits may be on
+different scales, since a ratio of box volumes does not change when a
+trait is rescaled. A phylogenetic partition needs a rooted tree with
+branch lengths that covers every species in the matrix; tips are matched
+to the column names of `x`. A matrix of pairwise distances is accepted
+in place of the tree when it is ultrametric, as the tip distances of a
+dated tree are.
 
 **When not to use these.** `map = TRUE`, which runs every site as a
 starting site and maps the final values, is available for taxonomic beta
-only. Functional and phylogenetic beta are not on the scale of taxonomic
-beta: the trait weight lowers the total, and the phylogenetic sums of
-distances can raise it, so compare each variant with itself. Both
-weightings are computed against the shared species, so at a step where
-the new site shares no species with the accumulated set the functional
-weight is skipped and the phylogenetic partition is 0.
+only. The box around an assemblage is larger than its convex hull when
+traits are correlated, so with strongly correlated traits the functional
+partition overstates the shared volume; reduce them to uncorrelated axes
+first, or compute hull-based values for pairs of sites with betapart.
 
 | Question | Function | Input | Result |
 |----|----|----|----|
@@ -448,7 +503,7 @@ weight is skipped and the phylogenetic partition is 0.
 | Does the partition change between sites and groups of sites | `spaccBeta(pool = )` | presence/absence + grouping | both partitions |
 | How many distinct communities | [`spaccHillBeta()`](https://gillescolling.com/spacc/reference/spaccHillBeta.md) | abundance | beta per order |
 | Same, free of the sampling effect | `spaccHillBeta(standardize = "coverage")` | integer abundance | standardised beta, dissimilarities |
-| Does turnover involve distinct traits or lineages | `spaccBeta(traits = )`, `spaccBeta(tree = )` | presence/absence + traits or tree | weighted partition |
+| Does turnover involve distinct traits or lineages | `spaccBeta(traits = )`, `spaccBeta(tree = )` | presence/absence + traits or tree | partition of trait volume or branch length |
 
 ## Where next
 
@@ -473,6 +528,10 @@ weight is skipped and the phylogenetic partition is 0.
 - Baselga, A. (2012). The relationship between species replacement,
   dissimilarity derived from nestedness, and nestedness. Global Ecology
   and Biogeography, 21, 1223-1232.
+- Bryant, J.A., Lamanna, C., Morlon, H., Kerkhoff, A.J., Enquist, B.J.,
+  et al. (2008). Microbes on mountainsides: contrasting elevational
+  patterns of bacterial and plant diversity. Proceedings of the National
+  Academy of Sciences of the United States of America, 105, 11505-11511.
 - Chao, A., Gotelli, N.J., Hsieh, T.C., et al. (2014). Rarefaction and
   extrapolation with Hill numbers: a framework for sampling and
   estimation in species diversity studies. Ecological Monographs, 84,
@@ -487,3 +546,12 @@ weight is skipped and the phylogenetic partition is 0.
   31, e70080. <https://doi.org/10.1111/ddi.70080>
 - Jost, L. (2007). Partitioning diversity into independent alpha and
   beta components. Ecology, 88, 2427-2439.
+- Leprieur, F., Albouy, C., De Bortoli, J., Cowman, P.F., Bellwood,
+  D.R., et al. (2012). Quantifying phylogenetic beta diversity:
+  distinguishing between “true” turnover of lineages and phylogenetic
+  diversity gradients. PLoS ONE, 7, e42760.
+  <https://doi.org/10.1371/journal.pone.0042760>
+- Villéger, S., Grenouillet, G. & Brosse, S. (2013). Decomposing
+  functional beta-diversity reveals that low functional beta-diversity
+  is driven by low functional turnover in European fish assemblages.
+  Global Ecology and Biogeography, 22, 671-681.

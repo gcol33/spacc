@@ -51,7 +51,7 @@ analysis applied spatially)."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -239,9 +239,10 @@ or <code>NULL</code> if <code>target_coverage</code> is <code>NULL</code></p></d
 coverage computation. At each accumulation step, both the Chao-Jost
 sample coverage and Hill numbers for all requested orders are calculated.</p>
 <p>When <code>target_coverage</code> is specified, Hill numbers are interpolated at
-those coverage levels using the existing <code>interpolate_at_coverage()</code> C++
-function, enabling fair comparison between sites with different sampling
-completeness.</p>
+those coverage levels as in <code><a href="interpolateCoverage.html">interpolateCoverage()</a></code>: linearly in coverage
+between consecutive sites, and by rarefaction of the first site's
+individuals below that site's coverage. This enables fair comparison
+between sites with different sampling completeness.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

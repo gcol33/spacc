@@ -86,7 +86,7 @@ spaccHill <- function(x,
 
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   stopifnot(
     "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
     "n_seeds must be positive" = n_seeds > 0
@@ -306,7 +306,7 @@ spaccHillBeta <- function(x,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   stopifnot(
     "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
     "n_seeds must be positive" = n_seeds > 0

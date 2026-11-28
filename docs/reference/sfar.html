@@ -5,11 +5,11 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Fit the species-fragmented area relationship (SFAR) — sfar"><meta name="description" content="Separate the effects of habitat loss (area reduction) from fragmentation
-(splitting into patches) on species richness. Extends the classic power-law
-SAR with an explicit fragmentation term."><meta property="og:description" content="Separate the effects of habitat loss (area reduction) from fragmentation
-(splitting into patches) on species richness. Extends the classic power-law
-SAR with an explicit fragmentation term."><script>
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Fit the species-fragmented area relationship (SFAR) — sfar"><meta name="description" content="Separate the effect of habitat fragmentation from the effect of habitat
+area on species richness. Extends the power-law SAR with the
+metapopulation capacity of the fragmented landscape (Hanski et al. 2013)."><meta property="og:description" content="Separate the effect of habitat fragmentation from the effect of habitat
+area on species richness. Extends the power-law SAR with the
+metapopulation capacity of the fragmented landscape (Hanski et al. 2013)."><script>
 (function () {
   var D = String.fromCharCode(36);
   window.MathJax = {
@@ -51,7 +51,7 @@ SAR with an explicit fragmentation term."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,14 +115,14 @@ SAR with an explicit fragmentation term."><script>
     </div>
 
     <div class="ref-description section level2">
-    <p>Separate the effects of habitat loss (area reduction) from fragmentation
-(splitting into patches) on species richness. Extends the classic power-law
-SAR with an explicit fragmentation term.</p>
+    <p>Separate the effect of habitat fragmentation from the effect of habitat
+area on species richness. Extends the power-law SAR with the
+metapopulation capacity of the fragmented landscape (Hanski et al. 2013).</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sfar</span><span class="op">(</span><span class="va">object</span>, <span class="va">patches</span>, model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"power"</span>, <span class="st">"log"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sfar</span><span class="op">(</span><span class="va">object</span>, <span class="va">patches</span>, dispersal <span class="op">=</span> <span class="cn">NULL</span>, scaling <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -130,22 +130,33 @@ SAR with an explicit fragmentation term.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>A <code>spacc</code> object.</p></dd>
+<dd><p>An ungrouped <code>spacc</code> object.</p></dd>
 
 
 <dt id="arg-patches">patches<a class="anchor" aria-label="anchor" href="#arg-patches"></a></dt>
 <dd><p>Factor or integer vector assigning each site to a habitat
-fragment (patch). Must have length equal to the number of sites.</p></dd>
+fragment (patch), in the row order of the species matrix. Must have
+length equal to the number of sites.</p></dd>
 
 
-<dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>Character. SFAR model:</p><ul><li><p><code>"power"</code> (default): S = c * A^z * n^(-f)</p></li>
-<li><p><code>"log"</code>: log(S) = log(c) + z<em>log(A) - f</em>log(n)</p></li>
-</ul></dd>
+<dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
+<dd><p>Positive number. Average dispersal distance of the
+species, \(1/\alpha\) of the dispersal kernel, in the units of the
+coordinates (kilometres for <code>distance = "haversine"</code>). The default
+<code>NULL</code> uses the mean distance between the centroids of the fragments,
+a neutral scale for a first look; set it from data on the taxon for a
+fit that is to be interpreted.</p></dd>
+
+
+<dt id="arg-scaling">scaling<a class="anchor" aria-label="anchor" href="#arg-scaling"></a></dt>
+<dd><p>Numeric vector of length 2. Exponents \(x\) and \(y\)
+that scale the effect of fragment area in the metapopulation capacity.
+The default <code>c(1.5, 1)</code> is the pair Hanski et al. (2013) use for birds
+and mammals; their simulations use <code>c(2, 1)</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments.</p></dd>
+<dd><p>Additional arguments passed to <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -155,25 +166,56 @@ fragment (patch). Must have length equal to the number of sites.</p></dd>
 <dd><p>Fitted model object</p></dd>
 
 <dt>coef</dt>
-<dd><p>Coefficients: c (intercept), z (area exponent), f (fragmentation exponent)</p></dd>
+<dd><p>Coefficients: <code>log_c</code> (log intercept), <code>z</code> (area exponent),
+<code>b</code> (fragmentation coefficient)</p></dd>
+
+<dt>data</dt>
+<dd><p>Data frame used for fitting, one row per seed and
+accumulation step with at least two fragments: <code>seed</code>, <code>area</code> (number
+of sites accumulated), <code>richness</code>, <code>n_fragments</code> (fragments those
+sites lie in) and <code>capacity</code> (their metapopulation capacity)</p></dd>
 
 <dt>n_patches</dt>
 <dd><p>Number of habitat fragments</p></dd>
 
+<dt>dispersal, scaling</dt>
+<dd><p>Kernel parameters used</p></dd>
+
+<dt>r_squared</dt>
+<dd><p>Coefficient of determination of the fit</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The SFAR (Hanski et al. 2013) extends the power-law SAR to quantify the
-additional effect of habitat fragmentation on species richness. The model
-S = c * A^z * n^(-f) adds a penalty term for fragmentation (n = number
-of fragments), where f &gt; 0 indicates that fragmentation reduces richness
-beyond what area loss alone would predict.</p>
+    <p>The SFAR multiplies the species number that the power-law SAR predicts
+for contiguous habitat by the fraction of species expected to persist at
+the given degree of fragmentation (Hanski et al. 2013, eqs. 1 and 2):
+$$S = c A^z \exp(-b / \lambda), \qquad
+      \log S = \log c + z \log A - b \lambda^{-1}$$
+where \(A\) is the total habitat area and \(\lambda\) the
+metapopulation capacity of the landscape. A positive <code>b</code> means that
+fragmentation reduces richness beyond what the area alone predicts.</p>
+<p>The metapopulation capacity is the leading eigenvalue of the matrix with
+elements \(m_{ii} = 0\) and
+\(m_{ij} = A_i^x A_j^y f(d_{ij})\), where \(A_i\) is the area of
+fragment \(i\), \(d_{ij}\) the distance between the centroids of
+fragments \(i\) and \(j\), and
+\(f(d) = \max(\exp(-\alpha d), 0.01)\) the dispersal kernel. It grows
+with the pooled area and falls as the habitat is split into smaller and
+more distant fragments.</p>
+<p>Every accumulation step of every seed is one landscape: the first k sites
+of that site order. Its area is k (sites as the area proxy), its
+fragments are the patches those sites lie in, the area of a fragment is
+the number of accumulated sites in it and its centroid their mean
+position. A landscape of one fragment has \(\lambda = 0\) under this
+definition, since the matrix has no off-diagonal element; such steps are
+left out of the fit.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Hanski, I., Zurita, G.A., Bellocq, M.I. &amp; Rybicki, J. (2013).
 Species-fragmented area relationship. Proceedings of the National Academy
-of Sciences, 110, 12715-12720.</p>
+of Sciences, 110, 12715-12720. <a href="https://doi.org/10.1073/pnas.1311491110" class="external-link">doi:10.1073/pnas.1311491110</a></p>
 <p>Rybicki, J. &amp; Hanski, I. (2013). Species-area relationships and extinctions
 caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.</p>
     </div>

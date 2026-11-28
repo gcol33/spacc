@@ -24,6 +24,20 @@ interpolateCoverage(x, target = c(0.9, 0.95, 0.99))
 A data.frame with columns for each target coverage level, showing
 interpolated richness for each seed.
 
+## Details
+
+Each seed's curve gives richness and coverage after 1, 2, ... sites. A
+target between the coverages of two consecutive sites is read off by
+linear interpolation in coverage. A target below the coverage of the
+seed's first site is reached inside that site, so the value is the
+coverage-based rarefaction of that site's individuals (Chao & Jost
+2012): the expected richness of a random subsample of the size whose
+expected coverage equals the target, as in
+`iNEXT::estimateD(base = "coverage")`. A target above the seed's final
+coverage gives `NA`;
+[`extrapolateCoverage()`](https://gillescolling.com/spacc/reference/extrapolateCoverage.md)
+goes beyond it.
+
 ## References
 
 Chao, A. & Jost, L. (2012). Coverage-based rarefaction and

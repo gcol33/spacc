@@ -56,10 +56,16 @@
 #' SES is computed as:
 #' \deqn{SES = \frac{observed - \bar{null}}{sd_{null}}}
 #'
-#' A two-tailed p-value is calculated as the proportion of null values at
-#' least as extreme as the observed value:
-#' \deqn{p = \frac{2 \cdot \min(r, n_{perm} + 1 - r)}{n_{perm} + 1}}
-#' where \eqn{r} is the rank of the observed value among null values.
+#' The two-tailed permutation p-value doubles the smaller of the two
+#' one-tailed p-values, each counted with the observed value included among
+#' the permutations (Phipson & Smyth 2010):
+#' \deqn{p = \min\left(1, \frac{2 \cdot (\min(b_{\le}, b_{\ge}) + 1)}{n_{perm} + 1}\right)}
+#' where \eqn{b_{\le}} is the number of null values at or below the observed
+#' value and \eqn{b_{\ge}} the number at or above it. A null value equal to
+#' the observed one counts in both tails, so an observed value that every
+#' null value equals has \eqn{p = 1}. The smallest attainable p-value is
+#' \eqn{2 / (n_{perm} + 1)}. Permutations on which the analysis fails are
+#' dropped, and \eqn{n_{perm}} is then the number of valid ones (`n_valid`).
 #'
 #' **Null model algorithms:**
 #' - `"frequency"`: Tests whether species composition matters given observed
@@ -86,6 +92,11 @@
 #' @references
 #' Gotelli, N.J. (2000). Null model analysis of species co-occurrence patterns.
 #' Ecology, 81, 2606-2621.
+#'
+#' Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be
+#' zero: calculating exact p-values when permutations are randomly drawn.
+#' Statistical Applications in Genetics and Molecular Biology, 9(1).
+#' \doi{10.2202/1544-6115.1585}
 #'
 #' Strona, G., Nappo, D., Boccacci, F., Fattorini, S. & San-Miguel-Ayanz, J.
 #' (2014). A fast and unbiased procedure to randomize ecological binary
@@ -123,7 +134,7 @@ ses <- function(x, species,
   null_model <- match.arg(null_model)
   if (!is.null(seed)) set.seed(seed)
 
-  species <- as.matrix(species)
+  species <- .as_species_matrix(species)
   input_class <- class(x)[1]
 
   # Spatial null models require coords
@@ -201,10 +212,8 @@ ses <- function(x, species,
 
   ses_vals <- ifelse(null_sd > 0, (observed - null_mean) / null_sd, 0)
 
-  # Two-tailed p-value
   p_value <- vapply(seq_along(observed), function(i) {
-    rank_obs <- sum(null_values[, i] <= observed[i]) + 1
-    2 * min(rank_obs, n_valid + 2 - rank_obs) / (n_valid + 1)
+    .permutation_p(observed[i], null_values[, i])
   }, numeric(1))
 
   if (progress) cli_success(sprintf("Done (%d valid permutations)", n_valid))
@@ -226,6 +235,16 @@ ses <- function(x, species,
     ),
     class = "spacc_ses"
   )
+}
+
+
+# Two-tailed permutation p-value: twice the smaller one-tailed p-value, each
+# counting the observed value among the permutations. Ties count in both
+# tails.
+.permutation_p <- function(observed, null) {
+  at_or_below <- sum(null <= observed)
+  at_or_above <- sum(null >= observed)
+  min(1, 2 * (min(at_or_below, at_or_above) + 1) / (length(null) + 1))
 }
 
 

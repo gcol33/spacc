@@ -51,7 +51,7 @@ nestedness (species loss) components following Baselga (2010)."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,14 +155,16 @@ nestedness (species loss) components following Baselga (2010).</p>
 
 
 <dt id="arg-traits">traits<a class="anchor" aria-label="anchor" href="#arg-traits"></a></dt>
-<dd><p>Optional species-by-traits matrix or data.frame (row names
-matching species). When supplied, functional beta diversity is computed.</p></dd>
+<dd><p>Optional species-by-traits matrix or data.frame of numeric
+traits (row names matching species). When supplied, functional beta
+diversity is computed.</p></dd>
 
 
 <dt id="arg-tree">tree<a class="anchor" aria-label="anchor" href="#arg-tree"></a></dt>
-<dd><p>Optional phylogenetic tree of class <code>phylo</code>, or a pairwise
-phylogenetic distance matrix. When supplied, phylogenetic beta diversity is
-computed. Supply at most one of <code>traits</code> or <code>tree</code>.</p></dd>
+<dd><p>Optional rooted phylogenetic tree of class <code>phylo</code> with branch
+lengths, or an ultrametric matrix of pairwise phylogenetic distances (the
+tip distances of a dated tree). When supplied, phylogenetic beta diversity
+is computed. Supply at most one of <code>traits</code> or <code>tree</code>.</p></dd>
 
 
 <dt id="arg-n-seeds">n_seeds<a class="anchor" aria-label="anchor" href="#arg-n-seeds"></a></dt>
@@ -248,13 +250,32 @@ species composition changes as you expand spatially.</p>
 <p><strong>Interpretation:</strong></p><ul><li><p>High turnover: New sites contribute different species (replacement)</p></li>
 <li><p>High nestedness: New sites contribute subsets of existing species (loss)</p></li>
 </ul><p>The sum of turnover and nestedness equals total beta diversity.</p>
-<p>Supplying <code>traits</code> computes functional beta diversity, weighting the partition
-by the trait distinctiveness of the species exchanged between the accumulated
-pool and each new site. Supplying <code>tree</code> computes phylogenetic beta diversity
-(PhyloSor), weighting by shared branch length. The taxonomic, functional, and
-phylogenetic variants all return a <code>spacc_beta</code> object whose <code>beta_type</code> field
-records which was computed. <code>map = TRUE</code> is supported for the taxonomic
-variant only.</p>
+<p>The taxonomic partition is computed from three species counts: \(a\)
+shared by the accumulated pool and the new site, \(b\) found in the pool
+only and \(c\) in the site only. The functional and phylogenetic variants
+keep the formulas and measure \(a\), \(b\) and \(c\) in other units.</p>
+<p>Supplying <code>tree</code> computes phylogenetic beta diversity (Leprieur et al.
+2012): \(a\) is the branch length the two assemblages share, \(b\) and
+\(c\) the branch length each holds alone. An assemblage holds every branch
+between one of its species and the root of the tree, as in
+<code><a href="https://rdrr.io/pkg/betapart/man/phylo.beta.pair.html" class="external-link">betapart::phylo.beta.pair()</a></code>. The Sorensen total is one minus the PhyloSor
+similarity of Bryant et al. (2008). Two assemblages with no branch in common
+score 1, and on a star tree with equal branch lengths the partition equals
+the taxonomic one.</p>
+<p>Supplying <code>traits</code> computes functional beta diversity (Villeger et al.
+2013): \(a\) is the volume of trait space the two assemblages share,
+\(b\) and \(c\) the volume each fills alone. The volume of an
+assemblage is the functional richness of <code><a href="spaccFunc.html">spaccFunc()</a></code>, the box spanned by
+the ranges of its species on each trait, so the shared volume is the product
+of the overlaps of the two ranges trait by trait. With a single trait this
+is the convex-hull partition of <code><a href="https://rdrr.io/pkg/betapart/man/functional.beta.pair.html" class="external-link">betapart::functional.beta.pair()</a></code>; with
+several traits the box contains the convex hull. As for functional
+richness, an assemblage has no volume until it holds more species than
+there are traits and they differ on every trait; the partition is 0 at a
+step where neither the pool nor the site has any.</p>
+<p>The taxonomic, functional, and phylogenetic variants all return a
+<code>spacc_beta</code> object whose <code>beta_type</code> field records which was computed.
+<code>map = TRUE</code> is supported for the taxonomic variant only.</p>
 <p>With <code>pool</code>, sites are aggregated into pooled assemblages (a species is
 present in a pool if it occurs in any of its sites) and the partition is
 repeated between pools: each site order becomes the order in which its
@@ -269,10 +290,22 @@ level while individual sites still differ (Jones et al. 2025).
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Baselga, A. (2010). Partitioning the turnover and nestedness components
 of beta diversity. Global Ecology and Biogeography, 19, 134-143.</p>
+<p>Bryant, J.A., Lamanna, C., Morlon, H., Kerkhoff, A.J., Enquist, B.J., et al.
+(2008). Microbes on mountainsides: contrasting elevational patterns of
+bacterial and plant diversity. Proceedings of the National Academy of
+Sciences of the United States of America, 105, 11505-11511.</p>
 <p>Jones, F.A.M., Hardenbol, A.A., Hekkala, A.-M., et al. (2025). Partitioning
 beta diversity at two spatial resolutions reveals biotic homogenisation
 with habitat degradation. Diversity and Distributions, 31, e70080.
 <a href="https://doi.org/10.1111/ddi.70080" class="external-link">doi:10.1111/ddi.70080</a></p>
+<p>Leprieur, F., Albouy, C., De Bortoli, J., Cowman, P.F., Bellwood, D.R., et al.
+(2012). Quantifying phylogenetic beta diversity: distinguishing between
+"true" turnover of lineages and phylogenetic diversity gradients. PLoS ONE,
+7, e42760. <a href="https://doi.org/10.1371/journal.pone.0042760" class="external-link">doi:10.1371/journal.pone.0042760</a></p>
+<p>Villeger, S., Grenouillet, G. &amp; Brosse, S. (2013). Decomposing functional
+beta-diversity reveals that low functional beta-diversity is driven by low
+functional turnover in European fish assemblages. Global Ecology and
+Biogeography, 22, 671-681.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

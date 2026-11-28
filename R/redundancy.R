@@ -104,7 +104,7 @@ spaccRedundancy <- function(x,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   storage.mode(x) <- "double"
   site <- .resolve_coords(coords)
   coord_data <- site$coords

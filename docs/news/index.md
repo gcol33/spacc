@@ -1,5 +1,140 @@
 # Changelog
 
+## spacc 0.11.1
+
+### Performance
+
+- [`arc()`](https://gillescolling.com/spacc/reference/arc.md) computes
+  its point estimate faster; the estimator is the same. On 2,500 grid
+  cells of GBIF occurrence records (55 km cells, five taxonomic groups)
+  the mean time of `arc(x, n_boot = 0, parallel = FALSE)` fell from 22.0
+  ms to 0.60 ms. By the number of records of species seen at most `K`
+  times: 1.5 to 0.15 ms for 3 to 10 records, 4.5 to 0.28 ms for 11 to
+  100, 33 to 0.86 ms for 101 to 1,000 and 92 to 1.9 ms above 1,000. The
+  bootstrap interval (`n_boot = 2000`, one core) of a sample with 337
+  species took 7 s instead of 58 s; its 2,000 refits fell from about 55
+  s to 1.6 s, and the penalty fits of the Poisson mixture (about 4 s)
+  are unchanged.
+- What changed in the computation:
+  - Each curve is fitted by Newton steps with the exact Hessian, with
+    Levenberg-Marquardt steps where the Hessian is not positive
+    definite, starting from the fit to the previous curve portion.
+    Several starting values are tried for the first portion only, on 100
+    of its points.
+  - The events of the weight flow (a weight reaching a bound, a bound
+    weight released) are located as the first sign change of a sum of
+    exponentials; 0.11.0 scanned a grid of 920 times and bisected.
+  - The exponential and the normal tail are evaluated inline (Cephes
+    coefficients; Cody 1969).
+  - The rate curve is differenced term by term, without subtracting two
+    nearly equal sums.
+
+### Bug fixes
+
+- `spaccEndemism(map = TRUE)` gave every site total richness. Per-site
+  values are now endemism richness (Kier et al. 2009): each species
+  contributes `1 / (number of sites it occupies)`, so the map sums to
+  total richness.
+- [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md)
+  implements the species-fragmented area relationship of Hanski, Zurita
+  & Bidegain (2013), `S = c A^z exp(-b / lambda)` with `lambda` the
+  metapopulation capacity of the accumulated fragments. The old fit used
+  the number of fragments capped at the number of patches. New arguments
+  `dispersal` and `scaling`; the coefficient is `b` (was `f`); the
+  unused `model` argument is gone.
+- [`sesars()`](https://gillescolling.com/spacc/reference/sesars.md) sums
+  effort along each seed’s accumulation order (it summed effort in
+  increasing order of effort). Citation corrected to de la Sancha &
+  Boyle (2019, PLOS ONE); Azovsky (2011) added.
+- [`ses()`](https://gillescolling.com/spacc/reference/ses.md) p-values:
+  two-sided `(b + 1) / (n + 1)` (Phipson & Smyth 2010) with ties counted
+  in both tails; a step where all null curves equal the observed one now
+  gets p = 1. Code and help agree.
+- Phylogenetic beta in `spaccBeta(tree = )` partitions shared and unique
+  branch length (Leprieur et al. 2012) and matches
+  [`betapart::phylo.beta.pair()`](https://rdrr.io/pkg/betapart/man/phylo.beta.pair.html);
+  complete turnover scored 0 before. Non-ultrametric distance matrices
+  and unrooted trees are rejected.
+- Functional beta partitions shared and unique trait volume (Villéger et
+  al.
+  2013. on the range-box FRic; the trait weight was skipped when no
+        species were shared. The FRic help describes the range product
+        it computes.
+- [`interpolateCoverage()`](https://gillescolling.com/spacc/reference/interpolateCoverage.md),
+  [`extrapolateCoverage()`](https://gillescolling.com/spacc/reference/extrapolateCoverage.md)
+  and
+  [`spaccHillCoverage()`](https://gillescolling.com/spacc/reference/spaccHillCoverage.md)
+  rarefy the first site’s individuals for targets below its coverage
+  (they returned the first site’s richness); matches
+  [`iNEXT::estimateD()`](https://rdrr.io/pkg/iNEXT/man/estimateD.html).
+  Chao-Jost coverage with no doubletons uses the iNEXT form.
+- [`extrapolateCoverage()`](https://gillescolling.com/spacc/reference/extrapolateCoverage.md)
+  prints distinct labels for targets such as 0.99 and 0.999.
+- Intervals:
+  [`bootstrap_richness()`](https://gillescolling.com/spacc/reference/bootstrap_richness.md)
+  uses the Smith & van Belle (1984) variance (equal to
+  [`vegan::specpool()`](https://vegandevs.github.io/vegan/reference/specpool.html)),
+  and loses `n_boot`;
+  [`rarefy()`](https://gillescolling.com/spacc/reference/rarefy.md)
+  bootstraps from the estimated assemblage (Chao et al. 2014);
+  [`mao_tau()`](https://gillescolling.com/spacc/reference/mao_tau.md)
+  uses Colwell et al. (2004) Eq. 6 (equal to
+  `vegan::specaccum(conditioned = FALSE)`), so no bound falls below
+  zero.
+- Standard errors:
+  [`chao1()`](https://gillescolling.com/spacc/reference/chao1.md)
+  (coefficient 1/2 on the r² term, Chao 1987; equals iNEXT),
+  [`jackknife()`](https://gillescolling.com/spacc/reference/jackknife.md)
+  both orders (Burnham & Overton; equal to SpadeR),
+  [`ace()`](https://gillescolling.com/spacc/reference/ace.md) (Chao &
+  Lee delta method),
+  [`iChao1()`](https://gillescolling.com/spacc/reference/iChao1.md) and
+  [`iChao2()`](https://gillescolling.com/spacc/reference/iChao2.md)
+  (delta method).
+  [`iChao2()`](https://gillescolling.com/spacc/reference/iChao2.md)
+  gains the missing `(t - 3)` factors.
+- [`diversityPartition()`](https://gillescolling.com/spacc/reference/diversityPartition.md)
+  builds gamma with the same site weights as alpha and uses `w^q`
+  weights for unequal alpha weights (Jost 2007).
+- The tree backend no longer slows down for `kncn`: one ball tree for
+  Euclidean and haversine removes visited sites (5,000 sites, 50 seeds:
+  37 s to 0.03 s). Tree and exact backends return identical orders.
+  nanoflann is no longer bundled.
+- `n_cores` caps the number of threads (it switched only between serial
+  and all threads).
+- A `spacc_dist` matrix is the distance of every order, including `knn`,
+  `kncn` and `cone` (they used coordinates). `cone` with haversine
+  distances uses great-circle bearings.
+- `compare(method = "bootstrap")` returns a bootstrap p-value (Efron &
+  Tibshirani 1993, Algorithm 16.2) and the percentile interval of the
+  area difference (`auc_diff_ci`); it returned 0.05 or 0.5. Permutation
+  p-values use `(1 + b) / (n + 1)` and are never 0.
+- `plot(show_seeds = TRUE)` drew lines mixing values from different
+  seeds.
+
+### Behaviour changes
+
+- Missing values in a species matrix are an error in every function that
+  takes one (they were counted as absences).
+- With haversine distances the tree backend starts at 2,000 sites for
+  `nn_walk` (500 otherwise), where the measured times cross.
+
+### Numerical differences from 0.11.0
+
+- Estimates differ from 0.11.0 by a median of 3e-10 (relative). Among
+  3,296 test count vectors whose estimate is below 1000 times the
+  observed richness the largest difference is 3.1e-6: there the new
+  estimate agrees to 3e-10 with the same fits run in extended precision
+  to the end of their descent, and 0.11.0 had stopped a fit early. Over
+  all 3,296 the new estimates are within 1.6e-9 of the
+  extended-precision values, those of 0.11.0 within 3.1e-6. The inputs
+  for which no estimate can be computed are the same.
+- When every species is seen exactly once the rate curve is constant and
+  the least-squares fits have no minimum.
+  [`arc()`](https://gillescolling.com/spacc/reference/arc.md) returned a
+  number tens of orders of magnitude above the observed richness for
+  such input and still does, but not the same number.
+
 ## spacc 0.11.0
 
 CRAN release: 2026-10-11

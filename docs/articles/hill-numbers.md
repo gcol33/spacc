@@ -210,7 +210,7 @@ returns the Hill numbers of each site,
 [gammaDiversity()](https://gillescolling.com/spacc/reference/gammaDiversity.md)
 those of all sites pooled, and
 [diversityPartition()](https://gillescolling.com/spacc/reference/diversityPartition.md)
-combines them as gamma = alpha × beta.
+splits regional diversity as gamma = alpha × beta.
 
 ``` r
 
@@ -231,8 +231,8 @@ partition
 #> 
 #>  q alpha beta gamma
 #>  0 15.07 1.99 30.00
-#>  1 11.42 2.56 29.24
-#>  2  8.81 3.24 28.57
+#>  1 11.42 2.57 29.41
+#>  2  8.81 3.27 28.85
 #> 
 #> Interpretation:
 #>   Alpha = mean effective species per site
@@ -245,21 +245,27 @@ the species centred nearby. Beta, the ratio of the two, is the effective
 number of distinct communities among the 60 sites. The partition’s alpha
 is a power mean of the per-site values (defined below), so for \\q \>
 0\\ it lies below the arithmetic means that
-[`colMeans()`](https://rdrr.io/r/base/colSums.html) printed.
-[`summary()`](https://rdrr.io/r/base/summary.html) adds a normalised
-beta, \\({}^{q}D\_{\beta} - 1)/(n - 1)\\ for \\n\\ sites, which is 0 for
-one homogeneous community and 1 when no two sites share a species.
+[`colMeans()`](https://rdrr.io/r/base/colSums.html) printed. Its gamma
+gives every site the same weight, as its alpha does: it is the Hill
+number of the mean of the sites’ relative abundances.
+[`gammaDiversity()`](https://gillescolling.com/spacc/reference/gammaDiversity.md)
+pools the counts, which weights each site by its number of individuals,
+so the two differ a little for \\q \> 0\\, 29.41 against 29.24 at \\q =
+1\\. [`summary()`](https://rdrr.io/r/base/summary.html) adds a
+normalised beta, \\({}^{q}D\_{\beta} - 1)/(n - 1)\\ for \\n\\ sites,
+which is 0 for one homogeneous community and 1 when no two sites share a
+species.
 
 ``` r
 
 summary(partition)
 #>    q     alpha     beta    gamma n_sites beta_normalized
 #> q0 0 15.066667 1.991150 30.00000      60      0.01679916
-#> q1 1 11.422875 2.559350 29.23513      60      0.02642966
-#> q2 2  8.813323 3.241258 28.56626      60      0.03798743
+#> q1 1 11.422875 2.574456 29.40769      60      0.02668569
+#> q2 2  8.813323 3.273934 28.85424      60      0.03854126
 ```
 
-Beta rises with \\q\\ here, from 1.99 at \\q = 0\\ to 3.24 at \\q = 2\\.
+Beta rises with \\q\\ here, from 1.99 at \\q = 0\\ to 3.27 at \\q = 2\\.
 Each site is dominated by the species centred nearby, so per-site
 diversity falls steeply with \\q\\, while the pooled community is nearly
 even and its diversity hardly falls; the evenness values in the next
@@ -268,9 +274,10 @@ differ in which species dominate, even where they share most of their
 species list. In data where the rare species are locally restricted and
 the dominant ones widespread, beta falls with \\q\\ instead.
 
-Alpha weights every site equally by default. `weights = "proportional"`
-weights sites by their total count, and a numeric vector sets custom
-weights.
+Alpha and gamma weight every site equally by default.
+`weights = "proportional"` weights sites by their total count, which
+makes gamma the Hill number of the pooled counts, and a numeric vector
+sets custom weights.
 
 ### Profiling dominance and evenness
 
@@ -438,16 +445,18 @@ local (alpha) diversity and turnover (beta):
 
 \\ {}^{q}D\_{\gamma} = {}^{q}D\_{\alpha} \times {}^{q}D\_{\beta}. \\
 
-\\{}^{q}D\_{\gamma}\\ is the Hill number of the community pooled over
-all sites, \\{}^{q}D\_{\alpha}\\ the effective number of species in an
-average site, and \\{}^{q}D\_{\beta} = {}^{q}D\_{\gamma} /
-{}^{q}D\_{\alpha}\\ the effective number of completely distinct
-communities. Beta ranges from 1, when all sites have the same
-composition, to the number of sites, when no two sites share a species.
-Alpha is a generalised (power) mean of the per-site values, which makes
-the decomposition exact at every \\q\\. Beta is then independent of
-alpha in Jost’s sense, so a region can combine high local diversity with
-low turnover or the reverse.
+\\{}^{q}D\_{\gamma}\\ is the Hill number of the regional community, the
+weighted mean of the sites’ relative abundances (equal weights by
+default; the pooled counts when sites are weighted by their totals),
+\\{}^{q}D\_{\alpha}\\ the effective number of species in an average
+site, and \\{}^{q}D\_{\beta} = {}^{q}D\_{\gamma} / {}^{q}D\_{\alpha}\\
+the effective number of completely distinct communities. Beta ranges
+from 1, when all sites have the same composition, to the number of
+sites, when no two sites share a species. Alpha is a generalised (power)
+mean of the per-site values, which with equal site weights makes the
+decomposition exact at every \\q\\. Beta is then independent of alpha in
+Jost’s sense, so a region can combine high local diversity with low
+turnover or the reverse.
 
 ## Practical guidance
 

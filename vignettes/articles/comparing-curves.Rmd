@@ -59,8 +59,10 @@ colnames(species) <- c(paste0("wide", 1:20), paste0("narrow", 1:20))
 computes the area under each mean curve and tests the difference by
 permutation: the seed curves of both objects are pooled, split at random
 into two sets of the original sizes, and the difference in area is
-recomputed `n_perm` times. The p-value is the share of permuted
-differences at least as large as the observed one.
+recomputed `n_perm` times. The p-value is the share of differences at
+least as large in absolute value as the observed one, among the permuted
+differences and the observed one itself, so its smallest value is
+`1 / (n_perm + 1)` (Phipson & Smyth 2010).
 
 ```{r compare}
 wide <- spacc(species[, 1:20], coords, n_seeds = 50, seed = 1,
@@ -87,12 +89,26 @@ set.seed(3)
 compare(wide, narrow, normalize = TRUE, n_perm = 999)
 ```
 
-`method = "bootstrap"` resamples the seeds of each object separately and
-reports p = 0.05 when the 95% bootstrap interval of the area difference
-excludes zero and p = 0.5 otherwise, so it gives a decision at the 5%
-level, not a continuous p-value. `method = "auc"` reports the difference
-without a test. `as.data.frame()` returns the comparison as one row, and
-`plot()` overlays the two curves.
+The permutation test pools the seeds, so it asks whether the two sets of
+curves come from the same distribution, spread included.
+`method = "bootstrap"` tests the area difference alone and lets the two
+objects differ in how much their seeds vary. It is the bootstrap test of
+equal means of Efron & Tibshirani (1993, Algorithm 16.2), applied to the
+area under each seed curve: the areas of each object are shifted to the
+pooled mean, so that the null hypothesis holds, and resampled with
+replacement within each object. The statistic is the area difference
+divided by its standard error, and the p-value is computed as for the
+permutation test. The printout adds the 95% percentile bootstrap interval
+of the area difference.
+
+```{r compare-bootstrap}
+set.seed(3)
+compare(wide, narrow, method = "bootstrap", n_perm = 999)
+```
+
+`method = "auc"` reports the difference without a test.
+`as.data.frame()` returns the comparison as one row, and `plot()`
+overlays the two curves.
 
 ```{r compare-df}
 as.data.frame(comp)
@@ -215,3 +231,12 @@ Curves computed elsewhere, such as `vegan::specaccum()` results or Rarefy
 curves, enter through `as_spacc()` and can then be combined and compared
 like any other `spacc` object. The ordering rules behind each curve are
 compared in [Choosing an accumulation order](accumulation-orders.html).
+
+## References
+
+Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*.
+Chapman & Hall.
+
+Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+*Statistical Applications in Genetics and Molecular Biology*, 9, Article 39.

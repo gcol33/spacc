@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -566,7 +566,15 @@ richness (Dias et al. 2025). Redundancy curves are accepted as well.</p>
 <p><a href="../reference/sfar.html">sfar()</a> needs a fitted
 <code>spacc</code> object and a vector assigning each site to a habitat
 fragment. The patches here come from k-means clustering of the
-coordinates, a stand-in for mapped habitat patches.</p>
+coordinates, a stand-in for mapped habitat patches. Every accumulation
+step of every seed is treated as one landscape: its area is the number
+of sites accumulated, and its degree of fragmentation is the
+metapopulation capacity <span class="math inline">\(\lambda\)</span> of
+the fragments those sites lie in (<a href="#sfar-and-sesars-models">SFAR
+and SESARS models</a>). <code>dispersal</code> sets the average
+dispersal distance of the species in coordinate units; left out, it is
+the mean distance between the patch centroids, which the output
+prints.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">patches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/kmeans.html" class="external-link">kmeans</a></span><span class="op">(</span><span class="va">coords</span>, centers <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">$</span><span class="va">cluster</span></span>
@@ -576,19 +584,27 @@ coordinates, a stand-in for mapped habitat patches.</p>
 <span><span class="co">#&gt; SFAR: Species-Fragmented Area Relationship</span></span>
 <span><span class="co">#&gt; -------------------------------------------- </span></span>
 <span><span class="co">#&gt; Fragments: 5</span></span>
-<span><span class="co">#&gt; R-squared: 0.988</span></span>
+<span><span class="co">#&gt; Dispersal distance: 59.03</span></span>
+<span><span class="co">#&gt; R-squared: 0.699</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Model: S = 7.98 * A^0.268 * n^(--0.309)</span></span>
-<span><span class="co">#&gt; Fragmentation effect (f): -0.309</span></span>
-<span><span class="co">#&gt;   No additional fragmentation penalty detected</span></span></code></pre></div>
+<span><span class="co">#&gt; Model: S = 14.40 * A^0.243 * exp(-0.2832 / lambda)</span></span>
+<span><span class="co">#&gt; Fragmentation effect (b): 0.2832</span></span>
+<span><span class="co">#&gt;   Fragmentation reduces richness beyond area loss</span></span></code></pre></div>
 <p>The coefficients are in <code>$coef</code>: <code>log_c</code> is the
-log-scale intercept, <code>z</code> the area exponent and <code>f</code>
-the fragmentation exponent, positive when fragmentation costs
-richness.</p>
+log-scale intercept, <code>z</code> the area exponent and <code>b</code>
+the fragmentation coefficient, positive when landscapes of low capacity
+hold fewer species than their area predicts. <code>$data</code> holds
+one row per fitted landscape.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sfar_fit</span><span class="op">$</span><span class="va">coef</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  log_c      z      f </span></span>
-<span><span class="co">#&gt;  2.076  0.268 -0.309</span></span></code></pre></div>
+<span><span class="co">#&gt; log_c     z     b </span></span>
+<span><span class="co">#&gt; 2.667 0.243 0.283</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sfar_fit</span><span class="op">$</span><span class="va">data</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    seed area richness n_fragments  capacity</span></span>
+<span><span class="co">#&gt; 7     1    7       14           2  5.628822</span></span>
+<span><span class="co">#&gt; 8     1    8       18           2 13.498842</span></span>
+<span><span class="co">#&gt; 9     1    9       18           2 15.953551</span></span>
+<span><span class="co">#&gt; 10    1   10       18           2 18.009656</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sfar_fit</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
@@ -636,118 +652,127 @@ richness.</p>
       </clipPath>
     </defs>
     <g clip-path="url(#f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
-      <circle cx="75.47" cy="259.73" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="80.09" cy="239.42" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="84.71" cy="224.72" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="89.33" cy="213.23" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="93.95" cy="206.28" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="98.56" cy="197.72" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="103.18" cy="191.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="107.80" cy="185.69" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="112.42" cy="179.81" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="117.04" cy="175.80" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="121.65" cy="169.66" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="126.27" cy="166.98" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="130.89" cy="164.58" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="135.51" cy="160.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="140.13" cy="156.02" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="144.74" cy="151.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="149.36" cy="148.27" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="153.98" cy="144.00" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="158.60" cy="142.39" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="163.22" cy="141.59" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="167.83" cy="138.11" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="172.45" cy="135.71" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="177.07" cy="133.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="181.69" cy="131.43" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="186.31" cy="128.49" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="190.92" cy="127.42" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="195.54" cy="126.35" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="200.16" cy="125.55" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="204.78" cy="124.75" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="209.39" cy="123.41" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="214.01" cy="122.08" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="218.63" cy="119.40" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="223.25" cy="118.60" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="227.87" cy="118.07" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="232.48" cy="115.93" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="237.10" cy="114.86" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="241.72" cy="113.52" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="246.34" cy="111.92" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="250.96" cy="111.12" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="255.57" cy="110.32" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="260.19" cy="109.78" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="264.81" cy="108.44" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="269.43" cy="107.38" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="274.05" cy="106.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="278.66" cy="105.77" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="283.28" cy="105.50" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="287.90" cy="104.44" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="292.52" cy="103.10" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="297.14" cy="101.76" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="301.75" cy="101.50" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="306.37" cy="100.96" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="310.99" cy="100.96" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="315.61" cy="99.62" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="320.23" cy="99.36" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="324.84" cy="98.82" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="329.46" cy="97.75" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="334.08" cy="96.95" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="338.70" cy="96.95" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="343.32" cy="95.08" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="347.93" cy="94.55" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="352.55" cy="93.74" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="357.17" cy="93.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="361.79" cy="92.67" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="366.41" cy="92.67" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="371.02" cy="92.41" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="375.64" cy="91.87" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="380.26" cy="91.34" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="384.88" cy="90.54" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="389.50" cy="90.00" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="394.11" cy="89.73" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="398.73" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="403.35" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="407.97" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="412.59" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="417.20" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="421.82" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="426.44" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="431.06" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="435.68" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="440.29" cy="89.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <polyline points="75.47,260.40 80.09,239.44 84.71,222.68 89.33,208.18 93.95,195.15 98.56,189.75 103.18,184.97 107.80,180.67 112.42,176.75 117.04,173.14 121.65,169.78 126.27,166.64 130.89,163.68 135.51,160.89 140.13,158.24 144.74,155.72 149.36,153.30 153.98,150.99 158.60,148.78 163.22,146.64 167.83,144.59 172.45,142.60 177.07,140.68 181.69,138.82 186.31,137.01 190.92,135.26 195.54,133.55 200.16,131.90 204.78,130.28 209.39,128.70 214.01,127.17 218.63,125.66 223.25,124.20 227.87,122.76 232.48,121.36 237.10,119.98 241.72,118.63 246.34,117.31 250.96,116.01 255.57,114.74 260.19,113.49 264.81,112.26 269.43,111.06 274.05,109.87 278.66,108.71 283.28,107.56 287.90,106.43 292.52,105.32 297.14,104.22 301.75,103.15 306.37,102.08 310.99,101.04 315.61,100.00 320.23,98.98 324.84,97.98 329.46,96.99 334.08,96.01 338.70,95.04 343.32,94.09 347.93,93.14 352.55,92.21 357.17,91.29 361.79,90.38 366.41,89.48 371.02,88.60 375.64,87.72 380.26,86.85 384.88,85.99 389.50,85.14 394.11,84.30 398.73,83.46 403.35,82.64 407.97,81.82 412.59,81.02 417.20,80.22 421.82,79.43 426.44,78.64 431.06,77.86 435.68,77.10 440.29,76.33 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
+      <circle cx="75.47" cy="256.77" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="80.15" cy="231.84" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="84.83" cy="219.58" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="89.50" cy="211.30" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="94.18" cy="198.38" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="98.86" cy="194.64" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="103.54" cy="186.88" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="108.21" cy="181.15" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="112.89" cy="177.47" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="117.57" cy="171.83" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="122.25" cy="169.53" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="126.92" cy="170.45" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="131.60" cy="168.99" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="136.28" cy="163.78" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="140.95" cy="158.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="145.63" cy="154.89" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="150.31" cy="149.98" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="154.99" cy="148.15" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="159.66" cy="147.23" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="164.34" cy="143.24" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="169.02" cy="140.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="173.69" cy="138.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="178.37" cy="135.58" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="183.05" cy="132.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="187.73" cy="130.98" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="192.40" cy="129.75" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="197.08" cy="128.83" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="201.76" cy="127.91" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="206.43" cy="126.38" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="211.11" cy="124.85" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="215.79" cy="121.78" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="220.47" cy="120.86" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="225.14" cy="120.25" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="229.82" cy="117.80" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="234.50" cy="116.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="239.18" cy="115.04" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="243.85" cy="113.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="248.53" cy="112.28" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="253.21" cy="111.36" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="257.88" cy="110.74" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="262.56" cy="109.21" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="267.24" cy="107.98" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="271.92" cy="107.07" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="276.59" cy="106.15" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="281.27" cy="105.84" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="285.95" cy="104.61" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="290.62" cy="103.08" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="295.30" cy="101.55" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="299.98" cy="101.24" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="304.66" cy="100.63" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="309.33" cy="100.63" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="314.01" cy="99.09" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="318.69" cy="98.79" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="323.36" cy="98.17" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="328.04" cy="96.95" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="332.72" cy="96.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="337.40" cy="96.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="342.07" cy="93.88" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="346.75" cy="93.27" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="351.43" cy="92.35" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="356.10" cy="92.04" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="360.78" cy="91.12" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="365.46" cy="91.12" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="370.14" cy="90.82" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="374.81" cy="90.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="379.49" cy="89.59" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="384.17" cy="88.67" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="388.85" cy="88.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="393.52" cy="87.75" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="398.20" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="402.88" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="407.55" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="412.23" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="416.91" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="421.59" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="426.26" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="430.94" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="435.62" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="440.29" cy="87.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <polyline points="75.47,260.40 80.15,234.34 84.83,220.25 89.50,208.55 94.18,201.10 98.86,194.26 103.54,188.71 108.21,183.73 112.89,179.50 117.57,175.76 122.25,172.04 126.92,168.77 131.60,165.88 136.28,162.79 140.95,159.92 145.63,157.21 150.31,154.67 154.99,152.25 159.66,149.93 164.34,147.72 169.02,145.58 173.69,143.52 178.37,141.53 183.05,139.60 187.73,137.73 192.40,135.92 197.08,134.16 201.76,132.45 206.43,130.79 211.11,129.16 215.79,127.58 220.47,126.03 225.14,124.52 229.82,123.04 234.50,121.60 239.18,120.18 243.85,118.80 248.53,117.44 253.21,116.11 257.88,114.80 262.56,113.52 267.24,112.26 271.92,111.02 276.59,109.81 281.27,108.61 285.95,107.43 290.62,106.28 295.30,105.14 299.98,104.02 304.66,102.91 309.33,101.82 314.01,100.75 318.69,99.69 323.36,98.65 328.04,97.62 332.72,96.61 337.40,95.61 342.07,94.62 346.75,93.65 351.43,92.68 356.10,91.73 360.78,90.79 365.46,89.87 370.14,88.95 374.81,88.04 379.49,87.15 384.17,86.26 388.85,85.39 393.52,84.52 398.20,83.66 402.88,82.81 407.55,81.98 412.23,81.14 416.91,80.32 421.59,79.51 426.26,78.70 430.94,77.91 435.62,77.12 440.29,76.33 " style="stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;"/>
     </g>
     <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <text x="48.71" y="255.01" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
-      <text x="48.71" y="201.55" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
-      <text x="48.71" y="148.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
-      <text x="48.71" y="94.64" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
-      <text x="70.86" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
-      <text x="163.22" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
-      <text x="255.57" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
-      <text x="347.93" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">60</text>
+      <text x="48.71" y="215.20" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="48.71" y="153.89" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
+      <text x="48.71" y="92.57" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="66.12" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="159.66" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="253.21" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="346.75" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">60</text>
       <text x="440.29" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
       <text x="257.88" y="310.53" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Cumulative sites (area proxy)</text>
       <text transform="translate(23.07,168.37) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Species richness</text>
-      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">z = 0.268, f = -0.309, 5 fragments</text>
+      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">z = 0.243, b = 0.2832, 5 fragments</text>
       <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Species-Fragmented Area Relationship (SFAR)</text>
     </g>
   </g>
 </svg>
 </div></p>
-<p>The area exponent is <span class="math inline">\(z = 0.27\)</span>,
-so richness climbs with the number of accumulated sites. The
-fragmentation exponent measures the remaining penalty once area is
-accounted for. It is negative here, which the printed output reports as
-no additional fragmentation penalty: the patch count adds nothing beyond
-area. This is the expected result for k-means patches, which are an
-arbitrary partition of a continuous surface rather than isolated habitat
-islands. In a fragmented region, where each patch loses edge-sensitive
-and area-demanding species, <span class="math inline">\(f\)</span> turns
-positive and the SFAR line falls below the pure-area expectation. SFAR
-is read as the distance between the fitted curve and what area alone
-would predict.</p>
+<p>The area exponent is <span class="math inline">\(z = 0.24\)</span>
+and the fragmentation coefficient <span class="math inline">\(b =
+0.28\)</span> is positive. How much the fragmentation term adds shows in
+a comparison with a power law in area alone, fitted to the same
+landscapes.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sar_only</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">richness</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">area</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">sfar_fit</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sar_only</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span>, sfar <span class="op">=</span> <span class="va">sfar_fit</span><span class="op">$</span><span class="va">r_squared</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sar  sfar </span></span>
+<span><span class="co">#&gt; 0.692 0.699</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sfar_fit</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">capacity</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. </span></span>
+<span><span class="co">#&gt;    0.7333  213.9049  630.1073  700.7474 1147.9935 1701.0952</span></span></code></pre></div>
+<p>The fragmentation term raises <span class="math inline">\(R^2\)</span> from 0.692 to 0.699. The capacity
+runs from below 1 to about 1700 with a median near 630, so <span class="math inline">\(1/\lambda\)</span> is far from zero only in the
+landscapes of a few sites at the start of each order, and the term
+mostly describes those first steps. The k-means patches are an arbitrary
+partition of a continuous surface, so the positive <span class="math inline">\(b\)</span> is no evidence of a fragmentation
+effect in this region. The informative case is a set of isolated habitat
+patches, where landscapes of similar area differ in how small and how
+far apart their fragments are; <span class="math inline">\(b\)</span>
+then measures how much richness the poorly connected landscapes
+lose.</p>
 </div>
 <div class="section level3">
 <h3 id="correcting-for-survey-effort">Correcting for survey effort<a class="anchor" aria-label="anchor" href="#correcting-for-survey-effort"></a>
@@ -755,9 +780,13 @@ would predict.</p>
 <p><a href="../reference/sesars.html">sesars()</a> takes a fitted
 <code>spacc</code> object and one effort value per site (visits, hours,
 trap-nights). Effort here is drawn from a Poisson distribution,
-mimicking a survey where some sites received many visits and others
-few.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+mimicking a survey where some sites received more visits than others.
+Every accumulation step of every seed is one observation: the richness
+of the first <span class="math inline">\(k\)</span> sites of that order,
+<span class="math inline">\(k\)</span> as the area proxy, and the summed
+effort of exactly those <span class="math inline">\(k\)</span>
+sites.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">effort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n_sites</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span></span>
 <span></span>
@@ -766,26 +795,26 @@ few.</p>
 <span><span class="co">#&gt; SESARS: Sampling Effort Species-Area Relationship</span></span>
 <span><span class="co">#&gt; ------------------------------------------------ </span></span>
 <span><span class="co">#&gt; Model: power</span></span>
-<span><span class="co">#&gt; R-squared: 0.995</span></span>
+<span><span class="co">#&gt; R-squared: 0.740</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Coefficients:</span></span>
 <span><span class="co">#&gt;   log_c       z       w </span></span>
-<span><span class="co">#&gt;  5.2309  2.3476 -1.7298 </span></span>
+<span><span class="co">#&gt;  3.8194  0.9538 -0.6137 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Interpretation: S = 186.97 * A^2.348 * E^-1.730</span></span></code></pre></div>
+<span><span class="co">#&gt; Interpretation: S = 45.58 * A^0.954 * E^-0.614</span></span></code></pre></div>
 <p>The coefficients are in <code>$coef</code>: <code>log_c</code> (or
 <code>c</code> under <code>model = "additive"</code>), the area exponent
 <code>z</code> and the effort exponent, named <code>w</code> in the
 object and <span class="math inline">\(e\)</span> in <a href="#sfar-and-sesars-models">SFAR and SESARS models</a>.
 <code>$r_squared</code> reports how much of the richness variation the
 joint area-and-effort model captures.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sesars_fit</span><span class="op">$</span><span class="va">coef</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  log_c      z      w </span></span>
-<span><span class="co">#&gt;  5.231  2.348 -1.730</span></span>
+<span><span class="co">#&gt;  3.819  0.954 -0.614</span></span>
 <span><span class="va">sesars_fit</span><span class="op">$</span><span class="va">r_squared</span></span>
-<span><span class="co">#&gt; [1] 0.9954067</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; [1] 0.7400357</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sesars_fit</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Mean accumulated richness against cumulative sites, with the area-plus-effort prediction drawn as a line."><title>Mean accumulated richness against cumulative sites, with the area-plus-effort prediction drawn as a line.</title>
@@ -833,92 +862,92 @@ joint area-and-effort model captures.</p>
     </defs>
     <g clip-path="url(#f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <circle cx="75.47" cy="260.40" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="80.09" cy="238.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="84.71" cy="222.61" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="89.33" cy="210.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="93.95" cy="202.70" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="98.56" cy="193.47" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="103.18" cy="186.83" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="107.80" cy="180.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="112.42" cy="174.14" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="117.04" cy="169.81" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="121.65" cy="163.17" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="126.27" cy="160.29" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="130.89" cy="157.69" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="135.51" cy="153.36" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="140.13" cy="148.46" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="144.74" cy="143.56" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="149.36" cy="140.09" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="153.98" cy="135.48" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="158.60" cy="133.75" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="163.22" cy="132.88" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="167.83" cy="129.13" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="172.45" cy="126.53" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="177.07" cy="124.23" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="181.69" cy="121.92" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="186.31" cy="118.74" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="190.92" cy="117.59" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="195.54" cy="116.44" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="200.16" cy="115.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="204.78" cy="114.70" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="209.39" cy="113.26" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="214.01" cy="111.82" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="218.63" cy="108.93" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="223.25" cy="108.07" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="227.87" cy="107.49" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="232.48" cy="105.18" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="237.10" cy="104.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="241.72" cy="102.59" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="246.34" cy="100.86" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="250.96" cy="99.99" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="255.57" cy="99.13" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="260.19" cy="98.55" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="264.81" cy="97.11" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="269.43" cy="95.95" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="274.05" cy="95.09" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="278.66" cy="94.22" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="283.28" cy="93.93" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="287.90" cy="92.78" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="292.52" cy="91.34" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="297.14" cy="89.89" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="301.75" cy="89.60" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="306.37" cy="89.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="310.99" cy="89.03" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="315.61" cy="87.58" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="320.23" cy="87.30" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="324.84" cy="86.72" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="329.46" cy="85.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="334.08" cy="84.70" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="338.70" cy="84.70" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="343.32" cy="82.68" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="347.93" cy="82.10" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="352.55" cy="81.24" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="357.17" cy="80.95" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="361.79" cy="80.08" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="366.41" cy="80.08" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="371.02" cy="79.80" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="375.64" cy="79.22" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="380.26" cy="78.64" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="384.88" cy="77.78" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="389.50" cy="77.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="394.11" cy="76.91" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="398.73" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="403.35" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="407.97" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="412.59" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="417.20" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="421.82" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="426.44" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="431.06" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="435.68" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <circle cx="440.29" cy="76.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
-      <polyline points="75.47,258.51 80.09,232.51 84.71,219.83 89.33,213.73 93.95,206.46 98.56,198.95 103.18,191.48 107.80,184.15 112.42,177.00 117.04,170.02 121.65,163.22 126.27,159.40 130.89,155.43 135.51,151.39 140.13,147.30 144.74,145.38 149.36,143.23 153.98,140.92 158.60,138.48 163.22,135.95 167.83,133.34 172.45,130.68 177.07,127.99 181.69,125.26 186.31,122.51 190.92,119.75 195.54,116.98 200.16,114.21 204.78,112.74 209.39,111.20 214.01,109.59 218.63,107.94 223.25,106.24 227.87,104.50 232.48,102.74 237.10,102.00 241.72,101.18 246.34,100.30 250.96,99.35 255.57,98.35 260.19,97.30 264.81,96.21 269.43,95.08 274.05,93.92 278.66,92.72 283.28,91.50 287.90,90.26 292.52,89.00 297.14,87.71 301.75,86.41 306.37,85.83 310.99,85.22 315.61,84.56 320.23,83.87 324.84,83.14 329.46,82.39 334.08,81.61 338.70,80.80 343.32,79.97 347.93,79.12 352.55,78.86 357.17,78.56 361.79,78.23 366.41,77.86 371.02,77.45 375.64,77.02 380.26,77.11 384.88,77.15 389.50,77.14 394.11,77.10 398.73,77.52 403.35,77.88 407.97,78.20 412.59,78.46 417.20,79.14 421.82,79.76 426.44,80.77 431.06,81.70 435.68,82.56 440.29,83.76 " style="stroke-width: 2.13; stroke: #FF9800; stroke-linecap: butt;"/>
+      <circle cx="80.09" cy="241.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="84.71" cy="227.07" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="89.33" cy="216.13" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="93.95" cy="209.51" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="98.56" cy="201.37" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="103.18" cy="195.52" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="107.80" cy="189.92" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="112.42" cy="184.32" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="117.04" cy="180.50" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="121.65" cy="174.65" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="126.27" cy="172.11" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="130.89" cy="169.82" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="135.51" cy="166.00" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="140.13" cy="161.67" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="144.74" cy="157.35" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="149.36" cy="154.29" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="153.98" cy="150.22" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="158.60" cy="148.70" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="163.22" cy="147.93" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="167.83" cy="144.63" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="172.45" cy="142.34" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="177.07" cy="140.30" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="181.69" cy="138.26" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="186.31" cy="135.47" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="190.92" cy="134.45" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="195.54" cy="133.43" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="200.16" cy="132.67" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="204.78" cy="131.90" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="209.39" cy="130.63" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="214.01" cy="129.36" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="218.63" cy="126.81" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="223.25" cy="126.05" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="227.87" cy="125.54" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="232.48" cy="123.51" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="237.10" cy="122.49" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="241.72" cy="121.22" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="246.34" cy="119.69" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="250.96" cy="118.93" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="255.57" cy="118.16" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="260.19" cy="117.65" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="264.81" cy="116.38" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="269.43" cy="115.36" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="274.05" cy="114.60" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="278.66" cy="113.84" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="283.28" cy="113.58" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="287.90" cy="112.56" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="292.52" cy="111.29" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="297.14" cy="110.02" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="301.75" cy="109.77" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="306.37" cy="109.26" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="310.99" cy="109.26" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="315.61" cy="107.98" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="320.23" cy="107.73" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="324.84" cy="107.22" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="329.46" cy="106.20" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="334.08" cy="105.44" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="338.70" cy="105.44" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="343.32" cy="103.66" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="347.93" cy="103.15" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="352.55" cy="102.39" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="357.17" cy="102.13" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="361.79" cy="101.37" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="366.41" cy="101.37" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="371.02" cy="101.11" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="375.64" cy="100.61" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="380.26" cy="100.10" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="384.88" cy="99.33" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="389.50" cy="98.82" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="394.11" cy="98.57" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="398.73" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="403.35" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="407.97" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="412.59" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="417.20" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="421.82" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="426.44" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="431.06" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="435.68" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <circle cx="440.29" cy="98.06" r="3.38" style="stroke-width: 1.22; stroke: #2E7D32; stroke-opacity: 0.50; fill: #2E7D32; fill-opacity: 0.50;"/>
+      <polyline points="75.47,250.23 80.09,235.75 84.71,226.24 89.33,220.13 93.95,213.90 98.56,209.32 103.18,203.46 107.80,198.82 112.42,194.29 117.04,190.13 121.65,186.16 126.27,182.84 130.89,179.85 135.51,176.82 140.13,173.70 144.74,170.96 149.36,168.63 153.98,165.97 158.60,163.59 163.22,160.82 167.83,158.15 172.45,155.89 177.07,153.72 181.69,151.56 186.31,149.83 190.92,148.06 195.54,146.00 200.16,144.40 204.78,142.42 209.39,140.22 214.01,138.23 218.63,136.25 223.25,134.73 227.87,132.95 232.48,131.24 237.10,129.52 241.72,127.75 246.34,126.11 250.96,124.50 255.57,122.88 260.19,121.33 264.81,120.23 269.43,118.81 274.05,117.34 278.66,115.88 283.28,114.70 287.90,113.33 292.52,111.95 297.14,110.44 301.75,109.15 306.37,107.70 310.99,106.49 315.61,105.28 320.23,103.92 324.84,103.01 329.46,101.89 334.08,100.86 338.70,99.56 343.32,98.58 347.93,97.41 352.55,96.21 357.17,94.92 361.79,93.85 366.41,93.09 371.02,92.06 375.64,91.01 380.26,89.74 384.88,88.80 389.50,87.99 394.11,86.91 398.73,86.04 403.35,85.12 407.97,83.92 412.59,82.98 417.20,81.80 421.82,80.72 426.44,79.45 431.06,78.30 435.68,77.29 440.29,76.33 " style="stroke-width: 2.13; stroke: #FF9800; stroke-linecap: butt;"/>
     </g>
     <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <text x="48.71" y="254.87" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
-      <text x="48.71" y="197.17" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
-      <text x="48.71" y="139.47" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
-      <text x="48.71" y="81.77" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <text x="48.71" y="256.17" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
+      <text x="48.71" y="205.28" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="48.71" y="154.39" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
+      <text x="48.71" y="103.50" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
       <text x="70.86" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="163.22" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
       <text x="255.57" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
@@ -926,28 +955,34 @@ joint area-and-effort model captures.</p>
       <text x="440.29" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
       <text x="257.88" y="310.53" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Cumulative sites (area proxy)</text>
       <text transform="translate(23.07,168.37) rotate(-90)" text-anchor="middle" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Species richness</text>
-      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Model: power, R2 = 0.995</text>
+      <text x="57.23" y="53.66" style="font-size: 1.9em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Model: power, R2 = 0.740</text>
       <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">SESARS: Effort-Corrected Species-Area Relationship</text>
     </g>
   </g>
 </svg>
 </div></p>
-<p>The joint model explains 99.5% of the variation in accumulated
-richness, yet its exponents cannot be read separately: <span class="math inline">\(z = 2.35\)</span> and <span class="math inline">\(w = -1.73\)</span> are large and of opposite sign.
-The effort range and the correlation between the two predictors show
-why.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<p>The joint model explains 74% of the variation in richness over the
+1600 observations (20 seeds times 80 steps), yet its exponents cannot be
+read separately: <span class="math inline">\(z = 0.95\)</span> and <span class="math inline">\(w = -0.61\)</span> have opposite signs, although
+effort was drawn independently of the species data and has no effect to
+find. The effort range, the correlation between the two predictors and a
+power law in area alone show why.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">effort</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  6 19</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sesars_fit</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">area</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sesars_fit</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">effort</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.9995217</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.9978395</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">richness</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">area</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">sesars_fit</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; (Intercept)   log(area) </span></span>
+<span><span class="co">#&gt;   2.3036327   0.3392383</span></span></code></pre></div>
 <p>Effort spans only 6 to 19 visits, about 3-fold and below the 10-fold
-range in <a href="#practical-guidance">Practical guidance</a>.
-Cumulative effort also rises in step with the number of accumulated
-sites, so the two log predictors are almost perfectly correlated and the
-fit trades one exponent against the other. In this simulation effort is
-independent of the species data, so no real survey-intensity gradient is
-there to find.</p>
+range in <a href="#practical-guidance">Practical guidance</a>. Each
+added site then brings a similar amount of effort, so the cumulative
+effort of an order stays nearly proportional to its number of sites, the
+case Azovsky (2011) calls proportional sampling. The two log predictors
+are correlated at 0.998 and the fit trades one exponent against the
+other: area alone gives <span class="math inline">\(z = 0.34\)</span>,
+and the joint fit splits that slope into 0.95 and <span class="math inline">\(-0.61\)</span>.</p>
 <p>The informative case is a field dataset where under-surveyed regions
 are also species-poor in the raw counts. There the uncorrected
 species-area relationship reads the low richness of sparsely visited
@@ -965,7 +1000,7 @@ regions surveyed at different intensities.</p>
 apparent accumulation rate and biases the area exponent. <a href="../reference/subsample.html">subsample()</a> thins the network
 before the curve is built; grid thinning keeps one random site per
 occupied cell.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/subsample.html">subsample</a></span><span class="op">(</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"grid"</span>, cell_size <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 24</span></span>
@@ -1003,6 +1038,12 @@ hold their full complement of locally restricted species. The endemism
 proportion <span class="math inline">\(E(A)/S(A)\)</span> puts this on
 one axis: the fraction of the accumulated species pool that is local to
 the area sampled.</p>
+<p>The curve follows a growing area; a single site can be scored as
+well. <code>spaccEndemism(map = TRUE)</code> adds the endemism richness
+of each site (Kier et al. 2009), in which every species is shared out
+equally among the sites it occupies and a site sums the shares it holds.
+It is mapped in <a href="site-maps.html#mapping-irreplaceable-sites">Mapping per-site
+metrics and wavefronts</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="sfar-and-sesars-models">SFAR and SESARS models<a class="anchor" aria-label="anchor" href="#sfar-and-sesars-models"></a>
@@ -1011,19 +1052,38 @@ the area sampled.</p>
 Removing area reduces richness through the classic power law. Splitting
 the remaining area into more, smaller pieces reduces it further, through
 edge effects, isolation and minimum viable area. The SFAR (Hanski et
-al. 2013; Rybicki &amp; Hanski 2013) separates the two with an additive
-log-linear model,</p>
+al. 2013; Rybicki &amp; Hanski 2013) separates the two by multiplying
+the richness that the power law predicts for contiguous habitat with the
+fraction of species expected to persist at a given degree of
+fragmentation,</p>
 <p><span class="math display">\[
-\log(S) = c + z \log(A) - f \log(n),
+S = c A^{z} e^{-b/\lambda}, \qquad \log(S) = \log(c) + z \log(A) -
+\frac{b}{\lambda},
 \]</span></p>
 <p>where <span class="math inline">\(S\)</span> is species richness,
-<span class="math inline">\(A\)</span> is total habitat area, <span class="math inline">\(n\)</span> is the number of fragments, <span class="math inline">\(z\)</span> is the area exponent of the
-species-area relationship, <span class="math inline">\(f\)</span> is the
-fragmentation exponent and <span class="math inline">\(c\)</span> is the
-intercept on the log scale, so that <span class="math inline">\(e^{c}\)</span> is the richness expected at unit
-area and a single fragment. With this sign convention a positive <span class="math inline">\(f\)</span> means that, holding area fixed, more
-fragments support fewer species, and the printed model reads <span class="math inline">\(S = e^{c} A^{z} n^{-f}\)</span>. Doubling the
-number of fragments at fixed area multiplies predicted richness by <span class="math inline">\(2^{-f}\)</span>.</p>
+<span class="math inline">\(A\)</span> is total habitat area, <span class="math inline">\(z\)</span> is the area exponent of the
+species-area relationship, <span class="math inline">\(c\)</span> is the
+richness expected at unit area in unfragmented habitat, <span class="math inline">\(\lambda\)</span> is the metapopulation capacity of
+the landscape and <span class="math inline">\(b\)</span> is the
+fragmentation coefficient. A positive <span class="math inline">\(b\)</span> means that, at equal area, a landscape
+of lower capacity supports fewer species; as <span class="math inline">\(\lambda\)</span> grows the factor <span class="math inline">\(e^{-b/\lambda}\)</span> approaches 1 and the model
+returns to the power law.</p>
+<p>The metapopulation capacity measures how well a set of fragments can
+sustain a species that lives as a network of local populations. It is
+the leading eigenvalue of the matrix with elements <span class="math inline">\(m_{ii} = 0\)</span> and</p>
+<p><span class="math display">\[
+m_{ij} = A_i^{x} A_j^{y} f(d_{ij}), \qquad f(d) = \max\left(e^{-\alpha
+d},\, 0.01\right),
+\]</span></p>
+<p>where <span class="math inline">\(A_i\)</span> is the area of
+fragment <span class="math inline">\(i\)</span>, <span class="math inline">\(d_{ij}\)</span> is the distance between the
+centroids of fragments <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, and <span class="math inline">\(1/\alpha\)</span> is the average dispersal
+distance (<code>dispersal</code>). The exponents <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> scale the effect of fragment area on
+extinction, immigration and emigration;
+<code>scaling = c(1.5, 1)</code>, the default, is the pair Hanski et
+al. (2013) use for birds and mammals. The capacity rises with the pooled
+area and falls when the same area is split into smaller and more distant
+fragments.</p>
 <p>Theory predicts that fragmentation matters most when total habitat is
 already low, because the remaining area is then divided into pieces too
 small to sustain populations that need large territories or interior
@@ -1031,36 +1091,40 @@ conditions away from edges. A single block of a given area then holds
 more species than the same area split into many fragments.</p>
 <p>Atlas and citizen-science data confound area with effort: a large
 region that is sparsely surveyed can look species-poor because few of
-its species were detected. SESARS (Dennstadt et al. 2019) adds an effort
-term,</p>
+its species were detected. SESARS adds an effort term to the power law
+(Azovsky 2011; de la Sancha &amp; Boyle 2019),</p>
 <p><span class="math display">\[
 \log(S) = c + z \log(A) + e \log(E),
 \]</span></p>
 <p>where <span class="math inline">\(E\)</span> is sampling effort and
-<span class="math inline">\(e\)</span> is the effort exponent; <span class="math inline">\(A\)</span>, <span class="math inline">\(z\)</span>, <span class="math inline">\(c\)</span>
-and <span class="math inline">\(S\)</span> keep their meanings. A
+<span class="math inline">\(e\)</span> is the effort exponent; <span class="math inline">\(A\)</span>, <span class="math inline">\(z\)</span>
+and <span class="math inline">\(S\)</span> keep their meanings and <span class="math inline">\(c\)</span> is the intercept on the log scale. A
 positive <span class="math inline">\(e\)</span> measures how much of the
 apparent richness gradient tracks survey intensity. With effort in the
 model, <span class="math inline">\(z\)</span> estimates the area effect
 net of unequal sampling. <code>model = "additive"</code> fits <span class="math inline">\(S = c + z \log(A) + e \log(E)\)</span>
 instead.</p>
-<p>Both functions fit their model to the mean accumulation curve of the
-<code>spacc</code> object, with the number of accumulated sites standing
-in for area (the plots label it “Cumulative sites (area proxy)”). In
-<code><a href="../reference/sfar.html">sfar()</a></code> the fragment count at step <span class="math inline">\(k\)</span> is the smaller of <span class="math inline">\(k\)</span> and the number of patches, so the patch
-labels enter only through the number of distinct patches and <span class="math inline">\(f\)</span> is informed by the first steps of the
-curve. In <code><a href="../reference/sesars.html">sesars()</a></code> the effort at step <span class="math inline">\(k\)</span> is the sum of the <span class="math inline">\(k\)</span> smallest per-site effort values.
-Estimating <span class="math inline">\(f\)</span> needs patches that are
-genuinely isolated and that vary in number across the data, the
-conditions in <a href="#practical-guidance">Practical guidance</a>.</p>
+<p>Both functions take every accumulation step of every seed as one
+observation, with the number of accumulated sites standing in for area
+(the plots show the mean over seeds against “Cumulative sites (area
+proxy)”). In <code><a href="../reference/sfar.html">sfar()</a></code> the landscape at step <span class="math inline">\(k\)</span> is the first <span class="math inline">\(k\)</span> sites of the order: its fragments are
+the patches those sites lie in, the area of a fragment is the number of
+accumulated sites in it and its centroid is their mean position. A
+landscape of a single fragment has <span class="math inline">\(\lambda =
+0\)</span>, because the matrix then has no off-diagonal element, and is
+left out of the fit. In <code><a href="../reference/sesars.html">sesars()</a></code> the effort at step <span class="math inline">\(k\)</span> is the summed effort of the first <span class="math inline">\(k\)</span> sites of the order, so orders that
+reach the same number of sites through differently surveyed sites
+separate the two effects.</p>
 </div>
 <div class="section level2">
 <h2 id="practical-guidance">Practical guidance<a class="anchor" aria-label="anchor" href="#practical-guidance"></a>
 </h2>
 <ul>
-<li><p>SFAR needs at least 4 fragments to estimate <span class="math inline">\(f\)</span> separately from <span class="math inline">\(z\)</span>, and closer to 8 to 10 for a stable
-exponent. With fewer patches the fragmentation and area terms are nearly
-collinear and the split between them cannot be identified.</p></li>
+<li><p>SFAR needs at least 2 fragments, since a single fragment has no
+metapopulation capacity. Estimating <span class="math inline">\(b\)</span> separately from <span class="math inline">\(z\)</span> needs landscapes of similar area that
+differ in capacity, which fragments of unequal size and spacing provide.
+Set <code>dispersal</code> from data on the taxon: the default is a
+neutral scale and the capacity changes with it.</p></li>
 <li><p>SESARS needs effort to span at least one order of magnitude (a
 10-fold range from the least to the most surveyed site). When effort is
 nearly constant, <span class="math inline">\(\log(E)\)</span> has no
@@ -1088,8 +1152,8 @@ discards most of the data.</p></li>
 </tr>
 <tr class="even">
 <td>SFAR</td>
-<td>4 fragments</td>
-<td>8 to 10 fragments</td>
+<td>2 fragments</td>
+<td>fragments of unequal size and spacing</td>
 </tr>
 <tr class="odd">
 <td>SESARS</td>
@@ -1128,7 +1192,7 @@ discards most of the data.</p></li>
 </table>
 <p>Do not fit SFAR when patches are an arbitrary partition of continuous
 habitat, as the k-means patches here are. SFAR assumes fragments are
-real, isolated habitat units; on a continuous surface <span class="math inline">\(f\)</span> carries no biological meaning. Do not
+real, isolated habitat units; on a continuous surface <span class="math inline">\(b\)</span> carries no biological meaning. Do not
 use SESARS when effort is essentially uniform across sites: the model
 reduces to an ordinary species-area relationship with an extra parameter
 that cannot be identified, and the effort exponent is noise. Do not read
@@ -1141,16 +1205,18 @@ dominated by which site happened to be visited first.</p>
 <ul>
 <li><p>Arrhenius, O. (1921). Species and area. <em>Journal of
 Ecology</em>, 9, 95-99.</p></li>
-<li><p>Dennstadt, F., Horak, J. &amp; Martin, M.D. (2019). Predictive
-sampling effort and species-area relationship models for estimating
-richness in fragmented landscapes. <em>Diversity and Distributions</em>,
-26, 1112-1123.</p></li>
+<li><p>Azovsky, A.I. (2011). Species-area and species-sampling effort
+relationships: disentangling the effects. <em>Ecography</em>, 34, 18-30.
+<a href="https://doi.org/10.1111/j.1600-0587.2010.06288.x" class="external-link uri">https://doi.org/10.1111/j.1600-0587.2010.06288.x</a></p></li>
+<li><p>de la Sancha, N.U. &amp; Boyle, S.A. (2019). Predictive sampling
+effort and species-area relationship models for estimating richness in
+fragmented landscapes. <em>PLOS ONE</em>, 14, e0226529. <a href="https://doi.org/10.1371/journal.pone.0226529" class="external-link uri">https://doi.org/10.1371/journal.pone.0226529</a></p></li>
 <li><p>Dias, R.A., Bastazini, V.A.G., Gianuca, A.T. &amp; Matthews, T.J.
 (2025). The spatial scaling of multiple dimensions of functional
 diversity in habitat islands. <em>Functional Ecology</em>. <a href="https://doi.org/10.1111/1365-2435.70158" class="external-link uri">https://doi.org/10.1111/1365-2435.70158</a></p></li>
 <li><p>Hanski, I., Zurita, G.A., Bellocq, M.I. &amp; Rybicki, J. (2013).
 Species-fragmented area relationship. <em>Proceedings of the National
-Academy of Sciences</em>, 110, 12715-12720.</p></li>
+Academy of Sciences</em>, 110, 12715-12720. <a href="https://doi.org/10.1073/pnas.1311491110" class="external-link uri">https://doi.org/10.1073/pnas.1311491110</a></p></li>
 <li><p>Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global
 assessment of endemism and species richness across island and mainland
 regions. <em>Proceedings of the National Academy of Sciences</em>, 106,

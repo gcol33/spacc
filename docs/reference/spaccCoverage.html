@@ -51,7 +51,7 @@ following Chao &amp;amp; Jost (2012) or the sample-based estimator of Chiu (2023
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -226,6 +226,10 @@ and store per-site final coverage and richness for spatial mapping. Enables
 <dt>pooled</dt>
 <dd><p>Species abundances pooled over all sites</p></dd>
 
+<dt>first_site</dt>
+<dd><p>Species abundances of each seed's first site
+(n_seeds x n_species)</p></dd>
+
 <dt>coverage_type</dt>
 <dd><p>Coverage estimator used (<code>"chao"</code> or <code>"chiu"</code>)</p></dd>
 
@@ -242,8 +246,12 @@ and store per-site final coverage and richness for spatial mapping. Enables
 represented by observed species. It provides a measure of sampling
 completeness that is independent of sample size.</p>
 <p>The <strong>Chao-Jost (2012)</strong> estimator counts singletons (f1) and doubletons
-(f2) in the cumulative abundance vector. It assumes individuals are sampled
-independently, which may not hold for plot-based spatial data.</p>
+(f2) in the cumulative abundance vector of \(n\) individuals,
+$$C = 1 - \frac{f_1}{n} \frac{(n-1) f_1}{(n-1) f_1 + 2 f_2},$$
+with the second factor \(\frac{(n-1)(f_1-1)}{(n-1)(f_1-1) + 2}\) when
+there are no doubletons, as in iNEXT; one individual gives 0. It assumes
+individuals are sampled independently, which may not hold for plot-based
+spatial data.</p>
 <p>The <strong>Chiu (2023)</strong> estimator uses incidence frequency counts instead:
 Q1 (species in exactly 1 site), Q2 (species in exactly 2 sites), and G1
 (total abundance of Q1 species). It gives near-unbiased coverage estimates

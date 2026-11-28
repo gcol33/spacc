@@ -33,7 +33,9 @@ beyond it (Chao et al. 2014).
 }
 \details{
 A target at or below a seed's final coverage is read off that seed's
-spatial accumulation curve by linear interpolation in coverage. Above it,
+spatial accumulation curve as in \code{\link[=interpolateCoverage]{interpolateCoverage()}}: by linear
+interpolation in coverage between sites, and by rarefaction of the first
+site below that site's coverage. Above the final coverage,
 every seed has accumulated the same pooled sample, so the value is the
 coverage-based extrapolation of the pooled abundances (Chao et al. 2014):
 the sample size reaching the target coverage is found from the

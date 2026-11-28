@@ -63,7 +63,7 @@ evenness <- function(x, q = seq(0.1, 3, by = 0.1),
                      type = c("hill", "pielou", "simpson"),
                      coords = NULL) {
   type <- match.arg(type)
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   n_sites <- nrow(x)
   n_species <- ncol(x)
 

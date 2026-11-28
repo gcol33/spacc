@@ -26,6 +26,11 @@ abundant (abundance > threshold) groups. The estimate is:
 \deqn{S_{ACE} = S_{abund} + \frac{S_{rare}}{C_{ACE}} + \frac{f_1}{C_{ACE}} \gamma^2}
 where \eqn{C_{ACE}} is the sample coverage of rare species and
 \eqn{\gamma^2} is the estimated coefficient of variation.
+
+The standard error is the delta-method one of Chao & Lee (1992): the
+estimate is a function of the frequency counts \eqn{f_1, \ldots, f_k} of
+the rare species (\eqn{k} the threshold) and of the number of abundant
+species, which are treated as multinomial over the estimated richness.
 }
 \examples{
 species <- matrix(rpois(50 * 30, 2), nrow = 50)

@@ -51,7 +51,7 @@ the expected curve from random permutations."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,6 +136,18 @@ the expected curve from random permutations.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame with columns: sites, expected, sd, lower, upper</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The expected richness of \(h\) of the \(H\) sites is
+\(\tau(h) = \sum_i (1 - \alpha_{ih})\), where \(\alpha_{ih}\) is the
+probability that none of the \(h\) sites holds species \(i\). The
+standard deviation is the unconditional one of Colwell et al. (2004, Eq. 6),
+$$\sigma^2(h) = \sum_i (1 - \alpha_{ih})^2 - \frac{\tau(h)^2}{\tilde{S}},$$
+with \(\tilde{S}\) the Chao2 estimate of total richness (<code><a href="chao2.html">chao2()</a></code>). It
+treats the \(H\) sites as a sample of a larger assemblage, so it does
+not fall to 0 at \(h = H\), and <code>vegan::specaccum(method = "exact", conditioned = FALSE, gamma = "chao")</code> gives the same values. <code>lower</code> and
+<code>upper</code> are \(\tau(h) \pm 1.96 \sigma(h)\).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

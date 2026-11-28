@@ -75,9 +75,10 @@ coverage computation. At each accumulation step, both the Chao-Jost
 sample coverage and Hill numbers for all requested orders are calculated.
 
 When \code{target_coverage} is specified, Hill numbers are interpolated at
-those coverage levels using the existing \code{interpolate_at_coverage()} C++
-function, enabling fair comparison between sites with different sampling
-completeness.
+those coverage levels as in \code{\link[=interpolateCoverage]{interpolateCoverage()}}: linearly in coverage
+between consecutive sites, and by rarefaction of the first site's
+individuals below that site's coverage. This enables fair comparison
+between sites with different sampling completeness.
 }
 \examples{
 \donttest{

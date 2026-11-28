@@ -122,7 +122,7 @@ test_that("sfar returns correct structure", {
   expect_equal(result$n_patches, 4)
   expect_true(!is.na(result$r_squared))
   expect_true("z" %in% names(result$coef))
-  expect_true("f" %in% names(result$coef))
+  expect_true("b" %in% names(result$coef))
 })
 
 

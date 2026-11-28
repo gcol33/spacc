@@ -4,7 +4,6 @@
 #include <string>
 #include <vector>
 #include "parallel_utils.h"
-#include "kdtree_adapter.h"
 #include "balltree.h"
 using namespace Rcpp;
 using namespace RcppParallel;
@@ -75,6 +74,28 @@ IntegerMatrix cpp_focal_order(NumericVector x, NumericVector y,
   return generate_orders(gen, focus_x.size(), x.size(), n_cores);
 }
 
+struct FocalMatrixGen {
+  RMatrix<double> d;
+  RVector<int> focus;
+
+  typedef NoContext Context;
+  Context context() const { return Context(); }
+
+  void generate(Context&, std::size_t f, std::vector<int>& order) const {
+    const int site_f = focus[f];
+    spacc::focal_order(static_cast<int>(d.nrow()),
+      [&](int site) { return d(site_f, site); }, order);
+  }
+};
+
+// The focus of each order is a site; distances come from the matrix.
+// [[Rcpp::export]]
+IntegerMatrix cpp_focal_matrix_order(NumericMatrix dist_mat, IntegerVector focus,
+                                     int n_cores = 1) {
+  FocalMatrixGen gen{RMatrix<double>(dist_mat), RVector<int>(focus)};
+  return generate_orders(gen, focus.size(), dist_mat.nrow(), n_cores);
+}
+
 
 // ---------------------------------------------------------------------------
 // Nearest-neighbour walk
@@ -104,18 +125,24 @@ IntegerMatrix cpp_nn_walk_order(NumericMatrix dist_mat, IntegerVector seeds,
   return generate_orders(gen, seeds.size(), dist_mat.nrow(), n_cores);
 }
 
-template<typename Tree>
+// The tree generators query a BallTree from which each visited site is
+// removed; reset() restores it for the next seed.
 struct NnWalkTreeGen {
   std::vector<double> x, y;
   RVector<int> seeds;
+  spacc::PointDistance dist;
 
-  typedef Tree Context;
-  Context context() const { return Tree(x, y); }
+  typedef BallTree Context;
+  Context context() const { return BallTree(x, y, dist); }
 
   void generate(Context& tree, std::size_t s, std::vector<int>& order) const {
+    tree.reset();
+    tree.remove(seeds[s]);
     spacc::nn_walk_order(static_cast<int>(x.size()), seeds[s],
-      [&](int current, const spacc::VisitedFlags& visited) {
-        return tree.nearest_unvisited(x[current], y[current], visited);
+      [&](int current, const spacc::VisitedFlags&) {
+        const int next = tree.nearest(x[current], y[current]);
+        tree.remove(next);
+        return next;
       }, order);
   }
 };
@@ -125,11 +152,8 @@ IntegerMatrix cpp_nn_walk_tree_order(NumericVector x, NumericVector y,
                                      IntegerVector seeds,
                                      std::string distance = "euclidean",
                                      int n_cores = 1) {
-  if (distance == "haversine") {
-    NnWalkTreeGen<BallTree> gen{to_std(x), to_std(y), RVector<int>(seeds)};
-    return generate_orders(gen, seeds.size(), x.size(), n_cores);
-  }
-  NnWalkTreeGen<KdTree> gen{to_std(x), to_std(y), RVector<int>(seeds)};
+  NnWalkTreeGen gen{to_std(x), to_std(y), RVector<int>(seeds),
+                    spacc::PointDistance{distance == "haversine"}};
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }
 
@@ -162,18 +186,22 @@ IntegerMatrix cpp_kncn_order(NumericVector x, NumericVector y, IntegerVector see
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }
 
-template<typename Tree>
 struct KncnTreeGen {
   std::vector<double> x, y;
   RVector<int> seeds;
+  spacc::PointDistance dist;
 
-  typedef Tree Context;
-  Context context() const { return Tree(x, y); }
+  typedef BallTree Context;
+  Context context() const { return BallTree(x, y, dist); }
 
   void generate(Context& tree, std::size_t s, std::vector<int>& order) const {
+    tree.reset();
+    tree.remove(seeds[s]);
     spacc::kncn_order(x, y, seeds[s],
-      [&](double cx, double cy, const spacc::VisitedFlags& visited) {
-        return tree.nearest_unvisited(cx, cy, visited);
+      [&](double cx, double cy, const spacc::VisitedFlags&) {
+        const int next = tree.nearest(cx, cy);
+        tree.remove(next);
+        return next;
       }, order);
   }
 };
@@ -181,12 +209,29 @@ struct KncnTreeGen {
 // [[Rcpp::export]]
 IntegerMatrix cpp_kncn_tree_order(NumericVector x, NumericVector y, IntegerVector seeds,
                                   std::string distance = "euclidean", int n_cores = 1) {
-  if (distance == "haversine") {
-    KncnTreeGen<BallTree> gen{to_std(x), to_std(y), RVector<int>(seeds)};
-    return generate_orders(gen, seeds.size(), x.size(), n_cores);
-  }
-  KncnTreeGen<KdTree> gen{to_std(x), to_std(y), RVector<int>(seeds)};
+  KncnTreeGen gen{to_std(x), to_std(y), RVector<int>(seeds),
+                  spacc::PointDistance{distance == "haversine"}};
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
+}
+
+struct KncnMatrixGen {
+  RMatrix<double> d;
+  RVector<int> seeds;
+
+  typedef NoContext Context;
+  Context context() const { return Context(); }
+
+  void generate(Context&, std::size_t s, std::vector<int>& order) const {
+    spacc::kncn_matrix_order([&](int i, int j) { return d(i, j); },
+                             static_cast<int>(d.nrow()), seeds[s], order);
+  }
+};
+
+// [[Rcpp::export]]
+IntegerMatrix cpp_kncn_matrix_order(NumericMatrix dist_mat, IntegerVector seeds,
+                                    int n_cores = 1) {
+  KncnMatrixGen gen{RMatrix<double>(dist_mat), RVector<int>(seeds)};
+  return generate_orders(gen, seeds.size(), dist_mat.nrow(), n_cores);
 }
 
 
@@ -211,19 +256,66 @@ IntegerMatrix cpp_gaussian_order(NumericMatrix dist_mat, IntegerVector seeds, do
 
 
 // ---------------------------------------------------------------------------
-// Directional cone from each seed along a given angle
+// Directional cone from each seed along a given angle. The direction of a
+// site is read from the coordinates (planar angle, or great-circle bearing
+// for haversine); its distance from the coordinates or from a matrix.
 // ---------------------------------------------------------------------------
+
+struct CoordinateDistance {
+  spacc::PointDistance dist;
+  double operator()(const std::vector<double>& x, const std::vector<double>& y,
+                    int i, int j) const {
+    return dist(x[i], y[i], x[j], y[j]);
+  }
+};
+
+struct MatrixDistance {
+  RMatrix<double> d;
+  double operator()(const std::vector<double>&, const std::vector<double>&,
+                    int i, int j) const {
+    return d(i, j);
+  }
+};
+
+template<typename SiteDistance>
+struct ConeGen {
+  std::vector<double> x, y;
+  RVector<int> seeds;
+  RVector<double> angles;
+  double width;
+  spacc::PointDirection direction;
+  SiteDistance dist;
+
+  typedef NoContext Context;
+  Context context() const { return Context(); }
+
+  void generate(Context&, std::size_t s, std::vector<int>& order) const {
+    const int seed = seeds[s];
+    spacc::cone_order(static_cast<int>(x.size()), seed, angles[s], width,
+      [&](int i) { return dist(x, y, seed, i); },
+      [&](int i) { return direction(x[seed], y[seed], x[i], y[i]); }, order);
+  }
+};
 
 // [[Rcpp::export]]
 IntegerMatrix cpp_cone_order(NumericVector x, NumericVector y, IntegerVector seeds,
-                             NumericVector angles, double width) {
-  const std::vector<double> vx = to_std(x), vy = to_std(y);
-  const int n = x.size();
-  IntegerMatrix orders(seeds.size(), n);
-  std::vector<int> order;
-  for (int s = 0; s < seeds.size(); s++) {
-    spacc::cone_order(vx, vy, seeds[s], angles[s], width, order);
-    for (int k = 0; k < n; k++) orders(s, k) = order[k];
-  }
-  return orders;
+                             NumericVector angles, double width,
+                             std::string distance = "euclidean", int n_cores = 1) {
+  const bool haversine = distance == "haversine";
+  ConeGen<CoordinateDistance> gen{to_std(x), to_std(y), RVector<int>(seeds),
+                                  RVector<double>(angles), width,
+                                  spacc::PointDirection{haversine},
+                                  CoordinateDistance{spacc::PointDistance{haversine}}};
+  return generate_orders(gen, seeds.size(), x.size(), n_cores);
+}
+
+// [[Rcpp::export]]
+IntegerMatrix cpp_cone_matrix_order(NumericMatrix dist_mat, NumericVector x, NumericVector y,
+                                    IntegerVector seeds, NumericVector angles, double width,
+                                    std::string direction = "euclidean", int n_cores = 1) {
+  ConeGen<MatrixDistance> gen{to_std(x), to_std(y), RVector<int>(seeds),
+                              RVector<double>(angles), width,
+                              spacc::PointDirection{direction == "haversine"},
+                              MatrixDistance{RMatrix<double>(dist_mat)}};
+  return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }

@@ -254,6 +254,55 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 
 
 # ============================================================================
+# Accumulation steps as observations
+# ============================================================================
+
+# One row per seed and accumulation step of an ungrouped spacc object: the
+# number of sites accumulated (the area proxy) and their richness. Rows run
+# seed by seed, each seed in step order.
+.order_steps <- function(object, caller) {
+  if (!inherits(object, "spacc")) {
+    stop("object must be a spacc object", call. = FALSE)
+  }
+  if (is_grouped(object)) {
+    stop(sprintf("%s() needs an ungrouped spacc object", caller), call. = FALSE)
+  }
+  if (is.null(object$orders) || !identical(dim(object$orders), dim(object$curves))) {
+    stop("This object carries no site orders; recompute it with the current spacc",
+         call. = FALSE)
+  }
+  n_seeds <- nrow(object$orders)
+  n_sites <- ncol(object$orders)
+  data.frame(
+    seed = rep(seq_len(n_seeds), each = n_sites),
+    area = rep(seq_len(n_sites), times = n_seeds),
+    richness = as.vector(t(object$curves))
+  )
+}
+
+
+# Observed and fitted richness averaged over seeds at each number of sites.
+.plot_step_fit <- function(x, fitted, line_colour, title, subtitle) {
+  check_suggests("ggplot2")
+
+  df <- x$data
+  df$predicted <- fitted
+  df <- stats::aggregate(cbind(richness, predicted) ~ area, data = df, FUN = mean)
+
+  ggplot2::ggplot(df, ggplot2::aes(x = area)) +
+    ggplot2::geom_point(ggplot2::aes(y = richness), color = "#2E7D32", alpha = 0.5) +
+    ggplot2::geom_line(ggplot2::aes(y = predicted), color = line_colour, linewidth = 1) +
+    ggplot2::labs(
+      x = "Cumulative sites (area proxy)",
+      y = "Species richness",
+      title = title,
+      subtitle = subtitle
+    ) +
+    spacc_theme()
+}
+
+
+# ============================================================================
 # SESARS: Sampling Effort Species-Area Relationship
 # ============================================================================
 
@@ -263,29 +312,50 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 #' Corrects for unequal survey intensity across sites, common in atlas data
 #' and citizen science datasets.
 #'
-#' @param object A `spacc` object.
+#' @param object An ungrouped `spacc` object.
 #' @param effort Numeric vector. Sampling effort per site (e.g., hours, visits,
-#'   trap-nights). Must have length equal to number of sites.
+#'   trap-nights), in the row order of the species matrix. Must have length
+#'   equal to number of sites.
 #' @param model Character. SESARS model:
 #'   - `"power"` (default): S = c * A^z * E^w (multiplicative power law)
 #'   - `"additive"`: S = c + z * log(A) + w * log(E)
-#' @param ... Additional arguments passed to [stats::nls()] or [stats::lm()].
+#' @param ... Additional arguments passed to [stats::lm()].
 #'
 #' @return An object of class `spacc_sesars` containing:
 #'   \item{model}{Model type}
 #'   \item{fit}{Fitted model object}
 #'   \item{coef}{Model coefficients}
-#'   \item{data}{Data frame used for fitting}
+#'   \item{data}{Data frame used for fitting, one row per seed and
+#'     accumulation step: `seed`, `area` (number of sites accumulated),
+#'     `richness` and `effort` (summed effort of those sites)}
+#'   \item{r_squared}{Coefficient of determination of the fit}
 #'
 #' @details
 #' Standard SARs assume complete sampling within each area unit. SESARS
-#' incorporates sampling effort (E) alongside area (A) to provide unbiased
-#' richness estimates across regions with unequal survey intensity.
+#' incorporates sampling effort (E) alongside area (A), so that the area
+#' exponent is estimated net of unequal survey intensity. The power model is
+#' the log-log model \eqn{\log S = \log c + z \log A + w \log E} of Azovsky
+#' (2011, eq. 6); de la Sancha & Boyle (2019) compare it with the semi-log
+#' form fitted by `model = "additive"`.
+#'
+#' Every accumulation step of every seed is one observation: the richness of
+#' the first k sites of that site order, their number as the area proxy, and
+#' the summed effort of exactly those k sites. Orders that reach the same
+#' number of sites through differently surveyed sites separate the effort
+#' effect from the area effect. When effort varies little between sites,
+#' cumulative effort is nearly proportional to the number of sites, the two
+#' predictors are collinear and their exponents cannot be estimated
+#' independently (Azovsky 2011); `cor(log(fit$data$area),
+#' log(fit$data$effort))` shows how close a dataset is to that case.
 #'
 #' @references
-#' Dennstadt, F., Horak, J. & Martin, M.D. (2019). Predictive sampling effort
-#' and species-area relationship models for estimating richness in fragmented
-#' landscapes. Diversity and Distributions, 26, 1112-1123.
+#' Azovsky, A.I. (2011). Species-area and species-sampling effort
+#' relationships: disentangling the effects. Ecography, 34, 18-30.
+#' \doi{10.1111/j.1600-0587.2010.06288.x}
+#'
+#' de la Sancha, N.U. & Boyle, S.A. (2019). Predictive sampling effort and
+#' species-area relationship models for estimating richness in fragmented
+#' landscapes. PLOS ONE, 14, e0226529. \doi{10.1371/journal.pone.0226529}
 #'
 #' @seealso [extrapolate()], [spacc()]
 #'
@@ -294,7 +364,7 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 #' coords <- data.frame(x = runif(50), y = runif(50))
 #' species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
 #' sac <- spacc(species, coords)
-#' effort <- rpois(50, 10)
+#' effort <- rpois(50, 10) + 1
 #' ses <- sesars(sac, effort, model = "power")
 #' print(ses)
 #' }
@@ -302,33 +372,23 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 #' @export
 sesars <- function(object, effort, model = c("power", "additive"), ...) {
   model <- match.arg(model)
-  stopifnot("object must be a spacc object" = inherits(object, "spacc"))
+  df <- .order_steps(object, "sesars")
   stopifnot("effort must be numeric" = is.numeric(effort))
   stopifnot("effort length must match sites" = length(effort) == object$n_sites)
 
-  summ <- summary(object)
+  # cumulative effort of the sites in the order they are accumulated
+  df$effort <- as.vector(apply(object$orders, 1, function(visit_order) {
+    cumsum(effort[visit_order])
+  }))
 
-  # Cumulative effort and area (sites as proxy for area)
-  # We need to map the accumulation curve to cumulative effort
-  # Since spacc accumulates sites in spatial order, cumulative effort
-  # follows the same order
-  df <- data.frame(
-    richness = summ$mean,
-    area = summ$sites,
-    effort = cumsum(effort[order(effort)])  # approximate cumulative effort
-  )
-
-  # Remove zero rows
   df <- df[df$area > 0 & df$effort > 0 & df$richness > 0, ]
 
   if (model == "power") {
-    # S = c * A^z * E^w  =>  log(S) = log(c) + z*log(A) + w*log(E)
-    fit <- stats::lm(log(richness) ~ log(area) + log(effort), data = df)
+    fit <- stats::lm(log(richness) ~ log(area) + log(effort), data = df, ...)
     coefs <- stats::coef(fit)
     names(coefs) <- c("log_c", "z", "w")
   } else {
-    # S = c + z*log(A) + w*log(E)
-    fit <- stats::lm(richness ~ log(area) + log(effort), data = df)
+    fit <- stats::lm(richness ~ log(area) + log(effort), data = df, ...)
     coefs <- stats::coef(fit)
     names(coefs) <- c("c", "z", "w")
   }
@@ -372,24 +432,11 @@ summary.spacc_sesars <- function(object, ...) {
 
 #' @export
 plot.spacc_sesars <- function(x, ...) {
-  check_suggests("ggplot2")
-
-  df <- x$data
-  df$predicted <- stats::predict(x$fit)
-  if (x$model == "power") {
-    df$predicted <- exp(df$predicted)
-  }
-
-  ggplot2::ggplot(df, ggplot2::aes(x = area)) +
-    ggplot2::geom_point(ggplot2::aes(y = richness), color = "#2E7D32", alpha = 0.5) +
-    ggplot2::geom_line(ggplot2::aes(y = predicted), color = "#FF9800", linewidth = 1) +
-    ggplot2::labs(
-      x = "Cumulative sites (area proxy)",
-      y = "Species richness",
-      title = "SESARS: Effort-Corrected Species-Area Relationship",
-      subtitle = sprintf("Model: %s, R2 = %.3f", x$model, x$r_squared)
-    ) +
-    spacc_theme()
+  fitted <- stats::fitted(x$fit)
+  if (x$model == "power") fitted <- exp(fitted)
+  .plot_step_fit(x, fitted, "#FF9800",
+                 title = "SESARS: Effort-Corrected Species-Area Relationship",
+                 subtitle = sprintf("Model: %s, R2 = %.3f", x$model, x$r_squared))
 }
 
 
@@ -399,34 +446,69 @@ plot.spacc_sesars <- function(x, ...) {
 
 #' Fit the species-fragmented area relationship (SFAR)
 #'
-#' Separate the effects of habitat loss (area reduction) from fragmentation
-#' (splitting into patches) on species richness. Extends the classic power-law
-#' SAR with an explicit fragmentation term.
+#' Separate the effect of habitat fragmentation from the effect of habitat
+#' area on species richness. Extends the power-law SAR with the
+#' metapopulation capacity of the fragmented landscape (Hanski et al. 2013).
 #'
-#' @param object A `spacc` object.
+#' @param object An ungrouped `spacc` object.
 #' @param patches Factor or integer vector assigning each site to a habitat
-#'   fragment (patch). Must have length equal to the number of sites.
-#' @param model Character. SFAR model:
-#'   - `"power"` (default): S = c * A^z * n^(-f)
-#'   - `"log"`: log(S) = log(c) + z*log(A) - f*log(n)
-#' @param ... Additional arguments.
+#'   fragment (patch), in the row order of the species matrix. Must have
+#'   length equal to the number of sites.
+#' @param dispersal Positive number. Average dispersal distance of the
+#'   species, \eqn{1/\alpha} of the dispersal kernel, in the units of the
+#'   coordinates (kilometres for `distance = "haversine"`). The default
+#'   `NULL` uses the mean distance between the centroids of the fragments,
+#'   a neutral scale for a first look; set it from data on the taxon for a
+#'   fit that is to be interpreted.
+#' @param scaling Numeric vector of length 2. Exponents \eqn{x} and \eqn{y}
+#'   that scale the effect of fragment area in the metapopulation capacity.
+#'   The default `c(1.5, 1)` is the pair Hanski et al. (2013) use for birds
+#'   and mammals; their simulations use `c(2, 1)`.
+#' @param ... Additional arguments passed to [stats::lm()].
 #'
 #' @return An object of class `spacc_sfar` containing:
 #'   \item{fit}{Fitted model object}
-#'   \item{coef}{Coefficients: c (intercept), z (area exponent), f (fragmentation exponent)}
+#'   \item{coef}{Coefficients: `log_c` (log intercept), `z` (area exponent),
+#'     `b` (fragmentation coefficient)}
+#'   \item{data}{Data frame used for fitting, one row per seed and
+#'     accumulation step with at least two fragments: `seed`, `area` (number
+#'     of sites accumulated), `richness`, `n_fragments` (fragments those
+#'     sites lie in) and `capacity` (their metapopulation capacity)}
 #'   \item{n_patches}{Number of habitat fragments}
+#'   \item{dispersal, scaling}{Kernel parameters used}
+#'   \item{r_squared}{Coefficient of determination of the fit}
 #'
 #' @details
-#' The SFAR (Hanski et al. 2013) extends the power-law SAR to quantify the
-#' additional effect of habitat fragmentation on species richness. The model
-#' S = c * A^z * n^(-f) adds a penalty term for fragmentation (n = number
-#' of fragments), where f > 0 indicates that fragmentation reduces richness
-#' beyond what area loss alone would predict.
+#' The SFAR multiplies the species number that the power-law SAR predicts
+#' for contiguous habitat by the fraction of species expected to persist at
+#' the given degree of fragmentation (Hanski et al. 2013, eqs. 1 and 2):
+#' \deqn{S = c A^z \exp(-b / \lambda), \qquad
+#'       \log S = \log c + z \log A - b \lambda^{-1}}
+#' where \eqn{A} is the total habitat area and \eqn{\lambda} the
+#' metapopulation capacity of the landscape. A positive `b` means that
+#' fragmentation reduces richness beyond what the area alone predicts.
+#'
+#' The metapopulation capacity is the leading eigenvalue of the matrix with
+#' elements \eqn{m_{ii} = 0} and
+#' \eqn{m_{ij} = A_i^x A_j^y f(d_{ij})}, where \eqn{A_i} is the area of
+#' fragment \eqn{i}, \eqn{d_{ij}} the distance between the centroids of
+#' fragments \eqn{i} and \eqn{j}, and
+#' \eqn{f(d) = \max(\exp(-\alpha d), 0.01)} the dispersal kernel. It grows
+#' with the pooled area and falls as the habitat is split into smaller and
+#' more distant fragments.
+#'
+#' Every accumulation step of every seed is one landscape: the first k sites
+#' of that site order. Its area is k (sites as the area proxy), its
+#' fragments are the patches those sites lie in, the area of a fragment is
+#' the number of accumulated sites in it and its centroid their mean
+#' position. A landscape of one fragment has \eqn{\lambda = 0} under this
+#' definition, since the matrix has no off-diagonal element; such steps are
+#' left out of the fit.
 #'
 #' @references
 #' Hanski, I., Zurita, G.A., Bellocq, M.I. & Rybicki, J. (2013).
 #' Species-fragmented area relationship. Proceedings of the National Academy
-#' of Sciences, 110, 12715-12720.
+#' of Sciences, 110, 12715-12720. \doi{10.1073/pnas.1311491110}
 #'
 #' Rybicki, J. & Hanski, I. (2013). Species-area relationships and extinctions
 #' caused by habitat loss and fragmentation. Ecology Letters, 16, 27-38.
@@ -444,61 +526,121 @@ plot.spacc_sesars <- function(x, ...) {
 #' }
 #'
 #' @export
-sfar <- function(object, patches, model = c("power", "log"), ...) {
-  model <- match.arg(model)
-  stopifnot("object must be a spacc object" = inherits(object, "spacc"))
+sfar <- function(object, patches, dispersal = NULL, scaling = c(1.5, 1), ...) {
+  df <- .order_steps(object, "sfar")
   stopifnot("patches must match number of sites" = length(patches) == object$n_sites)
+  stopifnot("scaling must be two numbers (x, y)" = is.numeric(scaling) && length(scaling) == 2)
+  if (is.null(object$coords)) {
+    stop("sfar() needs site coordinates to place the fragment centroids", call. = FALSE)
+  }
 
-  summ <- summary(object)
-  patches <- as.factor(patches)
-  n_patches <- nlevels(patches)
+  patch <- as.integer(as.factor(patches))
+  n_patches <- max(patch)
+  if (n_patches < 2L) {
+    stop("sfar() needs at least two fragments", call. = FALSE)
+  }
+  x <- as.numeric(object$coords$x)
+  y <- as.numeric(object$coords$y)
+  distance <- object$distance %||% "euclidean"
 
-  # Build data: at each accumulation step, compute number of patches covered
-  n_sites <- object$n_sites
-  df <- data.frame(
-    richness = summ$mean,
-    area = summ$sites
-  )
+  if (is.null(dispersal)) {
+    centroid_dist <- cpp_distance_matrix(as.numeric(tapply(x, patch, mean)),
+                                         as.numeric(tapply(y, patch, mean)),
+                                         distance)
+    dispersal <- mean(centroid_dist[upper.tri(centroid_dist)])
+  }
+  stopifnot("dispersal must be a positive number" =
+              is.numeric(dispersal) && length(dispersal) == 1 && dispersal > 0)
 
-  # Estimate number of fragments as proportion of total patches sampled at each step
- # Approximate: linearly interpolate from 1 to n_patches
-  df$n_fragments <- pmin(df$area, n_patches)
-  df$n_fragments <- pmax(df$n_fragments, 1)
+  landscape <- lapply(seq_len(nrow(object$orders)), function(s) {
+    .fragments_along_order(object$orders[s, ], patch, x, y, dispersal, scaling,
+                           distance)
+  })
+  df$n_fragments <- unlist(lapply(landscape, `[[`, "n_fragments"))
+  df$capacity <- unlist(lapply(landscape, `[[`, "capacity"))
 
-  # Remove problematic rows
-  df <- df[df$richness > 0 & df$area > 0, ]
+  df <- df[df$richness > 0 & df$capacity > 0, ]
+  if (nrow(df) < 4L) {
+    stop("Too few accumulation steps with at least two fragments to fit the SFAR",
+         call. = FALSE)
+  }
 
-  # Fit: log(S) = log(c) + z*log(A) - f*log(n)
-  fit <- stats::lm(log(richness) ~ log(area) + log(n_fragments), data = df)
+  fit <- stats::lm(log(richness) ~ log(area) + I(1 / capacity), data = df, ...)
   coefs <- stats::coef(fit)
-  names(coefs) <- c("log_c", "z", "f")
-  coefs["f"] <- -coefs["f"]  # convention: f > 0 = fragmentation reduces richness
+  names(coefs) <- c("log_c", "z", "b")
+  coefs["b"] <- -coefs["b"]
 
   structure(
     list(
-      model = model,
       fit = fit,
       coef = coefs,
       data = df,
       n_patches = n_patches,
+      dispersal = dispersal,
+      scaling = scaling,
       r_squared = summary(fit)$r.squared,
-      n_sites = n_sites
+      n_sites = object$n_sites
     ),
     class = "spacc_sfar"
   )
 }
 
 
+# Metapopulation capacity of a set of fragments (Hanski et al. 2013): leading
+# eigenvalue of m_ij = A_i^x A_j^y f(d_ij) with m_ii = 0 and the exponential
+# dispersal kernel f(d) = max(exp(-d / dispersal), 0.01) on the distances
+# between fragment centroids. A single fragment has capacity 0.
+.metapop_capacity <- function(area, cx, cy, dispersal, scaling, distance) {
+  if (length(area) < 2L) return(0)
+  d <- cpp_distance_matrix(cx, cy, distance)
+  m <- outer(area^scaling[1], area^scaling[2]) * pmax(exp(-d / dispersal), 0.01)
+  diag(m) <- 0
+  max(Re(eigen(m, only.values = TRUE)$values))
+}
+
+
+# Fragment count and metapopulation capacity of the first k sites of one
+# order, for every k. Fragment area is the number of accumulated sites in the
+# patch, the fragment centroid their mean position.
+.fragments_along_order <- function(visit_order, patch, x, y, dispersal, scaling,
+                                   distance) {
+  n_patches <- max(patch)
+  n_in <- numeric(n_patches)
+  sum_x <- numeric(n_patches)
+  sum_y <- numeric(n_patches)
+  n_fragments <- integer(length(visit_order))
+  capacity <- numeric(length(visit_order))
+
+  for (k in seq_along(visit_order)) {
+    site <- visit_order[k]
+    p <- patch[site]
+    n_in[p] <- n_in[p] + 1
+    sum_x[p] <- sum_x[p] + x[site]
+    sum_y[p] <- sum_y[p] + y[site]
+
+    present <- which(n_in > 0)
+    n_fragments[k] <- length(present)
+    capacity[k] <- .metapop_capacity(n_in[present],
+                                     sum_x[present] / n_in[present],
+                                     sum_y[present] / n_in[present],
+                                     dispersal, scaling, distance)
+  }
+  list(n_fragments = n_fragments, capacity = capacity)
+}
+
+
 #' @export
 print.spacc_sfar <- function(x, ...) {
+  b <- unname(x$coef["b"])
   cat("SFAR: Species-Fragmented Area Relationship\n")
   cat(strrep("-", 44), "\n")
   cat(sprintf("Fragments: %d\n", x$n_patches))
+  cat(sprintf("Dispersal distance: %s\n", format(x$dispersal, digits = 4)))
   cat(sprintf("R-squared: %.3f\n", x$r_squared))
-  cat(sprintf("\nModel: S = %.2f * A^%.3f * n^(-%.3f)\n",
-              exp(x$coef["log_c"]), x$coef["z"], x$coef["f"]))
-  cat(sprintf("Fragmentation effect (f): %.3f\n", x$coef["f"]))
-  if (x$coef["f"] > 0) {
+  cat(sprintf("\nModel: S = %.2f * A^%.3f * exp(%s / lambda)\n",
+              exp(x$coef["log_c"]), x$coef["z"], format(-b, digits = 4)))
+  cat(sprintf("Fragmentation effect (b): %s\n", format(b, digits = 4)))
+  if (b > 0) {
     cat("  Fragmentation reduces richness beyond area loss\n")
   } else {
     cat("  No additional fragmentation penalty detected\n")
@@ -515,22 +657,11 @@ summary.spacc_sfar <- function(object, ...) {
 
 #' @export
 plot.spacc_sfar <- function(x, ...) {
-  check_suggests("ggplot2")
-
-  df <- x$data
-  df$predicted <- exp(stats::predict(x$fit))
-
-  ggplot2::ggplot(df, ggplot2::aes(x = area)) +
-    ggplot2::geom_point(ggplot2::aes(y = richness), color = "#2E7D32", alpha = 0.5) +
-    ggplot2::geom_line(ggplot2::aes(y = predicted), color = "#C62828", linewidth = 1) +
-    ggplot2::labs(
-      x = "Cumulative sites (area proxy)",
-      y = "Species richness",
-      title = "Species-Fragmented Area Relationship (SFAR)",
-      subtitle = sprintf("z = %.3f, f = %.3f, %d fragments",
-                          x$coef["z"], x$coef["f"], x$n_patches)
-    ) +
-    spacc_theme()
+  .plot_step_fit(x, exp(stats::fitted(x$fit)), "#C62828",
+                 title = "Species-Fragmented Area Relationship (SFAR)",
+                 subtitle = sprintf("z = %.3f, b = %s, %d fragments",
+                                    x$coef["z"], format(unname(x$coef["b"]), digits = 4),
+                                    x$n_patches))
 }
 
 
@@ -551,9 +682,9 @@ plot.spacc_sfar <- function(x, ...) {
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param map Logical. If `TRUE`, compute per-site endemism by running
-#'   accumulation from each site as seed. Stores a `site_values` data.frame
-#'   enabling `plot(type = "map")` and [as_sf()]. Default `FALSE`.
+#' @param map Logical. If `TRUE`, compute the endemism richness of each site
+#'   (Kier et al. 2009; see Details) and store it in a `site_values`
+#'   data.frame, enabling `plot(type = "map")` and [as_sf()]. Default `FALSE`.
 #' @param progress Logical. Show progress? Default `TRUE`.
 #' @param seed Integer. Random seed.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
@@ -562,7 +693,9 @@ plot.spacc_sfar <- function(x, ...) {
 #' @return An object of class `spacc_endemism` containing:
 #'   \item{richness}{Matrix of cumulative richness (n_seeds x n_sites)}
 #'   \item{endemism}{Matrix of endemic species count (n_seeds x n_sites)}
-#'   \item{site_values}{Per-site endemism data.frame (if `map = TRUE`)}
+#'   \item{site_values}{Per-site data.frame (if `map = TRUE`) with `site_id`,
+#'     `x`, `y`, `endemism` (endemism richness in range equivalents) and
+#'     `endemism_prop` (its share of the total over all sites)}
 #'   \item{coords, n_seeds, n_sites, method}{Parameters used}
 #'
 #' @details
@@ -574,6 +707,18 @@ plot.spacc_sfar <- function(x, ...) {
 #' The endemism curve typically starts low (few endemics at small areas),
 #' increases as the region grows, and eventually equals total richness when
 #' all sites are included.
+#'
+#' The per-site map (`map = TRUE`) uses the endemism richness of Kier et al.
+#' (2009) with the site as mapping unit. Each species carries one range
+#' equivalent, spread equally over the sites it occupies, and the endemism
+#' richness of a site is the sum of the fractions it holds:
+#' \deqn{ER_i = \sum_{s \in i} \frac{1}{t_s}}
+#' where \eqn{t_s} is the number of sites species \eqn{s} occupies. A species
+#' found at one site only contributes 1 to that site; a species found at ten
+#' sites contributes 0.1 to each. The values sum to the total number of
+#' species over all sites, so `endemism_prop`, the endemism richness divided
+#' by total richness, is the share of the region's species a site accounts
+#' for. The map does not depend on the accumulation method.
 #'
 #' @references
 #' Kier, G., Kreft, H., Lee, T.M., et al. (2009). A global assessment of
@@ -615,7 +760,7 @@ spaccEndemism <- function(x,
 
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
@@ -656,15 +801,18 @@ spaccEndemism <- function(x,
 
   site_values <- NULL
   if (map) {
-    if (progress) cli_info("Computing per-site endemism map")
-    site_values <- .site_map_values(method, coord_data, distance, site$dist_mat, n_cores,
-      function(orders) {
-        site_endemism <- vapply(seq_len(nrow(orders)), function(s) {
-          endemism_along(orders[s, ])[2L, n_sites]
-        }, numeric(1))
-        list(endemism = site_endemism,
-             endemism_prop = site_endemism / sum(total_occ > 0))
-      })
+    # Endemism richness: every species spreads one range equivalent equally
+    # over the sites it occupies.
+    occupied <- total_occ > 0
+    site_endemism <- as.vector(species_pa[, occupied, drop = FALSE] %*%
+                                 (1 / total_occ[occupied]))
+    site_values <- data.frame(
+      site_id = seq_len(n_sites),
+      x = coord_data$x,
+      y = coord_data$y,
+      endemism = site_endemism,
+      endemism_prop = site_endemism / sum(occupied)
+    )
   }
 
   if (progress) cli_success("Done")

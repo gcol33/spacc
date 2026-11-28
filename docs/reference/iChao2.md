@@ -52,10 +52,13 @@ An object of class `spacc_estimate` with components:
 ## Details
 
 The improved Chao2 estimator is the incidence-based analogue of iChao1:
-\$\$S\_{iChao2} = S\_{Chao2} + \frac{Q_3}{4 Q_4} \max\left(Q_1 -
-\frac{Q_2 Q_3}{2 Q_4}, 0\right)\$\$
+\$\$S\_{iChao2} = S\_{Chao2} + \frac{t-3}{4t} \frac{Q_3}{Q_4}
+\max\left(Q_1 - \frac{t-3}{2(t-1)} \frac{Q_2 Q_3}{Q_4}, 0\right)\$\$
+with \\t\\ the number of sites.
 
-When \\Q_4 = 0\\, the estimator collapses to Chao2.
+When \\Q_4 = 0\\, or the correction is 0, the estimator and its standard
+error are those of Chao2. Otherwise the standard error is the
+delta-method one over the frequency counts \\Q_1, \ldots, Q_4\\.
 
 ## References
 

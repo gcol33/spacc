@@ -11,7 +11,8 @@ diversityPartition(x, q = c(0, 1, 2), weights = "equal", coords = NULL)
 
 \item{q}{Numeric vector. Orders of diversity. Default \code{c(0, 1, 2)}.}
 
-\item{weights}{Character or numeric. Site weights for alpha calculation:
+\item{weights}{Character or numeric. Site weights, used for alpha and
+for gamma:
 \itemize{
 \item \code{"equal"}: Equal weights (default)
 \item \code{"proportional"}: Weights proportional to site abundance
@@ -46,6 +47,18 @@ Where:
 n_sites = all completely different)
 \item \strong{Gamma}: Total effective number of species in the region
 }
+
+Alpha and gamma use the same site weights \eqn{w_j}. Gamma is the Hill
+number of the weighted mean relative abundances \eqn{\sum_j w_j p_{ij}}.
+Alpha is (Jost 2007, Eq. 11)
+\deqn{{}^qD_\alpha = \left(\frac{\sum_j w_j^q \sum_i p_{ij}^q}{\sum_j w_j^q}\right)^{1/(1-q)},}
+and \eqn{\exp(\sum_j w_j H_j)} with the Shannon entropies \eqn{H_j} at
+\eqn{q = 1}; at \eqn{q = 0} the weights drop out and alpha is the mean
+site richness. With equal weights every site counts the same whatever its
+number of individuals. With \code{"proportional"} weights gamma is the Hill
+number of the pooled counts, as returned by \code{\link[=gammaDiversity]{gammaDiversity()}}. With
+unequal weights the partition is exact at \eqn{q = 0} and \eqn{q = 1};
+at other orders alpha can exceed gamma (Jost 2007).
 
 Beta diversity is interpreted as the effective number of communities:
 \itemize{

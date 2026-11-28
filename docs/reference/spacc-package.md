@@ -69,14 +69,3 @@ Authors:
 
 - Gilles Colling <gilles.colling051@gmail.com>
   ([ORCID](https://orcid.org/0000-0003-3070-6066)) \[copyright holder\]
-
-Other contributors:
-
-- Marius Muja (nanoflann library (inst/include/nanoflann.hpp, BSD
-  license)) \[contributor, copyright holder\]
-
-- David G. Lowe (nanoflann library (inst/include/nanoflann.hpp, BSD
-  license)) \[contributor, copyright holder\]
-
-- Jose Luis Blanco (nanoflann library (inst/include/nanoflann.hpp, BSD
-  license)) \[contributor, copyright holder\]

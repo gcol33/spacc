@@ -58,9 +58,12 @@ An object of class `spacc_coverage_ext` containing:
 ## Details
 
 A target at or below a seed's final coverage is read off that seed's
-spatial accumulation curve by linear interpolation in coverage. Above
-it, every seed has accumulated the same pooled sample, so the value is
-the coverage-based extrapolation of the pooled abundances (Chao et al.
+spatial accumulation curve as in
+[`interpolateCoverage()`](https://gillescolling.com/spacc/reference/interpolateCoverage.md):
+by linear interpolation in coverage between sites, and by rarefaction of
+the first site below that site's coverage. Above the final coverage,
+every seed has accumulated the same pooled sample, so the value is the
+coverage-based extrapolation of the pooled abundances (Chao et al.
 2014): the sample size reaching the target coverage is found from the
 Chao-Jost coverage deficit, and the Hill number at that size approaches
 the Chao1 (q = 0), Chao et al. (2013) Shannon (q = 1) or unbiased

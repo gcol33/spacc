@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -197,7 +197,7 @@ many focal points or starting sites. Its pointwise quantiles form the
 confidence band.</p>
 <p><strong>Backend.</strong> The method that answers nearest-neighbour
 queries: a scan over precomputed distances or coordinates (exact), or a
-spatial index (k-d tree or ball tree).</p>
+spatial index (a ball tree).</p>
 </div>
 <div class="section level2">
 <h2 id="fixed-focus-accumulation-concretely">Fixed-focus accumulation, concretely<a class="anchor" aria-label="anchor" href="#fixed-focus-accumulation-concretely"></a>
@@ -429,6 +429,11 @@ packages differ in where the foci come from: Rarefy seeds at the plots,
 spacc by default at points drawn over the study area, so a plot-seeded
 curve weights the region by where plots happen to be. Rarefy curves can
 be brought into spacc with <code><a href="../reference/as_spacc.html">as_spacc()</a></code>.</p>
+<p>When <code>coords</code> is a <code>spacc_dist</code> object, the
+distance from a point between the sites is not defined, and
+<code>knn</code> takes the plot-seeded form: each focal point is a site,
+drawn with replacement, and the other sites are ranked by their row of
+the matrix.</p>
 </div>
 <div class="section level3">
 <h3 id="nearest-neighbour-walk-nn_walk">Nearest-neighbour walk (<code>nn_walk</code>)<a class="anchor" aria-label="anchor" href="#nearest-neighbour-walk-nn_walk"></a>
@@ -457,6 +462,23 @@ c_j) .
 rather than the last one, the visited set grows as a compact footprint.
 The centroid is the arithmetic mean of the coordinates, also for
 longitude and latitude.</p>
+<p>A distance matrix has no centroid. For any point <span class="math inline">\(c\)</span> and the centroid <span class="math inline">\(\bar c_k\)</span> of <span class="math inline">\(c_{\pi_1}, \dots, c_{\pi_k}\)</span> in the
+plane,</p>
+<p><span class="math display">\[
+\sum_{t=1}^{k} \lVert c - c_{\pi_t} \rVert^2
+\;=\; k \, \lVert c - \bar c_k \rVert^2 + \sum_{t=1}^{k} \lVert
+c_{\pi_t} - \bar c_k \rVert^2 ,
+\]</span></p>
+<p>and the last sum does not depend on <span class="math inline">\(c\)</span>, so the site nearest the centroid is
+the site with the smallest sum of squared distances to the visited
+sites. With a <code>spacc_dist</code> object <code>kncn</code> uses that
+form,</p>
+<p><span class="math display">\[
+\pi_{k+1} = \arg\min_{j \,\notin\, \{\pi_1,\dots,\pi_k\}} \sum_{t=1}^{k}
+d(\pi_t, j)^2 ,
+\]</span></p>
+<p>which gives the same orders as the centroid rule for Euclidean
+distances and is defined for any matrix.</p>
 </div>
 <div class="section level3">
 <h3 id="gaussian-weighted-walk-gaussian">Gaussian-weighted walk (<code>gaussian</code>)<a class="anchor" aria-label="anchor" href="#gaussian-weighted-walk-gaussian"></a>
@@ -492,9 +514,17 @@ distance; the remaining sites follow, also by distance:</p>
 \]</span></p>
 <p>The cone models a survey that advances along a bearing, such as a
 transect up a valley or along a coastline. The default half-width is
-<span class="math inline">\(\pi/4\)</span>, a 90-degree wedge. Bearings
-and distances are computed on the coordinates as planar positions,
-whatever the <code>distance</code> argument.</p>
+<span class="math inline">\(\pi/4\)</span>, a 90-degree wedge. With
+Euclidean distance the direction of a site is the planar angle of <span class="math inline">\(c_j - c_s\)</span>. With haversine distance it is
+the initial bearing of the great circle from <span class="math inline">\(s\)</span> to <span class="math inline">\(j\)</span>,</p>
+<p><span class="math display">\[
+\beta = \operatorname{atan2}\bigl(\sin\Delta\lambda \cos\varphi_j,\;
+\cos\varphi_s \sin\varphi_j - \sin\varphi_s \cos\varphi_j
+\cos\Delta\lambda\bigr),
+\]</span></p>
+<p>measured clockwise from north, with <span class="math inline">\(\varphi\)</span> latitude and <span class="math inline">\(\Delta\lambda\)</span> the difference in
+longitude. With a <code>spacc_dist</code> object the distances come from
+the matrix and the directions from the coordinates stored with it.</p>
 </div>
 <div class="section level3">
 <h3 id="random-order-random">Random order (<code>random</code>)<a class="anchor" aria-label="anchor" href="#random-order-random"></a>
@@ -859,10 +889,11 @@ composite distance, so this mode always uses the exact backend and is
 available for the methods that read a distance matrix
 (<code>nn_walk</code>, <code>gaussian</code>).</p>
 <p><strong>Precomputed.</strong> A <code>spacc_dist</code> object from
-<code><a href="../reference/distances.html">distances()</a></code> supplies the matrix directly. Its matrix is
-read by <code>nn_walk</code> and <code>gaussian</code>;
-<code>knn</code>, <code>kncn</code> and <code>cone</code> compute their
-orders from the coordinates stored with it.</p>
+<code><a href="../reference/distances.html">distances()</a></code> supplies the matrix directly, and every method
+takes its distances from it. <code>nn_walk</code> and
+<code>gaussian</code> are defined on pairwise distances as they stand;
+<code>knn</code>, <code>kncn</code> and <code>cone</code> use the matrix
+forms given with each rule above.</p>
 </div>
 <div class="section level2">
 <h2 id="from-theory-to-implementation">From theory to implementation<a class="anchor" aria-label="anchor" href="#from-theory-to-implementation"></a>
@@ -994,24 +1025,32 @@ computes the distance from the centroid to each unvisited site from the
 coordinates, with <span class="math inline">\(O(n)\)</span> memory and
 the same <span class="math inline">\(O(n)\)</span> per step.</p>
 <p><strong>Spatial tree.</strong> Build a spatial index and query it,
-avoiding the quadratic matrix. For Euclidean distances spacc uses a k-d
-tree (Bentley 1975) through nanoflann (Blanco &amp; Rai 2014); for
-haversine distances it uses a ball tree (Omohundro 1989), whose bounding
-spheres suit great-circle distance. The build is <span class="math inline">\(O(n \log n)\)</span>, and a query that finds its
-nearest site among few visited neighbours costs about <span class="math inline">\(O(\log n)\)</span>.</p>
+avoiding the quadratic matrix. spacc uses a ball tree (Omohundro 1989):
+the sites are split recursively into two halves, and each node stores a
+ball, a centre site and a radius, that encloses its sites. A ball needs
+only the triangle inequality, so the same tree serves Euclidean and
+great-circle distance. A query descends towards the query point and
+skips every node whose ball lies farther away than the best site found
+so far.</p>
+<p>Each node also counts its unvisited sites, and a visited site is
+removed by lowering the counts on its path to the root. A query skips
+nodes whose count is zero. For <code>nn_walk</code> the query point is
+the last site added, at the edge of the visited set. For
+<code>kncn</code> it is the centroid, in the middle of the visited set;
+the nodes that lie wholly inside that set are empty and skipped at once,
+so the query only works through the nodes along its edge. The build is
+<span class="math inline">\(O(n \log n)\)</span>.</p>
 <table class="table">
 <colgroup>
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
 </colgroup>
 <thead><tr class="header">
 <th>Backend</th>
 <th>Distance</th>
 <th>Memory</th>
-<th>Per query</th>
 <th>Selected when</th>
 </tr></thead>
 <tbody>
@@ -1023,41 +1062,27 @@ nearest site among few visited neighbours costs about <span class="math inline">
 <code>nn_walk</code>, <span class="math inline">\(O(n)\)</span> for
 <code>kncn</code>
 </td>
-<td><span class="math inline">\(O(n)\)</span></td>
 <td>
-<span class="math inline">\(n \le 500\)</span> (auto)</td>
+<span class="math inline">\(n \le 500\)</span> (auto), or a supplied
+matrix</td>
 </tr>
 <tr class="even">
-<td>k-d tree</td>
-<td>Euclidean</td>
+<td>Ball tree</td>
+<td>Euclidean or haversine</td>
 <td><span class="math inline">\(O(n)\)</span></td>
-<td>about <span class="math inline">\(O(\log n)\)</span>
-</td>
 <td>
 <span class="math inline">\(n &gt; 500\)</span> (auto)</td>
 </tr>
-<tr class="odd">
-<td>Ball tree</td>
-<td>Haversine</td>
-<td><span class="math inline">\(O(n)\)</span></td>
-<td>about <span class="math inline">\(O(\log n)\)</span>
-</td>
-<td>
-<span class="math inline">\(n &gt; 500\)</span>, haversine</td>
-</tr>
 </tbody>
 </table>
-<p>The k-d tree query asks for the 8 nearest sites, then 16, 32 and so
-on, until one of them is unvisited, so it is fast while an unvisited
-site lies close to the query point. For <code>nn_walk</code> the query
-point is the last site added, at the edge of the visited set. For
-<code>kncn</code> it is the centroid, inside the visited set, so the
-number of sites requested grows with the number already visited. At the
-sizes measured in <a href="large-data.html">Running on many sites</a>,
-the tree is faster than the exact scan for <code>nn_walk</code> and
-slower for <code>kncn</code>.</p>
-<p>The two backends compute the same ordering rule, so they agree on the
-curve up to ties; only the speed differs.</p>
+<p>For <code>nn_walk</code> with haversine distance <code>auto</code>
+switches at 2,000 sites instead of 500: a tree query evaluates
+great-circle distances, which the exact backend reads from its
+matrix.</p>
+<p>Run times of both backends are measured in <a href="large-data.html">Running on many sites</a>.</p>
+<p>The two backends compute the same ordering rule and break ties in
+distance by the lower site index, so they return the same orders; only
+the speed differs.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>, backend <span class="op">=</span> <span class="st">"exact"</span>,</span>
 <span>           n_seeds <span class="op">=</span> <span class="fl">30</span>, progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
@@ -1065,9 +1090,10 @@ curve up to ties; only the speed differs.</p>
 <span>           n_seeds <span class="op">=</span> <span class="fl">30</span>, progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">curves</span>, <span class="va">k</span><span class="op">$</span><span class="va">curves</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p>The <code>gaussian</code> method always reads the distance matrix and
-<code>cone</code> the coordinates. A supplied <code>spacc_dist</code>
-object and the spatiotemporal composite both take the exact backend.</p>
+<p>The <code>gaussian</code> method always reads a distance matrix, and
+<code>cone</code> sorts the distances from each starting site. A
+supplied <code>spacc_dist</code> object and the spatiotemporal composite
+both take the exact backend.</p>
 </div>
 <div class="section level2">
 <h2 id="focal-points-and-uncertainty">Focal points and uncertainty<a class="anchor" aria-label="anchor" href="#focal-points-and-uncertainty"></a>
@@ -1247,7 +1273,7 @@ the random curve separate:</p>
       <polyline points="353.76,50.49 351.39,50.49 349.01,50.49 346.64,50.49 344.27,50.49 341.89,50.49 339.52,50.49 337.15,50.49 334.77,50.49 332.40,50.49 330.03,50.49 327.66,50.49 325.28,50.49 322.91,50.49 320.54,50.49 318.16,50.49 315.79,50.49 313.42,50.49 311.04,50.49 308.67,50.49 306.30,50.49 303.92,50.49 301.55,50.49 299.18,50.49 296.80,50.49 294.43,50.49 292.06,50.49 289.68,50.49 287.31,50.49 284.94,50.49 282.57,50.49 280.19,50.49 277.82,50.49 275.45,50.49 273.07,50.49 270.70,50.49 268.33,50.49 265.95,50.49 263.58,50.49 261.21,50.49 258.83,50.49 256.46,50.49 254.09,50.49 251.71,50.49 249.34,50.49 246.97,50.49 244.59,50.49 242.22,50.49 239.85,50.49 237.47,50.49 235.10,50.49 232.73,50.49 230.36,50.49 227.98,50.49 225.61,53.37 223.24,55.98 220.86,55.98 218.49,55.98 216.12,55.98 213.74,55.98 211.37,55.98 209.00,55.98 206.62,55.98 204.25,55.98 201.88,55.98 199.50,55.98 197.13,58.86 194.76,58.86 192.38,58.86 190.01,61.47 187.64,61.47 185.26,61.47 182.89,61.47 180.52,61.47 178.15,61.47 175.77,64.35 173.40,64.35 171.03,66.96 168.65,66.96 166.28,66.96 163.91,66.96 161.53,66.96 159.16,66.96 156.79,66.96 154.41,66.96 152.04,66.96 149.67,69.85 147.29,72.45 144.92,72.45 142.55,72.45 140.17,72.45 137.80,77.95 135.43,77.95 133.06,83.44 130.68,83.44 128.31,83.44 125.94,86.32 123.56,91.81 121.19,97.30 118.82,99.91 116.44,99.91 114.07,105.40 111.70,105.40 109.32,105.40 106.95,108.29 104.58,116.39 102.20,119.27 99.83,121.88 97.46,130.25 95.08,138.35 92.71,146.73 90.34,149.34 87.96,163.20 85.59,174.19 83.22,182.29 80.85,198.76 78.47,215.24 76.10,231.71 73.73,248.19 71.35,259.17 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="71.35,240.77 73.73,225.73 76.10,216.06 78.47,208.87 80.85,202.39 83.22,197.23 85.59,192.67 87.96,188.27 90.34,183.88 92.71,180.64 95.08,176.36 97.46,172.79 99.83,169.33 102.20,166.03 104.58,163.01 106.95,160.98 109.32,159.17 111.70,156.97 114.07,154.88 116.44,152.19 118.82,150.33 121.19,148.29 123.56,146.43 125.94,143.90 128.31,141.92 130.68,139.84 133.06,137.37 135.43,135.39 137.80,133.14 140.17,131.60 142.55,129.29 144.92,127.70 147.29,125.56 149.67,123.53 152.04,121.88 154.41,120.40 156.79,118.20 159.16,116.17 161.53,114.58 163.91,112.10 166.28,110.29 168.65,108.53 171.03,106.45 173.40,104.75 175.77,103.37 178.15,101.23 180.52,99.91 182.89,98.43 185.26,97.55 187.64,96.23 190.01,93.87 192.38,92.39 194.76,90.58 197.13,89.42 199.50,88.16 201.88,86.40 204.25,85.69 206.62,83.71 209.00,82.78 211.37,81.68 213.74,81.02 216.12,79.70 218.49,78.82 220.86,77.67 223.24,76.52 225.61,74.98 227.98,74.21 230.36,73.44 232.73,72.07 235.10,71.03 237.47,69.87 239.85,69.21 242.22,68.28 244.59,67.51 246.97,66.30 249.34,65.75 251.71,65.15 254.09,64.00 256.46,63.23 258.83,62.51 261.21,61.80 263.58,60.43 265.95,59.82 268.33,58.56 270.70,57.96 273.07,57.74 275.45,57.08 277.82,56.42 280.19,55.98 282.57,55.10 284.94,54.66 287.31,54.33 289.68,54.00 292.06,53.73 294.43,53.07 296.80,52.96 299.18,52.68 301.55,52.36 303.92,52.14 306.30,51.75 308.67,51.48 311.04,51.37 313.42,51.37 315.79,51.09 318.16,51.04 320.54,50.87 322.91,50.76 325.28,50.60 327.66,50.49 330.03,50.49 332.40,50.49 334.77,50.49 337.15,50.49 339.52,50.49 341.89,50.49 344.27,50.49 346.64,50.49 349.01,50.49 351.39,50.49 353.76,50.49 " style="stroke-width: 2.13; stroke: #F8766D; stroke-linecap: butt;"/>
       <polyline points="71.35,242.97 73.73,219.74 76.10,200.41 78.47,183.39 80.85,168.01 83.22,154.72 85.59,143.35 87.96,133.08 90.34,123.09 92.71,116.22 95.08,109.63 97.46,102.66 99.83,97.39 102.20,92.99 104.58,89.31 106.95,85.03 109.32,82.17 111.70,79.37 114.07,76.74 116.44,73.77 118.82,71.52 121.19,69.71 123.56,67.90 125.94,66.19 128.31,64.71 130.68,62.73 133.06,61.80 135.43,60.70 137.80,59.93 140.17,58.62 142.55,57.74 144.92,57.30 147.29,56.42 149.67,55.98 152.04,55.43 154.41,54.99 156.79,54.72 159.16,54.33 161.53,54.06 163.91,53.62 166.28,53.40 168.65,53.18 171.03,53.01 173.40,52.68 175.77,52.52 178.15,52.36 180.52,52.30 182.89,52.25 185.26,52.08 187.64,52.03 190.01,51.92 192.38,51.86 194.76,51.75 197.13,51.70 199.50,51.59 201.88,51.48 204.25,51.42 206.62,51.42 209.00,51.26 211.37,51.09 213.74,51.04 216.12,50.87 218.49,50.87 220.86,50.87 223.24,50.76 225.61,50.71 227.98,50.65 230.36,50.65 232.73,50.60 235.10,50.60 237.47,50.60 239.85,50.54 242.22,50.54 244.59,50.54 246.97,50.54 249.34,50.54 251.71,50.54 254.09,50.54 256.46,50.54 258.83,50.54 261.21,50.54 263.58,50.54 265.95,50.54 268.33,50.54 270.70,50.54 273.07,50.54 275.45,50.54 277.82,50.54 280.19,50.49 282.57,50.49 284.94,50.49 287.31,50.49 289.68,50.49 292.06,50.49 294.43,50.49 296.80,50.49 299.18,50.49 301.55,50.49 303.92,50.49 306.30,50.49 308.67,50.49 311.04,50.49 313.42,50.49 315.79,50.49 318.16,50.49 320.54,50.49 322.91,50.49 325.28,50.49 327.66,50.49 330.03,50.49 332.40,50.49 334.77,50.49 337.15,50.49 339.52,50.49 341.89,50.49 344.27,50.49 346.64,50.49 349.01,50.49 351.39,50.49 353.76,50.49 " style="stroke-width: 2.13; stroke: #00BFC4; stroke-linecap: butt;"/>
-      <text x="296.80" y="253.08" text-anchor="middle" style="font-size: 1.366em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">p &lt; 0.001</text>
+      <text x="296.80" y="253.08" text-anchor="middle" style="font-size: 1.366em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">p = 0.005</text>
     </g>
     <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="220.67" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
@@ -1334,22 +1360,17 @@ the running total, so the accumulation core works on presence-absence.
 Abundance-aware questions are answered by the Hill and coverage
 extensions, which keep the counts.</p>
 <p><strong>Why a hard backend switch at 500 sites?</strong> Below a few
-hundred sites the quadratic distance matrix is both small and the
-fastest option; above that the memory and the per-query scan of
-<code>nn_walk</code> grow faster than a tree’s lookup. The threshold is
-a default that <code>backend</code> overrides when a particular dataset
-or benchmark calls for it.</p>
+hundred sites the scan over all unvisited sites is as fast as the tree
+or faster; above that the per-query scan, and for <code>nn_walk</code>
+the memory of the matrix, grow faster than a tree’s lookup. The
+threshold is a default that <code>backend</code> overrides when a
+particular dataset or benchmark calls for it.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Arrhenius, O. (1921). Species and area. <em>Journal of Ecology</em>,
 9, 95-99.</p>
-<p>Bentley, J. L. (1975). Multidimensional binary search trees used for
-associative searching. <em>Communications of the ACM</em>, 18,
-509-517.</p>
-<p>Blanco, J. L., &amp; Rai, P. K. (2014). nanoflann: a C++ header-only
-library for nearest neighbor (kNN) search with k-d trees. <a href="https://github.com/jlblancoc/nanoflann" class="external-link uri">https://github.com/jlblancoc/nanoflann</a></p>
 <p>Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E. L., Ma, K. H.,
 Colwell, R. K., &amp; Ellison, A. M. (2014). Rarefaction and
 extrapolation with Hill numbers: a framework for sampling and estimation

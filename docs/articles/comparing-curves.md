@@ -55,8 +55,10 @@ takes two `spacc` objects over the same number of sites. It computes the
 area under each mean curve and tests the difference by permutation: the
 seed curves of both objects are pooled, split at random into two sets of
 the original sizes, and the difference in area is recomputed `n_perm`
-times. The p-value is the share of permuted differences at least as
-large as the observed one.
+times. The p-value is the share of differences at least as large in
+absolute value as the observed one, among the permuted differences and
+the observed one itself, so its smallest value is `1 / (n_perm + 1)`
+(Phipson & Smyth 2010).
 
 ``` r
 
@@ -70,7 +72,7 @@ comp
 #> Comparison: wide vs narrow 
 #> ---------------------------------------- 
 #> Method: permutation (n=999)
-#> AUC difference: 332.5 (p < 0.001***)
+#> AUC difference: 332.5 (p = 0.001**)
 #> Saturation: wide at 8 sites, narrow at 44 sites
 #> 
 #> wide saturates faster.
@@ -94,17 +96,39 @@ compare(wide, narrow, normalize = TRUE, n_perm = 999)
 #> ---------------------------------------- 
 #> Method: permutation (n=999)
 #> Normalized: yes (shape comparison)
-#> AUC difference: 16.6 (p < 0.001***)
+#> AUC difference: 16.6 (p = 0.001**)
 #> Saturation: wide at 8 sites, narrow at 44 sites
 #> 
 #> wide saturates faster.
 ```
 
-`method = "bootstrap"` resamples the seeds of each object separately and
-reports p = 0.05 when the 95% bootstrap interval of the area difference
-excludes zero and p = 0.5 otherwise, so it gives a decision at the 5%
-level, not a continuous p-value. `method = "auc"` reports the difference
-without a test.
+The permutation test pools the seeds, so it asks whether the two sets of
+curves come from the same distribution, spread included.
+`method = "bootstrap"` tests the area difference alone and lets the two
+objects differ in how much their seeds vary. It is the bootstrap test of
+equal means of Efron & Tibshirani (1993, Algorithm 16.2), applied to the
+area under each seed curve: the areas of each object are shifted to the
+pooled mean, so that the null hypothesis holds, and resampled with
+replacement within each object. The statistic is the area difference
+divided by its standard error, and the p-value is computed as for the
+permutation test. The printout adds the 95% percentile bootstrap
+interval of the area difference.
+
+``` r
+
+set.seed(3)
+compare(wide, narrow, method = "bootstrap", n_perm = 999)
+#> Comparison: wide vs narrow 
+#> ---------------------------------------- 
+#> Method: bootstrap (n=999)
+#> AUC difference: 332.5 (p = 0.001**)
+#> 95% bootstrap interval: 292.8 to 372.4
+#> Saturation: wide at 8 sites, narrow at 44 sites
+#> 
+#> wide saturates faster.
+```
+
+`method = "auc"` reports the difference without a test.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
 the comparison as one row, and
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) overlays the
@@ -116,7 +140,7 @@ as.data.frame(comp)
 #>       comparison  auc_x   auc_y auc_diff saturation_x saturation_y
 #> 1 wide vs narrow 1557.5 1225.02   332.48            8           44
 #>   saturation_diff p_value      method
-#> 1             -36       0 permutation
+#> 1             -36   0.001 permutation
 ```
 
 ``` r
@@ -290,3 +314,13 @@ and can then be combined and compared like any other `spacc` object. The
 ordering rules behind each curve are compared in [Choosing an
 accumulation
 order](https://gillescolling.com/spacc/articles/accumulation-orders.md).
+
+## References
+
+Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the
+Bootstrap*. Chapman & Hall.
+
+Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+*Statistical Applications in Genetics and Molecular Biology*, 9, Article
+39.

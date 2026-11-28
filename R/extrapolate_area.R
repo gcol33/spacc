@@ -152,7 +152,7 @@ extrapolateArea <- function(x, coords,
   model <- match.arg(model)
   if (!is.null(seed)) set.seed(seed)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
   coords <- as.matrix(coords[, 1:2])
   cx <- as.numeric(coords[, 1]); cy <- as.numeric(coords[, 2])

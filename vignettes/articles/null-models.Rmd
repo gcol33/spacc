@@ -37,13 +37,13 @@ $$
 
 the number of null standard deviations between the observed statistic and the mean of the null distribution. For a richness accumulation curve, `ses()` computes it at every accumulation step. Under a two-tailed convention, $|\mathrm{SES}| > 1.96$ flags a departure at roughly the 5% level when the null distribution is approximately normal. A positive SES means more species accrue than the null predicts (spatial overdispersion); a negative SES means fewer accrue (clustering, or redundant encounters of aggregated species).
 
-`ses()` also returns a permutation p-value, which does not rely on the normal approximation. With $r$ the rank of the observed value among the $n_{\text{perm}}$ null values (one plus the number of null values at or below it),
+`ses()` also returns a permutation p-value, which does not rely on the normal approximation. With $b_{\le}$ the number of the $n_{\text{perm}}$ null values at or below the observed value and $b_{\ge}$ the number at or above it,
 
 $$
-p = \frac{2 \cdot \min(r,\, n_{\text{perm}} + 2 - r)}{n_{\text{perm}} + 1}.
+p = \min\left(1,\; \frac{2 \cdot (\min(b_{\le},\, b_{\ge}) + 1)}{n_{\text{perm}} + 1}\right).
 $$
 
-The smallest p-value this can return is $2/(n_{\text{perm}} + 1)$, which sets how many permutations a test needs ([Practical guidance](#practical-guidance)).
+Each tail counts the observed value as one more permutation, so the p-value is never zero (Phipson & Smyth 2010), and the smaller tail is doubled for the two-tailed test. A null value equal to the observed one counts in both tails, so a step at which every null curve equals the observed curve has $p = 1$. The smallest p-value the formula can return is $2/(n_{\text{perm}} + 1)$, which sets how many permutations a test needs ([Practical guidance](#practical-guidance)).
 
 ### Simulating a structured community
 
@@ -178,6 +178,8 @@ SES null models should not carry the headline when the marginal totals themselve
 ## References
 
 - Gotelli, N.J. (2000). Null model analysis of species co-occurrence patterns. *Ecology*, 81, 2606-2621.
+
+- Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be zero: calculating exact p-values when permutations are randomly drawn. *Statistical Applications in Genetics and Molecular Biology*, 9(1). <https://doi.org/10.2202/1544-6115.1585>
 
 - Ridder, G., Hardy, O.J. & Ovaskainen, O. (2024). Generating spatially realistic environmental null models with the shift-&-rotate approach helps evaluate false positives in species distribution modelling. *Methods in Ecology and Evolution*, 15, 2331-2342. <https://doi.org/10.1111/2041-210X.14443>
 

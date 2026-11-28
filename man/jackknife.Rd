@@ -25,6 +25,14 @@ First-order jackknife:
 
 Second-order jackknife:
 \deqn{S_{jack2} = S_{obs} + \frac{Q_1(2n-3)}{n} - \frac{Q_2(n-2)^2}{n(n-1)}}
+
+Both are linear in the incidence frequency counts,
+\eqn{S_{jack} = \sum_i a_i Q_i}, with \eqn{a_i = 1} except for the
+coefficients of \eqn{Q_1} and \eqn{Q_2} above. The standard error is that
+of Burnham & Overton (1978),
+\deqn{var(S_{jack}) = \sum_i a_i^2 Q_i - S_{jack},}
+and the interval is the estimate plus or minus 1.96 standard errors, with
+the lower bound no smaller than the observed richness.
 }
 \examples{
 species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)

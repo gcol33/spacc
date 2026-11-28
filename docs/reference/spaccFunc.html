@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -154,7 +154,8 @@
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
 <dd><p>Character vector. Metrics to compute:</p><ul><li><p><code>"fdis"</code>: Functional Dispersion (mean distance to centroid)</p></li>
-<li><p><code>"fric"</code>: Functional Richness (convex hull volume approximation)</p></li>
+<li><p><code>"fric"</code>: Functional Richness (volume of the box spanned by the
+trait ranges)</p></li>
 <li><p><code>"rao"</code>: Rao's quadratic entropy (abundance-weighted mean pairwise
 Euclidean trait distance)</p></li>
 <li><p><code>"K"</code>: aggregated functional diversity (Wojcik et al. 2024), reported
@@ -235,8 +236,12 @@ a long data frame with one row per individual or population, a
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Functional diversity metrics quantify trait space occupation:</p><ul><li><p><strong>FDis (Functional Dispersion)</strong>: Abundance-weighted mean distance from
 the community centroid in trait space. Captures functional divergence.</p></li>
-<li><p><strong>FRic (Functional Richness)</strong>: Volume of trait space occupied (convex hull).
-Requires more species than traits to compute.</p></li>
+<li><p><strong>FRic (Functional Richness)</strong>: Volume of the box spanned by the present
+species in trait space, the product of their ranges on each trait. The
+box contains the convex hull that functional richness is often defined
+by, and equals it for a single trait. It is 0 until there are more
+species than traits and the species differ on every trait. Traits enter
+on their own scales.</p></li>
 <li><p><strong>K (aggregated functional diversity)</strong>: the geometric mean of four
 facets between 0 and 1, each equal to 1 when species are spread
 uniformly along the trait axis with equal abundances (Wojcik et al.

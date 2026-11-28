@@ -61,8 +61,8 @@ cone method it is first restricted to a directional wedge.
 or starting sites. Its pointwise quantiles form the confidence band.
 
 **Backend.** The method that answers nearest-neighbour queries: a scan
-over precomputed distances or coordinates (exact), or a spatial index
-(k-d tree or ball tree).
+over precomputed distances or coordinates (exact), or a spatial index (a
+ball tree).
 
 ## Fixed-focus accumulation, concretely
 
@@ -187,6 +187,11 @@ weights the region by where plots happen to be. Rarefy curves can be
 brought into spacc with
 [`as_spacc()`](https://gillescolling.com/spacc/reference/as_spacc.md).
 
+When `coords` is a `spacc_dist` object, the distance from a point
+between the sites is not defined, and `knn` takes the plot-seeded form:
+each focal point is a site, drawn with replacement, and the other sites
+are ranked by their row of the matrix.
+
 ### Nearest-neighbour walk (`nn_walk`)
 
 From the current site \\\pi_k\\, move to the closest unvisited site:
@@ -210,6 +215,23 @@ Because the reference point is the centroid of all selected sites rather
 than the last one, the visited set grows as a compact footprint. The
 centroid is the arithmetic mean of the coordinates, also for longitude
 and latitude.
+
+A distance matrix has no centroid. For any point \\c\\ and the centroid
+\\\bar c_k\\ of \\c\_{\pi_1}, \dots, c\_{\pi_k}\\ in the plane,
+
+\\ \sum\_{t=1}^{k} \lVert c - c\_{\pi_t} \rVert^2 \\=\\ k \\ \lVert c -
+\bar c_k \rVert^2 + \sum\_{t=1}^{k} \lVert c\_{\pi_t} - \bar c_k
+\rVert^2 , \\
+
+and the last sum does not depend on \\c\\, so the site nearest the
+centroid is the site with the smallest sum of squared distances to the
+visited sites. With a `spacc_dist` object `kncn` uses that form,
+
+\\ \pi\_{k+1} = \arg\min\_{j \\\notin\\ \\\pi_1,\dots,\pi_k\\}
+\sum\_{t=1}^{k} d(\pi_t, j)^2 , \\
+
+which gives the same orders as the centroid rule for Euclidean distances
+and is defined for any matrix.
 
 ### Gaussian-weighted walk (`gaussian`)
 
@@ -240,8 +262,18 @@ sites follow, also by distance:
 
 The cone models a survey that advances along a bearing, such as a
 transect up a valley or along a coastline. The default half-width is
-\\\pi/4\\, a 90-degree wedge. Bearings and distances are computed on the
-coordinates as planar positions, whatever the `distance` argument.
+\\\pi/4\\, a 90-degree wedge. With Euclidean distance the direction of a
+site is the planar angle of \\c_j - c_s\\. With haversine distance it is
+the initial bearing of the great circle from \\s\\ to \\j\\,
+
+\\ \beta = \operatorname{atan2}\bigl(\sin\Delta\lambda \cos\varphi_j,\\
+\cos\varphi_s \sin\varphi_j - \sin\varphi_s \cos\varphi_j
+\cos\Delta\lambda\bigr), \\
+
+measured clockwise from north, with \\\varphi\\ latitude and
+\\\Delta\lambda\\ the difference in longitude. With a `spacc_dist`
+object the distances come from the matrix and the directions from the
+coordinates stored with it.
 
 ### Random order (`random`)
 
@@ -333,9 +365,10 @@ read a distance matrix (`nn_walk`, `gaussian`).
 
 **Precomputed.** A `spacc_dist` object from
 [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
-supplies the matrix directly. Its matrix is read by `nn_walk` and
-`gaussian`; `knn`, `kncn` and `cone` compute their orders from the
-coordinates stored with it.
+supplies the matrix directly, and every method takes its distances from
+it. `nn_walk` and `gaussian` are defined on pairwise distances as they
+stand; `knn`, `kncn` and `cone` use the matrix forms given with each
+rule above.
 
 ## From theory to implementation
 
@@ -402,30 +435,36 @@ centroid to each unvisited site from the coordinates, with \\O(n)\\
 memory and the same \\O(n)\\ per step.
 
 **Spatial tree.** Build a spatial index and query it, avoiding the
-quadratic matrix. For Euclidean distances spacc uses a k-d tree (Bentley
-1975) through nanoflann (Blanco & Rai 2014); for haversine distances it
-uses a ball tree (Omohundro 1989), whose bounding spheres suit
-great-circle distance. The build is \\O(n \log n)\\, and a query that
-finds its nearest site among few visited neighbours costs about \\O(\log
-n)\\.
+quadratic matrix. spacc uses a ball tree (Omohundro 1989): the sites are
+split recursively into two halves, and each node stores a ball, a centre
+site and a radius, that encloses its sites. A ball needs only the
+triangle inequality, so the same tree serves Euclidean and great-circle
+distance. A query descends towards the query point and skips every node
+whose ball lies farther away than the best site found so far.
 
-| Backend | Distance | Memory | Per query | Selected when |
-|----|----|----|----|----|
-| Exact | any | \\O(n^2)\\ for `nn_walk`, \\O(n)\\ for `kncn` | \\O(n)\\ | \\n \le 500\\ (auto) |
-| k-d tree | Euclidean | \\O(n)\\ | about \\O(\log n)\\ | \\n \> 500\\ (auto) |
-| Ball tree | Haversine | \\O(n)\\ | about \\O(\log n)\\ | \\n \> 500\\, haversine |
+Each node also counts its unvisited sites, and a visited site is removed
+by lowering the counts on its path to the root. A query skips nodes
+whose count is zero. For `nn_walk` the query point is the last site
+added, at the edge of the visited set. For `kncn` it is the centroid, in
+the middle of the visited set; the nodes that lie wholly inside that set
+are empty and skipped at once, so the query only works through the nodes
+along its edge. The build is \\O(n \log n)\\.
 
-The k-d tree query asks for the 8 nearest sites, then 16, 32 and so on,
-until one of them is unvisited, so it is fast while an unvisited site
-lies close to the query point. For `nn_walk` the query point is the last
-site added, at the edge of the visited set. For `kncn` it is the
-centroid, inside the visited set, so the number of sites requested grows
-with the number already visited. At the sizes measured in [Running on
-many sites](https://gillescolling.com/spacc/articles/large-data.md), the
-tree is faster than the exact scan for `nn_walk` and slower for `kncn`.
+| Backend | Distance | Memory | Selected when |
+|----|----|----|----|
+| Exact | any | \\O(n^2)\\ for `nn_walk`, \\O(n)\\ for `kncn` | \\n \le 500\\ (auto), or a supplied matrix |
+| Ball tree | Euclidean or haversine | \\O(n)\\ | \\n \> 500\\ (auto) |
 
-The two backends compute the same ordering rule, so they agree on the
-curve up to ties; only the speed differs.
+For `nn_walk` with haversine distance `auto` switches at 2,000 sites
+instead of 500: a tree query evaluates great-circle distances, which the
+exact backend reads from its matrix.
+
+Run times of both backends are measured in [Running on many
+sites](https://gillescolling.com/spacc/articles/large-data.md).
+
+The two backends compute the same ordering rule and break ties in
+distance by the lower site index, so they return the same orders; only
+the speed differs.
 
 ``` r
 
@@ -437,9 +476,9 @@ identical(e$curves, k$curves)
 #> [1] TRUE
 ```
 
-The `gaussian` method always reads the distance matrix and `cone` the
-coordinates. A supplied `spacc_dist` object and the spatiotemporal
-composite both take the exact backend.
+The `gaussian` method always reads a distance matrix, and `cone` sorts
+the distances from each starting site. A supplied `spacc_dist` object
+and the spatiotemporal composite both take the exact backend.
 
 ## Focal points and uncertainty
 
@@ -589,21 +628,15 @@ Abundance-aware questions are answered by the Hill and coverage
 extensions, which keep the counts.
 
 **Why a hard backend switch at 500 sites?** Below a few hundred sites
-the quadratic distance matrix is both small and the fastest option;
-above that the memory and the per-query scan of `nn_walk` grow faster
-than a tree’s lookup. The threshold is a default that `backend`
-overrides when a particular dataset or benchmark calls for it.
+the scan over all unvisited sites is as fast as the tree or faster;
+above that the per-query scan, and for `nn_walk` the memory of the
+matrix, grow faster than a tree’s lookup. The threshold is a default
+that `backend` overrides when a particular dataset or benchmark calls
+for it.
 
 ## References
 
 Arrhenius, O. (1921). Species and area. *Journal of Ecology*, 9, 95-99.
-
-Bentley, J. L. (1975). Multidimensional binary search trees used for
-associative searching. *Communications of the ACM*, 18, 509-517.
-
-Blanco, J. L., & Rai, P. K. (2014). nanoflann: a C++ header-only library
-for nearest neighbor (kNN) search with k-d trees.
-<https://github.com/jlblancoc/nanoflann>
 
 Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E. L., Ma, K. H.,
 Colwell, R. K., & Ellison, A. M. (2014). Rarefaction and extrapolation

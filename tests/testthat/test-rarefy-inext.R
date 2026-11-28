@@ -48,7 +48,8 @@ test_that("extrapolateCoverage() reads the spatial curve within and the pooled s
     expect_equal(unname(ext$richness[, 3]), rep(i3$Diversity_profile(totals, q), 4),
                  tolerance = 1e-8)
     within <- vapply(seq_len(4), function(s) {
-      spacc:::interpolate_at_coverage(hc$hills[[q + 1]][s, ], hc$coverage[s, ], final_C * 0.9)
+      spacc:::.curve_at_coverage(hc$hills[[q + 1]][s, ], hc$coverage[s, ], hc$first_site[s, ],
+                                 final_C * 0.9, q)
     }, numeric(1))
     expect_equal(unname(ext$richness[, 1]), within)
   }

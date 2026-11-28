@@ -83,7 +83,7 @@ round(apply(interp, 2, sd), 3)
 
 Each seed is a different spatial path through the sites, so two seeds can reach the same coverage at different richness values. The column mean averages over the arbitrary starting point and is the point estimate at that coverage; the column standard deviation is the uncertainty the choice of starting point introduces, which is why the full matrix is returned.
 
-The interpolation runs between accumulated sites, so a target below the coverage of a seed's first site returns that site's richness. A single site here can already reach a high coverage, which the share of seeds whose first site lies above each target shows.
+The linear interpolation runs between accumulated sites. A target below the coverage of a seed's first site is reached inside that site, and there the value is the coverage-based rarefaction of that site's individuals (Chao & Jost 2012): the expected richness of a random subsample of the site, of the size whose expected coverage equals the target. `iNEXT::estimateD(base = "coverage")` returns the same value for the site's abundances. A single site here can already reach a high coverage, which the share of seeds whose first site lies above each target shows.
 
 ```{r first-site}
 first <- cov_result$coverage[, 1]
@@ -91,7 +91,7 @@ c(above_90 = mean(first > 0.90), above_95 = mean(first > 0.95),
   above_99 = mean(first > 0.99))
 ```
 
-The 0.90 and 0.95 columns above therefore partly report first-site richness, and the 0.99 column is the one read along most curves. Choose targets above the coverage that single sites reach, which the first column of `cov_result$coverage` shows; the remaining sections use 0.99.
+At 0.90 nine seeds in ten are read inside their first site, at 0.95 four in ten and at 0.99 one in ten. Inside the first site the subsample is a random draw of that site's individuals; beyond it the sample grows by whole neighbouring sites. A comparison that is about how richness builds up across sites therefore needs a target above the coverage that single sites reach, which the first column of `cov_result$coverage` shows; the remaining sections use 0.99.
 
 ### Extrapolating past the observed coverage
 
@@ -208,7 +208,7 @@ data.frame(
 )
 ```
 
-The three rows answer three questions about the same two tiers. The raw row counts the species recorded, a statement about the survey. The matched-individuals row asks how many species each tier would show if both had been sampled to the same depth, which removes the fivefold difference in effort. The matched-coverage row asks how many species each tier holds at equal completeness, which can favour the low-effort tier if its smaller sample happened to be more even. Both tiers come from the same 20-species pool, so they are equally diverse: the raw gap of six species shrinks to about one at matched individuals and to about two at matched coverage. In field data the truth is unknown, and the comparison to report is the standardised one, with the quantity held constant stated.
+The three rows answer three questions about the same two tiers. The raw row counts the species recorded, a statement about the survey. The matched-individuals row asks how many species each tier would show if both had been sampled to the same depth, which removes the fivefold difference in effort. The matched-coverage row asks how many species each tier holds at equal completeness, which can favour the low-effort tier if its smaller sample happened to be more even. Both tiers come from the same 20-species pool, so they are equally diverse: the raw gap of six species shrinks to about one at matched individuals and to 2.5 at matched coverage. In field data the truth is unknown, and the comparison to report is the standardised one, with the quantity held constant stated.
 
 Matched individuals and matched coverage do not always agree, and a difference between them is informative. When they diverge, the tiers differ in evenness as well as in effort: equalising individuals leaves the more even community at higher coverage, while equalising coverage gives it fewer individuals. Coverage is usually the more defensible target for communities that differ in evenness, because equal completeness is closer to the question of how much of each community has been seen. Matched individuals remain the right target when the comparison is about a fixed sampling budget.
 
@@ -220,7 +220,7 @@ $$
 C = 1 - \frac{f_1}{N} \cdot \frac{(N-1) f_1}{(N-1) f_1 + 2 f_2}.
 $$
 
-Here $f_1$ is the number of singletons, species represented by exactly one individual, $f_2$ the number of doubletons, species represented by exactly two, and $N$ the total number of individuals. The estimator rests on the Good-Turing argument that singletons carry the signal about undetected species: many singletons relative to doubletons mean the rare tail is poorly sampled and coverage is low. When $f_1 = 0$ every observed species has been seen more than once, the correction vanishes and $C = 1$.
+Here $f_1$ is the number of singletons, species represented by exactly one individual, $f_2$ the number of doubletons, species represented by exactly two, and $N$ the total number of individuals. The estimator rests on the Good-Turing argument that singletons carry the signal about undetected species: many singletons relative to doubletons mean the rare tail is poorly sampled and coverage is low. When $f_1 = 0$ every observed species has been seen more than once, the correction vanishes and $C = 1$. Without doubletons ($f_2 = 0$) the second fraction is $\frac{(N-1)(f_1-1)}{(N-1)(f_1-1) + 2}$, as in iNEXT, and a sample of one individual is given a coverage of 0.
 
 The deficit $1 - C$ estimates the probability that the next individual sampled belongs to a species not yet recorded. A deficit of 0.05 means coverage of 0.95, and the next individual has about a one-in-twenty chance of being a new species. Two samples at the same deficit have the same residual probability of discovery, however many individuals each took to reach it, which is what makes coverage a fair basis for comparison. Coverage-based rarefaction interpolates richness or any ${}^{q}D$ to a target coverage rather than a target sample size.
 
@@ -238,7 +238,7 @@ with $w = t / T$ and $(\cdot)^+$ the positive part. It vanishes at $w = 1$, so t
 
 ## Practical guidance
 
-- Target a coverage of 0.90 to 0.95 for most comparisons. Below 0.85 the rare tail is too poorly sampled for the coverage estimate to be stable; at 0.99 the curves are near their asymptote and the comparison adds little over the estimators in [Estimating total richness](richness-estimators.html). When single sites already exceed the target, as in the example, move the target up, since `interpolateCoverage()` returns the first site's richness for any target below that site's coverage.
+- Target a coverage of 0.90 to 0.95 for most comparisons. Below 0.85 the rare tail is too poorly sampled for the coverage estimate to be stable; at 0.99 the curves are near their asymptote and the comparison adds little over the estimators in [Estimating total richness](richness-estimators.html). When single sites already exceed the target, as in the example, `interpolateCoverage()` reads the value inside the first site, as a rarefaction of its individuals; move the target up when the comparison is about the accumulation across sites.
 
 - Limit extrapolation to about 2 to 3 times the observed sample size, or to a coverage no more than a few points past the observed maximum. Beyond that the Chao asymptotics extrapolate the rare tail well past the data.
 

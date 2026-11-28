@@ -117,7 +117,7 @@ spaccPhylo <- function(x,
 
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   site <- .resolve_coords(coords)
   coord_data <- site$coords
   stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
@@ -360,7 +360,8 @@ spaccPhylo <- function(x,
 #' @param traits A species-by-traits matrix. Row names should match species (columns of x).
 #' @param metric Character vector. Metrics to compute:
 #'   - `"fdis"`: Functional Dispersion (mean distance to centroid)
-#'   - `"fric"`: Functional Richness (convex hull volume approximation)
+#'   - `"fric"`: Functional Richness (volume of the box spanned by the
+#'     trait ranges)
 #'   - `"rao"`: Rao's quadratic entropy (abundance-weighted mean pairwise
 #'     Euclidean trait distance)
 #'   - `"K"`: aggregated functional diversity (Wojcik et al. 2024), reported
@@ -397,8 +398,12 @@ spaccPhylo <- function(x,
 #' - **FDis (Functional Dispersion)**: Abundance-weighted mean distance from
 #'   the community centroid in trait space. Captures functional divergence.
 #'
-#' - **FRic (Functional Richness)**: Volume of trait space occupied (convex hull).
-#'   Requires more species than traits to compute.
+#' - **FRic (Functional Richness)**: Volume of the box spanned by the present
+#'   species in trait space, the product of their ranges on each trait. The
+#'   box contains the convex hull that functional richness is often defined
+#'   by, and equals it for a single trait. It is 0 until there are more
+#'   species than traits and the species differ on every trait. Traits enter
+#'   on their own scales.
 #'
 #' - **K (aggregated functional diversity)**: the geometric mean of four
 #'   facets between 0 and 1, each equal to 1 when species are spread
@@ -482,7 +487,7 @@ spaccFunc <- function(x,
 
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   # Keep abundance data as doubles (supports non-integer abundances,
   # e.g. cover or biomass, for FDis and Rao weighting)
   storage.mode(x) <- "double"

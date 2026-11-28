@@ -51,7 +51,7 @@ based on an abundance threshold."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,6 +149,10 @@ abundant (abundance &gt; threshold) groups. The estimate is:
 $$S_{ACE} = S_{abund} + \frac{S_{rare}}{C_{ACE}} + \frac{f_1}{C_{ACE}} \gamma^2$$
 where \(C_{ACE}\) is the sample coverage of rare species and
 \(\gamma^2\) is the estimated coefficient of variation.</p>
+<p>The standard error is the delta-method one of Chao &amp; Lee (1992): the
+estimate is a function of the frequency counts \(f_1, \ldots, f_k\) of
+the rare species (\(k\) the threshold) and of the number of abundant
+species, which are treated as multinomial over the estimated richness.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

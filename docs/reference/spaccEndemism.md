@@ -47,9 +47,9 @@ spaccEndemism(
 
 - map:
 
-  Logical. If `TRUE`, compute per-site endemism by running accumulation
-  from each site as seed. Stores a `site_values` data.frame enabling
-  `plot(type = "map")` and
+  Logical. If `TRUE`, compute the endemism richness of each site (Kier
+  et al. 2009; see Details) and store it in a `site_values` data.frame,
+  enabling `plot(type = "map")` and
   [`as_sf()`](https://gillescolling.com/spacc/reference/as_sf.md).
   Default `FALSE`.
 
@@ -93,7 +93,9 @@ An object of class `spacc_endemism` containing:
 
 - site_values:
 
-  Per-site endemism data.frame (if `map = TRUE`)
+  Per-site data.frame (if `map = TRUE`) with `site_id`, `x`, `y`,
+  `endemism` (endemism richness in range equivalents) and
+  `endemism_prop` (its share of the total over all sites)
 
 - coords, n_seeds, n_sites, method:
 
@@ -109,6 +111,18 @@ sampled so far.
 The endemism curve typically starts low (few endemics at small areas),
 increases as the region grows, and eventually equals total richness when
 all sites are included.
+
+The per-site map (`map = TRUE`) uses the endemism richness of Kier et
+al. (2009) with the site as mapping unit. Each species carries one range
+equivalent, spread equally over the sites it occupies, and the endemism
+richness of a site is the sum of the fractions it holds: \$\$ER_i =
+\sum\_{s \in i} \frac{1}{t_s}\$\$ where \\t_s\\ is the number of sites
+species \\s\\ occupies. A species found at one site only contributes 1
+to that site; a species found at ten sites contributes 0.1 to each. The
+values sum to the total number of species over all sites, so
+`endemism_prop`, the endemism richness divided by total richness, is the
+share of the region's species a site accounts for. The map does not
+depend on the accumulation method.
 
 ## References
 

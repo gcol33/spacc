@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,7 +140,8 @@
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Character. Comparison method: <code>"permutation"</code> (default),
-<code>"bootstrap"</code>, or <code>"auc"</code> (area under curve difference).</p></dd>
+<code>"bootstrap"</code>, or <code>"auc"</code> (area under curve difference, no test). See
+Details.</p></dd>
 
 
 <dt id="arg-normalize">normalize<a class="anchor" aria-label="anchor" href="#arg-normalize"></a></dt>
@@ -168,7 +169,12 @@ of accumulation rather than absolute species counts. Default <code>FALSE</code>.
 <dd><p>Difference in area under curve</p></dd>
 
 <dt>p_value</dt>
-<dd><p>P-value from permutation test</p></dd>
+<dd><p>Two-sided p-value of the permutation or bootstrap test;
+<code>NA</code> for <code>method = "auc"</code></p></dd>
+
+<dt>auc_diff_ci</dt>
+<dd><p>For <code>method = "bootstrap"</code>, the 95% percentile
+bootstrap interval of the area difference; <code>NULL</code> otherwise</p></dd>
 
 <dt>saturation_diff</dt>
 <dd><p>Difference in saturation points</p></dd>
@@ -181,6 +187,25 @@ of accumulation rather than absolute species counts. Default <code>FALSE</code>.
 
 </dl></div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The area under the mean curve is the mean over seeds of each seed's own
+area, so both tests compare the mean per-seed area of the two objects.</p>
+<p><code>"permutation"</code> shuffles the seeds between the two objects and recomputes
+the area difference <code>n_perm</code> times. It tests whether the two sets of
+curves come from the same distribution.</p>
+<p><code>"bootstrap"</code> is the bootstrap test of equal means of Efron and Tibshirani
+(1993, Algorithm 16.2), which does not assume that the two objects have the
+same variance between seeds. The per-seed areas of each object are shifted
+to the pooled mean, so that the null hypothesis holds, and resampled with
+replacement within each object <code>n_perm</code> times. The statistic is the area
+difference divided by its standard error, <code>sqrt(var_x / n_x + var_y / n_y)</code>.
+It needs at least two seeds in each object.</p>
+<p>Both p-values are two-sided and computed as <code>(1 + b) / (n_perm + 1)</code>, where
+<code>b</code> counts the replicates whose statistic is at least as large in absolute
+value as the observed one (Davison and Hinkley 1997, chapter 4; Phipson
+and Smyth 2010). The smallest possible value is <code>1 / (n_perm + 1)</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Colwell, R.K., Mao, C.X. &amp; Chang, J. (2004). Interpolating, extrapolating,
 and comparing incidence-based species accumulation curves. Ecology, 85,
@@ -188,6 +213,13 @@ and comparing incidence-based species accumulation curves. Ecology, 85,
 <p>Gotelli, N.J. &amp; Colwell, R.K. (2011). Estimating species richness. In:
 Biological Diversity: Frontiers in Measurement and Assessment, pp. 39-54.
 Oxford University Press.</p>
+<p>Efron, B. &amp; Tibshirani, R.J. (1993). An Introduction to the Bootstrap.
+Chapman &amp; Hall, New York.</p>
+<p>Davison, A.C. &amp; Hinkley, D.V. (1997). Bootstrap Methods and their
+Application. Cambridge University Press.</p>
+<p>Phipson, B. &amp; Smyth, G.K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+Statistical Applications in Genetics and Molecular Biology, 9, Article 39.</p>
     </div>
 
     <div class="section level2">

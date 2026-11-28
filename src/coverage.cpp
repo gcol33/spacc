@@ -1,6 +1,7 @@
 // [[Rcpp::depends(RcppParallel)]]
 #include <Rcpp.h>
 #include <RcppParallel.h>
+#include <cmath>
 #include <vector>
 #include "core/coverage_core.h"
 #include "parallel_utils.h"
@@ -101,7 +102,8 @@ List cpp_order_coverage_parallel(IntegerMatrix species_mat, IntegerMatrix orders
 
 
 // Linear interpolation of a richness curve at target coverage values; NA
-// where the target exceeds the final coverage.
+// where the target exceeds the final coverage or lies below the coverage of
+// the first site.
 // [[Rcpp::export]]
 NumericVector interpolate_at_coverage(NumericVector richness, NumericVector coverage,
                                       NumericVector targets) {
@@ -110,7 +112,7 @@ NumericVector interpolate_at_coverage(NumericVector richness, NumericVector cove
   NumericVector result(targets.size());
   for (int t = 0; t < targets.size(); t++) {
     double value = spacc::interpolate_richness_at_coverage(r, c, targets[t]);
-    result[t] = value < 0 ? NA_REAL : value;
+    result[t] = std::isnan(value) ? NA_REAL : value;
   }
   return result;
 }

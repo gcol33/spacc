@@ -123,3 +123,45 @@ test_that("as.data.frame.spacc_rare works", {
   expect_equal(names(df), c("n", "expected", "sd", "lower", "upper"))
   expect_equal(nrow(df), length(result$n))
 })
+
+
+# Bootstrap interval ----------------------------------------------------------
+
+test_that("bootstrap assemblage adds the undetected species", {
+  # n = 8, f1 = 2, f2 = 1: f0 = 7/8 * 4/2 = 1.75, two undetected species
+  # sharing the coverage deficit f1/n * n f0 / (n f0 + f1) = 0.25 * 14/16
+  p <- spacc:::.bootstrap_assemblage(c(4, 2, 1, 1))
+  expect_length(p, 6)
+  expect_equal(sum(p), 1)
+  expect_equal(p[5:6], rep(0.25 * 14 / 16 / 2, 2))
+  expect_true(all(p[1:4] < c(4, 2, 1, 1) / 8))
+
+  # no singletons: nothing undetected, the observed proportions
+  expect_equal(spacc:::.bootstrap_assemblage(c(5, 3, 2)), c(5, 3, 2) / 10)
+})
+
+
+test_that("rarefy interval contains the estimate at every size", {
+  set.seed(7)
+  x <- matrix(rnbinom(40 * 120, mu = rep(rlnorm(120, -3, 1.6), each = 40), size = 0.5), 40)
+  n_total <- sum(x)
+
+  set.seed(1)
+  r <- rarefy(x, n_individuals = c(10, 100, n_total), n_boot = 200)
+  expect_true(all(r$lower <= r$expected & r$expected <= r$upper))
+  expect_equal(r$lower, r$expected - 1.96 * r$sd)
+  expect_equal(r$upper, r$expected + 1.96 * r$sd)
+  # at the full sample size the estimate is the observed richness, and the
+  # assemblage it was drawn from is still uncertain
+  expect_equal(r$expected[3], sum(colSums(x) > 0))
+  expect_gt(r$sd[3], 0)
+
+  skip_on_cran()
+  skip_if_not_installed("iNEXT")
+  set.seed(1)
+  ref <- iNEXT::iNEXT(colSums(x), q = 0, datatype = "abundance",
+                      size = c(10, 100, n_total), nboot = 200)$iNextEst$size_based
+  ref_se <- (ref$qD.UCL - ref$qD.LCL) / (2 * 1.96)
+  expect_equal(r$expected, ref$qD, tolerance = 1e-6)
+  expect_equal(r$sd, ref_se, tolerance = 0.25)
+})

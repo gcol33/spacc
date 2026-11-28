@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,6 +136,17 @@ Default <code>c(0.90, 0.95, 0.99)</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame with columns for each target coverage level,
 showing interpolated richness for each seed.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Each seed's curve gives richness and coverage after 1, 2, ... sites. A
+target between the coverages of two consecutive sites is read off by linear
+interpolation in coverage. A target below the coverage of the seed's first
+site is reached inside that site, so the value is the coverage-based
+rarefaction of that site's individuals (Chao &amp; Jost 2012): the expected
+richness of a random subsample of the size whose expected coverage equals
+the target, as in <code>iNEXT::estimateD(base = "coverage")</code>. A target above the
+seed's final coverage gives <code>NA</code>; <code><a href="extrapolateCoverage.html">extrapolateCoverage()</a></code> goes beyond it.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

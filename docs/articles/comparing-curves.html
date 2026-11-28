@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -189,8 +189,10 @@ same number of sites. It computes the area under each mean curve and
 tests the difference by permutation: the seed curves of both objects are
 pooled, split at random into two sets of the original sizes, and the
 difference in area is recomputed <code>n_perm</code> times. The p-value
-is the share of permuted differences at least as large as the observed
-one.</p>
+is the share of differences at least as large in absolute value as the
+observed one, among the permuted differences and the observed one
+itself, so its smallest value is <code>1 / (n_perm + 1)</code> (Phipson
+&amp; Smyth 2010).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>              progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -202,7 +204,7 @@ one.</p>
 <span><span class="co">#&gt; Comparison: wide vs narrow </span></span>
 <span><span class="co">#&gt; ---------------------------------------- </span></span>
 <span><span class="co">#&gt; Method: permutation (n=999)</span></span>
-<span><span class="co">#&gt; AUC difference: 332.5 (p &lt; 0.001***)</span></span>
+<span><span class="co">#&gt; AUC difference: 332.5 (p = 0.001**)</span></span>
 <span><span class="co">#&gt; Saturation: wide at 8 sites, narrow at 44 sites</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; wide saturates faster.</span></span></code></pre></div>
@@ -222,24 +224,42 @@ instead of the counts.</p>
 <span><span class="co">#&gt; ---------------------------------------- </span></span>
 <span><span class="co">#&gt; Method: permutation (n=999)</span></span>
 <span><span class="co">#&gt; Normalized: yes (shape comparison)</span></span>
-<span><span class="co">#&gt; AUC difference: 16.6 (p &lt; 0.001***)</span></span>
+<span><span class="co">#&gt; AUC difference: 16.6 (p = 0.001**)</span></span>
 <span><span class="co">#&gt; Saturation: wide at 8 sites, narrow at 44 sites</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; wide saturates faster.</span></span></code></pre></div>
-<p><code>method = "bootstrap"</code> resamples the seeds of each object
-separately and reports p = 0.05 when the 95% bootstrap interval of the
-area difference excludes zero and p = 0.5 otherwise, so it gives a
-decision at the 5% level, not a continuous p-value.
-<code>method = "auc"</code> reports the difference without a test.
+<p>The permutation test pools the seeds, so it asks whether the two sets
+of curves come from the same distribution, spread included.
+<code>method = "bootstrap"</code> tests the area difference alone and
+lets the two objects differ in how much their seeds vary. It is the
+bootstrap test of equal means of Efron &amp; Tibshirani (1993, Algorithm
+16.2), applied to the area under each seed curve: the areas of each
+object are shifted to the pooled mean, so that the null hypothesis
+holds, and resampled with replacement within each object. The statistic
+is the area difference divided by its standard error, and the p-value is
+computed as for the permutation test. The printout adds the 95%
+percentile bootstrap interval of the area difference.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/compare.html">compare</a></span><span class="op">(</span><span class="va">wide</span>, <span class="va">narrow</span>, method <span class="op">=</span> <span class="st">"bootstrap"</span>, n_perm <span class="op">=</span> <span class="fl">999</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Comparison: wide vs narrow </span></span>
+<span><span class="co">#&gt; ---------------------------------------- </span></span>
+<span><span class="co">#&gt; Method: bootstrap (n=999)</span></span>
+<span><span class="co">#&gt; AUC difference: 332.5 (p = 0.001**)</span></span>
+<span><span class="co">#&gt; 95% bootstrap interval: 292.8 to 372.4</span></span>
+<span><span class="co">#&gt; Saturation: wide at 8 sites, narrow at 44 sites</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; wide saturates faster.</span></span></code></pre></div>
+<p><code>method = "auc"</code> reports the difference without a test.
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the comparison as one row, and
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> overlays the two curves.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">comp</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       comparison  auc_x   auc_y auc_diff saturation_x saturation_y</span></span>
 <span><span class="co">#&gt; 1 wide vs narrow 1557.5 1225.02   332.48            8           44</span></span>
 <span><span class="co">#&gt;   saturation_diff p_value      method</span></span>
-<span><span class="co">#&gt; 1             -36       0 permutation</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; 1             -36   0.001 permutation</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comp</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Two accumulation curves for twenty wide-ranging and twenty narrow-ranging species: the wide-ranging curve rises steeply and flattens after about ten sites, the narrow-ranging curve rises steadily until about sixty sites."><title>Two accumulation curves for twenty wide-ranging and twenty narrow-ranging species: the wide-ranging curve rises steeply and flattens after about ten sites, the narrow-ranging curve rises steadily until about sixty sites.</title>
@@ -294,7 +314,7 @@ decision at the 5% level, not a continuous p-value.
       <polyline points="331.54,50.49 328.23,50.49 324.92,50.49 321.62,50.49 318.31,50.49 315.00,50.49 311.70,50.49 308.39,50.49 305.08,50.49 301.78,50.49 298.47,50.49 295.16,50.49 291.86,50.49 288.55,50.49 285.24,50.49 281.93,50.49 278.63,50.49 275.32,50.49 272.01,50.49 268.71,50.49 265.40,50.49 262.09,50.49 258.79,60.92 255.48,60.92 252.17,60.92 248.87,60.92 245.56,60.92 242.25,60.92 238.95,60.92 235.64,69.01 232.33,71.36 229.02,81.79 225.72,81.79 222.41,81.79 219.10,81.79 215.80,97.96 212.49,102.66 209.18,110.75 205.88,113.09 202.57,113.09 199.26,113.09 195.96,123.53 192.65,131.61 189.34,131.61 186.04,147.79 182.73,150.13 179.42,150.13 176.11,162.92 172.81,165.26 169.50,165.26 166.19,165.26 162.89,165.26 159.58,173.35 156.27,183.78 152.97,186.13 149.66,186.13 146.35,194.22 143.05,196.57 139.74,196.57 136.43,217.43 133.13,217.43 129.82,217.43 126.51,235.96 123.20,238.30 119.90,238.30 116.59,238.30 113.28,246.39 109.98,248.74 106.67,248.74 103.36,248.74 100.06,256.82 96.75,259.17 93.44,259.17 90.14,259.17 86.83,259.17 83.52,259.17 80.22,259.17 76.91,259.17 73.60,259.17 70.29,259.17 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="70.29,161.30 73.60,123.32 76.91,100.99 80.22,91.18 83.52,81.58 86.83,76.78 90.14,72.82 93.44,68.85 96.75,64.68 100.06,61.76 103.36,60.09 106.67,58.21 109.98,56.96 113.28,56.33 116.59,55.91 119.90,53.62 123.20,52.57 126.51,52.16 129.82,51.95 133.13,51.53 136.43,51.11 139.74,50.49 143.05,50.49 146.35,50.49 149.66,50.49 152.97,50.49 156.27,50.49 159.58,50.49 162.89,50.49 166.19,50.49 169.50,50.49 172.81,50.49 176.11,50.49 179.42,50.49 182.73,50.49 186.04,50.49 189.34,50.49 192.65,50.49 195.96,50.49 199.26,50.49 202.57,50.49 205.88,50.49 209.18,50.49 212.49,50.49 215.80,50.49 219.10,50.49 222.41,50.49 225.72,50.49 229.02,50.49 232.33,50.49 235.64,50.49 238.95,50.49 242.25,50.49 245.56,50.49 248.87,50.49 252.17,50.49 255.48,50.49 258.79,50.49 262.09,50.49 265.40,50.49 268.71,50.49 272.01,50.49 275.32,50.49 278.63,50.49 281.93,50.49 285.24,50.49 288.55,50.49 291.86,50.49 295.16,50.49 298.47,50.49 301.78,50.49 305.08,50.49 308.39,50.49 311.70,50.49 315.00,50.49 318.31,50.49 321.62,50.49 324.92,50.49 328.23,50.49 331.54,50.49 " style="stroke-width: 2.13; stroke: #F8766D; stroke-linecap: butt;"/>
       <polyline points="70.29,239.35 73.60,228.08 76.91,221.82 80.22,216.18 83.52,209.92 86.83,205.54 90.14,200.11 93.44,194.69 96.75,190.51 100.06,186.97 103.36,181.75 106.67,177.16 109.98,171.32 113.28,167.56 116.59,162.34 119.90,158.59 123.20,152.74 126.51,149.61 129.82,143.35 133.13,138.34 136.43,134.59 139.74,130.20 143.05,124.57 146.35,119.35 149.66,116.64 152.97,114.34 156.27,110.17 159.58,107.25 162.89,103.49 166.19,101.20 169.50,98.28 172.81,97.02 176.11,94.52 179.42,91.18 182.73,88.68 186.04,87.84 189.34,84.71 192.65,83.04 195.96,80.75 199.26,79.29 202.57,77.20 205.88,75.11 209.18,71.77 212.49,68.02 215.80,65.30 219.10,64.26 222.41,62.59 225.72,61.76 229.02,60.30 232.33,58.00 235.64,56.75 238.95,55.91 242.25,55.29 245.56,54.66 248.87,54.24 252.17,52.99 255.48,52.16 258.79,51.32 262.09,50.70 265.40,50.49 268.71,50.49 272.01,50.49 275.32,50.49 278.63,50.49 281.93,50.49 285.24,50.49 288.55,50.49 291.86,50.49 295.16,50.49 298.47,50.49 301.78,50.49 305.08,50.49 308.39,50.49 311.70,50.49 315.00,50.49 318.31,50.49 321.62,50.49 324.92,50.49 328.23,50.49 331.54,50.49 " style="stroke-width: 2.13; stroke: #00BFC4; stroke-linecap: butt;"/>
-      <text x="278.63" y="243.19" text-anchor="middle" style="font-size: 1.366em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">p &lt; 0.001</text>
+      <text x="278.63" y="243.19" text-anchor="middle" style="font-size: 1.366em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">p = 0.001</text>
     </g>
     <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="264.61" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
@@ -335,7 +355,7 @@ calls used <code>seed = 1</code> and so drew the same focal points. The
 <code>groups</code> argument does this in one call: it takes one label
 per species column and accumulates every group along the same site
 orders.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">range_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wide"</span>, <span class="st">"narrow"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>, groups <span class="op">=</span> <span class="va">range_type</span>,</span>
 <span>             seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -348,7 +368,7 @@ orders.</p>
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> return one entry per
 group, and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> stacks the groups with a
 <code>group</code> column.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">grp</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">s</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>saturation <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">saturation_point</span>,</span>
 <span>                        cv_mid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">cv_midpoint</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -361,7 +381,7 @@ group, and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="exte
 <span><span class="co">#&gt; 2 40 20.00 20.000 20.000   wide</span></span>
 <span><span class="co">#&gt; 3 10  6.92  0.225 14.775 narrow</span></span>
 <span><span class="co">#&gt; 4 40 17.24 14.000 20.000 narrow</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">grp</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Accumulation curves of the wide and narrow species groups overlaid, with the wide group saturating early and the narrow group rising across the whole survey."><title>Accumulation curves of the wide and narrow species groups overlaid, with the wide group saturating early and the narrow group rising across the whole survey.</title>
@@ -447,7 +467,7 @@ through the species, never through where the survey started.
 <code><a href="../reference/compare.html">compare()</a></code> needs two ungrouped objects; the separate calls
 with a shared <code>seed</code> in <a href="#testing-two-curves">Testing
 two curves</a> give the same curves as the groups.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">grp</span><span class="op">$</span><span class="va">curves</span><span class="op">$</span><span class="va">wide</span>, <span class="va">wide</span><span class="op">$</span><span class="va">curves</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
@@ -460,7 +480,7 @@ curve as it grows; <code>include_halo = FALSE</code> drops them, which
 treats the region boundary as a hard border. The core and halo are
 computed by areaOfEffect. The sites below are longitude and latitude
 points along the border between Austria and Germany.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">n_r</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
 <span><span class="va">lonlat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_r</span>, <span class="fl">12.2</span>, <span class="fl">13.4</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_r</span>, <span class="fl">47.5</span>, <span class="fl">48.2</span><span class="op">)</span><span class="op">)</span></span>
@@ -468,14 +488,14 @@ points along the border between Austria and Germany.</p>
 <p><code>support = "auto"</code> finds the countries the sites fall in
 and returns one curve per country, as a grouped object. A single country
 name or ISO code restricts the curve to that country.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">per_country</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">sp_r</span>, <span class="va">lonlat</span>, distance <span class="op">=</span> <span class="st">"haversine"</span>, n_seeds <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                     support <span class="op">=</span> <span class="st">"auto"</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">per_country</span></span>
 <span><span class="co">#&gt; spacc: 2 groups (knn)</span></span>
 <span><span class="co">#&gt;   Germany: 120 sites, 30 species</span></span>
 <span><span class="co">#&gt;   Austria: 120 sites, 30 species</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">austria</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">sp_r</span>, <span class="va">lonlat</span>, distance <span class="op">=</span> <span class="st">"haversine"</span>, n_seeds <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                 support <span class="op">=</span> <span class="st">"AT"</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">austria</span><span class="op">$</span><span class="va">support</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_core"</span>, <span class="st">"n_halo"</span><span class="op">)</span><span class="op">]</span></span>
@@ -500,7 +520,7 @@ groups are named <code>country.group</code>.</p>
 object from named curves, the way the comparison between spatial and
 random order in Get started overlays them. The curves may come from
 different methods or species tables.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rnd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, method <span class="op">=</span> <span class="st">"random"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>             progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">knn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -512,7 +532,7 @@ different methods or species tables.</p>
 does something else: it stacks the seeds of runs over the same sites
 into one object with more seeds. This adds seeds to a finished run
 without repeating it.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccHill.html">spaccHill</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">h2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spaccHill.html">spaccHill</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">30</span>, seed <span class="op">=</span> <span class="fl">2</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">h1</span>, <span class="va">h2</span><span class="op">)</span><span class="op">$</span><span class="va">n_seeds</span></span>
@@ -521,6 +541,16 @@ without repeating it.</p>
 results or Rarefy curves, enter through <code><a href="../reference/as_spacc.html">as_spacc()</a></code> and can
 then be combined and compared like any other <code>spacc</code> object.
 The ordering rules behind each curve are compared in <a href="accumulation-orders.html">Choosing an accumulation order</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An Introduction to the
+Bootstrap</em>. Chapman &amp; Hall.</p>
+<p>Phipson, B., &amp; Smyth, G. K. (2010). Permutation p-values should
+never be zero: calculating exact p-values when permutations are randomly
+drawn. <em>Statistical Applications in Genetics and Molecular
+Biology</em>, 9, Article 39.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

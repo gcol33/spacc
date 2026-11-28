@@ -73,7 +73,7 @@ betaDecay <- function(x,
   model <- match.arg(model)
   distance <- match.arg(distance)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
 
   # Handle coords

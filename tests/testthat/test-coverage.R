@@ -515,3 +515,93 @@ test_that("spaccCoverage(n_units = ) validates its input", {
                              n_units = 5, progress = FALSE),
                "at least the number of sampled units")
 })
+
+
+# Targets below the first site, labels, f2 = 0 --------------------------------
+
+test_that("coverage without doubletons follows Chao & Jost as in iNEXT", {
+  # n = 11, f1 = 8, f2 = 0: C = 1 - f1/n (n-1)(f1-1) / ((n-1)(f1-1) + 2)
+  x <- c(3, 1, 1, 1, 1, 1, 1, 1, 1)
+  expect_equal(spacc:::calc_coverage(x), 1 - 8 / 11 * 70 / 72)
+  # with doubletons: n = 8, f1 = 2, f2 = 1
+  expect_equal(spacc:::calc_coverage(c(4, 2, 1, 1)), 1 - 2 / 8 * 14 / 16)
+  # the curve and the rarefaction of the same sample agree at the sample size
+  expect_equal(spacc:::calc_coverage(x),
+               spacc:::calc_hill_at_size(x, sum(x), 0)$coverage)
+
+  skip_if_not_installed("iNEXT")
+  expect_equal(spacc:::calc_coverage(x), iNEXT::DataInfo(x)$SC, tolerance = 1e-3)
+})
+
+
+test_that("interpolateCoverage rarefies the first site below its coverage", {
+  # First site: two species with two individuals each. A subsample of one
+  # individual has coverage 1/3 and 1 species; of two, coverage 2/3 and 5/3.
+  x <- rbind(c(2, 2, 0, 0), c(2, 2, 3, 1))
+  coords <- data.frame(x = c(0, 1), y = 0)
+  cov <- spaccCoverage(x, coords, n_seeds = 2, parallel = FALSE, progress = FALSE, seed = 1)
+  from_first <- which(cov$richness[, 1] == 2)[1]
+  expect_equal(cov$coverage[from_first, 1], 1)
+
+  interp <- interpolateCoverage(cov, target = c(1 / 3, 2 / 3))
+  expect_equal(as.numeric(interp[from_first, ]), c(1, 5 / 3), tolerance = 1e-6)
+})
+
+
+test_that("interpolateCoverage below the first site matches iNEXT::estimateD", {
+  skip_if_not_installed("iNEXT")
+
+  set.seed(1)
+  x <- matrix(rpois(30 * 20, 0.6), 30)
+  coords <- data.frame(x = runif(30), y = runif(30))
+  cov <- spaccCoverage(x, coords, n_seeds = 3, parallel = FALSE, progress = FALSE, seed = 2)
+  target <- 0.2
+  expect_true(all(cov$coverage[, 1] > target))
+
+  interp <- interpolateCoverage(cov, target = target)[, 1]
+  # the old behaviour returned the richness of the whole first site
+  expect_true(all(interp < cov$richness[, 1]))
+  for (s in 1:3) {
+    first <- cov$first_site[s, ]
+    ref <- suppressWarnings(iNEXT::estimateD(first[first > 0], q = 0, datatype = "abundance",
+                                             base = "coverage", level = target, nboot = 0))
+    expect_equal(interp[s], ref$qD, tolerance = 1e-4)
+  }
+
+  # continuous at the coverage of the first site
+  just_below <- vapply(1:3, function(s) {
+    spacc:::.curve_at_coverage(cov$richness[s, ], cov$coverage[s, ], cov$first_site[s, ],
+                               cov$coverage[s, 1] - 1e-9, 0)
+  }, numeric(1))
+  expect_equal(just_below, as.numeric(cov$richness[, 1]), tolerance = 1e-6)
+})
+
+
+test_that("spaccHillCoverage standardises below the first site by rarefaction", {
+  set.seed(1)
+  x <- matrix(rpois(30 * 20, 0.6), 30)
+  coords <- data.frame(x = runif(30), y = runif(30))
+  hc <- spaccHillCoverage(x, coords, q = c(0, 1), n_seeds = 3, target_coverage = 0.2,
+                          parallel = FALSE, progress = FALSE, seed = 2)
+  for (s in 1:3) {
+    expect_equal(unname(hc$standardized[[1]][s, 1]),
+                 spacc:::calc_hill_at_coverage(as.numeric(hc$first_site[s, ]), 0.2, 0)$hill[1, 1])
+    expect_lt(hc$standardized[[2]][s, 1], hc$hills[[2]][s, 1])
+  }
+  ext <- extrapolateCoverage(hc, target_coverage = 0.2, q = 1)
+  expect_equal(unname(ext$richness[, 1]), unname(hc$standardized[[2]][, 1]))
+})
+
+
+test_that("extrapolateCoverage prints distinct labels for distinct targets", {
+  set.seed(1)
+  x <- matrix(rpois(30 * 20, 0.6), 30)
+  coords <- data.frame(x = runif(30), y = runif(30))
+  cov <- spaccCoverage(x, coords, n_seeds = 3, parallel = FALSE, progress = FALSE, seed = 2)
+  ext <- extrapolateCoverage(cov, target_coverage = c(0.99, 0.999, 0.9999))
+  out <- capture.output(print(ext))
+  expect_true(any(grepl("C=99%:", out, fixed = TRUE)))
+  expect_true(any(grepl("C=99.9%:", out, fixed = TRUE)))
+  expect_true(any(grepl("C=99.99%:", out, fixed = TRUE)))
+  expect_equal(colnames(ext$richness), c("C99", "C99.9", "C99.99"))
+})

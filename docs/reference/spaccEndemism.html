@@ -51,7 +51,7 @@ SAC by tracking species unique to each spatial extent."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,9 +163,9 @@ SAC by tracking species unique to each spatial extent.</p>
 
 
 <dt id="arg-map">map<a class="anchor" aria-label="anchor" href="#arg-map"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, compute per-site endemism by running
-accumulation from each site as seed. Stores a <code>site_values</code> data.frame
-enabling <code>plot(type = "map")</code> and <code><a href="as_sf.html">as_sf()</a></code>. Default <code>FALSE</code>.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, compute the endemism richness of each site
+(Kier et al. 2009; see Details) and store it in a <code>site_values</code>
+data.frame, enabling <code>plot(type = "map")</code> and <code><a href="as_sf.html">as_sf()</a></code>. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
@@ -202,7 +202,9 @@ enabling <code>plot(type = "map")</code> and <code><a href="as_sf.html">as_sf()<
 <dd><p>Matrix of endemic species count (n_seeds x n_sites)</p></dd>
 
 <dt>site_values</dt>
-<dd><p>Per-site endemism data.frame (if <code>map = TRUE</code>)</p></dd>
+<dd><p>Per-site data.frame (if <code>map = TRUE</code>) with <code>site_id</code>,
+<code>x</code>, <code>y</code>, <code>endemism</code> (endemism richness in range equivalents) and
+<code>endemism_prop</code> (its share of the total over all sites)</p></dd>
 
 <dt>coords, n_seeds, n_sites, method</dt>
 <dd><p>Parameters used</p></dd>
@@ -217,6 +219,17 @@ sampled so far.</p>
 <p>The endemism curve typically starts low (few endemics at small areas),
 increases as the region grows, and eventually equals total richness when
 all sites are included.</p>
+<p>The per-site map (<code>map = TRUE</code>) uses the endemism richness of Kier et al.
+(2009) with the site as mapping unit. Each species carries one range
+equivalent, spread equally over the sites it occupies, and the endemism
+richness of a site is the sum of the fractions it holds:
+$$ER_i = \sum_{s \in i} \frac{1}{t_s}$$
+where \(t_s\) is the number of sites species \(s\) occupies. A species
+found at one site only contributes 1 to that site; a species found at ten
+sites contributes 0.1 to each. The values sum to the total number of
+species over all sites, so <code>endemism_prop</code>, the endemism richness divided
+by total richness, is the share of the region's species a site accounts
+for. The map does not depend on the accumulation method.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

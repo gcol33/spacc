@@ -24,12 +24,5 @@ Authors:
   \item Gilles Colling \email{gilles.colling051@gmail.com} (\href{https://orcid.org/0000-0003-3070-6066}{ORCID}) [copyright holder]
 }
 
-Other contributors:
-\itemize{
-  \item Marius Muja (nanoflann library (inst/include/nanoflann.hpp, BSD license)) [contributor, copyright holder]
-  \item David G. Lowe (nanoflann library (inst/include/nanoflann.hpp, BSD license)) [contributor, copyright holder]
-  \item Jose Luis Blanco (nanoflann library (inst/include/nanoflann.hpp, BSD license)) [contributor, copyright holder]
-}
-
 }
 \keyword{internal}

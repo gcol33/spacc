@@ -81,25 +81,23 @@ jackknife(species, order = 2)
 ```
 
 ```{r bootstrap}
-set.seed(3)
-bootstrap_richness(species, n_boot = 100)
+bootstrap_richness(species)
 ```
 
 Every estimator returns a `spacc_estimate` object. `as.data.frame()` turns each into one row, which gives a comparison table with the distance to the true richness.
 
 ```{r comparison}
-set.seed(3)
 estimators <- list(
   chao1(species), chao2(species), spacc::ace(species),
   jackknife(species, order = 1), jackknife(species, order = 2),
-  bootstrap_richness(species, n_boot = 100)
+  bootstrap_richness(species)
 )
 tab <- do.call(rbind, lapply(estimators, as.data.frame))
 tab$gap_to_truth <- S_true - tab$estimate
 tab
 ```
 
-Every estimate lies above the 113 observed species. Chao1 and Chao2 sit lowest, about three species short of the truth, and the first-order jackknife highest, about four above it. ACE and the first-order jackknife carry standard errors far larger than their distance to the truth, so their intervals say little on these data.
+Every estimate lies above the 113 observed species. Chao1 and Chao2 sit lowest, about three species short of the truth, and the first-order jackknife highest, about four above it. The standard errors run from 2.5 for the bootstrap estimator to 8.0 for the second-order jackknife, and all six intervals contain the true 120.
 
 ### Improved Chao estimators
 
@@ -204,11 +202,11 @@ ggplot(conv, aes(sites)) +
   theme_minimal(base_size = 17)
 ```
 
-The dashed line marks the true 120 and the band is the Chao1 estimate plus or minus one standard error. The observed count rises steeply and never reaches the truth. The Chao1 estimate is close to 120 from 30 units on and ends at 117 with all 80 units, and its standard error falls at every step, from 14.0 to 3.0. The gap between the observed count and the dashed line is the deficit the estimator exists to close, and from about 30 units on the estimate closes most of it.
+The dashed line marks the true 120 and the band is the Chao1 estimate plus or minus one standard error. The observed count rises steeply and never reaches the truth. The Chao1 estimate is close to 120 from 30 units on and ends at 117 with all 80 units, and its standard error falls at every step, from 14.5 to 3.3. The gap between the observed count and the dashed line is the deficit the estimator exists to close, and from about 30 units on the estimate closes most of it.
 
 ### Tuning the estimators
 
-Chao1, Chao2, iChao1 and iChao2 have no free parameters; they are determined by the frequency counts. Three estimators have one.
+Chao1, Chao2, iChao1, iChao2 and the bootstrap estimator have no free parameters; they are determined by the frequency counts. Two estimators have one.
 
 The ACE threshold $\tau$ (`threshold`, default 10, following Chao & Lee 1992) sets the abundance boundary between the rare and the abundant group. Only the rare group enters the coverage and heterogeneity correction, so $\tau$ decides how much of the distribution ACE treats as informative about unseen species. Raising it pulls moderately common species into the rare group, which can stabilise the estimate when the rare group is otherwise tiny but dilutes the singleton signal. Lowering it sharpens the focus on the rarest species but can leave too few rare individuals for a stable coverage estimate.
 
@@ -221,19 +219,6 @@ do.call(rbind, lapply(c(5, 10, 15, 20), function(th) {
 ```
 
 The jackknife `order` (default 1) chooses between bias corrections. The first order uses $Q_1$ alone and tends to under-correct in heterogeneous communities; the second adds a $Q_2$ term and corrects more strongly, at the price of a higher variance. A common rule moves to `order = 2` when the first-order estimate still sits far below an estimator that uses more of the counts, such as Chao2 or iChao2.
-
-The bootstrap `n_boot` (default 200) sets the number of unit resamples behind the standard error and the percentile interval. The point estimate is a closed-form sum and does not depend on it.
-
-```{r boot-nboot}
-set.seed(7)
-do.call(rbind, lapply(c(50, 100, 500), function(nb) {
-  e <- bootstrap_richness(species, n_boot = nb)
-  data.frame(n_boot = nb, estimate = round(e$estimate, 1),
-             se = round(e$se, 2))
-}))
-```
-
-Small values such as 50 give a noisy interval and 200 or more a stable one. This article uses 100 elsewhere to keep build time short, which is light for a reported analysis.
 
 ### Agreement with iNEXT
 
@@ -250,7 +235,7 @@ data.frame(
 )
 ```
 
-The two point estimates agree to the displayed precision, as expected for the same estimator on the same counts, and both lie below the true 120, as a lower bound on an incomplete sample should. The standard errors differ, 3.00 in spacc against 3.32 in iNEXT 3.0.2, so the two packages compute the variance differently.
+The point estimates and the standard errors agree to the displayed precision, as expected for the same estimator and the same variance (Chao 1987) on the same counts, and both estimates lie below the true 120, as a lower bound on an incomplete sample should.
 
 ### Profiling completeness across Hill orders
 
@@ -294,7 +279,7 @@ $$
 The variance follows Chao (1987). With $f_2 > 0$,
 
 $$
-\widehat{\mathrm{var}} = f_2 \left[ \frac{1}{4}\left(\frac{f_1}{f_2}\right)^2
+\widehat{\mathrm{var}} = f_2 \left[ \frac{1}{2}\left(\frac{f_1}{f_2}\right)^2
   + \left(\frac{f_1}{f_2}\right)^3
   + \frac{1}{4}\left(\frac{f_1}{f_2}\right)^4 \right] ,
 $$
@@ -339,7 +324,7 @@ S_{ACE} = S_{abund} + \frac{S_{rare}}{C_{ACE}}
   + \frac{f_1}{C_{ACE}}\, \gamma^2 .
 $$
 
-With no species in the rare group, ACE returns $S_{obs}$. When the rare group is all singletons, $C_{ACE} \le 0$ and spacc falls back to the bias-corrected Chao1 form.
+With no species in the rare group, ACE returns $S_{obs}$. When the rare group is all singletons, $C_{ACE} \le 0$ and spacc falls back to the bias-corrected Chao1 form. The standard error is the delta-method one of Chao & Lee (1992): $S_{ACE}$ is a function of the counts $f_1, \dots, f_\tau$ and of $S_{abund}$, which are treated as multinomial over the estimated richness.
 
 ### Jackknife
 
@@ -356,7 +341,7 @@ S_{jack2} = S_{obs} + \frac{Q_1 (2m - 3)}{m}
   - \frac{Q_2 (m - 2)^2}{m(m - 1)} .
 $$
 
-They are first- and second-order approximations to the bias of $S_{obs}$; the second order corrects for curvature the first misses. The intervals are symmetric Gaussian bands truncated at $S_{obs}$ from below.
+They are first- and second-order approximations to the bias of $S_{obs}$; the second order corrects for curvature the first misses. Both are linear in the counts, $S_{jack} = \sum_i a_i Q_i$ with $a_i = 1$ for every count but $Q_1$ and $Q_2$, and the variance is $\sum_i a_i^2 Q_i - S_{jack}$ (Burnham & Overton 1978). The intervals are symmetric Gaussian bands truncated at $S_{obs}$ from below.
 
 ### Bootstrap
 
@@ -366,7 +351,14 @@ $$
 S_{boot} = S_{obs} + \sum_{i=1}^{S_{obs}} (1 - p_i)^{m} .
 $$
 
-A species present in half the units contributes almost nothing, one present in a single unit contributes most of its weight, so the correction comes from the rare end of the occurrence distribution. The standard error and interval come from `n_boot` resamples of the units, so they are empirical rather than analytic.
+A species present in half the units contributes almost nothing, one present in a single unit contributes most of its weight, so the correction comes from the rare end of the occurrence distribution. The estimate is the expected number of species that a resample of the $m$ units with replacement would miss, in closed form, and so is its variance (Smith & van Belle 1984):
+
+$$
+\widehat{\mathrm{var}} = \sum_i (1 - p_i)^m \left[ 1 - (1 - p_i)^m \right]
+  + \sum_{i \ne j} \left[ q_{ij}^m - (1 - p_i)^m (1 - p_j)^m \right] ,
+$$
+
+with $q_{ij}$ the proportion of units in which neither species $i$ nor species $j$ occurs. The interval is the estimate plus or minus 1.96 standard errors, truncated at $S_{obs}$ from below.
 
 ### iChao1 and iChao2
 
@@ -381,10 +373,10 @@ For iChao2 the incidence counts take over:
 
 $$
 S_{iChao2} = S_{Chao2}
-  + \frac{Q_3}{4 Q_4} \max\!\left( Q_1 - \frac{Q_2 Q_3}{2 Q_4},\; 0 \right) .
+  + \frac{m-3}{4m}\,\frac{Q_3}{Q_4} \max\!\left( Q_1 - \frac{m-3}{2(m-1)}\,\frac{Q_2 Q_3}{Q_4},\; 0 \right) .
 $$
 
-When $f_4 = 0$ (respectively $Q_4 = 0$) the correction is dropped and the estimator returns its Chao parent. The $\max(\cdot, 0)$ keeps the correction non-negative, so the improved estimates are always at least as large as the standard ones, and the gap between the two measures how far from saturation a sample sits.
+When $f_4 = 0$ (respectively $Q_4 = 0$) the correction is dropped and the estimator returns its Chao parent, standard error included. With a positive correction the standard error is the delta-method one over the four frequency counts. The $\max(\cdot, 0)$ keeps the correction non-negative, so the improved estimates are always at least as large as the standard ones, and the gap between the two measures how far from saturation a sample sits.
 
 ### Accumulation rate curve (ARC)
 

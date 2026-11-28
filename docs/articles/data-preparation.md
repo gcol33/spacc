@@ -114,13 +114,46 @@ spacc(x, d, method = "nn_walk", n_seeds = 4, progress = FALSE)
 #> spacc: 4 sites, 3 species, 4 seeds (nn_walk)
 ```
 
-The matrix itself drives `method = "nn_walk"` and `"gaussian"`. The
-methods `knn`, `kncn` and `cone` compute their orders from the
-coordinates stored in the object, with the `distance` argument of the
-call.
+Every method then takes its distances from the matrix, and the
+`distance` argument of the call is not used.
 [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
 on an `sf` layer with longitude and latitude computes geodesic distances
-in metres; [Running on many
+in metres, so this is also the way to run the default method on such a
+layer with distances measured on the ground:
+
+``` r
+
+d_geo <- distances(pts)
+#> Auto-detected CRS: using 'geodesic' distance
+round(as.matrix(d_geo)[1, ])
+#> [1]     0  3869  7737 11604
+spacc(x, d_geo, n_seeds = 4, seed = 1, progress = FALSE)$orders
+#>      [,1] [,2] [,3] [,4]
+#> [1,]    1    2    3    4
+#> [2,]    4    3    2    1
+#> [3,]    3    4    2    1
+#> [4,]    1    2    3    4
+```
+
+A matrix holds distances between sites and nothing else, which changes
+three methods:
+
+- `knn` cannot measure from a focal point placed between the sites, so
+  it takes sites as focal points, drawn with replacement, and ranks the
+  other sites by their distance from the focal site. Each row of
+  `orders` above starts at its focal site. `focal_points` and
+  `focal_domain` need coordinates as input.
+- `kncn` has no centroid to measure from. It adds the unvisited site
+  with the smallest sum of squared distances to the sites already
+  visited, which for Euclidean distances is the site nearest their
+  centroid.
+- `cone` takes distances from the matrix and the direction of each site
+  from the coordinates stored in the object, as bearings on the sphere
+  when the matrix holds haversine or geodesic distances. A `spacc_dist`
+  object built by hand without coordinates has no directions, and `cone`
+  stops with an error.
+
+[Running on many
 sites](https://gillescolling.com/spacc/articles/large-data.md) covers
 when precomputing pays off.
 
@@ -276,7 +309,7 @@ the data frame, is rejected:
 ``` r
 
 spacc(data.frame(site = rownames(mat), mat), xy, progress = FALSE)
-#> Error in `spacc()`:
+#> Error:
 #> ! Species matrix must be numeric (presence/absence or abundance data)
 ```
 
@@ -312,9 +345,21 @@ species table have the right number of rows and are accepted, so the
 species are attached to the wrong sites; the keyed
 [`match()`](https://rdrr.io/r/base/match.html) above prevents this.
 Negative values count as absences, because only counts above zero are
-presences. A missing entry also counts as an absence, again without a
-warning, so decide what a missing entry means in your data and replace
-it before the call.
+presences.
+
+A missing entry is an error. `NA` can stand for a species that was
+looked for and not found or for a site that was not surveyed, and the
+two call for different repairs: replace the first kind by 0 and drop the
+sites of the second kind.
+
+``` r
+
+with_na <- mat
+with_na[2, 1:2] <- NA
+spacc(with_na, xy, progress = FALSE)
+#> Error:
+#> ! Species matrix has 2 missing values (NA) in 1 site. Replace NA by 0 where the species was looked for and not found, or drop the sites that were not surveyed.
+```
 
 ``` r
 

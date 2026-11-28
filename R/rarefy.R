@@ -9,13 +9,15 @@
 #' @param q Numeric. Order of Hill number; any value `>= 0`. Default 0
 #'   (species richness). q=1 gives rarefied Shannon diversity, q=2 gives
 #'   rarefied Simpson diversity.
-#' @param n_boot Integer. Number of bootstrap replicates for CI. Default 100.
+#' @param n_boot Integer. Number of bootstrap replicates for the standard
+#'   error. Default 100.
 #'
 #' @return An object of class `spacc_rare` containing:
 #'   \item{n}{Sample sizes}
 #'   \item{expected}{Expected diversity (Hill number of order q)}
-#'   \item{sd}{Standard deviation}
-#'   \item{lower, upper}{95 percent confidence bounds}
+#'   \item{sd}{Bootstrap standard error}
+#'   \item{lower, upper}{95 percent confidence bounds, `expected` plus or
+#'     minus 1.96 `sd`}
 #'   \item{q}{Order of diversity used}
 #'
 #' @details
@@ -27,6 +29,17 @@
 #' is the Hurlbert (1971) formula. Sizes above the sample size are
 #' extrapolated towards the asymptotic estimators (Chao et al. 2014; integer
 #' `q` only).
+#'
+#' The standard error follows the bootstrap of Chao et al. (2014), as in
+#' `iNEXT::iNEXT()`. Resampling the observed individuals can only lose
+#' species, so its replicates lie below the estimate. The replicates are
+#' drawn instead from an estimated assemblage that also holds the undetected
+#' species: their number is the Chao1 estimate, the probability mass they
+#' share is the estimated coverage deficit, and the relative abundances of the
+#' detected species are lowered to make room for it. The interval is the
+#' estimate plus or minus 1.96 standard errors. It describes the assemblage
+#' the sample was drawn from, so it has positive width at the full sample
+#' size too.
 #'
 #' @examples
 #' \donttest{
@@ -50,7 +63,7 @@
 #' @export
 rarefy <- function(x, n_individuals = NULL, q = 0, n_boot = 100L) {
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
 
   # Total individuals per species
   species_totals <- colSums(x)
@@ -73,19 +86,19 @@ rarefy <- function(x, n_individuals = NULL, q = 0, n_boot = 100L) {
   }
   expected <- rarefy_fn(species_totals)
 
-  # Bootstrap for variance
+  # Bootstrap standard error: samples of n_total individuals from the
+  # estimated assemblage
   boot_results <- matrix(NA, n_boot, length(n_individuals))
-  pool <- rep(seq_along(species_totals), times = species_totals)
+  assemblage <- .bootstrap_assemblage(species_totals)
 
   for (b in seq_len(n_boot)) {
-    boot_sample <- sample(pool, n_total, replace = TRUE)
-    boot_totals <- tabulate(boot_sample, nbins = n_species)
+    boot_totals <- stats::rmultinom(1, n_total, assemblage)[, 1]
     boot_results[b, ] <- rarefy_fn(boot_totals[boot_totals > 0])
   }
 
   sd_vals <- apply(boot_results, 2, stats::sd, na.rm = TRUE)
-  lower <- apply(boot_results, 2, stats::quantile, probs = 0.025, na.rm = TRUE)
-  upper <- apply(boot_results, 2, stats::quantile, probs = 0.975, na.rm = TRUE)
+  lower <- expected - 1.96 * sd_vals
+  upper <- expected + 1.96 * sd_vals
 
   structure(
     list(
@@ -101,6 +114,28 @@ rarefy <- function(x, n_individuals = NULL, q = 0, n_boot = 100L) {
     ),
     class = "spacc_rare"
   )
+}
+
+
+# Relative abundances of the assemblage a bootstrap draws from (Chao et al.
+# 2014): the detected species followed by the undetected ones. With n
+# individuals, f1 singletons and f2 doubletons, the number of undetected
+# species is the Chao1 estimate f0 (rounded up) and they share the estimated
+# coverage deficit f1/n A, A = n f0 / (n f0 + f1), in equal parts. A detected
+# species with count x gets x/n (1 - w (1 - x/n)^n), where w is set so that
+# all probabilities sum to 1.
+.bootstrap_assemblage <- function(counts) {
+  counts <- counts[counts > 0]
+  n <- sum(counts)
+  f1 <- sum(counts == 1)
+  f2 <- sum(counts == 2)
+  f0 <- if (f2 > 0) (n - 1) / n * f1^2 / (2 * f2) else (n - 1) / n * f1 * (f1 - 1) / 2
+  if (f0 <= 0) return(counts / n)
+
+  deficit <- f1 / n * (n * f0 / (n * f0 + f1))
+  p <- counts / n
+  w <- deficit / sum(p * (1 - p)^n)
+  c(p * (1 - w * (1 - p)^n), rep(deficit / ceiling(f0), ceiling(f0)))
 }
 
 

@@ -51,7 +51,7 @@ Chao2 estimator (Chiu et al. 2014). Uses uniques through quadruplicates
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,8 +162,11 @@ Automatically binarized.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The improved Chao2 estimator is the incidence-based analogue of iChao1:
-$$S_{iChao2} = S_{Chao2} + \frac{Q_3}{4 Q_4} \max\left(Q_1 - \frac{Q_2 Q_3}{2 Q_4}, 0\right)$$</p>
-<p>When \(Q_4 = 0\), the estimator collapses to Chao2.</p>
+$$S_{iChao2} = S_{Chao2} + \frac{t-3}{4t} \frac{Q_3}{Q_4} \max\left(Q_1 - \frac{t-3}{2(t-1)} \frac{Q_2 Q_3}{Q_4}, 0\right)$$
+with \(t\) the number of sites.</p>
+<p>When \(Q_4 = 0\), or the correction is 0, the estimator and its standard
+error are those of Chao2. Otherwise the standard error is the delta-method
+one over the frequency counts \(Q_1, \ldots, Q_4\).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -62,7 +62,7 @@
 #' @export
 completenessProfile <- function(x, q = seq(0, 2, by = 0.2),
                                  coords = NULL) {
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   n_sites <- nrow(x)
   n_species <- ncol(x)
 

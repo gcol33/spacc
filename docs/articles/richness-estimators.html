@@ -64,7 +64,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -231,15 +231,15 @@ interval.</p>
 <span><span class="co">#&gt; -------------------------------- </span></span>
 <span><span class="co">#&gt; Observed species (S_obs): 113</span></span>
 <span><span class="co">#&gt; Estimated richness:       117.0</span></span>
-<span><span class="co">#&gt; Standard error:           3.0</span></span>
-<span><span class="co">#&gt; 95% CI:                   [114.1, 127.8]</span></span>
+<span><span class="co">#&gt; Standard error:           3.3</span></span>
+<span><span class="co">#&gt; 95% CI:                   [114.0, 129.5]</span></span>
 <span><span class="fu">spacc</span><span class="fu">::</span><span class="fu"><a href="../reference/ace.html">ace</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Richness Estimator: ace</span></span>
 <span><span class="co">#&gt; -------------------------------- </span></span>
 <span><span class="co">#&gt; Observed species (S_obs): 113</span></span>
 <span><span class="co">#&gt; Estimated richness:       119.1</span></span>
-<span><span class="co">#&gt; Standard error:           37.2</span></span>
-<span><span class="co">#&gt; 95% CI:                   [113.1, 369.8]</span></span></code></pre></div>
+<span><span class="co">#&gt; Standard error:           3.6</span></span>
+<span><span class="co">#&gt; 95% CI:                   [115.1, 131.0]</span></span></code></pre></div>
 <p>The call names its package because ape, which phylogenetic analyses
 often attach, also exports a function <code><a href="../reference/ace.html">ace()</a></code>.</p>
 </div>
@@ -267,49 +267,47 @@ sums each species’ probability of being missed in every unit.</p>
 <span><span class="co">#&gt; -------------------------------- </span></span>
 <span><span class="co">#&gt; Observed species (S_obs): 113</span></span>
 <span><span class="co">#&gt; Estimated richness:       123.9</span></span>
-<span><span class="co">#&gt; Standard error:           260.4</span></span>
-<span><span class="co">#&gt; 95% CI:                   [113.0, 634.2]</span></span>
+<span><span class="co">#&gt; Standard error:           4.6</span></span>
+<span><span class="co">#&gt; 95% CI:                   [114.8, 133.0]</span></span>
 <span><span class="fu"><a href="../reference/jackknife.html">jackknife</a></span><span class="op">(</span><span class="va">species</span>, order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Richness Estimator: jackknife2</span></span>
 <span><span class="co">#&gt; -------------------------------- </span></span>
 <span><span class="co">#&gt; Observed species (S_obs): 113</span></span>
 <span><span class="co">#&gt; Estimated richness:       120.1</span></span>
-<span><span class="co">#&gt; Standard error:           7.5</span></span>
-<span><span class="co">#&gt; 95% CI:                   [113.0, 134.8]</span></span></code></pre></div>
+<span><span class="co">#&gt; Standard error:           8.0</span></span>
+<span><span class="co">#&gt; 95% CI:                   [113.0, 135.8]</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/bootstrap_richness.html">bootstrap_richness</a></span><span class="op">(</span><span class="va">species</span>, n_boot <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/bootstrap_richness.html">bootstrap_richness</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Richness Estimator: bootstrap</span></span>
 <span><span class="co">#&gt; -------------------------------- </span></span>
 <span><span class="co">#&gt; Observed species (S_obs): 113</span></span>
 <span><span class="co">#&gt; Estimated richness:       119.7</span></span>
-<span><span class="co">#&gt; Standard error:           3.0</span></span>
-<span><span class="co">#&gt; 95% CI:                   [113.0, 117.3]</span></span></code></pre></div>
+<span><span class="co">#&gt; Standard error:           2.5</span></span>
+<span><span class="co">#&gt; 95% CI:                   [114.9, 124.5]</span></span></code></pre></div>
 <p>Every estimator returns a <code>spacc_estimate</code> object.
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> turns each into one row, which gives a
 comparison table with the distance to the true richness.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">estimators</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">estimators</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/chao1.html">chao1</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span>, <span class="fu"><a href="../reference/chao2.html">chao2</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span>, <span class="fu">spacc</span><span class="fu">::</span><span class="fu"><a href="../reference/ace.html">ace</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/jackknife.html">jackknife</a></span><span class="op">(</span><span class="va">species</span>, order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="../reference/jackknife.html">jackknife</a></span><span class="op">(</span><span class="va">species</span>, order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/bootstrap_richness.html">bootstrap_richness</a></span><span class="op">(</span><span class="va">species</span>, n_boot <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/bootstrap_richness.html">bootstrap_richness</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">estimators</span>, <span class="va">as.data.frame</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tab</span><span class="op">$</span><span class="va">gap_to_truth</span> <span class="op">&lt;-</span> <span class="va">S_true</span> <span class="op">-</span> <span class="va">tab</span><span class="op">$</span><span class="va">estimate</span></span>
 <span><span class="va">tab</span></span>
-<span><span class="co">#&gt;    estimator S_obs estimate         se    lower    upper gap_to_truth</span></span>
-<span><span class="co">#&gt; 1      chao1   113 117.0333   3.002789 114.0975 127.8232    2.9666667</span></span>
-<span><span class="co">#&gt; 2      chao2   113 116.9829   3.287717 113.9696 129.3604    3.0170833</span></span>
-<span><span class="co">#&gt; 3        ace   113 119.1117  37.166285 113.1455 369.7607    0.8882910</span></span>
-<span><span class="co">#&gt; 4 jackknife1   113 123.8625 260.367721 113.0000 634.1832   -3.8625000</span></span>
-<span><span class="co">#&gt; 5 jackknife2   113 120.1476   7.470878 113.0000 134.7905   -0.1476266</span></span>
-<span><span class="co">#&gt; 6  bootstrap   113 119.7154   2.994692 113.0000 117.3477    0.2846335</span></span></code></pre></div>
+<span><span class="co">#&gt;    estimator S_obs estimate       se    lower    upper gap_to_truth</span></span>
+<span><span class="co">#&gt; 1      chao1   113 117.0333 3.321657 113.9844 129.5254    2.9666667</span></span>
+<span><span class="co">#&gt; 2      chao2   113 116.9829 3.287717 113.9696 129.3604    3.0170833</span></span>
+<span><span class="co">#&gt; 3        ace   113 119.1117 3.646381 115.0722 131.0253    0.8882910</span></span>
+<span><span class="co">#&gt; 4 jackknife1   113 123.8625 4.646420 114.7555 132.9695   -3.8625000</span></span>
+<span><span class="co">#&gt; 5 jackknife2   113 120.1476 7.963276 113.0000 135.7556   -0.1476266</span></span>
+<span><span class="co">#&gt; 6  bootstrap   113 119.7154 2.456076 114.9015 124.5293    0.2846335</span></span></code></pre></div>
 <p>Every estimate lies above the 113 observed species. Chao1 and Chao2
 sit lowest, about three species short of the truth, and the first-order
-jackknife highest, about four above it. ACE and the first-order
-jackknife carry standard errors far larger than their distance to the
-truth, so their intervals say little on these data.</p>
+jackknife highest, about four above it. The standard errors run from 2.5
+for the bootstrap estimator to 8.0 for the second-order jackknife, and
+all six intervals contain the true 120.</p>
 </div>
 <div class="section level3">
 <h3 id="improved-chao-estimators">Improved Chao estimators<a class="anchor" aria-label="anchor" href="#improved-chao-estimators"></a>
@@ -330,10 +328,10 @@ returns its Chao parent exactly.</p>
 <span><span class="va">ich</span><span class="op">$</span><span class="va">gap_to_truth</span> <span class="op">&lt;-</span> <span class="va">S_true</span> <span class="op">-</span> <span class="va">ich</span><span class="op">$</span><span class="va">estimate</span></span>
 <span><span class="va">ich</span></span>
 <span><span class="co">#&gt;   estimator S_obs estimate       se    lower    upper gap_to_truth</span></span>
-<span><span class="co">#&gt; 1     chao1   113 117.0333 3.002789 114.0975 127.8232     2.966667</span></span>
-<span><span class="co">#&gt; 2    iChao1   113 117.2697 3.339807 114.1022 129.5398     2.730339</span></span>
+<span><span class="co">#&gt; 1     chao1   113 117.0333 3.321657 113.9844 129.5254     2.966667</span></span>
+<span><span class="co">#&gt; 2    iChao1   113 117.2697 4.819028 113.7226 138.2293     2.730339</span></span>
 <span><span class="co">#&gt; 3     chao2   113 116.9829 3.287717 113.9696 129.3604     3.017083</span></span>
-<span><span class="co">#&gt; 4    iChao2   113 116.9829 3.854043 113.8096 132.5952     3.017083</span></span></code></pre></div>
+<span><span class="co">#&gt; 4    iChao2   113 116.9829 3.287717 113.9696 129.3604     3.017083</span></span></code></pre></div>
 <p>The improved estimates are always at least as large as the standard
 ones. Here iChao1 exceeds Chao1 by about 0.2 species and iChao2 equals
 Chao2, because its correction term is zero on these incidence counts. A
@@ -523,14 +521,14 @@ per level.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">conv</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   sites S_obs estimate   se</span></span>
-<span><span class="co">#&gt; 1    10  69.0     97.4 14.0</span></span>
-<span><span class="co">#&gt; 2    20  86.0    109.7 12.0</span></span>
-<span><span class="co">#&gt; 3    30  96.1    118.8 11.9</span></span>
-<span><span class="co">#&gt; 4    40 102.4    121.0  9.9</span></span>
-<span><span class="co">#&gt; 5    50 105.8    120.7  8.3</span></span>
-<span><span class="co">#&gt; 6    60 108.9    117.4  5.2</span></span>
-<span><span class="co">#&gt; 7    70 111.3    117.3  4.0</span></span>
-<span><span class="co">#&gt; 8    80 113.0    117.0  3.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    10  69.0     97.4 14.5</span></span>
+<span><span class="co">#&gt; 2    20  86.0    109.7 12.5</span></span>
+<span><span class="co">#&gt; 3    30  96.1    118.8 12.3</span></span>
+<span><span class="co">#&gt; 4    40 102.4    121.0 10.4</span></span>
+<span><span class="co">#&gt; 5    50 105.8    120.7  8.8</span></span>
+<span><span class="co">#&gt; 6    60 108.9    117.4  5.6</span></span>
+<span><span class="co">#&gt; 7    70 111.3    117.3  4.3</span></span>
+<span><span class="co">#&gt; 8    80 113.0    117.0  3.3</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">conv</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">sites</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -588,32 +586,32 @@ per level.</p>
       </clipPath>
     </defs>
     <g clip-path="url(#f1-cpNTguNzZ8MzM4LjA4fDguNDd8Mjc1LjMz)">
-      <polyline points="58.76,259.16 338.08,259.16 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,180.88 338.08,180.88 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,102.60 338.08,102.60 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,24.32 338.08,24.32 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,259.18 338.08,259.18 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,181.47 338.08,181.47 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,103.76 338.08,103.76 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,26.04 338.08,26.04 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="71.46,275.33 71.46,8.47 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="144.01,275.33 144.01,8.47 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="216.56,275.33 216.56,8.47 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="289.11,275.33 289.11,8.47 " style="stroke-width: 0.82; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,220.02 338.08,220.02 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,141.74 338.08,141.74 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polyline points="58.76,63.46 338.08,63.46 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,220.33 338.08,220.33 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,142.61 338.08,142.61 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
+      <polyline points="58.76,64.90 338.08,64.90 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="107.74,275.33 107.74,8.47 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="180.28,275.33 180.28,8.47 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="252.83,275.33 252.83,8.47 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
       <polyline points="325.38,275.33 325.38,8.47 " style="stroke-width: 1.65; stroke: #DFD7CA; stroke-linecap: butt;"/>
-      <polygon points="71.46,97.44 107.74,56.46 144.01,21.73 180.28,20.60 216.56,28.07 252.83,53.37 289.11,58.60 325.38,63.31 325.38,86.82 289.11,89.60 252.83,93.93 216.56,93.42 180.28,98.13 144.01,114.51 107.74,150.74 71.46,206.77 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.20;"/>
-      <polyline points="71.46,97.44 107.74,56.46 144.01,21.73 180.28,20.60 216.56,28.07 252.83,53.37 289.11,58.60 325.38,63.31 " style="stroke-width: 1.65; stroke: none; stroke-linecap: butt;"/>
-      <polyline points="325.38,86.82 289.11,89.60 252.83,93.93 216.56,93.42 180.28,98.13 144.01,114.51 107.74,150.74 71.46,206.77 " style="stroke-width: 1.65; stroke: none; stroke-linecap: butt;"/>
-      <polyline points="71.46,152.11 107.74,103.60 144.01,68.12 180.28,59.37 216.56,60.75 252.83,73.65 289.11,74.10 325.38,75.07 " style="stroke-width: 2.13; stroke: #4CAF50; stroke-linecap: butt;"/>
-      <polyline points="71.46,263.20 107.74,196.40 144.01,156.87 180.28,132.47 216.56,118.90 252.83,106.90 289.11,97.38 325.38,90.85 " style="stroke-width: 2.13; stroke: #78909C; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;"/>
-      <line x1="58.76" y1="63.46" x2="338.08" y2="63.46" style="stroke-width: 1.65; stroke-dasharray: 8.79,8.79; stroke-linecap: butt;"/>
+      <polygon points="71.46,96.71 107.74,56.11 144.01,21.67 180.28,20.60 216.56,28.12 252.83,53.40 289.11,58.72 325.38,63.52 325.38,89.33 289.11,92.21 252.83,96.64 216.56,96.29 180.28,101.08 144.01,117.40 107.74,153.39 71.46,209.10 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.20;"/>
+      <polyline points="71.46,96.71 107.74,56.11 144.01,21.67 180.28,20.60 216.56,28.12 252.83,53.40 289.11,58.72 325.38,63.52 " style="stroke-width: 1.65; stroke: none; stroke-linecap: butt;"/>
+      <polyline points="325.38,89.33 289.11,92.21 252.83,96.64 216.56,96.29 180.28,101.08 144.01,117.40 107.74,153.39 71.46,209.10 " style="stroke-width: 1.65; stroke: none; stroke-linecap: butt;"/>
+      <polyline points="71.46,152.91 107.74,104.75 144.01,69.53 180.28,60.84 216.56,62.21 252.83,75.02 289.11,75.47 325.38,76.43 " style="stroke-width: 2.13; stroke: #4CAF50; stroke-linecap: butt;"/>
+      <polyline points="71.46,263.20 107.74,196.88 144.01,157.64 180.28,133.42 216.56,119.95 252.83,108.03 289.11,98.58 325.38,92.10 " style="stroke-width: 2.13; stroke: #78909C; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;"/>
+      <line x1="58.76" y1="64.90" x2="338.08" y2="64.90" style="stroke-width: 1.65; stroke-dasharray: 8.79,8.79; stroke-linecap: butt;"/>
     </g>
     <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
-      <text x="51.14" y="224.88" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
-      <text x="51.14" y="146.60" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">100</text>
-      <text x="51.14" y="68.32" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">120</text>
+      <text x="51.14" y="225.19" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">80</text>
+      <text x="51.14" y="147.48" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">100</text>
+      <text x="51.14" y="69.77" text-anchor="end" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">120</text>
       <text x="107.74" y="292.69" text-anchor="middle" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
       <text x="180.28" y="292.69" text-anchor="middle" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
       <text x="252.83" y="292.69" text-anchor="middle" style="font-size: 1.36em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">60</text>
@@ -632,15 +630,16 @@ per level.</p>
 plus or minus one standard error. The observed count rises steeply and
 never reaches the truth. The Chao1 estimate is close to 120 from 30
 units on and ends at 117 with all 80 units, and its standard error falls
-at every step, from 14.0 to 3.0. The gap between the observed count and
+at every step, from 14.5 to 3.3. The gap between the observed count and
 the dashed line is the deficit the estimator exists to close, and from
 about 30 units on the estimate closes most of it.</p>
 </div>
 <div class="section level3">
 <h3 id="tuning-the-estimators">Tuning the estimators<a class="anchor" aria-label="anchor" href="#tuning-the-estimators"></a>
 </h3>
-<p>Chao1, Chao2, iChao1 and iChao2 have no free parameters; they are
-determined by the frequency counts. Three estimators have one.</p>
+<p>Chao1, Chao2, iChao1, iChao2 and the bootstrap estimator have no free
+parameters; they are determined by the frequency counts. Two estimators
+have one.</p>
 <p>The ACE threshold <span class="math inline">\(\tau\)</span>
 (<code>threshold</code>, default 10, following Chao &amp; Lee 1992) sets
 the abundance boundary between the rare and the abundant group. Only the
@@ -656,11 +655,11 @@ leave too few rare individuals for a stable coverage estimate.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>threshold <span class="op">=</span> <span class="va">th</span>, estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">estimate</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>             se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">se</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   threshold estimate   se</span></span>
-<span><span class="co">#&gt; 1         5    117.7 19.8</span></span>
-<span><span class="co">#&gt; 2        10    119.1 37.2</span></span>
-<span><span class="co">#&gt; 3        15    120.0 65.5</span></span>
-<span><span class="co">#&gt; 4        20    120.7 80.3</span></span></code></pre></div>
+<span><span class="co">#&gt;   threshold estimate  se</span></span>
+<span><span class="co">#&gt; 1         5    117.7 2.8</span></span>
+<span><span class="co">#&gt; 2        10    119.1 3.6</span></span>
+<span><span class="co">#&gt; 3        15    120.0 3.9</span></span>
+<span><span class="co">#&gt; 4        20    120.7 4.1</span></span></code></pre></div>
 <p>The jackknife <code>order</code> (default 1) chooses between bias
 corrections. The first order uses <span class="math inline">\(Q_1\)</span> alone and tends to under-correct in
 heterogeneous communities; the second adds a <span class="math inline">\(Q_2\)</span> term and corrects more strongly, at
@@ -668,23 +667,6 @@ the price of a higher variance. A common rule moves to
 <code>order = 2</code> when the first-order estimate still sits far
 below an estimator that uses more of the counts, such as Chao2 or
 iChao2.</p>
-<p>The bootstrap <code>n_boot</code> (default 200) sets the number of
-unit resamples behind the standard error and the percentile interval.
-The point estimate is a closed-form sum and does not depend on it.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nb</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bootstrap_richness.html">bootstrap_richness</a></span><span class="op">(</span><span class="va">species</span>, n_boot <span class="op">=</span> <span class="va">nb</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>n_boot <span class="op">=</span> <span class="va">nb</span>, estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">estimate</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>             se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">se</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   n_boot estimate   se</span></span>
-<span><span class="co">#&gt; 1     50    119.7 3.48</span></span>
-<span><span class="co">#&gt; 2    100    119.7 2.88</span></span>
-<span><span class="co">#&gt; 3    500    119.7 3.10</span></span></code></pre></div>
-<p>Small values such as 50 give a noisy interval and 200 or more a
-stable one. This article uses 100 elsewhere to keep build time short,
-which is light for a reported analysis.</p>
 </div>
 <div class="section level3">
 <h3 id="agreement-with-inext">Agreement with iNEXT<a class="anchor" aria-label="anchor" href="#agreement-with-inext"></a>
@@ -693,7 +675,7 @@ which is light for a reported analysis.</p>
 is the standard reference implementation for asymptotic richness. Its
 <code>ChaoRichness()</code> computes the same Chao1 bound on pooled
 abundance data, which gives a cross-check on identical input.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cr</span> <span class="op">&lt;-</span> <span class="fu">iNEXT</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/iNEXT/man/ChaoRichness.html" class="external-link">ChaoRichness</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                          datatype <span class="op">=</span> <span class="st">"abundance"</span><span class="op">)</span></span>
 <span><span class="va">sp_c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/chao1.html">chao1</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
@@ -703,14 +685,13 @@ abundance data, which gives a cross-check on identical input.</p>
 <span>  se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sp_c1</span><span class="op">$</span><span class="va">se</span>, <span class="va">cr</span><span class="op">[[</span><span class="st">"Est_s.e."</span><span class="op">]</span><span class="op">]</span>, <span class="cn">NA</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;                source estimate   se</span></span>
-<span><span class="co">#&gt; 1        spacc::chao1   117.03 3.00</span></span>
+<span><span class="co">#&gt; 1        spacc::chao1   117.03 3.32</span></span>
 <span><span class="co">#&gt; 2 iNEXT::ChaoRichness   117.03 3.32</span></span>
 <span><span class="co">#&gt; 3               truth   120.00   NA</span></span></code></pre></div>
-<p>The two point estimates agree to the displayed precision, as expected
-for the same estimator on the same counts, and both lie below the true
-120, as a lower bound on an incomplete sample should. The standard
-errors differ, 3.00 in spacc against 3.32 in iNEXT 3.0.2, so the two
-packages compute the variance differently.</p>
+<p>The point estimates and the standard errors agree to the displayed
+precision, as expected for the same estimator and the same variance
+(Chao 1987) on the same counts, and both estimates lie below the true
+120, as a lower bound on an incomplete sample should.</p>
 </div>
 <div class="section level3">
 <h3 id="profiling-completeness-across-hill-orders">Profiling completeness across Hill orders<a class="anchor" aria-label="anchor" href="#profiling-completeness-across-hill-orders"></a>
@@ -726,7 +707,7 @@ C_q = \frac{D_q^{obs}}{D_q^{est}},
 Hill number of order <span class="math inline">\(q\)</span> and <span class="math inline">\(D_q^{est}\)</span> its estimated asymptote. A
 completeness near one means the sample captures most of the diversity at
 that order.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/completenessProfile.html">completenessProfile</a></span><span class="op">(</span><span class="va">species</span><span class="op">)</span></span>
 <span><span class="va">cp</span></span>
 <span><span class="co">#&gt; Sample Completeness Profile: 80 sites, 113 species</span></span>
@@ -743,7 +724,7 @@ that order.</p>
 <span><span class="co">#&gt;  1.6    34.20     35.67        0.959</span></span>
 <span><span class="co">#&gt;  1.8    30.77     31.82        0.967</span></span>
 <span><span class="co">#&gt;  2.0    27.99     28.38        0.986</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cp</span><span class="op">)</span></span></code></pre></div>
 <p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="468.00pt" height="324.00pt" viewBox="0 0 468.00 324.00" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Sample completeness against Hill order q from 0 to 2, between 0.96 and 1 at every order, highest at q = 1."><title>Sample completeness against Hill order q from 0 to 2, between 0.96 and 1 at every order, highest at q = 1.</title>
@@ -859,7 +840,7 @@ S_{Chao1} = S_{obs} + \frac{f_1 (f_1 - 1)}{2}, \qquad f_2 = 0 .
 <p>The variance follows Chao (1987). With <span class="math inline">\(f_2 &gt; 0\)</span>,</p>
 <p><span class="math display">\[
 \widehat{\mathrm{var}} = f_2 \left[
-\frac{1}{4}\left(\frac{f_1}{f_2}\right)^2
+\frac{1}{2}\left(\frac{f_1}{f_2}\right)^2
   + \left(\frac{f_1}{f_2}\right)^3
   + \frac{1}{4}\left(\frac{f_1}{f_2}\right)^4 \right] ,
 \]</span></p>
@@ -912,7 +893,9 @@ S_{ACE} = S_{abund} + \frac{S_{rare}}{C_{ACE}}
 \]</span></p>
 <p>With no species in the rare group, ACE returns <span class="math inline">\(S_{obs}\)</span>. When the rare group is all
 singletons, <span class="math inline">\(C_{ACE} \le 0\)</span> and spacc
-falls back to the bias-corrected Chao1 form.</p>
+falls back to the bias-corrected Chao1 form. The standard error is the
+delta-method one of Chao &amp; Lee (1992): <span class="math inline">\(S_{ACE}\)</span> is a function of the counts <span class="math inline">\(f_1, \dots, f_\tau\)</span> and of <span class="math inline">\(S_{abund}\)</span>, which are treated as
+multinomial over the estimated richness.</p>
 </div>
 <div class="section level3">
 <h3 id="jackknife">Jackknife<a class="anchor" aria-label="anchor" href="#jackknife"></a>
@@ -927,7 +910,8 @@ S_{jack2} = S_{obs} + \frac{Q_1 (2m - 3)}{m}
   - \frac{Q_2 (m - 2)^2}{m(m - 1)} .
 \]</span></p>
 <p>They are first- and second-order approximations to the bias of <span class="math inline">\(S_{obs}\)</span>; the second order corrects for
-curvature the first misses. The intervals are symmetric Gaussian bands
+curvature the first misses. Both are linear in the counts, <span class="math inline">\(S_{jack} = \sum_i a_i Q_i\)</span> with <span class="math inline">\(a_i = 1\)</span> for every count but <span class="math inline">\(Q_1\)</span> and <span class="math inline">\(Q_2\)</span>, and the variance is <span class="math inline">\(\sum_i a_i^2 Q_i - S_{jack}\)</span> (Burnham
+&amp; Overton 1978). The intervals are symmetric Gaussian bands
 truncated at <span class="math inline">\(S_{obs}\)</span> from
 below.</p>
 </div>
@@ -943,8 +927,17 @@ S_{boot} = S_{obs} + \sum_{i=1}^{S_{obs}} (1 - p_i)^{m} .
 <p>A species present in half the units contributes almost nothing, one
 present in a single unit contributes most of its weight, so the
 correction comes from the rare end of the occurrence distribution. The
-standard error and interval come from <code>n_boot</code> resamples of
-the units, so they are empirical rather than analytic.</p>
+estimate is the expected number of species that a resample of the <span class="math inline">\(m\)</span> units with replacement would miss, in
+closed form, and so is its variance (Smith &amp; van Belle 1984):</p>
+<p><span class="math display">\[
+\widehat{\mathrm{var}} = \sum_i (1 - p_i)^m \left[ 1 - (1 - p_i)^m
+\right]
+  + \sum_{i \ne j} \left[ q_{ij}^m - (1 - p_i)^m (1 - p_j)^m \right] ,
+\]</span></p>
+<p>with <span class="math inline">\(q_{ij}\)</span> the proportion of
+units in which neither species <span class="math inline">\(i\)</span>
+nor species <span class="math inline">\(j\)</span> occurs. The interval
+is the estimate plus or minus 1.96 standard errors, truncated at <span class="math inline">\(S_{obs}\)</span> from below.</p>
 </div>
 <div class="section level3">
 <h3 id="ichao1-and-ichao2">iChao1 and iChao2<a class="anchor" aria-label="anchor" href="#ichao1-and-ichao2"></a>
@@ -959,14 +952,16 @@ S_{iChao1} = S_{Chao1}
 <p>For iChao2 the incidence counts take over:</p>
 <p><span class="math display">\[
 S_{iChao2} = S_{Chao2}
-  + \frac{Q_3}{4 Q_4} \max\!\left( Q_1 - \frac{Q_2 Q_3}{2 Q_4},\; 0
-\right) .
+  + \frac{m-3}{4m}\,\frac{Q_3}{Q_4} \max\!\left( Q_1 -
+\frac{m-3}{2(m-1)}\,\frac{Q_2 Q_3}{Q_4},\; 0 \right) .
 \]</span></p>
 <p>When <span class="math inline">\(f_4 = 0\)</span> (respectively <span class="math inline">\(Q_4 = 0\)</span>) the correction is dropped and
-the estimator returns its Chao parent. The <span class="math inline">\(\max(\cdot, 0)\)</span> keeps the correction
-non-negative, so the improved estimates are always at least as large as
-the standard ones, and the gap between the two measures how far from
-saturation a sample sits.</p>
+the estimator returns its Chao parent, standard error included. With a
+positive correction the standard error is the delta-method one over the
+four frequency counts. The <span class="math inline">\(\max(\cdot,
+0)\)</span> keeps the correction non-negative, so the improved estimates
+are always at least as large as the standard ones, and the gap between
+the two measures how far from saturation a sample sits.</p>
 </div>
 <div class="section level3">
 <h3 id="accumulation-rate-curve-arc">Accumulation rate curve (ARC)<a class="anchor" aria-label="anchor" href="#accumulation-rate-curve-arc"></a>

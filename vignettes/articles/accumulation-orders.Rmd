@@ -167,8 +167,9 @@ The mean after 10 sites rises with the bandwidth, from close to the
 [Seven methods on one survey](#seven-methods-on-one-survey).
 
 `cone_width` is the half-width of the `cone` wedge in radians; the default
-`pi / 4` gives a wedge of 90 degrees. The wedge is measured on the
-coordinates as planar positions.
+`pi / 4` gives a wedge of 90 degrees. Directions are planar angles for
+`distance = "euclidean"` and great-circle bearings for
+`distance = "haversine"`.
 
 ```{r cone}
 narrow <- spacc(species, coords, method = "cone", cone_width = pi / 12,

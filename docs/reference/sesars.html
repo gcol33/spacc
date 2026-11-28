@@ -51,7 +51,7 @@ and citizen science datasets."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,12 +130,13 @@ and citizen science datasets.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>A <code>spacc</code> object.</p></dd>
+<dd><p>An ungrouped <code>spacc</code> object.</p></dd>
 
 
 <dt id="arg-effort">effort<a class="anchor" aria-label="anchor" href="#arg-effort"></a></dt>
 <dd><p>Numeric vector. Sampling effort per site (e.g., hours, visits,
-trap-nights). Must have length equal to number of sites.</p></dd>
+trap-nights), in the row order of the species matrix. Must have length
+equal to number of sites.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -145,7 +146,7 @@ trap-nights). Must have length equal to number of sites.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code> or <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p></dd>
+<dd><p>Additional arguments passed to <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -161,20 +162,39 @@ trap-nights). Must have length equal to number of sites.</p></dd>
 <dd><p>Model coefficients</p></dd>
 
 <dt>data</dt>
-<dd><p>Data frame used for fitting</p></dd>
+<dd><p>Data frame used for fitting, one row per seed and
+accumulation step: <code>seed</code>, <code>area</code> (number of sites accumulated),
+<code>richness</code> and <code>effort</code> (summed effort of those sites)</p></dd>
+
+<dt>r_squared</dt>
+<dd><p>Coefficient of determination of the fit</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Standard SARs assume complete sampling within each area unit. SESARS
-incorporates sampling effort (E) alongside area (A) to provide unbiased
-richness estimates across regions with unequal survey intensity.</p>
+incorporates sampling effort (E) alongside area (A), so that the area
+exponent is estimated net of unequal survey intensity. The power model is
+the log-log model \(\log S = \log c + z \log A + w \log E\) of Azovsky
+(2011, eq. 6); de la Sancha &amp; Boyle (2019) compare it with the semi-log
+form fitted by <code>model = "additive"</code>.</p>
+<p>Every accumulation step of every seed is one observation: the richness of
+the first k sites of that site order, their number as the area proxy, and
+the summed effort of exactly those k sites. Orders that reach the same
+number of sites through differently surveyed sites separate the effort
+effect from the area effect. When effort varies little between sites,
+cumulative effort is nearly proportional to the number of sites, the two
+predictors are collinear and their exponents cannot be estimated
+independently (Azovsky 2011); <code>cor(log(fit$data$area), log(fit$data$effort))</code> shows how close a dataset is to that case.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Dennstadt, F., Horak, J. &amp; Martin, M.D. (2019). Predictive sampling effort
-and species-area relationship models for estimating richness in fragmented
-landscapes. Diversity and Distributions, 26, 1112-1123.</p>
+    <p>Azovsky, A.I. (2011). Species-area and species-sampling effort
+relationships: disentangling the effects. Ecography, 34, 18-30.
+<a href="https://doi.org/10.1111/j.1600-0587.2010.06288.x" class="external-link">doi:10.1111/j.1600-0587.2010.06288.x</a></p>
+<p>de la Sancha, N.U. &amp; Boyle, S.A. (2019). Predictive sampling effort and
+species-area relationship models for estimating richness in fragmented
+landscapes. PLOS ONE, 14, e0226529. <a href="https://doi.org/10.1371/journal.pone.0226529" class="external-link">doi:10.1371/journal.pone.0226529</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -187,7 +207,7 @@ landscapes. Diversity and Distributions, 26, 1112-1123.</p>
 <span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">species</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">*</span> <span class="fl">30</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="va">sac</span> <span class="op">&lt;-</span> <span class="fu"><a href="spacc.html">spacc</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">coords</span><span class="op">)</span></span>
-<span><span class="va">effort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">effort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span></span>
 <span><span class="va">ses</span> <span class="op">&lt;-</span> <span class="fu">sesars</span><span class="op">(</span><span class="va">sac</span>, <span class="va">effort</span>, model <span class="op">=</span> <span class="st">"power"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ses</span><span class="op">)</span></span>
 <span><span class="co"># }</span></span>

@@ -110,7 +110,7 @@ arc <- function(x,
   K <- as.integer(K)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   counts <- if (data == "abundance") colSums(x) else colSums(x > 0)
   counts <- counts[counts > 0]
   S_obs <- length(counts)

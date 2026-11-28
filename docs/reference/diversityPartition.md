@@ -21,7 +21,7 @@ diversityPartition(x, q = c(0, 1, 2), weights = "equal", coords = NULL)
 
 - weights:
 
-  Character or numeric. Site weights for alpha calculation:
+  Character or numeric. Site weights, used for alpha and for gamma:
 
   - `"equal"`: Equal weights (default)
 
@@ -78,6 +78,19 @@ Where:
   n_sites = all completely different)
 
 - **Gamma**: Total effective number of species in the region
+
+Alpha and gamma use the same site weights \\w_j\\. Gamma is the Hill
+number of the weighted mean relative abundances \\\sum_j w_j p\_{ij}\\.
+Alpha is (Jost 2007, Eq. 11) \$\${}^qD\_\alpha = \left(\frac{\sum_j
+w_j^q \sum_i p\_{ij}^q}{\sum_j w_j^q}\right)^{1/(1-q)},\$\$ and
+\\\exp(\sum_j w_j H_j)\\ with the Shannon entropies \\H_j\\ at \\q =
+1\\; at \\q = 0\\ the weights drop out and alpha is the mean site
+richness. With equal weights every site counts the same whatever its
+number of individuals. With `"proportional"` weights gamma is the Hill
+number of the pooled counts, as returned by
+[`gammaDiversity()`](https://gillescolling.com/spacc/reference/gammaDiversity.md).
+With unequal weights the partition is exact at \\q = 0\\ and \\q = 1\\;
+at other orders alpha can exceed gamma (Jost 2007).
 
 Beta diversity is interpreted as the effective number of communities:
 

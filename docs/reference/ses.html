@@ -51,7 +51,7 @@ null model algorithms and works with most spacc output classes."><script>
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -242,10 +242,16 @@ Default <code>TRUE</code>.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>SES is computed as:
 $$SES = \frac{observed - \bar{null}}{sd_{null}}$$</p>
-<p>A two-tailed p-value is calculated as the proportion of null values at
-least as extreme as the observed value:
-$$p = \frac{2 \cdot \min(r, n_{perm} + 1 - r)}{n_{perm} + 1}$$
-where \(r\) is the rank of the observed value among null values.</p>
+<p>The two-tailed permutation p-value doubles the smaller of the two
+one-tailed p-values, each counted with the observed value included among
+the permutations (Phipson &amp; Smyth 2010):
+$$p = \min\left(1, \frac{2 \cdot (\min(b_{\le}, b_{\ge}) + 1)}{n_{perm} + 1}\right)$$
+where \(b_{\le}\) is the number of null values at or below the observed
+value and \(b_{\ge}\) the number at or above it. A null value equal to
+the observed one counts in both tails, so an observed value that every
+null value equals has \(p = 1\). The smallest attainable p-value is
+\(2 / (n_{perm} + 1)\). Permutations on which the analysis fails are
+dropped, and \(n_{perm}\) is then the number of valid ones (<code>n_valid</code>).</p>
 <p><strong>Null model algorithms:</strong></p><ul><li><p><code>"frequency"</code>: Tests whether species composition matters given observed
 species frequencies</p></li>
 <li><p><code>"richness"</code>: Tests whether species identity matters given observed site
@@ -270,6 +276,10 @@ focal points, so observed and null curves share one design.</p>
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Gotelli, N.J. (2000). Null model analysis of species co-occurrence patterns.
 Ecology, 81, 2606-2621.</p>
+<p>Phipson, B. &amp; Smyth, G.K. (2010). Permutation p-values should never be
+zero: calculating exact p-values when permutations are randomly drawn.
+Statistical Applications in Genetics and Molecular Biology, 9(1).
+<a href="https://doi.org/10.2202/1544-6115.1585" class="external-link">doi:10.2202/1544-6115.1585</a></p>
 <p>Strona, G., Nappo, D., Boccacci, F., Fattorini, S. &amp; San-Miguel-Ayanz, J.
 (2014). A fast and unbiased procedure to randomize ecological binary
 matrices with fixed row and column totals. Nature Communications, 5, 4114.</p>

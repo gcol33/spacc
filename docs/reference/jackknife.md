@@ -31,6 +31,13 @@ First-order jackknife: \$\$S\_{jack1} = S\_{obs} + Q_1 \frac{n-1}{n}\$\$
 Second-order jackknife: \$\$S\_{jack2} = S\_{obs} +
 \frac{Q_1(2n-3)}{n} - \frac{Q_2(n-2)^2}{n(n-1)}\$\$
 
+Both are linear in the incidence frequency counts, \\S\_{jack} = \sum_i
+a_i Q_i\\, with \\a_i = 1\\ except for the coefficients of \\Q_1\\ and
+\\Q_2\\ above. The standard error is that of Burnham & Overton (1978),
+\$\$var(S\_{jack}) = \sum_i a_i^2 Q_i - S\_{jack},\$\$ and the interval
+is the estimate plus or minus 1.96 standard errors, with the lower bound
+no smaller than the observed richness.
+
 ## References
 
 Burnham, K.P. & Overton, W.S. (1978). Estimation of the size of a closed

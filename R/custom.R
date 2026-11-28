@@ -72,7 +72,7 @@ spaccDiversity <- function(x, coords, fun, ...,
 
   if (!is.null(seed)) set.seed(seed)
 
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   site <- .resolve_coords(coords)
   coord_data <- site$coords
 

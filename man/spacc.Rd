@@ -30,13 +30,16 @@ spacc(
 }
 \arguments{
 \item{x}{A site-by-species matrix (rows = sites, cols = species) with
-presence/absence (0/1) or abundance data. Can also be a data.frame.}
+presence/absence (0/1) or abundance data. Can also be a data.frame.
+Missing values (\code{NA}) are an error: replace them by 0 where the species
+was looked for and not found, or drop the sites that were not surveyed.}
 
 \item{coords}{Site coordinates. Can be:
 \itemize{
 \item A data.frame with columns \code{x} and \code{y}
 \item An \code{sf} object with point geometries (CRS is preserved)
-\item A \code{spacc_dist} object from \code{\link[=distances]{distances()}}
+\item A \code{spacc_dist} object from \code{\link[=distances]{distances()}}. Its distances are then the
+ones every method uses, in place of \code{distance} (see Details).
 }}
 
 \item{n_seeds}{Integer. Number of random focal points or starting sites for
@@ -50,23 +53,30 @@ uncertainty quantification. Default 50.}
 closest unvisited site)
 \item \code{"random"}: Random order (null model)
 \item \code{"gaussian"}: Probabilistic selection weighted by distance
-\item \code{"cone"}: Directional expansion within angular constraint
+\item \code{"cone"}: Directional expansion: sites whose direction from the seed
+lies within \code{cone_width} of a random direction are added first, by
+increasing distance, then the remaining sites
 \item \code{"collector"}: Sites in data order (no randomization, single curve)
 }}
 
-\item{distance}{Character. Distance method: \code{"euclidean"} or \code{"haversine"}.}
+\item{distance}{Character. Distance method: \code{"euclidean"} for projected
+coordinates or \code{"haversine"} (great-circle distance in km) for longitude
+in \code{x} and latitude in \code{y}. With \code{"haversine"}, the \code{"cone"} method reads
+directions as great-circle bearings.}
 
 \item{backend}{Character. Nearest-neighbor backend for \code{nn_walk} and \code{kncn}:
 \itemize{
 \item \code{"auto"} (default): Uses exact (brute-force) for <=500 sites,
-spatial tree for >500 sites.
-\item \code{"exact"}: Always use brute-force with precomputed distance matrix.
-\item \code{"kdtree"}: Always use spatial tree. Uses k-d tree (nanoflann) for
-Euclidean distances and ball tree for haversine distances. Faster for
+spatial tree for >500 sites. For \code{nn_walk} with haversine distance the
+switch is at 2,000 sites.
+\item \code{"exact"}: Always scan all unvisited sites (\code{nn_walk} from a
+precomputed distance matrix).
+\item \code{"kdtree"}: Always use the spatial tree, a ball tree from which visited
+sites are removed, for Euclidean and haversine distances. Faster for
 large datasets, no distance matrix needed.
-A supplied distance matrix (\code{spacc_dist} coordinates or the
-spatiotemporal composite built from \code{time}) is always used as given, so
-those inputs take the exact backend.
+Both backends return the same orders. A supplied distance matrix
+(\code{spacc_dist} coordinates or the spatiotemporal composite built from
+\code{time}) is always used as given, so those inputs take the exact backend.
 }}
 
 \item{support}{Optional. Spatial support for core/halo classification via
@@ -92,7 +102,8 @@ Set to \code{FALSE} for political/hard boundary.}
 
 \item{parallel}{Logical. Use parallel processing? Default \code{TRUE}.}
 
-\item{n_cores}{Integer. Number of cores. Default \code{NULL} uses \code{detectCores() - 1}.}
+\item{n_cores}{Integer. Number of threads the seeds are spread over.
+Default \code{NULL} uses \code{detectCores() - 1}.}
 
 \item{progress}{Logical. Show progress bar? Default \code{TRUE}.}
 
@@ -168,6 +179,21 @@ spatial sampling models.
 Every method is a rule for ordering the sites; the species data are then
 accumulated along those orders. The \code{orders} element of the result lets the
 same traversals be reused, for example through the \code{order} argument.
+
+When \code{coords} is a \code{spacc_dist} object, every method takes its distances
+from that matrix, which only holds distances between sites:
+\itemize{
+\item \code{knn} uses sites as focal points (drawn with replacement) and ranks the
+other sites by their distance from the focal site, so \code{focal_points} and
+\code{focal_domain} are not available.
+\item \code{kncn} adds the unvisited site with the smallest sum of squared distances
+to the visited sites. For Euclidean distances this is the site nearest
+their centroid, so the orders equal those computed from coordinates.
+\item \code{cone} reads distances from the matrix and the direction of each site
+from the coordinates stored in the object (great-circle bearings when the
+matrix holds haversine or geodesic distances). A matrix without
+coordinates has no directions, and \code{cone} stops with an error.
+}
 }
 \examples{
 \donttest{

@@ -77,7 +77,7 @@ zetaDiversity <- function(x, coords,
 
   method <- match.arg(method)
   distance <- match.arg(distance)
-  x <- as.matrix(x)
+  x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
 
   n_sites <- nrow(pa)
