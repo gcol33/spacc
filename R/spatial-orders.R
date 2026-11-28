@@ -177,9 +177,10 @@
 
 # Should the nearest-neighbour methods query a spatial tree instead of a
 # distance matrix? A supplied matrix (spacc_dist input, spatiotemporal
-# composite) is always used as given.
+# composite) is always used as given; a plain matrix is only a cache of the
+# coordinate distances and leaves the choice to `backend`.
 .use_tree <- function(backend, n_sites, dist_mat, method, distance) {
-  if (!is.null(dist_mat)) return(FALSE)
+  if (inherits(dist_mat, "spacc_dist")) return(FALSE)
   switch(backend,
     kdtree = TRUE,
     exact = FALSE,

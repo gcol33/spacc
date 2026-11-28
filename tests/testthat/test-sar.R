@@ -116,7 +116,7 @@ test_that("sfar returns correct structure", {
                parallel = FALSE, progress = FALSE, seed = 1)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
 
   expect_s3_class(result, "spacc_sfar")
   expect_equal(result$n_patches, 4)
@@ -137,7 +137,7 @@ test_that("sfar print works", {
                parallel = FALSE, progress = FALSE, seed = 1)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
   expect_output(print(result), "SFAR")
 })
 
@@ -251,7 +251,7 @@ test_that("sfar summary returns lm summary", {
                parallel = FALSE, progress = FALSE, seed = 1)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
 
   summ <- summary(result)
   expect_true(!is.null(summ))
@@ -354,7 +354,7 @@ test_that("sfar plot returns ggplot", {
                parallel = FALSE, progress = FALSE, seed = 1)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
 
   p <- plot(result)
   expect_s3_class(p, "ggplot")

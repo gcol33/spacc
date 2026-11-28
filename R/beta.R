@@ -37,6 +37,8 @@
 #'   \item{distance}{Matrix of cumulative distances}
 #'   \item{pooled}{With `pool`: the same four matrices for the pooled
 #'     assemblages (n_seeds x n_pools-1), plus `pool` and `n_pools`; else `NULL`}
+#'   \item{orders}{Matrix of 1-based site indices (n_seeds x n_sites): the
+#'     order in which each seed visited the sites, as in [spacc()]}
 #'   \item{n_seeds, n_sites, method, index}{Parameters used}
 #'
 #' @details
@@ -170,23 +172,24 @@ spaccBeta <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  # All variants report cumulative distance, so the matrix is always needed
   site <- .resolve_coords(coords)
   coord_data <- site$coords
+  n_located <- if (is.null(coord_data)) nrow(site$dist_mat) else nrow(coord_data)
+  stopifnot("x and coords must have same rows" = nrow(x) == n_located)
+
+  n_sites <- nrow(x)
+  n_species <- ncol(x)
+  ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
+                                   site$dist_mat, focal_points, focal_domain,
+                                   n_cores = n_cores)
+  n_seeds <- ordering$n_seeds
+
+  # Every variant reports the cumulative distance along the orders
   dist_mat <- site$dist_mat
   if (is.null(dist_mat)) {
     if (progress) cli_info("Computing site distances")
     dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
   }
-
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
-
-  n_sites <- nrow(x)
-  n_species <- ncol(x)
-  ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
-                                   dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
-  n_seeds <- ordering$n_seeds
 
   # Dispatch on the requested dimension; the same partition runs on sites and,
   # with `pool`, on pooled assemblages.
@@ -217,6 +220,7 @@ spaccBeta <- function(x,
       beta_nestedness = comp$beta_nestedness,
       distance = comp$distance,
       pooled = pooled,
+      orders = ordering$orders,
       coords = coord_data,
       site_values = comp$site_values,
       n_seeds = n_seeds,

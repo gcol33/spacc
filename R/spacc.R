@@ -75,11 +75,15 @@
 #'   Useful for comparing native vs alien species, families, or any
 #'   categorical split. Default `NULL` (no grouping).
 #' @param time Optional. Numeric vector of length `nrow(x)` giving a temporal
-#'   coordinate for each site. When provided, a combined spatiotemporal distance
-#'   matrix is computed as `w_space * d_spatial + w_time * d_temporal` and used
-#'   for accumulation. Forces exact (brute-force) backend since spatial trees
-#'   cannot handle composite distances. Only supported for methods that use a
-#'   distance matrix: `"nn_walk"`, `"gaussian"`.
+#'   coordinate for each site. When provided, the space-time distance
+#'   `w_space * d_spatial + w_time * |t_i - t_j|` between sites replaces the
+#'   spatial distance for every method that orders sites by distance
+#'   (`"knn"`, `"kncn"`, `"nn_walk"`, `"gaussian"`, `"cone"`), exactly as a
+#'   `spacc_dist` input would (see Details). `d_spatial` is the supplied
+#'   `spacc_dist` matrix, or the `distance` between the coordinates. `"knn"`
+#'   then uses sites as focal points, since a continuous focal point has no
+#'   time, and `"cone"` reads directions from the coordinates. `"random"` and
+#'   `"collector"` never read a distance, so `time` is an error with them.
 #' @param w_space Numeric. Weight for spatial distance when `time` is provided.
 #'   Default 1.
 #' @param w_time Numeric. Weight for temporal distance when `time` is provided.
@@ -119,8 +123,9 @@
 #' accumulated along those orders. The `orders` element of the result lets the
 #' same traversals be reused, for example through the `order` argument.
 #'
-#' When `coords` is a `spacc_dist` object, every method takes its distances
-#' from that matrix, which only holds distances between sites:
+#' When `coords` is a `spacc_dist` object, or `time` is given, every method
+#' takes its distances from that matrix (the space-time distance under
+#' `time`), which only holds distances between sites:
 #' - `knn` uses sites as focal points (drawn with replacement) and ranks the
 #'   other sites by their distance from the focal site, so `focal_points` and
 #'   `focal_domain` are not available.
@@ -209,6 +214,14 @@ spacc <- function(x,
       stop("`order` cannot be combined with `time`; user-defined orderings already fix the accumulation sequence.", call. = FALSE)
     }
   }
+  if (!is.null(time)) {
+    .check_time(time, w_space, w_time, n_located, method)
+    if (!is.null(focal_points) || !is.null(focal_domain)) {
+      stop("`focal_points` and `focal_domain` have no time coordinate, so they ",
+           "cannot be combined with `time`; with `time`, `knn` uses the sites ",
+           "as focal points.", call. = FALSE)
+    }
+  }
   if ((!is.null(focal_points) || !is.null(focal_domain)) && method != "knn") {
     stop("`focal_points` and `focal_domain` are only available for `method = \"knn\"`.", call. = FALSE)
   }
@@ -280,6 +293,8 @@ spacc <- function(x,
     kept <- .apply_support(support, coord_data, site$crs, distance, include_halo, progress)
     x <- x[kept$keep, , drop = FALSE]
     coord_data <- coord_data[kept$keep, , drop = FALSE]
+    if (!is.null(dist_mat)) dist_mat <- .subset_distances(dist_mat, kept$keep)
+    if (!is.null(time)) time <- time[kept$keep]
     seed_pool <- kept$core
     support_info <- list(
       aoe_result = kept$aoe_result,
@@ -292,21 +307,10 @@ spacc <- function(x,
 
   n_sites <- nrow(x)
 
-  # Spatiotemporal composite distance
   if (!is.null(time)) {
-    stopifnot(
-      "time must have length equal to nrow(x)" = length(time) == n_sites,
-      "time must be numeric" = is.numeric(time),
-      "w_space must be a positive number" = is.numeric(w_space) && length(w_space) == 1 && w_space > 0,
-      "w_time must be a positive number" = is.numeric(w_time) && length(w_time) == 1 && w_time > 0
-    )
-    if (!method %in% c("nn_walk", "gaussian")) {
-      stop(sprintf("Spatiotemporal accumulation (time argument) is only supported for methods 'nn_walk' and 'gaussian', not '%s'.", method),
-           call. = FALSE)
-    }
     if (progress) cli_info("Computing spatiotemporal distance matrix")
-    d_space <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
-    dist_mat <- w_space * d_space + w_time * abs(outer(time, time, `-`))
+    dist_mat <- .spacetime_distances(time, coord_data, dist_mat, distance,
+                                     w_space, w_time)
   }
 
   species_pa <- (x > 0) * 1L
@@ -418,6 +422,62 @@ spacc <- function(x,
   }
 
   list(keep = keep, core = which(keep %in% core_ids), aoe_result = aoe_result)
+}
+
+
+# Rows and columns `keep` of a site distance matrix, with the coordinates of a
+# spacc_dist object subset alike.
+.subset_distances <- function(dist_mat, keep) {
+  sub <- unclass(dist_mat)[keep, keep, drop = FALSE]
+  attributes(sub) <- c(attributes(sub)[c("dim", "dimnames")],
+                       attributes(dist_mat)[setdiff(names(attributes(dist_mat)),
+                                                    c("dim", "dimnames"))])
+  coords <- attr(dist_mat, "coords")
+  if (!is.null(coords)) attr(sub, "coords") <- coords[keep, , drop = FALSE]
+  attr(sub, "sf_geometry") <- NULL
+  sub
+}
+
+
+# Methods that order sites by their distances, and so read a space-time
+# distance. `random` and `collector` never look at a distance.
+.time_methods <- c("knn", "kncn", "nn_walk", "gaussian", "cone")
+
+.check_time <- function(time, w_space, w_time, n_sites, method) {
+  stopifnot(
+    "time must have length equal to nrow(x)" = length(time) == n_sites,
+    "time must be numeric" = is.numeric(time),
+    "time must be finite" = all(is.finite(time)),
+    "w_space must be a positive number" = is.numeric(w_space) && length(w_space) == 1 && w_space > 0,
+    "w_time must be a positive number" = is.numeric(w_time) && length(w_time) == 1 && w_time > 0
+  )
+  if (!method %in% .time_methods) {
+    stop(sprintf(paste0(
+      "`time` has no effect with method = \"%s\": it orders sites without ",
+      "reading any distance. Use one of %s."),
+      method, paste0("\"", .time_methods, "\"", collapse = ", ")), call. = FALSE)
+  }
+}
+
+
+# Space-time distance w_space * d_space + w_time * |t_i - t_j| between sites,
+# returned as a spacc_dist object so that every method orders sites by it.
+# The spatial part is the supplied matrix when there is one, else the
+# `distance` between the coordinates; the coordinates are kept for the
+# directions of `cone`.
+.spacetime_distances <- function(time, coords, dist_mat, distance, w_space, w_time) {
+  supplied <- inherits(dist_mat, "spacc_dist")
+  d_space <- if (supplied) unclass(dist_mat) else
+    cpp_distance_matrix(coords$x, coords$y, distance)
+  composite <- w_space * d_space + w_time * abs(outer(time, time, `-`))
+  attributes(composite) <- list(dim = dim(composite))
+  structure(
+    composite,
+    coords = coords,
+    method = if (supplied) attr(dist_mat, "method") else distance,
+    crs = if (supplied) attr(dist_mat, "crs") else NA,
+    class = c("spacc_dist", "matrix", "array")
+  )
 }
 
 

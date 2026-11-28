@@ -169,14 +169,14 @@ test_that("sfar recovers planted area exponent and fragmentation coefficient", {
 })
 
 
-test_that("sfar default dispersal is the mean distance between patch centroids", {
+test_that("sfar needs the dispersal distance of the taxon and keeps the bird scaling", {
   fx <- sar_fixture()
   patches <- kmeans(fx$coords, centers = 4)$cluster
-  fit <- sfar(fx$sac, patches)
+  expect_error(sfar(fx$sac, patches), "needs `dispersal`")
 
-  centroids <- cbind(tapply(fx$coords$x, patches, mean),
-                     tapply(fx$coords$y, patches, mean))
-  expect_equal(fit$dispersal, mean(dist(centroids)))
+  fit <- sfar(fx$sac, patches, dispersal = 3)
+  expect_equal(fit$dispersal, 3)
+  # x = 1.5, y = 1 for birds and mammals (Hanski et al. 2013, p. 12718)
   expect_equal(fit$scaling, c(1.5, 1))
 })
 
@@ -203,13 +203,13 @@ test_that("sfar and sesars reject objects without usable site orders", {
   fx <- sar_fixture()
   patches <- rep(1:3, each = 10)
 
-  expect_error(sfar(fx$sac, rep(1, 30)), "at least two fragments")
-  expect_error(sfar(fx$sac, patches[-1]), "patches must match")
+  expect_error(sfar(fx$sac, rep(1, 30), dispersal = 3), "at least two fragments")
+  expect_error(sfar(fx$sac, patches[-1], dispersal = 3), "patches must match")
   expect_error(sfar(fx$sac, patches, dispersal = -1), "positive")
   expect_error(sesars(fx$sac, 1:5), "effort length")
 
   no_orders <- fx$sac
   no_orders$orders <- NULL
   expect_error(sesars(no_orders, rep(1, 30)), "site orders")
-  expect_error(sfar(no_orders, patches), "site orders")
+  expect_error(sfar(no_orders, patches, dispersal = 3), "site orders")
 })

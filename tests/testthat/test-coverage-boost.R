@@ -862,7 +862,7 @@ test_that("sfar print shows no fragmentation message when f <= 0", {
   sac <- spacc(species, coords, n_seeds = 5, parallel = FALSE, progress = FALSE)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
 
   # Just verify print doesn't error (f may be positive or negative)
   expect_output(print(result), "SFAR")

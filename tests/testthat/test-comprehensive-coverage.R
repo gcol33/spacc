@@ -693,7 +693,7 @@ test_that("sfar print shows fragmentation interpretation", {
                parallel = FALSE, progress = FALSE, seed = 1)
   patches <- rep(1:4, each = 5)
 
-  result <- sfar(sac, patches)
+  result <- sfar(sac, patches, dispersal = 0.2)
 
   expect_output(print(result), "SFAR")
 })

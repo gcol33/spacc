@@ -414,10 +414,10 @@ test_that("spacc spatiotemporal errors for unsupported method", {
   time <- runif(15, 0, 10)
 
   expect_error(
-    spacc(species, coords, n_seeds = 3, method = "cone",
+    spacc(species, coords, n_seeds = 3, method = "random",
           time = time, w_space = 1, w_time = 1,
           parallel = FALSE, progress = FALSE, seed = 1),
-    "Spatiotemporal"
+    "no effect"
   )
 })
 

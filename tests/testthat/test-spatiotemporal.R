@@ -48,22 +48,91 @@ test_that("time parameter works with nn_walk and gaussian methods", {
 })
 
 
-test_that("time parameter errors on unsupported methods", {
+test_that("time is an error for methods that read no distance", {
   species <- matrix(1, nrow = 10, ncol = 5)
   coords <- data.frame(x = 1:10, y = 1:10)
   time <- 1:10
 
   expect_error(
-    spacc(species, coords, method = "kncn", time = time, progress = FALSE),
-    "only supported for"
-  )
-  expect_error(
     spacc(species, coords, method = "random", time = time, progress = FALSE),
-    "only supported for"
+    "no effect"
   )
   expect_error(
-    spacc(species, coords, method = "cone", time = time, progress = FALSE),
-    "only supported for"
+    spacc(species, coords, method = "collector", time = time, progress = FALSE),
+    "no effect"
+  )
+})
+
+
+test_that("every distance method orders sites by the space-time distance", {
+  set.seed(3)
+  n <- 40
+  species <- matrix(rbinom(n * 12, 1, 0.4), nrow = n)
+  coords <- data.frame(x = runif(n), y = runif(n))
+  time <- runif(n, 0, 3)
+  composite <- 2 * as.matrix(dist(coords)) + 0.5 * abs(outer(time, time, "-"))
+  attributes(composite) <- list(dim = dim(composite))
+  composite <- structure(composite, coords = coords, method = "euclidean",
+                         crs = NA, class = c("spacc_dist", "matrix", "array"))
+
+  for (m in c("knn", "kncn", "nn_walk", "gaussian", "cone")) {
+    st <- spacc(species, coords, n_seeds = 6, method = m, time = time,
+                w_space = 2, w_time = 0.5, seed = 9, progress = FALSE)
+    ref <- spacc(species, composite, n_seeds = 6, method = m, seed = 9,
+                 progress = FALSE)
+    expect_identical(st$orders, ref$orders, info = m)
+    expect_identical(st$curves, ref$curves, info = m)
+  }
+})
+
+
+test_that("a dominant time weight keeps each order inside the seed's survey", {
+  set.seed(5)
+  n <- 30
+  species <- matrix(rbinom(n * 10, 1, 0.4), nrow = n)
+  coords <- data.frame(x = runif(n), y = runif(n))
+  time <- rep(c(2020, 2021, 2022), each = 10)
+
+  for (m in c("knn", "kncn", "nn_walk")) {
+    st <- spacc(species, coords, n_seeds = 8, method = m, time = time,
+                w_time = 1000, seed = 2, progress = FALSE)
+    first_block <- st$orders[, 1:10, drop = FALSE]
+    same_year <- apply(first_block, 1, function(o) length(unique(time[o])) == 1)
+    expect_true(all(same_year), info = m)
+  }
+})
+
+
+test_that("time adds to the distances of a spacc_dist input", {
+  set.seed(8)
+  n <- 25
+  species <- matrix(rbinom(n * 10, 1, 0.4), nrow = n)
+  coords <- data.frame(x = runif(n), y = runif(n))
+  time <- runif(n)
+  d <- distances(coords)
+  d_scaled <- d
+  d_scaled[] <- 3 * unclass(d)
+
+  composite <- 3 * unclass(d) + abs(outer(time, time, "-"))
+  attributes(composite) <- list(dim = dim(composite))
+  composite <- structure(composite, coords = coords, method = "euclidean",
+                         crs = NA, class = c("spacc_dist", "matrix", "array"))
+
+  st <- spacc(species, d_scaled, n_seeds = 5, method = "nn_walk", time = time,
+              seed = 4, progress = FALSE)
+  ref <- spacc(species, composite, n_seeds = 5, method = "nn_walk", seed = 4,
+               progress = FALSE)
+  expect_identical(st$orders, ref$orders)
+})
+
+
+test_that("focal points cannot be combined with time", {
+  species <- matrix(1, nrow = 10, ncol = 5)
+  coords <- data.frame(x = 1:10, y = 1:10)
+  expect_error(
+    spacc(species, coords, method = "knn", time = 1:10,
+          focal_points = data.frame(x = 2, y = 2), progress = FALSE),
+    "no time coordinate"
   )
 })
 
