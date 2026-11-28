@@ -68,8 +68,9 @@ object.
 
 Both p-values are two-sided and computed as \code{(1 + b) / (n_perm + 1)}, where
 \code{b} counts the replicates whose statistic is at least as large in absolute
-value as the observed one (Davison and Hinkley 1997, chapter 4; Phipson
-and Smyth 2010). The smallest possible value is \code{1 / (n_perm + 1)}.
+value as the observed one (Davison and Hinkley 1997, Eqs. 4.11 and 4.13,
+pp. 141 and 148; Phipson and Smyth 2010, Sections 4 and 5). The smallest
+possible value is \code{1 / (n_perm + 1)}.
 }
 \examples{
 \donttest{
@@ -102,4 +103,5 @@ Application. Cambridge University Press.
 Phipson, B. & Smyth, G.K. (2010). Permutation p-values should never be
 zero: calculating exact p-values when permutations are randomly drawn.
 Statistical Applications in Genetics and Molecular Biology, 9, Article 39.
+\doi{10.2202/1544-6115.1585}
 }
