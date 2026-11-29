@@ -146,7 +146,7 @@
 <li>
 <strong>Geographic coordinates.</strong> <code>distance = "haversine"</code> works on longitude and latitude with no projection step, and an sf polygon through <code>focal_domain</code> restricts the focal points to a known study boundary.</li>
 <li>
-<strong>Large site sets.</strong> Above 500 sites (2,000 for a nearest-neighbour walk on haversine distances) the nearest-neighbour methods switch from a distance matrix to a ball tree that drops visited sites as the walk proceeds, for Euclidean and haversine distances alike (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">How spatial accumulation works</a>).</li>
+<strong>Large site sets.</strong> Above 500 sites the nearest-neighbour walk switches from a distance matrix to a ball tree that drops visited sites as the walk proceeds, and the centroid walk recomputes only the distances that the centroid’s movement could have made the smallest, for Euclidean and haversine distances alike (<a href="https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend">How spatial accumulation works</a>).</li>
 <li>
 <strong>Fitting and comparing curves.</strong> <a href="https://gillescolling.com/spacc/reference/extrapolate.html"><code>extrapolate()</code></a> fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and <code><a href="reference/compare.html">compare()</a></code> tests two curves by permutation, bootstrap or area under the curve.</li>
 </ul>

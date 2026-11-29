@@ -197,3 +197,43 @@ NumericVector cpp_decay_curve(NumericVector d, double a, double b, bool power) {
   value.attr("gradient") = gradient;
   return value;
 }
+
+// Least-squares fit of a decay curve (as cpp_decay_curve) to dissimilarities
+// at distances d > 0, within a >= 0 (and a <= 1, b >= 0 for the
+// exponential). The power fit starts from the log-log regression on the
+// pairs with beta > 0, the exponential from (a0, b0). Returns (a, b), the
+// start of the nls() fit in betaDecay().
+// [[Rcpp::export]]
+NumericVector cpp_decay_fit(NumericVector d, NumericVector beta, bool power,
+                            double a0 = 1.0, double b0 = 1.0) {
+  const std::size_t n = d.size();
+  const std::vector<double> y(beta.begin(), beta.end());
+  const double inf = std::numeric_limits<double>::infinity();
+  spacc::TwoParameterFit fit;
+  if (power) {
+    std::vector<double> log_d(n);
+    for (std::size_t i = 0; i < n; i++) log_d[i] = std::log(d[i]);
+    double sx = 0, sy = 0, sxx = 0, sxy = 0, m = 0;
+    for (std::size_t i = 0; i < n; i++) {
+      if (!(y[i] > 0)) continue;
+      const double ly = std::log(y[i]);
+      sx += log_d[i]; sy += ly; sxx += log_d[i] * log_d[i]; sxy += log_d[i] * ly; m++;
+    }
+    const double slope = (sxy - sx * sy / m) / (sxx - sx * sx / m);
+    const double start_a = std::exp((sy - slope * sx) / m);
+    const double lo[2] = {0.0, -inf}, hi[2] = {inf, inf};
+    fit = spacc::least_squares_2(y,
+      [&](std::size_t i, double a, double b, double& f, double& fa, double& fb) {
+        const double p = spacc::expd(b * log_d[i]);
+        f = a * p; fa = p; fb = f * log_d[i];
+      }, start_a, slope, lo, hi);
+  } else {
+    const double lo[2] = {0.0, 0.0}, hi[2] = {1.0, inf};
+    fit = spacc::least_squares_2(y,
+      [&](std::size_t i, double a, double b, double& f, double& fa, double& fb) {
+        const double e = spacc::expd(-b * d[i]);
+        f = 1.0 - a * e; fa = -e; fb = a * d[i] * e;
+      }, a0, b0, lo, hi);
+  }
+  return NumericVector::create(Named("a") = fit.a, Named("b") = fit.b);
+}

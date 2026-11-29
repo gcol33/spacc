@@ -131,15 +131,15 @@ summary(decay)
 #> 
 #> $coefficients
 #>                   model         a           b       AIC
-#> 1           exponential 0.6639603 0.008131670 -1925.419
-#> 2                 power 0.1844173 0.286615740 -1865.285
+#> 1           exponential 0.6639603 0.008131671 -1925.419
+#> 2                 power 0.1844172 0.286615882 -1865.285
 #> (Intercept)      linear 0.3656503 0.003674776 -1943.935
 #> 
 #> $best_model
 #> [1] "linear"
 #> 
 #> $half_life
-#> [1] 85.24045
+#> [1] 85.24043
 #> 
 #> $index
 #> [1] "sorensen"
@@ -156,7 +156,7 @@ coef(decay)
 #>           a           b 
 #> 0.365650265 0.003674776
 decay$half_life
-#> [1] 85.24045
+#> [1] 85.24043
 ```
 
 The linear slope is about 0.0037 dissimilarity units per distance unit:

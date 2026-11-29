@@ -51,15 +51,19 @@
   library’s (10,000 sites, 10 seeds, one thread: 36 s to 6.8 s); orders
   and the random-number stream are unchanged in all tested cases,
   including bandwidths small enough for weights to underflow.
-- Tree nodes also keep the bounding box of their unvisited sites, which
-  shrinks as sites are visited and bounds the distance to them more
-  tightly than the ball when the query lies inside the visited set
-  (`kncn`, 20,000 sites, 4 seeds, one thread: Euclidean 0.36 s to 0.25
-  s, haversine 0.67 s to 0.64 s); orders are unchanged.
+- `kncn` above the tree threshold no longer queries the ball tree. The
+  centroid moves little per step, so each unvisited site keeps its
+  distance from an earlier centroid, and by the triangle inequality only
+  the sites that the centroid’s movement since then could make the
+  nearest are evaluated again (about 15 per step at 50,000 uniformly
+  scattered sites). 20,000 sites, 4 seeds, one thread: Euclidean 0.36 s
+  to 0.08 s, haversine 0.67 s to 0.23 s; orders are unchanged.
 - [`betaDecay()`](https://gillescolling.com/spacc/reference/betaDecay.md)
-  evaluates its decay curves and their gradients in compiled code;
-  [`nls()`](https://rdrr.io/r/stats/nls.html) no longer differences
-  numerically (2,000 sites: 8.2 s to 5.7 s).
+  fits the exponential and power models by compiled Levenberg-Marquardt
+  steps and starts [`nls()`](https://rdrr.io/r/stats/nls.html) at that
+  solution, which then converges in one or two iterations; the curves
+  and gradients [`nls()`](https://rdrr.io/r/stats/nls.html) evaluates
+  are compiled too (2,000 sites: 8.2 s to 2.3 s).
 - The curveball, independent swap, spatial swap and torus null models of
   [`ses()`](https://gillescolling.com/spacc/reference/ses.md) are
   compiled code drawing the same random numbers as before (1,000 sites,
@@ -211,8 +215,6 @@
 
 - Missing values in a species matrix are an error in every function that
   takes one (they were counted as absences).
-- With haversine distances the tree backend starts at 2,000 sites for
-  `nn_walk` (500 otherwise), where the measured times cross.
 - [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md) requires
   `dispersal`, the mean dispersal distance of the taxon, taken from
   independent data as in Hanski et al. (2013); the fitted `b` depends

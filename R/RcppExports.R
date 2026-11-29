@@ -49,6 +49,10 @@ cpp_decay_curve <- function(d, a, b, power) {
     .Call(`_spacc_cpp_decay_curve`, d, a, b, power)
 }
 
+cpp_decay_fit <- function(d, beta, power, a0 = 1.0, b0 = 1.0) {
+    .Call(`_spacc_cpp_decay_fit`, d, beta, power, a0, b0)
+}
+
 calc_coverage <- function(abundances) {
     .Call(`_spacc_calc_coverage`, abundances)
 }
@@ -141,8 +145,8 @@ cpp_kncn_order <- function(x, y, seeds, distance = "euclidean", n_cores = 1L) {
     .Call(`_spacc_cpp_kncn_order`, x, y, seeds, distance, n_cores)
 }
 
-cpp_kncn_tree_order <- function(x, y, seeds, distance = "euclidean", n_cores = 1L) {
-    .Call(`_spacc_cpp_kncn_tree_order`, x, y, seeds, distance, n_cores)
+cpp_kncn_bound_order <- function(x, y, seeds, distance = "euclidean", n_cores = 1L) {
+    .Call(`_spacc_cpp_kncn_bound_order`, x, y, seeds, distance, n_cores)
 }
 
 cpp_kncn_matrix_order <- function(dist_mat, seeds, n_cores = 1L) {

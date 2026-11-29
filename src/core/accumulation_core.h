@@ -106,6 +106,81 @@ void kncn_order(const std::vector<double>& x, const std::vector<double>& y,
   }
 }
 
+// Nearest unvisited point to a query point that moves a little between calls
+// (the centroid of a nearest-centroid walk), with the result of
+// nearest_unvisited_point(), ties to the lowest index included. One instance
+// serves one walk: the point returned is taken out, and the first call
+// enters every point not yet visited.
+//
+// Each waiting point is keyed by its distance at its last evaluation plus
+// the path length the query point had travelled by then. The query point
+// has since moved by at most the rest of that path, so by the triangle
+// inequality the point is now no nearer than its key minus the path
+// travelled. Only points whose bound could reach the best distance found are
+// evaluated again, each at most once per call. The slack covers the
+// rounding of keys and path, relative to their size, and `abs_slack`, an
+// absolute error bound of a single distance (the haversine formula loses up
+// to about 1e-8 of the earth's radius near antipodal points).
+template<class PointDistFn>
+class DriftBoundNearest {
+public:
+  DriftBoundNearest(const std::vector<double>& x, const std::vector<double>& y,
+                    const PointDistFn& dist, double abs_slack)
+    : x_(x), y_(y), dist_(dist), abs_slack_(abs_slack) {}
+
+  int operator()(double qx, double qy, const VisitedFlags& visited) {
+    if (!started_) {
+      for (int j = 0; j < static_cast<int>(x_.size()); j++) {
+        if (!visited[j]) heap_.emplace_back(dist_(qx, qy, x_[j], y_[j]), j);
+      }
+      std::make_heap(heap_.begin(), heap_.end(), Later());
+      started_ = true;
+    } else {
+      travelled_ += dist_(last_x_, last_y_, qx, qy);
+    }
+    last_x_ = qx;
+    last_y_ = qy;
+    double best_dist = std::numeric_limits<double>::infinity();
+    int best = -1;
+    while (!heap_.empty()) {
+      const double key = heap_.front().first;
+      const double bound = key - travelled_ - 1e-9 * (key + travelled_) - abs_slack_;
+      if (best >= 0 && bound > best_dist) break;
+      std::pop_heap(heap_.begin(), heap_.end(), Later());
+      const int j = heap_.back().second;
+      heap_.pop_back();
+      const double d = dist_(qx, qy, x_[j], y_[j]);
+      if (best < 0 || d < best_dist || (d == best_dist && j < best)) {
+        if (best >= 0) evaluated_.emplace_back(best_dist + travelled_, best);
+        best = j;
+        best_dist = d;
+      } else {
+        evaluated_.emplace_back(d + travelled_, j);
+      }
+    }
+    for (const Entry& e : evaluated_) {
+      heap_.push_back(e);
+      std::push_heap(heap_.begin(), heap_.end(), Later());
+    }
+    evaluated_.clear();
+    return best;
+  }
+
+private:
+  typedef std::pair<double, int> Entry;
+  struct Later {
+    bool operator()(const Entry& a, const Entry& b) const { return a.first > b.first; }
+  };
+
+  const std::vector<double>& x_;
+  const std::vector<double>& y_;
+  PointDistFn dist_;
+  double abs_slack_;
+  std::vector<Entry> heap_, evaluated_;
+  double travelled_ = 0.0, last_x_ = 0.0, last_y_ = 0.0;
+  bool started_ = false;
+};
+
 // Nearest-centroid walk from pairwise distances alone: the next site is the
 // unvisited one with the smallest sum of squared distances to the visited
 // sites. For Euclidean distances this is the site nearest their centroid,

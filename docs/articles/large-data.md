@@ -53,12 +53,16 @@ The rules `nn_walk` and `kncn` repeatedly ask which unvisited site is
 nearest to a point. With `backend = "auto"`, the default,
 [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) answers
 these queries by a scan over all unvisited sites (the exact backend) for
-up to 500 sites and from a spatial tree above 500. The tree is a ball
-tree, which works for Euclidean and haversine distances alike; each
-visited site is removed from it, so a query only meets sites that are
-still unvisited. The `backend` element of the result records the choice;
-the tree is labelled `kdtree`, the value of the `backend` argument that
-selects it.
+up to 500 sites and from an index above 500. For `nn_walk` the index is
+a ball tree, which works for Euclidean and haversine distances alike;
+each visited site is removed from it, so a query only meets sites that
+are still unvisited. For `kncn` the query point is the centroid, which
+moves little from one step to the next. The index keeps each unvisited
+site’s distance from an earlier centroid, and a site’s distance is
+computed again only when the centroid has since moved far enough for
+that site to be the nearest. The `backend` element of the result records
+the choice; the index is labelled `kdtree`, the value of the `backend`
+argument that selects it.
 
 ``` r
 
@@ -74,8 +78,8 @@ c(n400 = spacc(small$species, small$coords, method = "nn_walk",
 
 The rule `knn` sorts the sites by distance from each focal point and
 needs neither a matrix nor a tree; its backend reads `fixed_focus`.
-`gaussian` always uses the distance matrix, and `cone`, `random` and
-`collector` use neither.
+`gaussian` and `cone` compute the distances they need from the
+coordinates, and `random` and `collector` use none.
 
 Both backends follow the same rule and break ties between sites at
 exactly equal distance the same way, by the lower site index, so with
@@ -118,17 +122,17 @@ for (i in seq_len(nrow(grid))) {
 | Method  | Backend     | 2,000 sites (s) | 5,000 sites (s) |
 |:--------|:------------|----------------:|----------------:|
 | knn     | fixed focus |            0.01 |            0.03 |
-| kncn    | exact       |            0.03 |            0.11 |
-| nn_walk | exact       |            0.06 |            0.75 |
-| kncn    | kdtree      |            2.20 |           36.86 |
-| nn_walk | kdtree      |            0.03 |            0.04 |
+| kncn    | exact       |            0.03 |            0.14 |
+| nn_walk | exact       |            0.05 |            0.38 |
+| kncn    | kdtree      |            0.02 |            0.04 |
+| nn_walk | kdtree      |            0.01 |            0.03 |
 
 For `nn_walk` the tree is the faster backend, and the gap grows with the
 number of sites, because the exact backend scans a full row of the
 matrix at every step. For `kncn` the exact backend computes the distance
 from the centroid to every unvisited site at every step, without a
-matrix; the two backends take the same time at 2,000 sites, and the tree
-is ahead at 5,000. `knn` is the fastest rule throughout.
+matrix, and the index is ahead at both sizes. `knn` is as fast as the
+fastest walk at both sizes.
 
 At 20,000 sites the exact backend of `nn_walk` needs a matrix of 20,000
 by 20,000 values, 3.2 GB, so it is left out here. The other paths:
@@ -148,17 +152,15 @@ c(knn = timed(spacc(big$species, big$coords, method = "knn",
                              backend = "kdtree", n_seeds = 50,
                              progress = FALSE)))
 #>          knn   kncn_exact    kncn_tree nn_walk_tree 
-#>         0.22        21.05         1.41         0.34
+#>         0.04         2.45         0.11         0.09
 ```
 
 At this size the scan of the exact backend shows for `kncn` as well, and
-the tree, which `auto` picks, is the faster of the two.
+the index, which `auto` picks, is the faster of the two.
 
 Under haversine distance a tree query evaluates great-circle distances,
 while the exact backend of `nn_walk` reads them from its matrix. The
-tree then overtakes the scan at a larger site count, so for `nn_walk`
-with haversine distance `auto` switches at 2,000 sites instead of 500.
-The chunk below runs both backends on one thread:
+chunk below runs both backends on one thread:
 
 ``` r
 
@@ -177,14 +179,14 @@ hav$seconds <- mapply(function(backend, n) {
 }, hav$backend, hav$n)
 hav
 #>   backend    n seconds
-#> 1   exact 1000    0.92
-#> 2  kdtree 1000    0.63
-#> 3   exact 4000   29.90
-#> 4  kdtree 4000    4.53
+#> 1   exact 1000    0.11
+#> 2  kdtree 1000    0.04
+#> 3   exact 4000    2.14
+#> 4  kdtree 4000    0.20
 ```
 
-At 1,000 sites the exact backend is the faster one, at 4,000 sites the
-tree.
+The tree is the faster backend at both sizes, and the gap grows with the
+number of sites.
 
 ## Precomputing distances
 
@@ -199,7 +201,7 @@ d5 <- sim_survey(5000)
 build_time <- timed(dm <- distances(d5$coords))
 c(seconds = build_time, megabytes = round(object.size(dm) / 1e6))
 #>   seconds megabytes 
-#>      0.11    200.00
+#>      0.13    200.00
 ```
 
 Every ordering rule then takes its distances from the matrix. A supplied
@@ -213,14 +215,14 @@ c(matrix = timed(spacc(d5$species, dm, method = "nn_walk", n_seeds = 50,
   coords_tree = timed(spacc(d5$species, d5$coords, method = "nn_walk",
                             n_seeds = 50, progress = FALSE)))
 #>      matrix coords_tree 
-#>        0.66        0.05
+#>        0.21        0.02
 ```
 
-What precomputing saves is the matrix build, which `gaussian` and the
-exact backend of `nn_walk` otherwise repeat at every call; at 5,000
-sites that build is the time printed above. `gaussian` itself scans all
-unvisited sites at every step, draws from R’s random number generator
-and runs on one thread:
+What precomputing saves is the matrix build, which the exact backend of
+`nn_walk` otherwise repeats at every call; at 5,000 sites that build is
+the time printed above. `gaussian` scans all unvisited sites at every
+step, computing their distances from the current site from the
+coordinates or reading them from a supplied matrix:
 
 ``` r
 
@@ -231,11 +233,11 @@ c(coords = timed(spacc(d2$species, d2$coords, method = "gaussian",
   matrix = timed(spacc(d2$species, dm2, method = "gaussian",
                        n_seeds = 50, progress = FALSE)))
 #> coords matrix 
-#>  12.15  10.89
+#>   0.11   0.16
 ```
 
-The two times agree: at 2,000 sites the matrix build is a small part of
-a `gaussian` run. A precomputed matrix is also the way to bring in
+The two times are close: at 2,000 sites the matrix build is a small part
+of a `gaussian` run. A precomputed matrix is also the way to bring in
 distances that are not Euclidean or haversine, through the `fun`
 argument of
 [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
@@ -264,7 +266,7 @@ secs <- sapply(th, function(t) {
 })
 setNames(round(secs, 2), paste(th, "threads"))
 #>  1 threads  4 threads 16 threads 
-#>      58.61      14.07       5.25
+#>       1.94       0.84       0.46
 ```
 
 The run time falls with the number of threads, though by less than the
@@ -275,15 +277,16 @@ before a large run so that other jobs keep their cores.
 
 For surveys of thousands of sites, measured on the machine above:
 
-- `knn` (fixed focus) needs no matrix and was the fastest rule at every
-  size, under a tenth of a second for 50 seeds on 20,000 sites.
+- `knn` (fixed focus) needs no matrix and was as fast as the fastest
+  walk at every size, under a tenth of a second for 50 seeds on 20,000
+  sites.
 - `nn_walk` keeps `backend = "auto"`, which picks the tree above 500
   sites; do not pass a `spacc_dist` object for it on large surveys.
 - `kncn` keeps `backend = "auto"` as well; neither of its backends
   builds a matrix.
-- `gaussian` holds the full matrix in memory and runs on one thread; its
-  run time at 2,000 sites is in [Precomputing
-  distances](#precomputing-distances).
+- `gaussian` needs no matrix and runs in parallel over seeds; its run
+  time grows with the square of the number of sites. The time at 2,000
+  sites is in [Precomputing distances](#precomputing-distances).
 - Each seed is an independent order, so the run time grows in proportion
   to `n_seeds`; the seed count needed for a stable band is discussed in
   [How spatial accumulation

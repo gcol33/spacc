@@ -169,6 +169,51 @@ TEST_CASE("kncn_order", "[accumulation]") {
 }
 
 
+TEST_CASE("DriftBoundNearest walks equal the brute-force kncn walks", "[accumulation]") {
+  auto check = [](const std::vector<double>& x, const std::vector<double>& y,
+                  PointDistance dist, double abs_slack) {
+    for (int seed : {0, 17, static_cast<int>(x.size()) - 1}) {
+      std::vector<int> brute, bound;
+      kncn_order(x, y, seed,
+        [&](double cx, double cy, const VisitedFlags& visited) {
+          return nearest_unvisited_point(cx, cy, x, y, visited, dist);
+        }, brute);
+      DriftBoundNearest<PointDistance> nearest(x, y, dist, abs_slack);
+      kncn_order(x, y, seed,
+        [&](double cx, double cy, const VisitedFlags& visited) {
+          return nearest(cx, cy, visited);
+        }, bound);
+      REQUIRE(bound == brute);
+    }
+  };
+  unsigned state = 11u;
+  auto unif = [&]() {
+    state = state * 1664525u + 1013904223u;
+    return (state >> 8) / 16777216.0;
+  };
+
+  SECTION("random planar points") {
+    std::vector<double> x(800), y(800);
+    for (int i = 0; i < 800; i++) { x[i] = unif(); y[i] = unif(); }
+    check(x, y, PointDistance{false}, 0.0);
+  }
+
+  SECTION("a grid, where distances tie") {
+    std::vector<double> x, y;
+    for (int i = 0; i < 25; i++) {
+      for (int j = 0; j < 25; j++) { x.push_back(i); y.push_back(j); }
+    }
+    check(x, y, PointDistance{false}, 0.0);
+  }
+
+  SECTION("haversine, across the dateline and towards the poles") {
+    std::vector<double> lon(600), lat(600);
+    for (int i = 0; i < 600; i++) { lon[i] = -180 + 360 * unif(); lat[i] = -85 + 170 * unif(); }
+    check(lon, lat, PointDistance{true}, 1e-3);
+  }
+}
+
+
 TEST_CASE("focal_order", "[accumulation]") {
   std::vector<double> x = {0.0, 3.0, 1.0, 1.0};
   std::vector<double> y = {0.0, 0.0, 0.0, 0.0};

@@ -190,12 +190,17 @@ change; the ratios between backends are the part to read.</p>
 which unvisited site is nearest to a point. With
 <code>backend = "auto"</code>, the default, <code><a href="../reference/spacc.html">spacc()</a></code> answers
 these queries by a scan over all unvisited sites (the exact backend) for
-up to 500 sites and from a spatial tree above 500. The tree is a ball
-tree, which works for Euclidean and haversine distances alike; each
-visited site is removed from it, so a query only meets sites that are
-still unvisited. The <code>backend</code> element of the result records
-the choice; the tree is labelled <code>kdtree</code>, the value of the
-<code>backend</code> argument that selects it.</p>
+up to 500 sites and from an index above 500. For <code>nn_walk</code>
+the index is a ball tree, which works for Euclidean and haversine
+distances alike; each visited site is removed from it, so a query only
+meets sites that are still unvisited. For <code>kncn</code> the query
+point is the centroid, which moves little from one step to the next. The
+index keeps each unvisited site’s distance from an earlier centroid, and
+a site’s distance is computed again only when the centroid has since
+moved far enough for that site to be the nearest. The
+<code>backend</code> element of the result records the choice; the index
+is labelled <code>kdtree</code>, the value of the <code>backend</code>
+argument that selects it.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">400</span><span class="op">)</span></span>
 <span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
@@ -207,9 +212,9 @@ the choice; the tree is labelled <code>kdtree</code>, the value of the
 <span><span class="co">#&gt;  "exact" "kdtree"</span></span></code></pre></div>
 <p>The rule <code>knn</code> sorts the sites by distance from each focal
 point and needs neither a matrix nor a tree; its backend reads
-<code>fixed_focus</code>. <code>gaussian</code> always uses the distance
-matrix, and <code>cone</code>, <code>random</code> and
-<code>collector</code> use neither.</p>
+<code>fixed_focus</code>. <code>gaussian</code> and <code>cone</code>
+compute the distances they need from the coordinates, and
+<code>random</code> and <code>collector</code> use none.</p>
 <p>Both backends follow the same rule and break ties between sites at
 exactly equal distance the same way, by the lower site index, so with
 the same seed they return identical orders:</p>
@@ -260,25 +265,25 @@ the same seed they return identical orders:</p>
 <td align="left">kncn</td>
 <td align="left">exact</td>
 <td align="right">0.03</td>
-<td align="right">0.11</td>
+<td align="right">0.14</td>
 </tr>
 <tr class="odd">
 <td align="left">nn_walk</td>
 <td align="left">exact</td>
-<td align="right">0.06</td>
-<td align="right">0.75</td>
+<td align="right">0.05</td>
+<td align="right">0.38</td>
 </tr>
 <tr class="even">
 <td align="left">kncn</td>
 <td align="left">kdtree</td>
-<td align="right">2.20</td>
-<td align="right">36.86</td>
+<td align="right">0.02</td>
+<td align="right">0.04</td>
 </tr>
 <tr class="odd">
 <td align="left">nn_walk</td>
 <td align="left">kdtree</td>
+<td align="right">0.01</td>
 <td align="right">0.03</td>
-<td align="right">0.04</td>
 </tr>
 </tbody>
 </table>
@@ -286,9 +291,8 @@ the same seed they return identical orders:</p>
 grows with the number of sites, because the exact backend scans a full
 row of the matrix at every step. For <code>kncn</code> the exact backend
 computes the distance from the centroid to every unvisited site at every
-step, without a matrix; the two backends take the same time at 2,000
-sites, and the tree is ahead at 5,000. <code>knn</code> is the fastest
-rule throughout.</p>
+step, without a matrix, and the index is ahead at both sizes.
+<code>knn</code> is as fast as the fastest walk at both sizes.</p>
 <p>At 20,000 sites the exact backend of <code>nn_walk</code> needs a
 matrix of 20,000 by 20,000 values, 3.2 GB, so it is left out here. The
 other paths:</p>
@@ -306,16 +310,13 @@ other paths:</p>
 <span>                             backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                             progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          knn   kncn_exact    kncn_tree nn_walk_tree </span></span>
-<span><span class="co">#&gt;         0.22        21.05         1.41         0.34</span></span></code></pre></div>
+<span><span class="co">#&gt;         0.04         2.45         0.11         0.09</span></span></code></pre></div>
 <p>At this size the scan of the exact backend shows for
-<code>kncn</code> as well, and the tree, which <code>auto</code> picks,
+<code>kncn</code> as well, and the index, which <code>auto</code> picks,
 is the faster of the two.</p>
 <p>Under haversine distance a tree query evaluates great-circle
 distances, while the exact backend of <code>nn_walk</code> reads them
-from its matrix. The tree then overtakes the scan at a larger site
-count, so for <code>nn_walk</code> with haversine distance
-<code>auto</code> switches at 2,000 sites instead of 500. The chunk
-below runs both backends on one thread:</p>
+from its matrix. The chunk below runs both backends on one thread:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lonlat_survey</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -332,12 +333,12 @@ below runs both backends on one thread:</p>
 <span><span class="op">}</span>, <span class="va">hav</span><span class="op">$</span><span class="va">backend</span>, <span class="va">hav</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">hav</span></span>
 <span><span class="co">#&gt;   backend    n seconds</span></span>
-<span><span class="co">#&gt; 1   exact 1000    0.92</span></span>
-<span><span class="co">#&gt; 2  kdtree 1000    0.63</span></span>
-<span><span class="co">#&gt; 3   exact 4000   29.90</span></span>
-<span><span class="co">#&gt; 4  kdtree 4000    4.53</span></span></code></pre></div>
-<p>At 1,000 sites the exact backend is the faster one, at 4,000 sites
-the tree.</p>
+<span><span class="co">#&gt; 1   exact 1000    0.11</span></span>
+<span><span class="co">#&gt; 2  kdtree 1000    0.04</span></span>
+<span><span class="co">#&gt; 3   exact 4000    2.14</span></span>
+<span><span class="co">#&gt; 4  kdtree 4000    0.20</span></span></code></pre></div>
+<p>The tree is the faster backend at both sizes, and the gap grows with
+the number of sites.</p>
 </div>
 <div class="section level2">
 <h2 id="precomputing-distances">Precomputing distances<a class="anchor" aria-label="anchor" href="#precomputing-distances"></a>
@@ -351,7 +352,7 @@ sites: 8 bytes per pair.</p>
 <span><span class="va">build_time</span> <span class="op">&lt;-</span> <span class="fu">timed</span><span class="op">(</span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seconds <span class="op">=</span> <span class="va">build_time</span>, megabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seconds megabytes </span></span>
-<span><span class="co">#&gt;      0.11    200.00</span></span></code></pre></div>
+<span><span class="co">#&gt;      0.13    200.00</span></span></code></pre></div>
 <p>Every ordering rule then takes its distances from the matrix. A
 supplied matrix always takes the exact backend, so for
 <code>nn_walk</code> above a few thousand sites it is slower than the
@@ -362,13 +363,13 @@ tree the coordinates would get:</p>
 <span>  coords_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">species</span>, <span class="va">d5</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
 <span>                            n_seeds <span class="op">=</span> <span class="fl">50</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      matrix coords_tree </span></span>
-<span><span class="co">#&gt;        0.66        0.05</span></span></code></pre></div>
-<p>What precomputing saves is the matrix build, which
-<code>gaussian</code> and the exact backend of <code>nn_walk</code>
-otherwise repeat at every call; at 5,000 sites that build is the time
-printed above. <code>gaussian</code> itself scans all unvisited sites at
-every step, draws from R’s random number generator and runs on one
-thread:</p>
+<span><span class="co">#&gt;        0.21        0.02</span></span></code></pre></div>
+<p>What precomputing saves is the matrix build, which the exact backend
+of <code>nn_walk</code> otherwise repeats at every call; at 5,000 sites
+that build is the time printed above. <code>gaussian</code> scans all
+unvisited sites at every step, computing their distances from the
+current site from the coordinates or reading them from a supplied
+matrix:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="va">dm2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d2</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span></span>
@@ -377,11 +378,11 @@ thread:</p>
 <span>  matrix <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">d2</span><span class="op">$</span><span class="va">species</span>, <span class="va">dm2</span>, method <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
 <span>                       n_seeds <span class="op">=</span> <span class="fl">50</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; coords matrix </span></span>
-<span><span class="co">#&gt;  12.15  10.89</span></span></code></pre></div>
-<p>The two times agree: at 2,000 sites the matrix build is a small part
-of a <code>gaussian</code> run. A precomputed matrix is also the way to
-bring in distances that are not Euclidean or haversine, through the
-<code>fun</code> argument of <code><a href="../reference/distances.html">distances()</a></code> or from an
+<span><span class="co">#&gt;   0.11   0.16</span></span></code></pre></div>
+<p>The two times are close: at 2,000 sites the matrix build is a small
+part of a <code>gaussian</code> run. A precomputed matrix is also the
+way to bring in distances that are not Euclidean or haversine, through
+the <code>fun</code> argument of <code><a href="../reference/distances.html">distances()</a></code> or from an
 <code>sf</code> layer in longitude and latitude, which gives geodesic
 distances in metres. A matrix only holds distances between sites, which
 changes three rules, as described in <a href="data-preparation.html#coordinate-formats">Preparing
@@ -406,7 +407,7 @@ one after another. The default is <code>detectCores() - 1</code>.</p>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">secs</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">th</span>, <span class="st">"threads"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  1 threads  4 threads 16 threads </span></span>
-<span><span class="co">#&gt;      58.61      14.07       5.25</span></span></code></pre></div>
+<span><span class="co">#&gt;       1.94       0.84       0.46</span></span></code></pre></div>
 <p>The run time falls with the number of threads, though by less than
 the thread count. On a shared machine, set <code>n_cores</code> below
 the default before a large run so that other jobs keep their cores.</p>
@@ -417,9 +418,9 @@ the default before a large run so that other jobs keep their cores.</p>
 <p>For surveys of thousands of sites, measured on the machine above:</p>
 <ul>
 <li>
-<code>knn</code> (fixed focus) needs no matrix and was the fastest
-rule at every size, under a tenth of a second for 50 seeds on 20,000
-sites.</li>
+<code>knn</code> (fixed focus) needs no matrix and was as fast as
+the fastest walk at every size, under a tenth of a second for 50 seeds
+on 20,000 sites.</li>
 <li>
 <code>nn_walk</code> keeps <code>backend = "auto"</code>, which
 picks the tree above 500 sites; do not pass a <code>spacc_dist</code>
@@ -428,8 +429,10 @@ object for it on large surveys.</li>
 <code>kncn</code> keeps <code>backend = "auto"</code> as well;
 neither of its backends builds a matrix.</li>
 <li>
-<code>gaussian</code> holds the full matrix in memory and runs on
-one thread; its run time at 2,000 sites is in <a href="#precomputing-distances">Precomputing distances</a>.</li>
+<code>gaussian</code> needs no matrix and runs in parallel over
+seeds; its run time grows with the square of the number of sites. The
+time at 2,000 sites is in <a href="#precomputing-distances">Precomputing
+distances</a>.</li>
 <li>Each seed is an independent order, so the run time grows in
 proportion to <code>n_seeds</code>; the seed count needed for a stable
 band is discussed in <a href="theory.html#focal-points-and-uncertainty">How spatial accumulation

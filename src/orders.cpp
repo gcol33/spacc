@@ -187,31 +187,33 @@ IntegerMatrix cpp_kncn_order(NumericVector x, NumericVector y, IntegerVector see
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }
 
-struct KncnTreeGen {
+// The centroid moves little per step, so the nearest unvisited site is found
+// from bounds on the distances evaluated at earlier steps
+// (spacc::DriftBoundNearest). Haversine distances are in kilometres; 1 m of
+// slack covers their rounding.
+struct KncnBoundGen {
   std::vector<double> x, y;
   RVector<int> seeds;
   spacc::PointDistance dist;
 
-  typedef BallTree Context;
-  Context context() const { return BallTree(x, y, dist); }
+  typedef NoContext Context;
+  Context context() const { return Context(); }
 
-  void generate(Context& tree, std::size_t s, std::vector<int>& order) const {
-    tree.reset();
-    tree.remove(seeds[s]);
+  void generate(Context&, std::size_t s, std::vector<int>& order) const {
+    spacc::DriftBoundNearest<spacc::PointDistance> nearest(x, y, dist,
+                                                           dist.haversine ? 1e-3 : 0.0);
     spacc::kncn_order(x, y, seeds[s],
-      [&](double cx, double cy, const spacc::VisitedFlags&) {
-        const int next = tree.nearest(cx, cy);
-        tree.remove(next);
-        return next;
+      [&](double cx, double cy, const spacc::VisitedFlags& visited) {
+        return nearest(cx, cy, visited);
       }, order);
   }
 };
 
 // [[Rcpp::export]]
-IntegerMatrix cpp_kncn_tree_order(NumericVector x, NumericVector y, IntegerVector seeds,
-                                  std::string distance = "euclidean", int n_cores = 1) {
-  KncnTreeGen gen{to_std(x), to_std(y), RVector<int>(seeds),
-                  spacc::PointDistance{distance == "haversine"}};
+IntegerMatrix cpp_kncn_bound_order(NumericVector x, NumericVector y, IntegerVector seeds,
+                                   std::string distance = "euclidean", int n_cores = 1) {
+  KncnBoundGen gen{to_std(x), to_std(y), RVector<int>(seeds),
+                   spacc::PointDistance{distance == "haversine"}};
   return generate_orders(gen, seeds.size(), x.size(), n_cores);
 }
 

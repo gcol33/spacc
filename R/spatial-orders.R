@@ -167,24 +167,18 @@
   cpp_focal_order(coords$x, coords$y, coords$x, coords$y, distance, n_cores) + 1L
 }
 
-# Site count above which `backend = "auto"` queries the spatial tree. Under
-# haversine distance a tree query evaluates trigonometric distances while the
-# exact nn_walk reads them from a stored matrix, so the tree overtakes the
-# scan at a larger site count there.
-.tree_threshold <- function(method, distance) {
-  if (method == "nn_walk" && distance == "haversine") 2000L else 500L
-}
-
-# Should the nearest-neighbour methods query a spatial tree instead of a
-# distance matrix? A supplied matrix (spacc_dist input, spatiotemporal
-# composite) is always used as given; a plain matrix is only a cache of the
-# coordinate distances and leaves the choice to `backend`.
-.use_tree <- function(backend, n_sites, dist_mat, method, distance) {
+# Should the nearest-neighbour methods query their index instead of
+# scanning? A supplied matrix (spacc_dist input, spatiotemporal composite) is
+# always used as given; a plain matrix is only a cache of the coordinate
+# distances and leaves the choice to `backend`. `auto` takes the index above
+# 500 sites, where it was as fast as the scan or faster for both methods and
+# both distances.
+.use_tree <- function(backend, n_sites, dist_mat) {
   if (inherits(dist_mat, "spacc_dist")) return(FALSE)
   switch(backend,
     kdtree = TRUE,
     exact = FALSE,
-    auto = n_sites > .tree_threshold(method, distance),
+    auto = n_sites > 500L,
     stop("Unknown backend: ", backend, call. = FALSE)
   )
 }
@@ -327,7 +321,7 @@
   n_orders <- length(seeds)
 
   use_tree <- method %in% c("nn_walk", "kncn") &&
-    .use_tree(backend, n_sites, dist_mat, method, distance)
+    .use_tree(backend, n_sites, dist_mat)
   needs_matrix <- method == "nn_walk" && !use_tree
   if (needs_matrix && is.null(dist_mat)) {
     dist_mat <- cpp_distance_matrix(coords$x, coords$y, distance)
@@ -346,7 +340,7 @@
       cpp_kncn_matrix_order(dist_mat, seeds0, n_cores)
     } else if (use_tree) {
       result$backend <- "kdtree"
-      cpp_kncn_tree_order(coords$x, coords$y, seeds0, distance, n_cores)
+      cpp_kncn_bound_order(coords$x, coords$y, seeds0, distance, n_cores)
     } else {
       result$backend <- "exact"
       cpp_kncn_order(coords$x, coords$y, seeds0, distance, n_cores)

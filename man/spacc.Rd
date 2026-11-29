@@ -66,14 +66,16 @@ directions as great-circle bearings.}
 
 \item{backend}{Character. Nearest-neighbor backend for \code{nn_walk} and \code{kncn}:
 \itemize{
-\item \code{"auto"} (default): Uses exact (brute-force) for <=500 sites,
-spatial tree for >500 sites. For \code{nn_walk} with haversine distance the
-switch is at 2,000 sites.
+\item \code{"auto"} (default): Uses exact (brute-force) for <=500 sites, the
+index for >500 sites.
 \item \code{"exact"}: Always scan all unvisited sites (\code{nn_walk} from a
 precomputed distance matrix).
-\item \code{"kdtree"}: Always use the spatial tree, a ball tree from which visited
-sites are removed, for Euclidean and haversine distances. Faster for
-large datasets, no distance matrix needed.
+\item \code{"kdtree"}: Always use the index, for Euclidean and haversine
+distances. For \code{nn_walk} it is a ball tree from which visited sites
+are removed; for \code{kncn} a heap of the unvisited sites' distances from
+earlier centroids, of which only those the centroid's movement could
+make the nearest are evaluated again. Faster for large datasets, no
+distance matrix needed.
 Both backends return the same orders. A supplied distance matrix
 (\code{spacc_dist} coordinates or the spatiotemporal composite built from
 \code{time}) is always used as given, so those inputs take the exact backend.

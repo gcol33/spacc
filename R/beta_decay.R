@@ -180,6 +180,8 @@ betaDecay <- function(x,
 # Fit a single decay model to pairwise data. Every model is fitted by least
 # squares to the dissimilarities of all pairs at positive distance, so their
 # AIC values compare fits to the same data (as betapart::decay.model() does).
+# The nonlinear models start nls() from the compiled fit (cpp_decay_fit()),
+# so nls() only confirms convergence and builds the fit object.
 fit_decay_model <- function(pairs, model) {
   d <- pairs$distance
   beta <- pairs$dissimilarity
@@ -191,9 +193,10 @@ fit_decay_model <- function(pairs, model) {
   control <- stats::nls.control(maxiter = 100, warnOnly = TRUE)
 
   if (model == "exponential") {
+    start <- cpp_decay_fit(d, beta, power = FALSE, a0 = 1, b0 = 1 / stats::median(d))
     fit <- stats::nls(
       beta ~ .exp_decay(d, a, b),
-      start = list(a = 1, b = 1 / stats::median(d)),
+      start = as.list(start),
       control = control,
       algorithm = "port",
       lower = c(0, 0),
@@ -204,13 +207,11 @@ fit_decay_model <- function(pairs, model) {
                 aic = stats::AIC(fit)))
 
   } else if (model == "power") {
-    # Start from the log-log regression on the pairs with beta > 0
-    pos <- beta > 0
-    if (sum(pos) < 3) return(NULL)
-    start <- stats::coef(stats::lm(log(beta[pos]) ~ log(d[pos])))
+    if (sum(beta > 0) < 3) return(NULL)
+    start <- cpp_decay_fit(d, beta, power = TRUE)
     fit <- stats::nls(
       beta ~ .power_decay(d, a, b),
-      start = list(a = exp(start[[1]]), b = start[[2]]),
+      start = as.list(start),
       control = control,
       algorithm = "port",
       lower = c(0, -Inf)

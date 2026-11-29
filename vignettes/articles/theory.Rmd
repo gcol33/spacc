@@ -446,20 +446,26 @@ by lowering the counts on its path to the root. A query skips nodes whose
 count is zero. For `nn_walk` the query point is the last site added, at
 the edge of the visited set. For `kncn` it is the centroid, in the middle
 of the visited set; the nodes that lie wholly inside that set are empty
-and skipped at once, so the query only works through the nodes along its
-edge. A ball there still reaches into the visited set, so each node also
-keeps the bounding box of its unvisited sites, which shrinks as sites are
-removed; a node is skipped when either its ball or its box lies farther
-away than the best site found so far. The build is $O(n \log n)$.
+and skipped at once, but the query still works through every node along
+the edge of the set, all at about the same distance from the centroid.
+The build is $O(n \log n)$.
+
+**Moving centroid.** `kncn` therefore does not query the tree. The
+centroid of $k$ visited sites moves by $1/(k+1)$ of its distance to the
+site added, so it moves little from one step to the next. Each unvisited
+site $j$ keeps the distance $d_j$ it had from the centroid when it was last
+evaluated, at which time the centroid had travelled a path of length
+$P_j$. If the centroid has travelled $P$ by now, the triangle inequality
+gives a current distance of at least $d_j - (P - P_j)$. The sites wait in
+a heap ordered by $d_j + P_j$. A step evaluates sites from the top of the
+heap until the best distance found is below every remaining bound, so it
+returns the site an exhaustive scan would return; at 50,000 uniformly
+scattered sites it evaluates about 15 per step.
 
 | Backend | Distance | Memory | Selected when |
 |---|---|---|---|
 | Exact | any | $O(n^2)$ for `nn_walk`, $O(n)$ for `kncn` | $n \le 500$ (auto), or a supplied matrix |
-| Ball tree | Euclidean or haversine | $O(n)$ | $n > 500$ (auto) |
-
-For `nn_walk` with haversine distance `auto` switches at 2,000 sites
-instead of 500: a tree query evaluates great-circle distances, which the
-exact backend reads from its matrix.
+| Ball tree (`nn_walk`), centroid heap (`kncn`) | Euclidean or haversine | $O(n)$ | $n > 500$ (auto) |
 
 Run times of both backends are measured in
 [Running on many sites](large-data.html).

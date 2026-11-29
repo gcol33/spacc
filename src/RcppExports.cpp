@@ -189,6 +189,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_decay_fit
+NumericVector cpp_decay_fit(NumericVector d, NumericVector beta, bool power, double a0, double b0);
+RcppExport SEXP _spacc_cpp_decay_fit(SEXP dSEXP, SEXP betaSEXP, SEXP powerSEXP, SEXP a0SEXP, SEXP b0SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type d(dSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< bool >::type power(powerSEXP);
+    Rcpp::traits::input_parameter< double >::type a0(a0SEXP);
+    Rcpp::traits::input_parameter< double >::type b0(b0SEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_decay_fit(d, beta, power, a0, b0));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_coverage
 double calc_coverage(NumericVector abundances);
 RcppExport SEXP _spacc_calc_coverage(SEXP abundancesSEXP) {
@@ -505,9 +520,9 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// cpp_kncn_tree_order
-IntegerMatrix cpp_kncn_tree_order(NumericVector x, NumericVector y, IntegerVector seeds, std::string distance, int n_cores);
-RcppExport SEXP _spacc_cpp_kncn_tree_order(SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
+// cpp_kncn_bound_order
+IntegerMatrix cpp_kncn_bound_order(NumericVector x, NumericVector y, IntegerVector seeds, std::string distance, int n_cores);
+RcppExport SEXP _spacc_cpp_kncn_bound_order(SEXP xSEXP, SEXP ySEXP, SEXP seedsSEXP, SEXP distanceSEXP, SEXP n_coresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -516,7 +531,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type seeds(seedsSEXP);
     Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_kncn_tree_order(x, y, seeds, distance, n_cores));
+    rcpp_result_gen = Rcpp::wrap(cpp_kncn_bound_order(x, y, seeds, distance, n_cores));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -816,6 +831,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_pairwise_beta", (DL_FUNC) &_spacc_cpp_pairwise_beta, 5},
     {"_spacc_cpp_pairwise_beta_matrix", (DL_FUNC) &_spacc_cpp_pairwise_beta_matrix, 3},
     {"_spacc_cpp_decay_curve", (DL_FUNC) &_spacc_cpp_decay_curve, 4},
+    {"_spacc_cpp_decay_fit", (DL_FUNC) &_spacc_cpp_decay_fit, 5},
     {"_spacc_calc_coverage", (DL_FUNC) &_spacc_calc_coverage, 1},
     {"_spacc_cpp_more_undetected", (DL_FUNC) &_spacc_cpp_more_undetected, 4},
     {"_spacc_calc_chiu_coverage", (DL_FUNC) &_spacc_calc_chiu_coverage, 4},
@@ -839,7 +855,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_nn_walk_order", (DL_FUNC) &_spacc_cpp_nn_walk_order, 3},
     {"_spacc_cpp_nn_walk_tree_order", (DL_FUNC) &_spacc_cpp_nn_walk_tree_order, 5},
     {"_spacc_cpp_kncn_order", (DL_FUNC) &_spacc_cpp_kncn_order, 5},
-    {"_spacc_cpp_kncn_tree_order", (DL_FUNC) &_spacc_cpp_kncn_tree_order, 5},
+    {"_spacc_cpp_kncn_bound_order", (DL_FUNC) &_spacc_cpp_kncn_bound_order, 5},
     {"_spacc_cpp_kncn_matrix_order", (DL_FUNC) &_spacc_cpp_kncn_matrix_order, 3},
     {"_spacc_cpp_gaussian_order", (DL_FUNC) &_spacc_cpp_gaussian_order, 7},
     {"_spacc_cpp_gaussian_matrix_order", (DL_FUNC) &_spacc_cpp_gaussian_matrix_order, 5},

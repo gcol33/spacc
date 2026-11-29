@@ -48,11 +48,11 @@ spacc supports:
   longitude and latitude with no projection step, and an sf polygon
   through `focal_domain` restricts the focal points to a known study
   boundary.
-- **Large site sets.** Above 500 sites (2,000 for a nearest-neighbour
-  walk on haversine distances) the nearest-neighbour methods switch from
-  a distance matrix to a ball tree that drops visited sites as the walk
-  proceeds, for Euclidean and haversine distances alike ([How spatial
-  accumulation
+- **Large site sets.** Above 500 sites the nearest-neighbour walk
+  switches from a distance matrix to a ball tree that drops visited
+  sites as the walk proceeds, and the centroid walk recomputes only the
+  distances that the centroid’s movement could have made the smallest,
+  for Euclidean and haversine distances alike ([How spatial accumulation
   works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
 - **Fitting and comparing curves.**
   [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.html)

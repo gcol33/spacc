@@ -1044,12 +1044,21 @@ nodes whose count is zero. For <code>nn_walk</code> the query point is
 the last site added, at the edge of the visited set. For
 <code>kncn</code> it is the centroid, in the middle of the visited set;
 the nodes that lie wholly inside that set are empty and skipped at once,
-so the query only works through the nodes along its edge. A ball there
-still reaches into the visited set, so each node also keeps the bounding
-box of its unvisited sites, which shrinks as sites are removed; a node
-is skipped when either its ball or its box lies farther away than the
-best site found so far. The build is <span class="math inline">\(O(n
-\log n)\)</span>.</p>
+but the query still works through every node along the edge of the set,
+all at about the same distance from the centroid. The build is <span class="math inline">\(O(n \log n)\)</span>.</p>
+<p><strong>Moving centroid.</strong> <code>kncn</code> therefore does
+not query the tree. The centroid of <span class="math inline">\(k\)</span> visited sites moves by <span class="math inline">\(1/(k+1)\)</span> of its distance to the site
+added, so it moves little from one step to the next. Each unvisited site
+<span class="math inline">\(j\)</span> keeps the distance <span class="math inline">\(d_j\)</span> it had from the centroid when it was
+last evaluated, at which time the centroid had travelled a path of
+length <span class="math inline">\(P_j\)</span>. If the centroid has
+travelled <span class="math inline">\(P\)</span> by now, the triangle
+inequality gives a current distance of at least <span class="math inline">\(d_j - (P - P_j)\)</span>. The sites wait in a heap
+ordered by <span class="math inline">\(d_j + P_j\)</span>. A step
+evaluates sites from the top of the heap until the best distance found
+is below every remaining bound, so it returns the site an exhaustive
+scan would return; at 50,000 uniformly scattered sites it evaluates
+about 15 per step.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -1077,7 +1086,8 @@ best site found so far. The build is <span class="math inline">\(O(n
 matrix</td>
 </tr>
 <tr class="even">
-<td>Ball tree</td>
+<td>Ball tree (<code>nn_walk</code>), centroid heap
+(<code>kncn</code>)</td>
 <td>Euclidean or haversine</td>
 <td><span class="math inline">\(O(n)\)</span></td>
 <td>
@@ -1085,10 +1095,6 @@ matrix</td>
 </tr>
 </tbody>
 </table>
-<p>For <code>nn_walk</code> with haversine distance <code>auto</code>
-switches at 2,000 sites instead of 500: a tree query evaluates
-great-circle distances, which the exact backend reads from its
-matrix.</p>
 <p>Run times of both backends are measured in <a href="large-data.html">Running on many sites</a>.</p>
 <p>The two backends compute the same ordering rule and break ties in
 distance by the lower site index, so they return the same orders; only

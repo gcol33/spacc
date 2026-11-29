@@ -121,9 +121,10 @@
 <li>The Gaussian method runs in parallel over seeds and reproduces the serial orders and random-number stream exactly (10,000 sites, 16 threads: 350 s to 12 s).</li>
 <li>Nearest-neighbour searches under haversine distance run the ball tree on unit vectors and decide among the chord-nearest candidates with the haversine formula (<code>kncn</code>, 50,000 sites, one thread: 570 s to 28 s); orders are unchanged.</li>
 <li>The Gaussian method evaluates its weights with an inline exponential (Cephes coefficients, relative error about 3e-16) instead of the C library’s (10,000 sites, 10 seeds, one thread: 36 s to 6.8 s); orders and the random-number stream are unchanged in all tested cases, including bandwidths small enough for weights to underflow.</li>
-<li>Tree nodes also keep the bounding box of their unvisited sites, which shrinks as sites are visited and bounds the distance to them more tightly than the ball when the query lies inside the visited set (<code>kncn</code>, 20,000 sites, 4 seeds, one thread: Euclidean 0.36 s to 0.25 s, haversine 0.67 s to 0.64 s); orders are unchanged.</li>
 <li>
-<code><a href="../reference/betaDecay.html">betaDecay()</a></code> evaluates its decay curves and their gradients in compiled code; <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> no longer differences numerically (2,000 sites: 8.2 s to 5.7 s).</li>
+<code>kncn</code> above the tree threshold no longer queries the ball tree. The centroid moves little per step, so each unvisited site keeps its distance from an earlier centroid, and by the triangle inequality only the sites that the centroid’s movement since then could make the nearest are evaluated again (about 15 per step at 50,000 uniformly scattered sites). 20,000 sites, 4 seeds, one thread: Euclidean 0.36 s to 0.08 s, haversine 0.67 s to 0.23 s; orders are unchanged.</li>
+<li>
+<code><a href="../reference/betaDecay.html">betaDecay()</a></code> fits the exponential and power models by compiled Levenberg-Marquardt steps and starts <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> at that solution, which then converges in one or two iterations; the curves and gradients <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> evaluates are compiled too (2,000 sites: 8.2 s to 2.3 s).</li>
 <li>The curveball, independent swap, spatial swap and torus null models of <code><a href="../reference/ses.html">ses()</a></code> are compiled code drawing the same random numbers as before (1,000 sites, curveball: 65 s to 1.1 s).</li>
 <li>What changed in the <code><a href="../reference/arc.html">arc()</a></code> computation:
 <ul><li>Each curve is fitted by Newton steps with the exact Hessian, with Levenberg-Marquardt steps where the Hessian is not positive definite, starting from the fit to the previous curve portion. Several starting values are tried for the first portion only, on 100 of its points.</li>
@@ -178,7 +179,6 @@
 <div class="section level3">
 <h3 id="behaviour-changes-0-11-1">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-0-11-1"></a></h3>
 <ul><li>Missing values in a species matrix are an error in every function that takes one (they were counted as absences).</li>
-<li>With haversine distances the tree backend starts at 2,000 sites for <code>nn_walk</code> (500 otherwise), where the measured times cross.</li>
 <li>
 <code><a href="../reference/sfar.html">sfar()</a></code> requires <code>dispersal</code>, the mean dispersal distance of the taxon, taken from independent data as in Hanski et al. (2013); the fitted <code>b</code> depends strongly on it and no source gives a general value.</li>
 <li>

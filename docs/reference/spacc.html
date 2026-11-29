@@ -190,14 +190,16 @@ directions as great-circle bearings.</p></dd>
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
-<dd><p>Character. Nearest-neighbor backend for <code>nn_walk</code> and <code>kncn</code>:</p><ul><li><p><code>"auto"</code> (default): Uses exact (brute-force) for &lt;=500 sites,
-spatial tree for &gt;500 sites. For <code>nn_walk</code> with haversine distance the
-switch is at 2,000 sites.</p></li>
+<dd><p>Character. Nearest-neighbor backend for <code>nn_walk</code> and <code>kncn</code>:</p><ul><li><p><code>"auto"</code> (default): Uses exact (brute-force) for &lt;=500 sites, the
+index for &gt;500 sites.</p></li>
 <li><p><code>"exact"</code>: Always scan all unvisited sites (<code>nn_walk</code> from a
 precomputed distance matrix).</p></li>
-<li><p><code>"kdtree"</code>: Always use the spatial tree, a ball tree from which visited
-sites are removed, for Euclidean and haversine distances. Faster for
-large datasets, no distance matrix needed.
+<li><p><code>"kdtree"</code>: Always use the index, for Euclidean and haversine
+distances. For <code>nn_walk</code> it is a ball tree from which visited sites
+are removed; for <code>kncn</code> a heap of the unvisited sites' distances from
+earlier centroids, of which only those the centroid's movement could
+make the nearest are evaluated again. Faster for large datasets, no
+distance matrix needed.
 Both backends return the same orders. A supplied distance matrix
 (<code>spacc_dist</code> coordinates or the spatiotemporal composite built from
 <code>time</code>) is always used as given, so those inputs take the exact backend.</p></li>
