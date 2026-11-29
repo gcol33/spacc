@@ -1,6 +1,7 @@
 # Build the README banner man/figures/spacc-hero.svg.
 #
-# Sampling sites spread evenly over a disk, with species that each occur
+# Sampling sites spread evenly over a band with round ends (a disk cut
+# above and below), with species that each occur
 # round their own centre, so neighbouring sites share species. On the left,
 # the sites coloured by their rank in distance from a red focal point, with
 # distance rings; on the right, the accumulation curves of spacc() with 50
@@ -13,12 +14,19 @@
 suppressMessages(library(ggplot2))
 pkgload::load_all(quiet = TRUE)
 
-# Sites: Mitchell's best-candidate sampling in the unit disk.
+# Sites: Mitchell's best-candidate sampling in the disk of radius disk_r
+# cut to the band |y| <= band_h.
 set.seed(3)
 n_sites <- 70
+disk_r <- 1.7
+band_h <- 0.62
 draw <- function(k) {
-  r <- sqrt(runif(k)); a <- runif(k, 0, 2 * pi)
-  cbind(r * cos(a), r * sin(a))
+  p <- matrix(numeric(0), ncol = 2)
+  while (nrow(p) < k) {
+    q <- cbind(runif(4 * k, -disk_r, disk_r), runif(4 * k, -band_h, band_h))
+    p <- rbind(p, q[rowSums(q^2) <= disk_r^2, , drop = FALSE])
+  }
+  p[seq_len(k), , drop = FALSE]
 }
 pts <- draw(1)
 while (nrow(pts) < n_sites) {
@@ -46,21 +54,29 @@ grey <- "#5C6166"
 ink <- "#5C6166"
 mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 
-# The map's focal point is the disk centre.
-focus <- c(0, 0)
+# The map's focal point sits left of the centre, so the rings spread over
+# most of the band.
+focus <- c(-0.6, 0)
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
-lim <- c(-1.08, 1.08)
+xlim <- c(-1.8, 1.8)
+ylim <- c(-1.05, 1.05)
 theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(seq(0.2, 1, 0.2), function(r) data.frame(
-  r = r, x = r * cos(theta), y = r * sin(theta))))
-disk <- data.frame(x = 1.04 * cos(theta), y = 1.04 * sin(theta))
+rings <- do.call(rbind, lapply(seq(0.3, 3, 0.3), function(r) data.frame(
+  r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
+# The band's outline, padded by the point radius: right arc, left arc.
+br <- disk_r + 0.07; bh <- band_h + 0.07; a <- asin(bh / br)
+arc <- function(from, to) {
+  t <- seq(from, to, length.out = 40)
+  data.frame(x = br * cos(t), y = br * sin(t))
+}
+band <- rbind(arc(-a, a), arc(pi - a, pi + a))
 
 ramp <- colorRampPalette(c("#173A57", blue, "#B9D1E6"))(nrow(coords))
 
 map <- ggplot() +
-  geom_polygon(data = disk, aes(x, y), fill = "#F5F6F8", colour = NA) +
+  geom_polygon(data = band, aes(x, y), fill = "#F5F6F8", colour = NA) +
   geom_path(data = rings, aes(x, y, group = r), colour = "#C3CAD2",
             linewidth = 0.45) +
   geom_point(data = coords[order(-coords$rank), ], aes(x, y, fill = rank),
@@ -68,7 +84,7 @@ map <- ggplot() +
   annotate("point", x = focus[1], y = focus[2], shape = 21, size = 5,
            fill = red, colour = "white", stroke = 0.9) +
   scale_fill_gradientn(colours = ramp, guide = "none") +
-  coord_equal(xlim = lim, ylim = lim, expand = FALSE) +
+  coord_equal(xlim = xlim, ylim = ylim, expand = FALSE) +
   theme_void() + theme(plot.margin = margin(0, 0, 0, 0))
 
 curve_band <- function(obj, label) {
@@ -125,14 +141,14 @@ height_in <- 4.5
 W <- 72 * width_in
 H <- 72 * height_in
 
-map_w <- 4.3
-map_h <- 4.3
+map_w <- 5.6
+map_h <- map_w * diff(ylim) / diff(xlim)
 curve_w <- 4.9
 curve_h <- 4.2
 map_svg <- svg_body(map, map_w, map_h)
 curve_svg <- svg_body(curves, curve_w, curve_h)
 
-map_x <- 1.0 * 72
+map_x <- 0.25 * 72
 map_y <- (H - 72 * map_h) / 2
 curve_x <- W - 72 * curve_w - 0.15 * 72
 curve_y <- (H - 72 * curve_h) / 2
@@ -146,8 +162,8 @@ reach <- function(obj, share) which(colMeans(obj$curves) >= share * n_species)[1
 all_sp <- c(reach(sac, 1 - 1e-9), reach(sac_random, 1 - 1e-9))
 all_sp[is.na(all_sp)] <- n_sites
 alt <- paste0(
-  sprintf("%d sampling sites spread over a disk, coloured from dark to light blue ", n_sites),
-  "by their distance from a red focal point at its centre, with distance rings. ",
+  sprintf("%d sampling sites spread over a band with round ends, coloured from dark to light blue ", n_sites),
+  "by their distance from a red focal point, with distance rings. ",
   sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
   sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
   sprintf("after %d sites and all of them after %d; the random-order curve reaches 90%% after %d sites ",
