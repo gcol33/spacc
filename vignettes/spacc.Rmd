@@ -145,9 +145,9 @@ compare(sac, rnd, n_perm = 199)
 ```
 
 Six other ordering rules and user-supplied orders are compared in
-[Choosing an accumulation order](articles/accumulation-orders.html);
+[Choosing an accumulation order](https://gillescolling.com/spacc/articles/accumulation-orders.html);
 grouped curves and the tests in `compare()` are covered in
-[Comparing curves between groups and regions](articles/comparing-curves.html).
+[Comparing curves between groups and regions](https://gillescolling.com/spacc/articles/comparing-curves.html).
 
 ## Reading your own data
 
@@ -178,7 +178,7 @@ spacc(x, xy, n_seeds = 30, progress = FALSE)
 For another file, change the path in `read.csv()` and the three column
 names in `setdiff()` and `data.frame()`. Records in long format (one row
 per species and site), longitude and latitude, and `sf` points are covered
-in [Preparing site-by-species data](articles/data-preparation.html).
+in [Preparing site-by-species data](https://gillescolling.com/spacc/articles/data-preparation.html).
 
 ## Common errors
 
@@ -253,7 +253,7 @@ hill <- spaccHill(abund, coords, q = c(0, 1, 2), n_seeds = 20,
 plot(hill)
 ```
 
-[Accumulating Hill numbers and partitioning diversity](articles/hill-numbers.html)
+[Accumulating Hill numbers and partitioning diversity](https://gillescolling.com/spacc/articles/hill-numbers.html)
 covers the orders, the alpha, beta and gamma partition, and evenness.
 
 ### Beta diversity
@@ -270,7 +270,7 @@ as.data.frame(beta)[c(1, 5, 20), 1:4]
 Each row is a step of the walk, comparing the next site with the sites
 visited so far.
 
-[Accumulating beta diversity](articles/beta-diversity.html) covers the
+[Accumulating beta diversity](https://gillescolling.com/spacc/articles/beta-diversity.html) covers the
 indices and the Hill-number version.
 
 ### Sample coverage
@@ -285,7 +285,7 @@ cov <- spaccCoverage(abund, coords, n_seeds = 20, progress = FALSE)
 colMeans(interpolateCoverage(cov, target = c(0.90, 0.95)))
 ```
 
-[Standardising by sample coverage](articles/coverage.html) explains the
+[Standardising by sample coverage](https://gillescolling.com/spacc/articles/coverage.html) explains the
 estimators and when to standardise by coverage.
 
 ### Total richness
@@ -302,7 +302,7 @@ Every species of the simulated survey occurs at ten or more sites, so no
 species is seen at only one or two, and the estimate equals the observed
 40.
 
-[Estimating total richness](articles/richness-estimators.html) compares
+[Estimating total richness](https://gillescolling.com/spacc/articles/richness-estimators.html) compares
 the estimator family.
 
 ### Extrapolation
@@ -315,7 +315,7 @@ fit <- extrapolate(sac, model = "michaelis-menten")
 fit
 ```
 
-[Extrapolating curves and predicting richness](articles/extrapolation.html)
+[Extrapolating curves and predicting richness](https://gillescolling.com/spacc/articles/extrapolation.html)
 compares the models and their predictions.
 
 ### Distance decay
@@ -327,7 +327,7 @@ distance between them and fits a decay model.
 betaDecay(species, coords, model = "exponential", progress = FALSE)
 ```
 
-[Measuring distance decay and zeta diversity](articles/turnover.html)
+[Measuring distance decay and zeta diversity](https://gillescolling.com/spacc/articles/turnover.html)
 covers distance decay and zeta diversity.
 
 ### Per-site maps
@@ -341,7 +341,7 @@ m <- spaccMetrics(species, coords, metrics = c("slope_10", "auc"),
 head(as.data.frame(m), 3)
 ```
 
-[Mapping per-site metrics and wavefronts](articles/site-maps.html) maps
+[Mapping per-site metrics and wavefronts](https://gillescolling.com/spacc/articles/site-maps.html) maps
 these values and turns them into `sf` layers.
 
 ## Methods shared by the results
@@ -366,48 +366,48 @@ ggplot2::autoplot(sac) +
 
 Building curves:
 
-- [Preparing site-by-species data](articles/data-preparation.html): input
+- [Preparing site-by-species data](https://gillescolling.com/spacc/articles/data-preparation.html): input
   structures, long-format records, `sf` points and malformed input.
-- [Choosing an accumulation order](articles/accumulation-orders.html): the
+- [Choosing an accumulation order](https://gillescolling.com/spacc/articles/accumulation-orders.html): the
   seven ordering rules and user-defined orders on one dataset.
-- [Comparing curves between groups and regions](articles/comparing-curves.html):
+- [Comparing curves between groups and regions](https://gillescolling.com/spacc/articles/comparing-curves.html):
   `compare()`, species groups and per-country curves.
-- [Running on many sites](articles/large-data.html): backends, precomputed
+- [Running on many sites](https://gillescolling.com/spacc/articles/large-data.html): backends, precomputed
   distances and threads, with timings.
 
 Diversity:
 
-- [Accumulating Hill numbers and partitioning diversity](articles/hill-numbers.html)
+- [Accumulating Hill numbers and partitioning diversity](https://gillescolling.com/spacc/articles/hill-numbers.html)
 
-- [Accumulating beta diversity](articles/beta-diversity.html)
+- [Accumulating beta diversity](https://gillescolling.com/spacc/articles/beta-diversity.html)
 
-- [Accumulating phylogenetic and functional diversity](articles/phylo-functional.html)
+- [Accumulating phylogenetic and functional diversity](https://gillescolling.com/spacc/articles/phylo-functional.html)
 
 Effort and completeness:
 
-- [Rarefying to equal effort](articles/rarefaction.html)
+- [Rarefying to equal effort](https://gillescolling.com/spacc/articles/rarefaction.html)
 
-- [Standardising by sample coverage](articles/coverage.html)
+- [Standardising by sample coverage](https://gillescolling.com/spacc/articles/coverage.html)
 
-- [Estimating total richness](articles/richness-estimators.html)
+- [Estimating total richness](https://gillescolling.com/spacc/articles/richness-estimators.html)
 
-- [Extrapolating curves and predicting richness](articles/extrapolation.html)
+- [Extrapolating curves and predicting richness](https://gillescolling.com/spacc/articles/extrapolation.html)
 
 Spatial patterns:
 
-- [Measuring distance decay and zeta diversity](articles/turnover.html)
+- [Measuring distance decay and zeta diversity](https://gillescolling.com/spacc/articles/turnover.html)
 
-- [Testing turnover against null models](articles/null-models.html)
+- [Testing turnover against null models](https://gillescolling.com/spacc/articles/null-models.html)
 
-- [Relating diversity to area](articles/area-relationships.html)
+- [Relating diversity to area](https://gillescolling.com/spacc/articles/area-relationships.html)
 
-- [Mapping per-site metrics and wavefronts](articles/site-maps.html)
+- [Mapping per-site metrics and wavefronts](https://gillescolling.com/spacc/articles/site-maps.html)
 
-- [Partitioning spatial structure](articles/spatial-structure.html)
+- [Partitioning spatial structure](https://gillescolling.com/spacc/articles/spatial-structure.html)
 
 Background:
 
-- [How spatial accumulation works](articles/theory.html): the ordering
+- [How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html): the ordering
   rules as formulas, distances and the nearest-neighbour backend.
 
 ## References
