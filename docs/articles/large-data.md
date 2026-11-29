@@ -201,7 +201,7 @@ d5 <- sim_survey(5000)
 build_time <- timed(dm <- distances(d5$coords))
 c(seconds = build_time, megabytes = round(object.size(dm) / 1e6))
 #>   seconds megabytes 
-#>      0.49    200.00
+#>       0.3     200.0
 ```
 
 Every ordering rule then takes its distances from the matrix. A supplied

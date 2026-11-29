@@ -21,7 +21,7 @@ options(width = 80)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-<p align="center"><img src="man/figures/spacc-hero.svg" alt="70 sampling sites spread over a band with round ends, coloured from dark to light blue by their distance from a red focal point, with distance rings. On the right, the mean species accumulation curve over 50 focal points from spacc(), walking out from each point to its nearest sites, reaches 90% of the 40 species after 52 sites and all of them after 68; the random-order curve reaches 90% after 27 sites and all after 70." width="100%"></p>
+<p align="center"><img src="man/figures/spacc-hero.svg" alt="46 sampling sites on distance rings round a red focal point, inside a band with round ends, coloured from dark to light blue by their distance from that point. On the right, the mean species accumulation curve over 50 focal points from spacc(), walking out from each point to its nearest sites, reaches 90% of the 40 species after 37 sites and all of them after 45; the random-order curve reaches 90% after 21 sites and all after 45." width="100%"></p>
 
 spacc builds species accumulation curves that add sampling sites in the order of their distance from a starting point, such as plots added one by one outward from a point in a survey region, and shows how the curve changes with that point.
 

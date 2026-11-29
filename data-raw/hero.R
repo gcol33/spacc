@@ -1,7 +1,7 @@
 # Build the README banner man/figures/spacc-hero.svg.
 #
-# Sampling sites spread evenly over a band with round ends (a disk cut
-# above and below), with species that each occur
+# Sampling sites on the distance rings round a focal point, inside a band
+# with round ends (a disk cut above and below), with species that each occur
 # round their own centre, so neighbouring sites share species. On the left,
 # the sites coloured by their rank in distance from a red focal point, with
 # distance rings; on the right, the accumulation curves of spacc() with 50
@@ -14,10 +14,9 @@
 suppressMessages(library(ggplot2))
 pkgload::load_all(quiet = TRUE)
 
-# Sites: Mitchell's best-candidate sampling in the disk of radius disk_r
-# cut to the band |y| <= band_h.
+# The band: the disk of radius disk_r cut to |y| <= band_h; species centres
+# are drawn uniformly in it.
 set.seed(3)
-n_sites <- 70
 disk_r <- 1.7
 band_h <- 0.62
 draw <- function(k) {
@@ -28,12 +27,19 @@ draw <- function(k) {
   }
   p[seq_len(k), , drop = FALSE]
 }
-pts <- draw(1)
-while (nrow(pts) < n_sites) {
-  cand <- draw(30)
-  gap <- apply(cand, 1, function(p) min((pts[, 1] - p[1])^2 + (pts[, 2] - p[2])^2))
-  pts <- rbind(pts, cand[which.max(gap), ])
-}
+# Sites sit on the distance rings round the focal point, evenly spaced
+# along each ring and staggered between rings, inside the band.
+focus <- c(-0.6, 0)
+ring_step <- 0.3
+ring_r <- seq(ring_step, 3, ring_step)
+pts <- do.call(rbind, lapply(seq_along(ring_r), function(j) {
+  r <- ring_r[j]
+  m <- round(2 * pi * r / 0.3)
+  a <- (seq_len(m) - 1 + (j %% 2) / 2) * 2 * pi / m
+  cbind(focus[1] + r * cos(a), focus[2] + r * sin(a))
+}))
+pts <- pts[abs(pts[, 2]) <= band_h & rowSums(pts^2) <= disk_r^2, ]
+n_sites <- nrow(pts)
 coords <- data.frame(x = pts[, 1], y = pts[, 2])
 
 # Species: 40, each with a Gaussian occurrence probability round its centre.
@@ -54,16 +60,13 @@ grey <- "#5C6166"
 ink <- "#5C6166"
 mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 
-# The map's focal point sits left of the centre, so the rings spread over
-# most of the band.
-focus <- c(-0.6, 0)
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
 xlim <- c(-1.8, 1.8)
 ylim <- c(-1.05, 1.05)
 theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(seq(0.3, 3, 0.3), function(r) data.frame(
+rings <- do.call(rbind, lapply(ring_r, function(r) data.frame(
   r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
 # The band's outline, padded by the point radius: right arc, left arc.
 br <- disk_r + 0.07; bh <- band_h + 0.07; a <- asin(bh / br)
@@ -162,8 +165,8 @@ reach <- function(obj, share) which(colMeans(obj$curves) >= share * n_species)[1
 all_sp <- c(reach(sac, 1 - 1e-9), reach(sac_random, 1 - 1e-9))
 all_sp[is.na(all_sp)] <- n_sites
 alt <- paste0(
-  sprintf("%d sampling sites spread over a band with round ends, coloured from dark to light blue ", n_sites),
-  "by their distance from a red focal point, with distance rings. ",
+  sprintf("%d sampling sites on distance rings round a red focal point, inside a band with round ends, coloured from dark to light blue ", n_sites),
+  "by their distance from that point. ",
   sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
   sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
   sprintf("after %d sites and all of them after %d; the random-order curve reaches 90%% after %d sites ",
