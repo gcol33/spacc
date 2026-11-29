@@ -1,6 +1,6 @@
 # Changelog
 
-## spacc 0.11.1
+## spacc 1.0.0
 
 ### Performance
 

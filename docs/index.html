@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>spacc • spacc</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -20,6 +25,7 @@
 <meta property="og:title" content="spacc">
 <meta name="description" content="Fast Spatial Species Accumulation Curves">
 <meta property="og:description" content="Fast Spatial Species Accumulation Curves">
+<meta property="og:image" content="https://gillescolling.com/spacc/logo.svg">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,11 +136,15 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="spacc">spacc<a class="anchor" aria-label="anchor" href="#spacc"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.svg" class="logo" alt=""><h1 id="spacc-">spacc <a class="anchor" aria-label="anchor" href="#spacc-"></a>
+</h1>
+</div>
 <p><em>species accumulating in the neighbourhood</em></p>
 <!-- badges: start -->
 
+<p align="center">
+<img src="reference/figures/spacc-hero.svg" alt="The 70 soil cores of an oribatid mite survey in a 10 by 2.6 metre strip, coloured from dark to light blue by their distance from a red focal point, with distance rings every metre. On the right, the mean species accumulation curve over 50 focal points from spacc(), adding cores nearest first, reaches all 35 species after 58 cores; the random-order curve reaches them after 31." width="100%"></p>
 <p>spacc builds species accumulation curves that add sampling sites in the order of their distance from a starting point, such as plots added one by one outward from a point in a survey region, and shows how the curve changes with that point.</p>
 <p>The classical curve of <code>specaccum()</code> in <a href="https://vegandevs.github.io/vegan/" class="external-link">vegan</a> adds sites in random order, without using their spatial arrangement. spacc samples a focal point in continuous space, ranks every site by its distance from that point and counts the new species along the ranking. It repeats this from many focal points in C++ with RcppParallel, so the curve carries a confidence ribbon showing how richness depends on where the expansion begins. spacc also computes the random-order curve, so you can compare the two and judge how much the spatial arrangement of your sites matters.</p>
 <p>spacc supports:</p>
@@ -297,14 +307,14 @@
 </h2>
 <pre class="text"><code>Colling G (2026). _spacc: Fast Spatial Species Accumulation Curves_.
 doi:10.32614/CRAN.package.spacc
-&lt;https://doi.org/10.32614/CRAN.package.spacc&gt;. R package version
-0.11.1, &lt;https://gillescolling.com/spacc/&gt;.</code></pre>
+&lt;https://doi.org/10.32614/CRAN.package.spacc&gt;. R package version 1.0.0,
+&lt;https://gillescolling.com/spacc/&gt;.</code></pre>
 <p>BibTeX:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">colling2026spacc</span>,</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="dt">title</span> = {spacc: Fast Spatial Species Accumulation Curves},</span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="dt">author</span> = {Gilles Colling},</span>
 <span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.11.1},</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 1.0.0},</span>
 <span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="dt">url</span> = {https://gillescolling.com/spacc/},</span>
 <span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  <span class="dt">doi</span> = {10.32614/CRAN.package.spacc},</span>
 <span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>}</span></code></pre></div>

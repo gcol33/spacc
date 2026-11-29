@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Running on many sites • spacc</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -20,6 +25,7 @@
 <meta property="og:title" content="Running on many sites">
 <meta name="description" content="Choose the nearest-neighbour backend, decide when to precompute distances, and set the number of threads for surveys with thousands of sites, with run times measured on one machine.">
 <meta property="og:description" content="Choose the nearest-neighbour backend, decide when to precompute distances, and set the number of threads for surveys with thousands of sites, with run times measured on one machine.">
+<meta property="og:image" content="https://gillescolling.com/spacc/logo.svg">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,8 +140,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Running on many sites</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Running on many sites</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/vignettes/articles/large-data.Rmd" class="external-link"><code>vignettes/articles/large-data.Rmd</code></a></small>
@@ -352,7 +357,7 @@ sites: 8 bytes per pair.</p>
 <span><span class="va">build_time</span> <span class="op">&lt;-</span> <span class="fu">timed</span><span class="op">(</span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seconds <span class="op">=</span> <span class="va">build_time</span>, megabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seconds megabytes </span></span>
-<span><span class="co">#&gt;      0.13    200.00</span></span></code></pre></div>
+<span><span class="co">#&gt;      0.48    200.00</span></span></code></pre></div>
 <p>Every ordering rule then takes its distances from the matrix. A
 supplied matrix always takes the exact backend, so for
 <code>nn_walk</code> above a few thousand sites it is slower than the

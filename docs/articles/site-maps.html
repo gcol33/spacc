@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Mapping per-site metrics and wavefronts • spacc</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -20,6 +25,7 @@
 <meta property="og:title" content="Mapping per-site metrics and wavefronts">
 <meta name="description" content="Run an accumulation from every site to map where species accumulate fastest, export the values to sf, and follow richness along an expanding radius.">
 <meta property="og:description" content="Run an accumulation from every site to map where species accumulate fastest, export the values to sf, and follow richness along an expanding radius.">
+<meta property="og:image" content="https://gillescolling.com/spacc/logo.svg">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,8 +140,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Mapping per-site metrics and wavefronts</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Mapping per-site metrics and wavefronts</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/vignettes/articles/site-maps.Rmd" class="external-link"><code>vignettes/articles/site-maps.Rmd</code></a></small>
@@ -287,28 +292,28 @@ coordinates; <code>type = "points"</code> and
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMzUuMDl8NDMyLjkxfDAuMDB8MzI0LjAw">
+      <clipPath id="f2-cpMzUuMDl8NDMyLjkxfDAuMDB8MzI0LjAw">
         <rect x="35.09" y="0.00" width="397.83" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMzUuMDl8NDMyLjkxfDAuMDB8MzI0LjAw)">
+    <g clip-path="url(#f2-cpMzUuMDl8NDMyLjkxfDAuMDB8MzI0LjAw)">
       <rect rx="4" x="35.09" y="0.00" width="397.83" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMTAwLjc3fDMwOC41MHw2Ny4xM3wyNjkuNjE=">
+      <clipPath id="f2-cpMTAwLjc3fDMwOC41MHw2Ny4xM3wyNjkuNjE=">
         <rect x="100.77" y="67.13" width="207.73" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMTAwLjc3fDMwOC41MHw2Ny4xM3wyNjkuNjE=)">
+    <g clip-path="url(#f2-cpMTAwLjc3fDMwOC41MHw2Ny4xM3wyNjkuNjE=)">
       <circle cx="284.89" cy="149.21" r="3.81" style="stroke-width: 1.22; stroke: #37668C; fill: #37668C;"/>
       <circle cx="289.14" cy="230.25" r="3.81" style="stroke-width: 1.22; stroke: #433E82; fill: #433E82;"/>
       <circle cx="164.64" cy="191.78" r="3.81" style="stroke-width: 1.22; stroke: #C5DE3E; fill: #C5DE3E;"/>
@@ -390,7 +395,7 @@ coordinates; <code>type = "points"</code> and
       <circle cx="208.30" cy="234.49" r="3.81" style="stroke-width: 1.22; stroke: #FDE725; fill: #FDE725;"/>
       <circle cx="110.21" cy="130.35" r="3.81" style="stroke-width: 1.22; stroke: #4EB674; fill: #4EB674;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="92.25" y="265.88" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="92.25" y="218.07" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
       <text x="92.25" y="170.25" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
@@ -473,28 +478,28 @@ contiguous area.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f2-cpMTcuNjd8NDUwLjMzfDAuMDB8MzI0LjAw">
+      <clipPath id="f3-cpMTcuNjd8NDUwLjMzfDAuMDB8MzI0LjAw">
         <rect x="17.67" y="0.00" width="432.66" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpMTcuNjd8NDUwLjMzfDAuMDB8MzI0LjAw)">
+    <g clip-path="url(#f3-cpMTcuNjd8NDUwLjMzfDAuMDB8MzI0LjAw)">
       <rect rx="4" x="17.67" y="0.00" width="432.66" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f2-cpODMuMzZ8MjkxLjA4fDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f3-cpODMuMzZ8MjkxLjA4fDY3LjEzfDI2OS42MQ==">
         <rect x="83.36" y="67.13" width="207.73" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpODMuMzZ8MjkxLjA4fDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f3-cpODMuMzZ8MjkxLjA4fDY3LjEzfDI2OS42MQ==)">
       <circle cx="267.47" cy="149.21" r="3.81" style="stroke-width: 1.22; stroke: #2C898B; fill: #2C898B;"/>
       <circle cx="271.73" cy="230.25" r="3.81" style="stroke-width: 1.22; stroke: #2B7B8E; fill: #2B7B8E;"/>
       <circle cx="147.23" cy="191.78" r="3.81" style="stroke-width: 1.22; stroke: #452D72; fill: #452D72;"/>
@@ -576,7 +581,7 @@ contiguous area.</p>
       <circle cx="190.89" cy="234.49" r="3.81" style="stroke-width: 1.22; stroke: #433E81; fill: #433E81;"/>
       <circle cx="92.80" cy="130.35" r="3.81" style="stroke-width: 1.22; stroke: #43B17A; fill: #43B17A;"/>
     </g>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="74.84" y="265.88" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="74.84" y="218.07" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
       <text x="74.84" y="170.25" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
@@ -694,28 +699,28 @@ accumulation metrics.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f3-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw">
+      <clipPath id="f4-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw">
         <rect x="29.82" y="0.00" width="408.36" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw)">
+    <g clip-path="url(#f4-cpMjkuODJ8NDM4LjE4fDAuMDB8MzI0LjAw)">
       <rect rx="4" x="29.82" y="0.00" width="408.36" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
-    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f3-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f4-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==">
         <rect x="95.51" y="67.13" width="207.73" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f4-cpOTUuNTF8MzAzLjIzfDY3LjEzfDI2OS42MQ==)">
       <circle cx="279.62" cy="149.21" r="3.81" style="stroke-width: 1.22; stroke: #2C888B; fill: #2C888B;"/>
       <circle cx="283.88" cy="230.25" r="3.81" style="stroke-width: 1.22; stroke: #2B8C8A; fill: #2B8C8A;"/>
       <circle cx="159.38" cy="191.78" r="3.81" style="stroke-width: 1.22; stroke: #2E738D; fill: #2E738D;"/>
@@ -797,7 +802,7 @@ accumulation metrics.</p>
       <circle cx="203.04" cy="234.49" r="3.81" style="stroke-width: 1.22; stroke: #2C768E; fill: #2C768E;"/>
       <circle cx="104.95" cy="130.35" r="3.81" style="stroke-width: 1.22; stroke: #45165F; fill: #45165F;"/>
     </g>
-    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="86.99" y="265.88" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="86.99" y="218.07" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
       <text x="86.99" y="170.25" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
@@ -897,25 +902,25 @@ the whole region in the requested number of increments.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
         <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <polygon points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
       <polyline points="75.47,197.43 84.83,197.43 94.18,192.34 103.54,168.37 112.89,163.28 122.25,134.46 131.60,124.77 140.95,105.40 150.31,105.40 159.66,95.71 169.02,90.86 178.37,90.86 187.73,85.78 197.08,85.78 206.43,85.78 215.79,83.24 225.14,78.63 234.50,78.63 243.85,76.33 253.21,76.33 262.56,76.33 271.92,76.33 281.27,76.33 290.62,76.33 299.98,76.33 309.33,76.33 318.69,76.33 328.04,76.33 337.40,76.33 346.75,76.33 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,76.33 430.94,76.33 421.59,76.33 412.23,76.33 402.88,76.33 393.52,76.33 384.17,76.33 374.81,76.33 365.46,76.33 356.10,76.33 346.75,90.86 337.40,90.86 328.04,95.71 318.69,95.71 309.33,95.71 299.98,95.71 290.62,110.24 281.27,115.08 271.92,119.93 262.56,119.93 253.21,124.77 243.85,144.15 234.50,144.15 225.14,182.90 215.79,182.90 206.43,182.90 197.08,182.90 187.73,192.59 178.37,197.43 169.02,202.27 159.66,207.12 150.31,207.12 140.95,214.51 131.60,226.49 122.25,229.04 112.89,260.40 103.54,260.40 94.18,260.40 84.83,260.40 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="75.47,236.91 84.83,234.00 94.18,225.28 103.54,215.84 112.89,208.81 122.25,195.25 131.60,184.11 140.95,172.24 150.31,159.65 159.66,148.99 169.02,142.45 178.37,136.40 187.73,127.92 197.08,120.41 206.43,113.87 215.79,110.72 225.14,106.61 234.50,101.04 243.85,97.89 253.21,94.26 262.56,92.56 271.92,90.38 281.27,88.93 290.62,87.23 299.98,83.60 309.33,82.15 318.69,80.45 328.04,79.24 337.40,78.03 346.75,78.03 356.10,76.33 365.46,76.33 374.81,76.33 384.17,76.33 393.52,76.33 402.88,76.33 412.23,76.33 421.59,76.33 430.94,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="227.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="178.65" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
       <text x="48.71" y="130.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
@@ -974,25 +979,25 @@ number of sites included.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f6-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f6-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f6-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
         <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f6-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <polygon points="75.47,197.43 76.63,197.43 79.41,192.34 83.12,168.37 87.52,163.28 93.77,134.46 104.20,124.77 113.00,105.40 128.05,105.40 141.72,95.71 152.61,90.86 169.52,90.86 187.12,85.78 204.26,85.78 219.55,85.78 233.91,83.24 248.73,78.63 268.65,78.63 282.78,76.33 295.99,76.33 311.28,76.33 324.25,76.33 333.74,76.33 348.80,76.33 359.69,76.33 369.88,76.33 380.76,76.33 390.73,76.33 401.61,76.33 407.40,76.33 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 440.29,76.33 439.60,76.33 439.14,76.33 437.75,76.33 436.13,76.33 433.81,76.33 431.26,76.33 426.86,76.33 422.00,76.33 415.51,76.33 407.40,90.86 401.61,90.86 390.73,95.71 380.76,95.71 369.88,95.71 359.69,95.71 348.80,110.24 333.74,115.08 324.25,119.93 311.28,119.93 295.99,124.77 282.78,144.15 268.65,144.15 248.73,182.90 233.91,182.90 219.55,182.90 204.26,182.90 187.12,192.59 169.52,197.43 152.61,202.27 141.72,207.12 128.05,207.12 113.00,214.51 104.20,226.49 93.77,229.04 87.52,260.40 83.12,260.40 79.41,260.40 76.63,260.40 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
       <polyline points="75.47,197.43 76.63,197.43 79.41,192.34 83.12,168.37 87.52,163.28 93.77,134.46 104.20,124.77 113.00,105.40 128.05,105.40 141.72,95.71 152.61,90.86 169.52,90.86 187.12,85.78 204.26,85.78 219.55,85.78 233.91,83.24 248.73,78.63 268.65,78.63 282.78,76.33 295.99,76.33 311.28,76.33 324.25,76.33 333.74,76.33 348.80,76.33 359.69,76.33 369.88,76.33 380.76,76.33 390.73,76.33 401.61,76.33 407.40,76.33 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,76.33 439.60,76.33 439.14,76.33 437.75,76.33 436.13,76.33 433.81,76.33 431.26,76.33 426.86,76.33 422.00,76.33 415.51,76.33 407.40,90.86 401.61,90.86 390.73,95.71 380.76,95.71 369.88,95.71 359.69,95.71 348.80,110.24 333.74,115.08 324.25,119.93 311.28,119.93 295.99,124.77 282.78,144.15 268.65,144.15 248.73,182.90 233.91,182.90 219.55,182.90 204.26,182.90 187.12,192.59 169.52,197.43 152.61,202.27 141.72,207.12 128.05,207.12 113.00,214.51 104.20,226.49 93.77,229.04 87.52,260.40 83.12,260.40 79.41,260.40 76.63,260.40 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="75.47,236.91 76.63,234.00 79.41,225.28 83.12,215.84 87.52,208.81 93.77,195.25 104.20,184.11 113.00,172.24 128.05,159.65 141.72,148.99 152.61,142.45 169.52,136.40 187.12,127.92 204.26,120.41 219.55,113.87 233.91,110.72 248.73,106.61 268.65,101.04 282.78,97.89 295.99,94.26 311.28,92.56 324.25,90.38 333.74,88.93 348.80,87.23 359.69,83.60 369.88,82.15 380.76,80.45 390.73,79.24 401.61,78.03 407.40,78.03 415.51,76.33 422.00,76.33 426.86,76.33 431.26,76.33 433.81,76.33 436.13,76.33 437.75,76.33 439.14,76.33 439.60,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f6-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="227.09" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="178.65" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
       <text x="48.71" y="130.21" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>

@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Getting started with spacc • spacc</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -20,6 +25,7 @@
 <meta property="og:title" content="Getting started with spacc">
 <meta name="description" content="One path from a site-by-species matrix and site coordinates to a spatial accumulation curve, its comparison with random order, and a first look at each analysis built on it.">
 <meta property="og:description" content="One path from a site-by-species matrix and site coordinates to a spatial accumulation curve, its comparison with random order, and a first look at each analysis built on it.">
+<meta property="og:image" content="https://gillescolling.com/spacc/logo.svg">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,8 +140,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Getting started with spacc</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Getting started with spacc</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/vignettes/spacc.Rmd" class="external-link"><code>vignettes/spacc.Rmd</code></a></small>
@@ -269,25 +274,25 @@ survey starts. <code>ci_level</code> sets the width of the band and
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f1-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f2-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
         <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f2-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <polygon points="75.47,182.13 80.09,114.81 84.71,85.95 89.33,81.14 93.95,76.33 98.56,76.33 103.18,76.33 107.80,76.33 112.42,76.33 117.04,76.33 121.65,76.33 126.27,76.33 130.89,76.33 135.51,76.33 140.13,76.33 144.74,76.33 149.36,76.33 153.98,76.33 158.60,76.33 163.22,76.33 167.83,76.33 172.45,76.33 177.07,76.33 181.69,76.33 186.31,76.33 190.92,76.33 195.54,76.33 200.16,76.33 204.78,76.33 209.39,76.33 214.01,76.33 218.63,76.33 223.25,76.33 227.87,76.33 232.48,76.33 237.10,76.33 241.72,76.33 246.34,76.33 250.96,76.33 255.57,76.33 260.19,76.33 264.81,76.33 269.43,76.33 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 440.29,76.33 435.68,76.33 431.06,76.33 426.44,76.33 421.82,76.33 417.20,76.33 412.59,76.33 407.97,76.33 403.35,76.33 398.73,76.33 394.11,76.33 389.50,76.33 384.88,76.33 380.26,76.33 375.64,76.33 371.02,76.33 366.41,76.33 361.79,76.33 357.17,76.33 352.55,76.33 347.93,76.33 343.32,76.33 338.70,76.33 334.08,76.33 329.46,76.33 324.84,76.33 320.23,76.33 315.61,76.33 310.99,76.33 306.37,76.33 301.75,76.33 297.14,76.33 292.52,76.33 287.90,76.33 283.28,76.33 278.66,76.33 274.05,76.33 269.43,77.66 264.81,77.66 260.19,81.14 255.57,81.14 250.96,81.14 246.34,85.95 241.72,85.95 237.10,90.76 232.48,90.76 227.87,92.08 223.25,95.57 218.63,96.89 214.01,96.89 209.39,96.89 204.78,98.21 200.16,101.70 195.54,105.19 190.92,106.51 186.31,106.51 181.69,106.51 177.07,110.00 172.45,110.00 167.83,114.81 163.22,116.13 158.60,119.61 153.98,119.61 149.36,124.42 144.74,130.56 140.13,139.33 135.51,142.82 130.89,164.22 126.27,167.71 121.65,175.16 117.04,183.46 112.42,188.27 107.80,191.75 103.18,191.75 98.56,196.56 93.95,210.15 89.33,225.42 84.71,240.32 80.09,245.13 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
       <polyline points="75.47,182.13 80.09,114.81 84.71,85.95 89.33,81.14 93.95,76.33 98.56,76.33 103.18,76.33 107.80,76.33 112.42,76.33 117.04,76.33 121.65,76.33 126.27,76.33 130.89,76.33 135.51,76.33 140.13,76.33 144.74,76.33 149.36,76.33 153.98,76.33 158.60,76.33 163.22,76.33 167.83,76.33 172.45,76.33 177.07,76.33 181.69,76.33 186.31,76.33 190.92,76.33 195.54,76.33 200.16,76.33 204.78,76.33 209.39,76.33 214.01,76.33 218.63,76.33 223.25,76.33 227.87,76.33 232.48,76.33 237.10,76.33 241.72,76.33 246.34,76.33 250.96,76.33 255.57,76.33 260.19,76.33 264.81,76.33 269.43,76.33 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,76.33 435.68,76.33 431.06,76.33 426.44,76.33 421.82,76.33 417.20,76.33 412.59,76.33 407.97,76.33 403.35,76.33 398.73,76.33 394.11,76.33 389.50,76.33 384.88,76.33 380.26,76.33 375.64,76.33 371.02,76.33 366.41,76.33 361.79,76.33 357.17,76.33 352.55,76.33 347.93,76.33 343.32,76.33 338.70,76.33 334.08,76.33 329.46,76.33 324.84,76.33 320.23,76.33 315.61,76.33 310.99,76.33 306.37,76.33 301.75,76.33 297.14,76.33 292.52,76.33 287.90,76.33 283.28,76.33 278.66,76.33 274.05,76.33 269.43,77.66 264.81,77.66 260.19,81.14 255.57,81.14 250.96,81.14 246.34,85.95 241.72,85.95 237.10,90.76 232.48,90.76 227.87,92.08 223.25,95.57 218.63,96.89 214.01,96.89 209.39,96.89 204.78,98.21 200.16,101.70 195.54,105.19 190.92,106.51 186.31,106.51 181.69,106.51 177.07,110.00 172.45,110.00 167.83,114.81 163.22,116.13 158.60,119.61 153.98,119.61 149.36,124.42 144.74,130.56 140.13,139.33 135.51,142.82 130.89,164.22 126.27,167.71 121.65,175.16 117.04,183.46 112.42,188.27 107.80,191.75 103.18,191.75 98.56,196.56 93.95,210.15 89.33,225.42 84.71,240.32 80.09,245.13 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="75.47,218.20 80.09,192.55 84.71,176.36 89.33,166.90 93.95,152.32 98.56,143.98 103.18,137.57 107.80,130.36 112.42,123.62 117.04,121.06 121.65,118.49 126.27,112.56 130.89,107.91 135.51,103.74 140.13,102.78 144.74,99.10 149.36,95.73 153.98,93.65 158.60,92.68 163.22,90.92 167.83,89.96 172.45,87.71 177.07,86.27 181.69,84.83 186.31,84.19 190.92,83.87 195.54,82.91 200.16,82.10 204.78,80.98 209.39,80.02 214.01,79.54 218.63,79.54 223.25,79.38 227.87,78.90 232.48,78.58 237.10,78.42 241.72,78.10 246.34,77.46 250.96,76.97 255.57,76.97 260.19,76.65 264.81,76.49 269.43,76.49 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="274.13" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="48.71" y="226.04" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="177.95" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
@@ -360,19 +365,19 @@ overlays.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f2-cpNTcuMjN8MzM5LjUyfDQwLjA1fDI2OS42MQ==">
+      <clipPath id="f3-cpNTcuMjN8MzM5LjUyfDQwLjA1fDI2OS42MQ==">
         <rect x="57.23" y="40.05" width="282.29" height="229.55"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpNTcuMjN8MzM5LjUyfDQwLjA1fDI2OS42MQ==)">
+    <g clip-path="url(#f3-cpNTcuMjN8MzM5LjUyfDQwLjA1fDI2OS42MQ==)">
       <polygon points="70.06,168.21 73.31,93.29 76.56,61.19 79.81,55.84 83.06,50.49 86.31,50.49 89.55,50.49 92.80,50.49 96.05,50.49 99.30,50.49 102.55,50.49 105.80,50.49 109.04,50.49 112.29,50.49 115.54,50.49 118.79,50.49 122.04,50.49 125.29,50.49 128.54,50.49 131.78,50.49 135.03,50.49 138.28,50.49 141.53,50.49 144.78,50.49 148.03,50.49 151.27,50.49 154.52,50.49 157.77,50.49 161.02,50.49 164.27,50.49 167.52,50.49 170.77,50.49 174.01,50.49 177.26,50.49 180.51,50.49 183.76,50.49 187.01,50.49 190.26,50.49 193.50,50.49 196.75,50.49 200.00,50.49 203.25,50.49 206.50,50.49 209.75,50.49 212.99,50.49 216.24,50.49 219.49,50.49 222.74,50.49 225.99,50.49 229.24,50.49 232.49,50.49 235.73,50.49 238.98,50.49 242.23,50.49 245.48,50.49 248.73,50.49 251.98,50.49 255.22,50.49 258.47,50.49 261.72,50.49 264.97,50.49 268.22,50.49 271.47,50.49 274.72,50.49 277.96,50.49 281.21,50.49 284.46,50.49 287.71,50.49 290.96,50.49 294.21,50.49 297.45,50.49 300.70,50.49 303.95,50.49 307.20,50.49 310.45,50.49 313.70,50.49 316.95,50.49 320.19,50.49 323.44,50.49 326.69,50.49 326.69,50.49 323.44,50.49 320.19,50.49 316.95,50.49 313.70,50.49 310.45,50.49 307.20,50.49 303.95,50.49 300.70,50.49 297.45,50.49 294.21,50.49 290.96,50.49 287.71,50.49 284.46,50.49 281.21,50.49 277.96,50.49 274.72,50.49 271.47,50.49 268.22,50.49 264.97,50.49 261.72,50.49 258.47,50.49 255.22,50.49 251.98,50.49 248.73,50.49 245.48,50.49 242.23,50.49 238.98,50.49 235.73,50.49 232.49,50.49 229.24,50.49 225.99,50.49 222.74,50.49 219.49,50.49 216.24,50.49 212.99,50.49 209.75,50.49 206.50,51.96 203.25,51.96 200.00,55.84 196.75,55.84 193.50,55.84 190.26,61.19 187.01,61.19 183.76,66.54 180.51,66.54 177.26,68.01 174.01,71.89 170.77,73.36 167.52,73.36 164.27,73.36 161.02,74.83 157.77,78.71 154.52,82.59 151.27,84.06 148.03,84.06 144.78,84.06 141.53,87.94 138.28,87.94 135.03,93.29 131.78,94.77 128.54,98.65 125.29,98.65 122.04,104.00 118.79,110.82 115.54,120.58 112.29,124.46 109.04,148.27 105.80,152.15 102.55,160.45 99.30,169.68 96.05,175.03 92.80,178.91 89.55,178.91 86.31,184.26 83.06,199.38 79.81,216.36 76.56,232.95 73.31,238.30 70.06,255.29 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #F8766D; fill-opacity: 0.30;"/>
       <polyline points="70.06,168.21 73.31,93.29 76.56,61.19 79.81,55.84 83.06,50.49 86.31,50.49 89.55,50.49 92.80,50.49 96.05,50.49 99.30,50.49 102.55,50.49 105.80,50.49 109.04,50.49 112.29,50.49 115.54,50.49 118.79,50.49 122.04,50.49 125.29,50.49 128.54,50.49 131.78,50.49 135.03,50.49 138.28,50.49 141.53,50.49 144.78,50.49 148.03,50.49 151.27,50.49 154.52,50.49 157.77,50.49 161.02,50.49 164.27,50.49 167.52,50.49 170.77,50.49 174.01,50.49 177.26,50.49 180.51,50.49 183.76,50.49 187.01,50.49 190.26,50.49 193.50,50.49 196.75,50.49 200.00,50.49 203.25,50.49 206.50,50.49 209.75,50.49 212.99,50.49 216.24,50.49 219.49,50.49 222.74,50.49 225.99,50.49 229.24,50.49 232.49,50.49 235.73,50.49 238.98,50.49 242.23,50.49 245.48,50.49 248.73,50.49 251.98,50.49 255.22,50.49 258.47,50.49 261.72,50.49 264.97,50.49 268.22,50.49 271.47,50.49 274.72,50.49 277.96,50.49 281.21,50.49 284.46,50.49 287.71,50.49 290.96,50.49 294.21,50.49 297.45,50.49 300.70,50.49 303.95,50.49 307.20,50.49 310.45,50.49 313.70,50.49 316.95,50.49 320.19,50.49 323.44,50.49 326.69,50.49 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="326.69,50.49 323.44,50.49 320.19,50.49 316.95,50.49 313.70,50.49 310.45,50.49 307.20,50.49 303.95,50.49 300.70,50.49 297.45,50.49 294.21,50.49 290.96,50.49 287.71,50.49 284.46,50.49 281.21,50.49 277.96,50.49 274.72,50.49 271.47,50.49 268.22,50.49 264.97,50.49 261.72,50.49 258.47,50.49 255.22,50.49 251.98,50.49 248.73,50.49 245.48,50.49 242.23,50.49 238.98,50.49 235.73,50.49 232.49,50.49 229.24,50.49 225.99,50.49 222.74,50.49 219.49,50.49 216.24,50.49 212.99,50.49 209.75,50.49 206.50,51.96 203.25,51.96 200.00,55.84 196.75,55.84 193.50,55.84 190.26,61.19 187.01,61.19 183.76,66.54 180.51,66.54 177.26,68.01 174.01,71.89 170.77,73.36 167.52,73.36 164.27,73.36 161.02,74.83 157.77,78.71 154.52,82.59 151.27,84.06 148.03,84.06 144.78,84.06 141.53,87.94 138.28,87.94 135.03,93.29 131.78,94.77 128.54,98.65 125.29,98.65 122.04,104.00 118.79,110.82 115.54,120.58 112.29,124.46 109.04,148.27 105.80,152.15 102.55,160.45 99.30,169.68 96.05,175.03 92.80,178.91 89.55,178.91 86.31,184.26 83.06,199.38 79.81,216.36 76.56,232.95 73.31,238.30 70.06,255.29 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
@@ -382,7 +387,7 @@ overlays.</p>
       <polyline points="70.06,208.34 73.31,179.80 76.56,161.79 79.81,151.26 83.06,135.03 86.31,125.76 89.55,118.62 92.80,110.60 96.05,103.10 99.30,100.25 102.55,97.40 105.80,90.80 109.04,85.63 112.29,80.99 115.54,79.92 118.79,75.82 122.04,72.07 125.29,69.75 128.54,68.68 131.78,66.72 135.03,65.65 138.28,63.15 141.53,61.55 144.78,59.94 148.03,59.23 151.27,58.87 154.52,57.80 157.77,56.91 161.02,55.66 164.27,54.59 167.52,54.06 170.77,54.06 174.01,53.88 177.26,53.34 180.51,52.99 183.76,52.81 187.01,52.45 190.26,51.74 193.50,51.20 196.75,51.20 200.00,50.84 203.25,50.67 206.50,50.67 209.75,50.49 212.99,50.49 216.24,50.49 219.49,50.49 222.74,50.49 225.99,50.49 229.24,50.49 232.49,50.49 235.73,50.49 238.98,50.49 242.23,50.49 245.48,50.49 248.73,50.49 251.98,50.49 255.22,50.49 258.47,50.49 261.72,50.49 264.97,50.49 268.22,50.49 271.47,50.49 274.72,50.49 277.96,50.49 281.21,50.49 284.46,50.49 287.71,50.49 290.96,50.49 294.21,50.49 297.45,50.49 300.70,50.49 303.95,50.49 307.20,50.49 310.45,50.49 313.70,50.49 316.95,50.49 320.19,50.49 323.44,50.49 326.69,50.49 " style="stroke-width: 2.13; stroke: #F8766D; stroke-linecap: butt;"/>
       <polyline points="70.06,216.36 73.31,176.95 76.56,142.52 79.81,121.83 83.06,103.10 86.31,89.91 89.55,81.34 92.80,74.03 96.05,68.86 99.30,61.72 102.55,59.76 105.80,57.80 109.04,56.55 112.29,55.13 115.54,53.34 118.79,52.99 122.04,52.45 125.29,52.09 128.54,51.56 131.78,51.20 135.03,50.67 138.28,50.49 141.53,50.49 144.78,50.49 148.03,50.49 151.27,50.49 154.52,50.49 157.77,50.49 161.02,50.49 164.27,50.49 167.52,50.49 170.77,50.49 174.01,50.49 177.26,50.49 180.51,50.49 183.76,50.49 187.01,50.49 190.26,50.49 193.50,50.49 196.75,50.49 200.00,50.49 203.25,50.49 206.50,50.49 209.75,50.49 212.99,50.49 216.24,50.49 219.49,50.49 222.74,50.49 225.99,50.49 229.24,50.49 232.49,50.49 235.73,50.49 238.98,50.49 242.23,50.49 245.48,50.49 248.73,50.49 251.98,50.49 255.22,50.49 258.47,50.49 261.72,50.49 264.97,50.49 268.22,50.49 271.47,50.49 274.72,50.49 277.96,50.49 281.21,50.49 284.46,50.49 287.71,50.49 290.96,50.49 294.21,50.49 297.45,50.49 300.70,50.49 303.95,50.49 307.20,50.49 310.45,50.49 313.70,50.49 316.95,50.49 320.19,50.49 323.44,50.49 326.69,50.49 " style="stroke-width: 2.13; stroke: #00BFC4; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="269.96" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="48.71" y="216.45" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="162.94" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
@@ -421,10 +426,10 @@ under the two mean curves by permuting seeds between them.</p>
 <span><span class="co">#&gt; Saturation: sac at 18 sites, rnd at 9 sites</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; rnd saturates faster.</span></span></code></pre></div>
-<p>Six other ordering rules and user-supplied orders are compared in <a href="articles/accumulation-orders.html">Choosing an accumulation
-order</a>; grouped curves and the tests in <code><a href="../reference/compare.html">compare()</a></code> are
-covered in <a href="articles/comparing-curves.html">Comparing curves
-between groups and regions</a>.</p>
+<p>Six other ordering rules and user-supplied orders are compared in <a href="https://gillescolling.com/spacc/articles/accumulation-orders.html">Choosing
+an accumulation order</a>; grouped curves and the tests in
+<code><a href="../reference/compare.html">compare()</a></code> are covered in <a href="https://gillescolling.com/spacc/articles/comparing-curves.html">Comparing
+curves between groups and regions</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="reading-your-own-data">Reading your own data<a class="anchor" aria-label="anchor" href="#reading-your-own-data"></a>
@@ -453,7 +458,7 @@ tables come from the same rows, their order matches.</p>
 three column names in <code><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff()</a></code> and
 <code><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame()</a></code>. Records in long format (one row per species
 and site), longitude and latitude, and <code>sf</code> points are
-covered in <a href="articles/data-preparation.html">Preparing
+covered in <a href="https://gillescolling.com/spacc/articles/data-preparation.html">Preparing
 site-by-species data</a>.</p>
 </div>
 <div class="section level2">
@@ -551,19 +556,19 @@ index.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f3-cpNTcuMjN8NDU4LjU0fDQwLjA1fDIxMS41OQ==">
+      <clipPath id="f4-cpNTcuMjN8NDU4LjU0fDQwLjA1fDIxMS41OQ==">
         <rect x="57.23" y="40.05" width="401.30" height="171.53"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f3-cpNTcuMjN8NDU4LjU0fDQwLjA1fDIxMS41OQ==)">
+    <g clip-path="url(#f4-cpNTcuMjN8NDU4LjU0fDQwLjA1fDIxMS41OQ==)">
       <polygon points="75.47,56.43 80.09,47.85 84.71,47.85 89.33,47.85 93.95,47.85 98.56,47.85 103.18,47.85 107.80,47.85 112.42,47.85 117.04,47.85 121.65,47.85 126.27,47.85 130.89,47.85 135.51,47.85 140.13,47.85 144.74,47.85 149.36,47.85 153.98,47.85 158.60,47.85 163.22,47.85 167.83,47.85 172.45,47.85 177.07,47.85 181.69,47.85 186.31,47.85 190.92,47.85 195.54,47.85 200.16,47.85 204.78,47.85 209.39,47.85 214.01,47.85 218.63,47.85 223.25,47.85 227.87,47.85 232.48,47.85 237.10,47.85 241.72,47.85 246.34,47.85 250.96,47.85 255.57,47.85 260.19,47.85 264.81,47.85 269.43,47.85 274.05,47.85 278.66,47.85 283.28,47.85 287.90,47.85 292.52,47.85 297.14,47.85 301.75,47.85 306.37,47.85 310.99,47.85 315.61,47.85 320.23,47.85 324.84,47.85 329.46,47.85 334.08,47.85 338.70,47.85 343.32,47.85 347.93,47.85 352.55,47.85 357.17,47.85 361.79,47.85 366.41,47.85 371.02,47.85 375.64,47.85 380.26,47.85 384.88,47.85 389.50,47.85 394.11,47.85 398.73,47.85 403.35,47.85 407.97,47.85 412.59,47.85 417.20,47.85 421.82,47.85 426.44,47.85 431.06,47.85 435.68,47.85 440.29,47.85 440.29,47.85 435.68,47.85 431.06,47.85 426.44,47.85 421.82,47.85 417.20,47.85 412.59,47.85 407.97,47.85 403.35,47.85 398.73,47.85 394.11,47.85 389.50,47.85 384.88,47.85 380.26,47.85 375.64,47.85 371.02,47.85 366.41,47.85 361.79,47.85 357.17,47.85 352.55,47.85 347.93,47.85 343.32,47.85 338.70,47.85 334.08,47.85 329.46,47.85 324.84,47.85 320.23,47.85 315.61,47.85 310.99,47.85 306.37,47.85 301.75,47.85 297.14,47.85 292.52,47.85 287.90,47.85 283.28,47.85 278.66,47.85 274.05,47.85 269.43,47.85 264.81,47.85 260.19,47.85 255.57,47.85 250.96,47.85 246.34,47.85 241.72,47.85 237.10,47.85 232.48,47.85 227.87,47.85 223.25,47.85 218.63,47.85 214.01,47.85 209.39,47.85 204.78,47.85 200.16,47.85 195.54,47.85 190.92,47.85 186.31,47.85 181.69,47.85 177.07,47.85 172.45,47.85 167.83,47.85 163.22,47.85 158.60,47.85 153.98,47.85 149.36,47.85 144.74,47.85 140.13,47.85 135.51,47.85 130.89,47.85 126.27,47.85 121.65,47.85 117.04,47.85 112.42,47.85 107.80,47.85 103.18,47.85 98.56,47.85 93.95,47.85 89.33,47.85 84.71,56.88 80.09,70.65 75.47,143.32 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #F8766D; fill-opacity: 0.20;"/>
       <polyline points="75.47,56.43 80.09,47.85 84.71,47.85 89.33,47.85 93.95,47.85 98.56,47.85 103.18,47.85 107.80,47.85 112.42,47.85 117.04,47.85 121.65,47.85 126.27,47.85 130.89,47.85 135.51,47.85 140.13,47.85 144.74,47.85 149.36,47.85 153.98,47.85 158.60,47.85 163.22,47.85 167.83,47.85 172.45,47.85 177.07,47.85 181.69,47.85 186.31,47.85 190.92,47.85 195.54,47.85 200.16,47.85 204.78,47.85 209.39,47.85 214.01,47.85 218.63,47.85 223.25,47.85 227.87,47.85 232.48,47.85 237.10,47.85 241.72,47.85 246.34,47.85 250.96,47.85 255.57,47.85 260.19,47.85 264.81,47.85 269.43,47.85 274.05,47.85 278.66,47.85 283.28,47.85 287.90,47.85 292.52,47.85 297.14,47.85 301.75,47.85 306.37,47.85 310.99,47.85 315.61,47.85 320.23,47.85 324.84,47.85 329.46,47.85 334.08,47.85 338.70,47.85 343.32,47.85 347.93,47.85 352.55,47.85 357.17,47.85 361.79,47.85 366.41,47.85 371.02,47.85 375.64,47.85 380.26,47.85 384.88,47.85 389.50,47.85 394.11,47.85 398.73,47.85 403.35,47.85 407.97,47.85 412.59,47.85 417.20,47.85 421.82,47.85 426.44,47.85 431.06,47.85 435.68,47.85 440.29,47.85 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,47.85 435.68,47.85 431.06,47.85 426.44,47.85 421.82,47.85 417.20,47.85 412.59,47.85 407.97,47.85 403.35,47.85 398.73,47.85 394.11,47.85 389.50,47.85 384.88,47.85 380.26,47.85 375.64,47.85 371.02,47.85 366.41,47.85 361.79,47.85 357.17,47.85 352.55,47.85 347.93,47.85 343.32,47.85 338.70,47.85 334.08,47.85 329.46,47.85 324.84,47.85 320.23,47.85 315.61,47.85 310.99,47.85 306.37,47.85 301.75,47.85 297.14,47.85 292.52,47.85 287.90,47.85 283.28,47.85 278.66,47.85 274.05,47.85 269.43,47.85 264.81,47.85 260.19,47.85 255.57,47.85 250.96,47.85 246.34,47.85 241.72,47.85 237.10,47.85 232.48,47.85 227.87,47.85 223.25,47.85 218.63,47.85 214.01,47.85 209.39,47.85 204.78,47.85 200.16,47.85 195.54,47.85 190.92,47.85 186.31,47.85 181.69,47.85 177.07,47.85 172.45,47.85 167.83,47.85 163.22,47.85 158.60,47.85 153.98,47.85 149.36,47.85 144.74,47.85 140.13,47.85 135.51,47.85 130.89,47.85 126.27,47.85 121.65,47.85 117.04,47.85 112.42,47.85 107.80,47.85 103.18,47.85 98.56,47.85 93.95,47.85 89.33,47.85 84.71,56.88 80.09,70.65 75.47,143.32 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
@@ -577,7 +582,7 @@ index.</p>
       <polyline points="75.47,137.79 80.09,93.64 84.71,77.62 89.33,71.21 93.95,66.27 98.56,63.69 103.18,61.35 107.80,59.44 112.42,57.73 117.04,56.63 121.65,55.61 126.27,54.75 130.89,54.01 135.51,53.74 140.13,53.25 144.74,52.86 149.36,52.77 153.98,52.57 158.60,52.33 163.22,52.07 167.83,51.80 172.45,51.62 177.07,51.30 181.69,50.99 186.31,50.85 190.92,50.70 195.54,50.54 200.16,50.39 204.78,50.24 209.39,50.14 214.01,50.11 218.63,50.01 223.25,49.93 227.87,49.83 232.48,49.78 237.10,49.73 241.72,49.70 246.34,49.65 250.96,49.57 255.57,49.53 260.19,49.54 264.81,49.48 269.43,49.44 274.05,49.41 278.66,49.39 283.28,49.35 287.90,49.32 292.52,49.29 297.14,49.26 301.75,49.21 306.37,49.18 310.99,49.14 315.61,49.09 320.23,49.07 324.84,49.05 329.46,49.04 334.08,49.01 338.70,49.01 343.32,48.99 347.93,48.97 352.55,48.94 357.17,48.92 361.79,48.88 366.41,48.86 371.02,48.83 375.64,48.80 380.26,48.75 384.88,48.75 389.50,48.71 394.11,48.69 398.73,48.67 403.35,48.66 407.97,48.66 412.59,48.63 417.20,48.61 421.82,48.59 426.44,48.58 431.06,48.56 435.68,48.55 440.29,48.52 " style="stroke-width: 2.13; stroke: #00BA38; stroke-linecap: butt;"/>
       <polyline points="75.47,168.00 80.09,119.99 84.71,98.86 89.33,88.91 93.95,81.19 98.56,76.81 103.18,72.58 107.80,69.38 112.42,66.46 117.04,64.43 121.65,62.61 126.27,61.08 130.89,59.76 135.51,59.26 140.13,58.32 144.74,57.57 149.36,57.38 153.98,57.01 158.60,56.57 163.22,56.10 167.83,55.56 172.45,55.24 177.07,54.60 181.69,54.01 186.31,53.73 190.92,53.44 195.54,53.13 200.16,52.84 204.78,52.55 209.39,52.35 214.01,52.30 218.63,52.10 223.25,51.95 227.87,51.75 232.48,51.65 237.10,51.57 241.72,51.49 246.34,51.40 250.96,51.25 255.57,51.18 260.19,51.19 264.81,51.08 269.43,51.00 274.05,50.93 278.66,50.89 283.28,50.82 287.90,50.75 292.52,50.70 297.14,50.63 301.75,50.52 306.37,50.46 310.99,50.39 315.61,50.29 320.23,50.25 324.84,50.20 329.46,50.20 334.08,50.13 338.70,50.13 343.32,50.08 347.93,50.04 352.55,49.99 357.17,49.94 361.79,49.86 366.41,49.83 371.02,49.76 375.64,49.71 380.26,49.62 384.88,49.63 389.50,49.55 394.11,49.50 398.73,49.46 403.35,49.43 407.97,49.44 412.59,49.38 417.20,49.34 421.82,49.31 426.44,49.28 431.06,49.25 435.68,49.22 440.29,49.16 " style="stroke-width: 2.13; stroke: #619CFF; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="188.71" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
       <text x="48.71" y="143.57" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
       <text x="48.71" y="98.43" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">35</text>
@@ -604,9 +609,9 @@ index.</p>
   </g>
 </svg>
 </div></p>
-<p><a href="articles/hill-numbers.html">Accumulating Hill numbers and
-partitioning diversity</a> covers the orders, the alpha, beta and gamma
-partition, and evenness.</p>
+<p><a href="https://gillescolling.com/spacc/articles/hill-numbers.html">Accumulating
+Hill numbers and partitioning diversity</a> covers the orders, the
+alpha, beta and gamma partition, and evenness.</p>
 </div>
 <div class="section level3">
 <h3 id="beta-diversity">Beta diversity<a class="anchor" aria-label="anchor" href="#beta-diversity"></a>
@@ -623,8 +628,8 @@ nestedness (a subset of the same species) after Baselga (2010).</p>
 <span><span class="co">#&gt; 20    20  0.5344867     0.0247890       0.5096977</span></span></code></pre></div>
 <p>Each row is a step of the walk, comparing the next site with the
 sites visited so far.</p>
-<p><a href="articles/beta-diversity.html">Accumulating beta
-diversity</a> covers the indices and the Hill-number version.</p>
+<p><a href="https://gillescolling.com/spacc/articles/beta-diversity.html">Accumulating
+beta diversity</a> covers the indices and the Hill-number version.</p>
 </div>
 <div class="section level3">
 <h3 id="sample-coverage">Sample coverage<a class="anchor" aria-label="anchor" href="#sample-coverage"></a>
@@ -639,8 +644,9 @@ coverage levels.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpolateCoverage.html">interpolateCoverage</a></span><span class="op">(</span><span class="va">cov</span>, target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      C90      C95 </span></span>
 <span><span class="co">#&gt; 35.94299 38.02075</span></span></code></pre></div>
-<p><a href="articles/coverage.html">Standardising by sample coverage</a>
-explains the estimators and when to standardise by coverage.</p>
+<p><a href="https://gillescolling.com/spacc/articles/coverage.html">Standardising
+by sample coverage</a> explains the estimators and when to standardise
+by coverage.</p>
 </div>
 <div class="section level3">
 <h3 id="total-richness">Total richness<a class="anchor" aria-label="anchor" href="#total-richness"></a>
@@ -659,8 +665,8 @@ how many species occur at one site and how many at two.</p>
 <p>Every species of the simulated survey occurs at ten or more sites, so
 no species is seen at only one or two, and the estimate equals the
 observed 40.</p>
-<p><a href="articles/richness-estimators.html">Estimating total
-richness</a> compares the estimator family.</p>
+<p><a href="https://gillescolling.com/spacc/articles/richness-estimators.html">Estimating
+total richness</a> compares the estimator family.</p>
 </div>
 <div class="section level3">
 <h3 id="extrapolation">Extrapolation<a class="anchor" aria-label="anchor" href="#extrapolation"></a>
@@ -681,8 +687,9 @@ would record.</p>
 <span><span class="co">#&gt; -------------------------------------- </span></span>
 <span><span class="co">#&gt; Nonparametric:  chao2 = 40.0   iChao2 = 40.0</span></span>
 <span><span class="co">#&gt; (prefer these for calibrated total-richness intervals; see ?extrapolate)</span></span></code></pre></div>
-<p><a href="articles/extrapolation.html">Extrapolating curves and
-predicting richness</a> compares the models and their predictions.</p>
+<p><a href="https://gillescolling.com/spacc/articles/extrapolation.html">Extrapolating
+curves and predicting richness</a> compares the models and their
+predictions.</p>
 </div>
 <div class="section level3">
 <h3 id="distance-decay">Distance decay<a class="anchor" aria-label="anchor" href="#distance-decay"></a>
@@ -699,8 +706,9 @@ sites to the distance between them and fits a decay model.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Best model: exponential</span></span>
 <span><span class="co">#&gt; Half-life (exp): 28.06</span></span></code></pre></div>
-<p><a href="articles/turnover.html">Measuring distance decay and zeta
-diversity</a> covers distance decay and zeta diversity.</p>
+<p><a href="https://gillescolling.com/spacc/articles/turnover.html">Measuring
+distance decay and zeta diversity</a> covers distance decay and zeta
+diversity.</p>
 </div>
 <div class="section level3">
 <h3 id="per-site-maps">Per-site maps<a class="anchor" aria-label="anchor" href="#per-site-maps"></a>
@@ -716,9 +724,9 @@ one value per site to map.</p>
 <span><span class="co">#&gt; 1 1.964286 36.7875       1 91.48060 58.16040</span></span>
 <span><span class="co">#&gt; 2 1.583333 35.7500       2 93.70754 15.79052</span></span>
 <span><span class="co">#&gt; 3 3.142857 38.6000       3 28.61395 35.90283</span></span></code></pre></div>
-<p><a href="articles/site-maps.html">Mapping per-site metrics and
-wavefronts</a> maps these values and turns them into <code>sf</code>
-layers.</p>
+<p><a href="https://gillescolling.com/spacc/articles/site-maps.html">Mapping
+per-site metrics and wavefronts</a> maps these values and turns them
+into <code>sf</code> layers.</p>
 </div>
 </div>
 <div class="section level2">
@@ -769,26 +777,26 @@ same figure.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
+      <clipPath id="f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==">
         <rect x="57.23" y="67.13" width="401.30" height="202.48"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f4-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
+    <g clip-path="url(#f5-cpNTcuMjN8NDU4LjU0fDY3LjEzfDI2OS42MQ==)">
       <polygon points="75.47,182.13 80.09,114.81 84.71,85.95 89.33,81.14 93.95,76.33 98.56,76.33 103.18,76.33 107.80,76.33 112.42,76.33 117.04,76.33 121.65,76.33 126.27,76.33 130.89,76.33 135.51,76.33 140.13,76.33 144.74,76.33 149.36,76.33 153.98,76.33 158.60,76.33 163.22,76.33 167.83,76.33 172.45,76.33 177.07,76.33 181.69,76.33 186.31,76.33 190.92,76.33 195.54,76.33 200.16,76.33 204.78,76.33 209.39,76.33 214.01,76.33 218.63,76.33 223.25,76.33 227.87,76.33 232.48,76.33 237.10,76.33 241.72,76.33 246.34,76.33 250.96,76.33 255.57,76.33 260.19,76.33 264.81,76.33 269.43,76.33 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 440.29,76.33 435.68,76.33 431.06,76.33 426.44,76.33 421.82,76.33 417.20,76.33 412.59,76.33 407.97,76.33 403.35,76.33 398.73,76.33 394.11,76.33 389.50,76.33 384.88,76.33 380.26,76.33 375.64,76.33 371.02,76.33 366.41,76.33 361.79,76.33 357.17,76.33 352.55,76.33 347.93,76.33 343.32,76.33 338.70,76.33 334.08,76.33 329.46,76.33 324.84,76.33 320.23,76.33 315.61,76.33 310.99,76.33 306.37,76.33 301.75,76.33 297.14,76.33 292.52,76.33 287.90,76.33 283.28,76.33 278.66,76.33 274.05,76.33 269.43,77.66 264.81,77.66 260.19,81.14 255.57,81.14 250.96,81.14 246.34,85.95 241.72,85.95 237.10,90.76 232.48,90.76 227.87,92.08 223.25,95.57 218.63,96.89 214.01,96.89 209.39,96.89 204.78,98.21 200.16,101.70 195.54,105.19 190.92,106.51 186.31,106.51 181.69,106.51 177.07,110.00 172.45,110.00 167.83,114.81 163.22,116.13 158.60,119.61 153.98,119.61 149.36,124.42 144.74,130.56 140.13,139.33 135.51,142.82 130.89,164.22 126.27,167.71 121.65,175.16 117.04,183.46 112.42,188.27 107.80,191.75 103.18,191.75 98.56,196.56 93.95,210.15 89.33,225.42 84.71,240.32 80.09,245.13 75.47,260.40 " style="stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #4CAF50; fill-opacity: 0.30;"/>
       <polyline points="75.47,182.13 80.09,114.81 84.71,85.95 89.33,81.14 93.95,76.33 98.56,76.33 103.18,76.33 107.80,76.33 112.42,76.33 117.04,76.33 121.65,76.33 126.27,76.33 130.89,76.33 135.51,76.33 140.13,76.33 144.74,76.33 149.36,76.33 153.98,76.33 158.60,76.33 163.22,76.33 167.83,76.33 172.45,76.33 177.07,76.33 181.69,76.33 186.31,76.33 190.92,76.33 195.54,76.33 200.16,76.33 204.78,76.33 209.39,76.33 214.01,76.33 218.63,76.33 223.25,76.33 227.87,76.33 232.48,76.33 237.10,76.33 241.72,76.33 246.34,76.33 250.96,76.33 255.57,76.33 260.19,76.33 264.81,76.33 269.43,76.33 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="440.29,76.33 435.68,76.33 431.06,76.33 426.44,76.33 421.82,76.33 417.20,76.33 412.59,76.33 407.97,76.33 403.35,76.33 398.73,76.33 394.11,76.33 389.50,76.33 384.88,76.33 380.26,76.33 375.64,76.33 371.02,76.33 366.41,76.33 361.79,76.33 357.17,76.33 352.55,76.33 347.93,76.33 343.32,76.33 338.70,76.33 334.08,76.33 329.46,76.33 324.84,76.33 320.23,76.33 315.61,76.33 310.99,76.33 306.37,76.33 301.75,76.33 297.14,76.33 292.52,76.33 287.90,76.33 283.28,76.33 278.66,76.33 274.05,76.33 269.43,77.66 264.81,77.66 260.19,81.14 255.57,81.14 250.96,81.14 246.34,85.95 241.72,85.95 237.10,90.76 232.48,90.76 227.87,92.08 223.25,95.57 218.63,96.89 214.01,96.89 209.39,96.89 204.78,98.21 200.16,101.70 195.54,105.19 190.92,106.51 186.31,106.51 181.69,106.51 177.07,110.00 172.45,110.00 167.83,114.81 163.22,116.13 158.60,119.61 153.98,119.61 149.36,124.42 144.74,130.56 140.13,139.33 135.51,142.82 130.89,164.22 126.27,167.71 121.65,175.16 117.04,183.46 112.42,188.27 107.80,191.75 103.18,191.75 98.56,196.56 93.95,210.15 89.33,225.42 84.71,240.32 80.09,245.13 75.47,260.40 " style="stroke-width: 1.84; stroke: none; stroke-linecap: butt;"/>
       <polyline points="75.47,218.20 80.09,192.55 84.71,176.36 89.33,166.90 93.95,152.32 98.56,143.98 103.18,137.57 107.80,130.36 112.42,123.62 117.04,121.06 121.65,118.49 126.27,112.56 130.89,107.91 135.51,103.74 140.13,102.78 144.74,99.10 149.36,95.73 153.98,93.65 158.60,92.68 163.22,90.92 167.83,89.96 172.45,87.71 177.07,86.27 181.69,84.83 186.31,84.19 190.92,83.87 195.54,82.91 200.16,82.10 204.78,80.98 209.39,80.02 214.01,79.54 218.63,79.54 223.25,79.38 227.87,78.90 232.48,78.58 237.10,78.42 241.72,78.10 246.34,77.46 250.96,76.97 255.57,76.97 260.19,76.65 264.81,76.49 269.43,76.49 274.05,76.33 278.66,76.33 283.28,76.33 287.90,76.33 292.52,76.33 297.14,76.33 301.75,76.33 306.37,76.33 310.99,76.33 315.61,76.33 320.23,76.33 324.84,76.33 329.46,76.33 334.08,76.33 338.70,76.33 343.32,76.33 347.93,76.33 352.55,76.33 357.17,76.33 361.79,76.33 366.41,76.33 371.02,76.33 375.64,76.33 380.26,76.33 384.88,76.33 389.50,76.33 394.11,76.33 398.73,76.33 403.35,76.33 407.97,76.33 412.59,76.33 417.20,76.33 421.82,76.33 426.44,76.33 431.06,76.33 435.68,76.33 440.29,76.33 " style="stroke-width: 2.13; stroke: #2E7D32; stroke-linecap: butt;"/>
       <line x1="57.23" y1="76.33" x2="458.54" y2="76.33" style="stroke-width: 1.84; stroke-dasharray: 9.83,9.83; stroke-linecap: butt;"/>
     </g>
-    <g clip-path="url(#f4-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f5-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="48.71" y="274.13" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="48.71" y="226.04" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
       <text x="48.71" y="177.95" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
@@ -814,60 +822,61 @@ same figure.</p>
 <p>Building curves:</p>
 <ul>
 <li>
-<a href="articles/data-preparation.html">Preparing site-by-species
-data</a>: input structures, long-format records, <code>sf</code> points
-and malformed input.</li>
+<a href="https://gillescolling.com/spacc/articles/data-preparation.html">Preparing
+site-by-species data</a>: input structures, long-format records,
+<code>sf</code> points and malformed input.</li>
 <li>
-<a href="articles/accumulation-orders.html">Choosing an accumulation
-order</a>: the seven ordering rules and user-defined orders on one
-dataset.</li>
+<a href="https://gillescolling.com/spacc/articles/accumulation-orders.html">Choosing
+an accumulation order</a>: the seven ordering rules and user-defined
+orders on one dataset.</li>
 <li>
-<a href="articles/comparing-curves.html">Comparing curves between
-groups and regions</a>: <code><a href="../reference/compare.html">compare()</a></code>, species groups and
-per-country curves.</li>
+<a href="https://gillescolling.com/spacc/articles/comparing-curves.html">Comparing
+curves between groups and regions</a>: <code><a href="../reference/compare.html">compare()</a></code>, species
+groups and per-country curves.</li>
 <li>
-<a href="articles/large-data.html">Running on many sites</a>:
-backends, precomputed distances and threads, with timings.</li>
+<a href="https://gillescolling.com/spacc/articles/large-data.html">Running
+on many sites</a>: backends, precomputed distances and threads, with
+timings.</li>
 </ul>
 <p>Diversity:</p>
 <ul>
-<li><p><a href="articles/hill-numbers.html">Accumulating Hill numbers
-and partitioning diversity</a></p></li>
-<li><p><a href="articles/beta-diversity.html">Accumulating beta
-diversity</a></p></li>
-<li><p><a href="articles/phylo-functional.html">Accumulating
+<li><p><a href="https://gillescolling.com/spacc/articles/hill-numbers.html">Accumulating
+Hill numbers and partitioning diversity</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/beta-diversity.html">Accumulating
+beta diversity</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/phylo-functional.html">Accumulating
 phylogenetic and functional diversity</a></p></li>
 </ul>
 <p>Effort and completeness:</p>
 <ul>
-<li><p><a href="articles/rarefaction.html">Rarefying to equal
-effort</a></p></li>
-<li><p><a href="articles/coverage.html">Standardising by sample
-coverage</a></p></li>
-<li><p><a href="articles/richness-estimators.html">Estimating total
-richness</a></p></li>
-<li><p><a href="articles/extrapolation.html">Extrapolating curves and
-predicting richness</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/rarefaction.html">Rarefying
+to equal effort</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/coverage.html">Standardising
+by sample coverage</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/richness-estimators.html">Estimating
+total richness</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/extrapolation.html">Extrapolating
+curves and predicting richness</a></p></li>
 </ul>
 <p>Spatial patterns:</p>
 <ul>
-<li><p><a href="articles/turnover.html">Measuring distance decay and
-zeta diversity</a></p></li>
-<li><p><a href="articles/null-models.html">Testing turnover against null
-models</a></p></li>
-<li><p><a href="articles/area-relationships.html">Relating diversity to
-area</a></p></li>
-<li><p><a href="articles/site-maps.html">Mapping per-site metrics and
-wavefronts</a></p></li>
-<li><p><a href="articles/spatial-structure.html">Partitioning spatial
-structure</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/turnover.html">Measuring
+distance decay and zeta diversity</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/null-models.html">Testing
+turnover against null models</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/area-relationships.html">Relating
+diversity to area</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/site-maps.html">Mapping
+per-site metrics and wavefronts</a></p></li>
+<li><p><a href="https://gillescolling.com/spacc/articles/spatial-structure.html">Partitioning
+spatial structure</a></p></li>
 </ul>
 <p>Background:</p>
 <ul>
 <li>
-<a href="articles/theory.html">How spatial accumulation works</a>:
-the ordering rules as formulas, distances and the nearest-neighbour
-backend.</li>
+<a href="https://gillescolling.com/spacc/articles/theory.html">How
+spatial accumulation works</a>: the ordering rules as formulas,
+distances and the nearest-neighbour backend.</li>
 </ul>
 </div>
 <div class="section level2">

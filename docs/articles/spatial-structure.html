@@ -6,6 +6,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Partitioning spatial structure • spacc</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -20,6 +25,7 @@
 <meta property="og:title" content="Partitioning spatial structure">
 <meta name="description" content="Build Moran eigenvector maps from site coordinates and split the variance of a per-site diversity metric into a spatial share and a residual, scale by scale.">
 <meta property="og:description" content="Build Moran eigenvector maps from site coordinates and split the variance of a per-site diversity metric into a spatial share and a residual, scale by scale.">
+<meta property="og:image" content="https://gillescolling.com/spacc/logo.svg">
 <script>
 (function () {
   var D = String.fromCharCode(36);
@@ -64,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,8 +140,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Partitioning spatial structure</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Partitioning spatial structure</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/vignettes/articles/spatial-structure.Rmd" class="external-link"><code>vignettes/articles/spatial-structure.Rmd</code></a></small>
@@ -268,28 +273,28 @@ progressively finer structure.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpNjEuOTN8NDA2LjA3fDAuMDB8MzI0LjAw">
+      <clipPath id="f2-cpNjEuOTN8NDA2LjA3fDAuMDB8MzI0LjAw">
         <rect x="61.93" y="0.00" width="344.14" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpNjEuOTN8NDA2LjA3fDAuMDB8MzI0LjAw)">
+    <g clip-path="url(#f2-cpNjEuOTN8NDA2LjA3fDAuMDB8MzI0LjAw)">
       <rect rx="4" x="61.93" y="0.00" width="344.14" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMTI3LjYyfDIxMC41NHw2OS4yN3wxNTAuMTA=">
+      <clipPath id="f2-cpMTI3LjYyfDIxMC41NHw2OS4yN3wxNTAuMTA=">
         <rect x="127.62" y="69.27" width="82.93" height="80.83"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMTI3LjYyfDIxMC41NHw2OS4yN3wxNTAuMTA=)">
+    <g clip-path="url(#f2-cpMTI3LjYyfDIxMC41NHw2OS4yN3wxNTAuMTA=)">
       <circle cx="201.12" cy="102.03" r="3.81" style="stroke-width: 1.22; stroke: #FCA836; fill: #FCA836;"/>
       <circle cx="202.82" cy="134.38" r="3.81" style="stroke-width: 1.22; stroke: #B93489; fill: #B93489;"/>
       <circle cx="153.11" cy="119.03" r="3.81" style="stroke-width: 1.22; stroke: #B6318C; fill: #B6318C;"/>
@@ -371,14 +376,14 @@ progressively finer structure.</p>
       <circle cx="170.54" cy="136.08" r="3.81" style="stroke-width: 1.22; stroke: #B9348A; fill: #B9348A;"/>
       <circle cx="131.39" cy="94.51" r="3.81" style="stroke-width: 1.22; stroke: #B8338A; fill: #B8338A;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMTI3LjYyfDIxMC41NHwxODguNzd8MjY5LjYx">
+      <clipPath id="f2-cpMTI3LjYyfDIxMC41NHwxODguNzd8MjY5LjYx">
         <rect x="127.62" y="188.77" width="82.93" height="80.83"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMTI3LjYyfDIxMC41NHwxODguNzd8MjY5LjYx)">
+    <g clip-path="url(#f2-cpMTI3LjYyfDIxMC41NHwxODguNzd8MjY5LjYx)">
       <circle cx="201.12" cy="221.54" r="3.81" style="stroke-width: 1.22; stroke: #810CA1; fill: #810CA1;"/>
       <circle cx="202.82" cy="253.89" r="3.81" style="stroke-width: 1.22; stroke: #BF3B84; fill: #BF3B84;"/>
       <circle cx="153.11" cy="238.54" r="3.81" style="stroke-width: 1.22; stroke: #B52F8D; fill: #B52F8D;"/>
@@ -460,14 +465,14 @@ progressively finer structure.</p>
       <circle cx="170.54" cy="255.59" r="3.81" style="stroke-width: 1.22; stroke: #B93489; fill: #B93489;"/>
       <circle cx="131.39" cy="214.01" r="3.81" style="stroke-width: 1.22; stroke: #B42D8E; fill: #B42D8E;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMjIwLjAxfDMwMi45M3w2OS4yN3wxNTAuMTA=">
+      <clipPath id="f2-cpMjIwLjAxfDMwMi45M3w2OS4yN3wxNTAuMTA=">
         <rect x="220.01" y="69.27" width="82.93" height="80.83"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMjIwLjAxfDMwMi45M3w2OS4yN3wxNTAuMTA=)">
+    <g clip-path="url(#f2-cpMjIwLjAxfDMwMi45M3w2OS4yN3wxNTAuMTA=)">
       <circle cx="293.51" cy="102.03" r="3.81" style="stroke-width: 1.22; stroke: #F0874F; fill: #F0874F;"/>
       <circle cx="295.21" cy="134.38" r="3.81" style="stroke-width: 1.22; stroke: #7505A5; fill: #7505A5;"/>
       <circle cx="245.51" cy="119.03" r="3.81" style="stroke-width: 1.22; stroke: #8E159D; fill: #8E159D;"/>
@@ -549,14 +554,14 @@ progressively finer structure.</p>
       <circle cx="262.94" cy="136.08" r="3.81" style="stroke-width: 1.22; stroke: #92179C; fill: #92179C;"/>
       <circle cx="223.78" cy="94.51" r="3.81" style="stroke-width: 1.22; stroke: #8B129E; fill: #8B129E;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMjIwLjAxfDMwMi45M3wxODguNzd8MjY5LjYx">
+      <clipPath id="f2-cpMjIwLjAxfDMwMi45M3wxODguNzd8MjY5LjYx">
         <rect x="220.01" y="188.77" width="82.93" height="80.83"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMjIwLjAxfDMwMi45M3wxODguNzd8MjY5LjYx)">
+    <g clip-path="url(#f2-cpMjIwLjAxfDMwMi45M3wxODguNzd8MjY5LjYx)">
       <circle cx="293.51" cy="221.54" r="3.81" style="stroke-width: 1.22; stroke: #AE2891; fill: #AE2891;"/>
       <circle cx="295.21" cy="253.89" r="3.81" style="stroke-width: 1.22; stroke: #5C02A1; fill: #5C02A1;"/>
       <circle cx="245.51" cy="238.54" r="3.81" style="stroke-width: 1.22; stroke: #971A9A; fill: #971A9A;"/>
@@ -638,47 +643,47 @@ progressively finer structure.</p>
       <circle cx="262.94" cy="255.59" r="3.81" style="stroke-width: 1.22; stroke: #AD2892; fill: #AD2892;"/>
       <circle cx="223.78" cy="214.01" r="3.81" style="stroke-width: 1.22; stroke: #C5427F; fill: #C5427F;"/>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMTI3LjYyfDIxMC41NHwxNTkuNTZ8MTg4Ljc3">
+      <clipPath id="f2-cpMTI3LjYyfDIxMC41NHwxNTkuNTZ8MTg4Ljc3">
         <rect x="127.62" y="159.56" width="82.93" height="29.21"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMTI3LjYyfDIxMC41NHwxNTkuNTZ8MTg4Ljc3)">
+    <g clip-path="url(#f2-cpMTI3LjYyfDIxMC41NHwxNTkuNTZ8MTg4Ljc3)">
       <text x="169.08" y="179.60" text-anchor="middle" style="font-size: 1.52em;fill: #1A1A1A; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">MEM3</text>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMjIwLjAxfDMwMi45M3wxNTkuNTZ8MTg4Ljc3">
+      <clipPath id="f2-cpMjIwLjAxfDMwMi45M3wxNTkuNTZ8MTg4Ljc3">
         <rect x="220.01" y="159.56" width="82.93" height="29.21"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMjIwLjAxfDMwMi45M3wxNTkuNTZ8MTg4Ljc3)">
+    <g clip-path="url(#f2-cpMjIwLjAxfDMwMi45M3wxNTkuNTZ8MTg4Ljc3)">
       <text x="261.47" y="179.60" text-anchor="middle" style="font-size: 1.52em;fill: #1A1A1A; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">MEM4</text>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMTI3LjYyfDIxMC41NHw0MC4wNXw2OS4yNw==">
+      <clipPath id="f2-cpMTI3LjYyfDIxMC41NHw0MC4wNXw2OS4yNw==">
         <rect x="127.62" y="40.05" width="82.93" height="29.21"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMTI3LjYyfDIxMC41NHw0MC4wNXw2OS4yNw==)">
+    <g clip-path="url(#f2-cpMTI3LjYyfDIxMC41NHw0MC4wNXw2OS4yNw==)">
       <text x="169.08" y="60.10" text-anchor="middle" style="font-size: 1.52em;fill: #1A1A1A; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">MEM1</text>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
 </g>
     <defs>
-      <clipPath id="f1-cpMjIwLjAxfDMwMi45M3w0MC4wNXw2OS4yNw==">
+      <clipPath id="f2-cpMjIwLjAxfDMwMi45M3w0MC4wNXw2OS4yNw==">
         <rect x="220.01" y="40.05" width="82.93" height="29.21"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f1-cpMjIwLjAxfDMwMi45M3w0MC4wNXw2OS4yNw==)">
+    <g clip-path="url(#f2-cpMjIwLjAxfDMwMi45M3w0MC4wNXw2OS4yNw==)">
       <text x="261.47" y="60.10" text-anchor="middle" style="font-size: 1.52em;fill: #1A1A1A; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">MEM2</text>
     </g>
-    <g clip-path="url(#f1-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="131.27" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
       <text x="150.35" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">25</text>
       <text x="169.44" y="289.00" text-anchor="middle" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
@@ -775,23 +780,23 @@ variance.</p>
     </defs>
     <rect class="svg-bg" width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
     <defs>
-      <clipPath id="f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
+      <clipPath id="f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=">
         <rect x="0.00" y="0.00" width="468.00" height="324.00"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <rect rx="4" x="0.00" y="0.00" width="468.00" height="324.00" style="stroke-width: 1.84; stroke: none; fill: #F5F6F8;"/>
     </g>
     <defs>
-      <clipPath id="f2-cpNzUuMjF8NDU4LjU0fDQwLjA1fDI5MS45NQ==">
+      <clipPath id="f3-cpNzUuMjF8NDU4LjU0fDQwLjA1fDI5MS45NQ==">
         <rect x="75.21" y="40.05" width="383.32" height="251.89"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#f2-cpNzUuMjF8NDU4LjU0fDQwLjA1fDI5MS45NQ==)">
+    <g clip-path="url(#f3-cpNzUuMjF8NDU4LjU0fDQwLjA1fDI5MS45NQ==)">
       <rect x="136.20" y="143.20" width="87.12" height="137.29" style="stroke-width: 1.84; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #4CAF50;"/>
       <rect x="310.43" y="188.80" width="87.12" height="91.70" style="stroke-width: 1.84; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #78909C;"/>
     </g>
-    <g clip-path="url(#f2-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
+    <g clip-path="url(#f3-cpMC4wMHw0NjguMDB8MC4wMHwzMjQuMDA=)">
       <text x="66.70" y="285.93" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.00</text>
       <text x="66.70" y="228.69" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.25</text>
       <text x="66.70" y="171.44" text-anchor="end" style="font-size: 1.52em;fill: #4D4D4D; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0.50</text>

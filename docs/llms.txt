@@ -2,6 +2,14 @@
 
 *species accumulating in the neighbourhood*
 
+![The 70 soil cores of an oribatid mite survey in a 10 by 2.6 metre
+strip, coloured from dark to light blue by their distance from a red
+focal point, with distance rings every metre. On the right, the mean
+species accumulation curve over 50 focal points from spacc(), adding
+cores nearest first, reaches all 35 species after 58 cores; the
+random-order curve reaches them after
+31.](reference/figures/spacc-hero.svg)
+
 spacc builds species accumulation curves that add sampling sites in the
 order of their distance from a starting point, such as plots added one
 by one outward from a point in a survey region, and shows how the curve
@@ -285,8 +293,8 @@ spacc is licensed under MIT.
 ``` text
 Colling G (2026). _spacc: Fast Spatial Species Accumulation Curves_.
 doi:10.32614/CRAN.package.spacc
-<https://doi.org/10.32614/CRAN.package.spacc>. R package version
-0.11.1, <https://gillescolling.com/spacc/>.
+<https://doi.org/10.32614/CRAN.package.spacc>. R package version 1.0.0,
+<https://gillescolling.com/spacc/>.
 ```
 
 BibTeX:
@@ -296,7 +304,7 @@ BibTeX:
   title = {spacc: Fast Spatial Species Accumulation Curves},
   author = {Gilles Colling},
   year = {2026},
-  note = {R package version 0.11.1},
+  note = {R package version 1.0.0},
   url = {https://gillescolling.com/spacc/},
   doi = {10.32614/CRAN.package.spacc},
 }
