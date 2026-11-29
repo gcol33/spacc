@@ -53,6 +53,8 @@ by both the Rcpp layer and the Catch2 tests:
   entries of the species matrix by site) and the accumulation kernels on it
   (`richness_along_order`, `accumulate_along_order`, `richness_within_radii`)
 - `beta_core.h` - Baselga beta diversity partitioning
+- `exp_core.h` - `expd()`, the inline exponential of the Gaussian weights,
+  the ARC fits and the betaDecay curves
 - `hill_core.h` - Hill numbers, and `HillAccumulator` (Hill numbers kept up
   to date one species change at a time, compensated sums)
 - `coverage_core.h` - Chao-Jost and Chiu sample coverage, from the counts
@@ -136,7 +138,7 @@ Use them instead of re-deriving quantiles or ribbons in a new class.
 ### Two-Tier C++ Backend
 
 - **Exact (brute-force)**: Uses precomputed distance matrix. Auto-selected for ≤500 sites.
-- **Ball tree** (`src/balltree.h`): one tree for Euclidean and haversine; each node counts its unvisited sites, visited sites are removed, ties go to the lowest index, so tree and exact orders are identical. Under haversine the tree lives on unit vectors (chord distance); the chord-nearest site bounds a small candidate set, decided by the haversine formula. Auto-selected above 500 sites (2,000 for `nn_walk` under haversine, `.tree_threshold()` in `R/spatial-orders.R`).
+- **Ball tree** (`src/balltree.h`): one tree for Euclidean and haversine; each node counts its unvisited sites and keeps their bounding box (shrinks on removal, a second pruning bound), visited sites are removed, ties go to the lowest index, so tree and exact orders are identical. Under haversine the tree lives on unit vectors (chord distance); the chord-nearest site bounds a small candidate set, decided by the haversine formula. Auto-selected above 500 sites (2,000 for `nn_walk` under haversine, `.tree_threshold()` in `R/spatial-orders.R`).
 - Overridable via `backend` argument. A supplied distance matrix (`spacc_dist`
   input, spatiotemporal composite) always takes the exact backend.
 

@@ -60,6 +60,13 @@ TEST_CASE("inline exp, expm1 and normal tail match the C library", "[arc]") {
   REQUIRE(worst_tail < 2e-14);
   REQUIRE(worst_dens < 2e-14);
   REQUIRE(expd(-800.0) == 0.0);
+  // subnormal results: the error is bounded by the spacing of subnormals
+  // (4.9e-324) plus the rounding of x + 64 log 2
+  for (double x = -745.1; x <= -708.0; x += 0.0731) {
+    const double ref = std::exp(x);
+    REQUIRE(std::fabs(expd(x) - ref) <= 4.95e-324 + 1e-13 * ref);
+  }
+  REQUIRE(expd(-745.3) == 0.0);
   REQUIRE(std::isinf(expd(710.0)));
   REQUIRE(expd(709.7) == Approx(std::exp(709.7)).epsilon(1e-14));
   REQUIRE(norm_upper(40.0, nullptr) == 0.0);

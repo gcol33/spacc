@@ -16,6 +16,7 @@
 
 #include "types.h"
 #include "distance_core.h"
+#include "exp_core.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -183,7 +184,7 @@ void gaussian_order(const DistFn& d, int n_sites, int seed, double sigma,
     for (std::size_t k = 0; k < n_left; k++) {
       const double dj = d(current, unvisited[k]);
       dist[k] = dj;
-      const double w = std::exp(-(dj * dj) / two_sigma2);
+      const double w = expd(-(dj * dj) / two_sigma2);
       weight[k] = w;
       total += w;
     }

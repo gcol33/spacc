@@ -98,6 +98,11 @@ Three decay models are available:
 
 - **Linear**: \\\beta = a + b \cdot d\\
 
+Each model is fitted by least squares to the dissimilarities of all
+pairs at positive distance, so the AIC values of the three models
+compare fits to the same data, as in
+[`betapart::decay.model()`](https://rdrr.io/pkg/betapart/man/decay.model.html).
+
 The half-life (exponential model) is the distance at which similarity
 decays to half its initial value: \\d\_{1/2} = \ln(2) / b\\.
 

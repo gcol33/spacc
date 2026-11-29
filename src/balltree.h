@@ -15,11 +15,16 @@
 // great-circle (haversine) distance.
 //
 // Points are recursively partitioned into nested bounding balls. Each node
-// stores a pivot point, a radius enclosing every point of its subtree and the
-// number of its points not yet removed. A query prunes subtrees that are
-// empty or whose closest possible point (pivot distance minus radius) is
+// stores a pivot point, a radius enclosing every point of its subtree, the
+// number of its points not yet removed and the bounding box of those points.
+// A query prunes subtrees that are empty or whose closest possible point is
 // farther than the current best, so the cost of a query does not grow with
-// the number of removed points lying between the query and its answer.
+// the number of removed points lying between the query and its answer. The
+// closest possible point is bounded twice: by the pivot distance minus the
+// radius, and by the distance to the box. The box shrinks as points are
+// removed, which matters when the query lies in the hole the removed points
+// leave (the centroid of a nearest-centroid walk): the balls still reach into
+// the hole, the boxes reach only the points that remain.
 //
 // Under haversine distance the tree is built on the points' unit vectors in
 // three dimensions, where distance is the chord: cheap to evaluate, and an
@@ -39,8 +44,13 @@ struct PlaneSpace {
   const std::vector<double>& x;
   const std::vector<double>& y;
 
-  struct Query { double x, y; };
+  static constexpr int DIM = 2;
+  struct Query {
+    double x, y;
+    double operator[](int k) const { return k == 0 ? x : y; }
+  };
   Query point(int i) const { return Query{x[i], y[i]}; }
+  double coord(int i, int k) const { return k == 0 ? x[i] : y[i]; }
   double dist(const Query& q, int j) const {
     return spacc::euclidean_distance(q.x, q.y, x[j], y[j]);
   }
@@ -52,7 +62,11 @@ struct PlaneSpace {
 struct ChordSpace {
   std::vector<double> ux, uy, uz;
 
-  struct Query { double x, y, z; };
+  static constexpr int DIM = 3;
+  struct Query {
+    double x, y, z;
+    double operator[](int k) const { return k == 0 ? x : (k == 1 ? y : z); }
+  };
   static Query unit(double lon, double lat) {
     const double rlon = spacc::to_radians(lon), rlat = spacc::to_radians(lat);
     return Query{std::cos(rlat) * std::cos(rlon), std::cos(rlat) * std::sin(rlon),
@@ -66,6 +80,7 @@ struct ChordSpace {
     }
   }
   Query point(int i) const { return Query{ux[i], uy[i], uz[i]}; }
+  double coord(int i, int k) const { return k == 0 ? ux[i] : (k == 1 ? uy[i] : uz[i]); }
   double dist(const Query& q, int j) const {
     const double dx = q.x - ux[j], dy = q.y - uy[j], dz = q.z - uz[j];
     return std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -90,6 +105,7 @@ public:
   };
 
   static constexpr int LEAF_SIZE = 16;
+  static constexpr int DIM = Space::DIM;
 
   explicit Tree(const Space& space_)
     : space(space_), n_points(space_.size()),
@@ -98,6 +114,7 @@ public:
     std::iota(indices.begin(), indices.end(), 0);
     nodes.reserve(2 * n_points / LEAF_SIZE + 1);
     if (n_points > 0) build(0, n_points, -1);
+    box0 = box;
   }
 
   int size() const { return n_points; }
@@ -108,13 +125,17 @@ public:
   void reset() {
     std::fill(present.begin(), present.end(), 1);
     for (Node& node : nodes) node.remaining = node.end - node.start;
+    box = box0;
   }
 
   void remove(int i) {
     if (!present[i]) return;
     present[i] = 0;
-    for (int node = leaf_of[i]; node != -1; node = nodes[node].parent) {
+    const int leaf = leaf_of[i];
+    for (int node = leaf; node != -1; node = nodes[node].parent) {
       nodes[node].remaining--;
+      if (node == leaf) fit_leaf_box(node);
+      else fit_union_box(node);
     }
   }
 
@@ -124,7 +145,7 @@ public:
     best_dist = std::numeric_limits<double>::infinity();
     if (remaining() == 0) return -1;
     int best_idx = -1;
-    search(0, space.dist(q, nodes[0].pivot), q, best_dist, best_idx);
+    search(0, space.dist(q, nodes[0].pivot), box_bound(0, q), q, best_dist, best_idx);
     return best_idx;
   }
 
@@ -141,6 +162,64 @@ private:
   std::vector<int> indices;   // permuted point indices
   std::vector<int> leaf_of;   // leaf node holding each point
   std::vector<char> present;  // 1 while a point has not been removed
+  // Per node, the low then the high corner of the bounding box of its
+  // remaining points (2 * DIM values); box0 holds the boxes of all points.
+  std::vector<double> box, box0;
+
+  double* lo(int node) { return &box[static_cast<std::size_t>(node) * 2 * DIM]; }
+  double* hi(int node) { return lo(node) + DIM; }
+  const double* lo(int node) const { return &box[static_cast<std::size_t>(node) * 2 * DIM]; }
+  const double* hi(int node) const { return lo(node) + DIM; }
+
+  void fit_leaf_box(int node_idx) {
+    const Node& node = nodes[node_idx];
+    double* l = lo(node_idx);
+    double* h = hi(node_idx);
+    for (int k = 0; k < DIM; k++) {
+      l[k] = std::numeric_limits<double>::infinity();
+      h[k] = -std::numeric_limits<double>::infinity();
+    }
+    for (int i = node.start; i < node.end; i++) {
+      const int idx = indices[i];
+      if (!present[idx]) continue;
+      for (int k = 0; k < DIM; k++) {
+        const double c = space.coord(idx, k);
+        if (c < l[k]) l[k] = c;
+        if (c > h[k]) h[k] = c;
+      }
+    }
+  }
+
+  void fit_union_box(int node_idx) {
+    const Node& node = nodes[node_idx];
+    double* l = lo(node_idx);
+    double* h = hi(node_idx);
+    for (int k = 0; k < DIM; k++) {
+      l[k] = std::min(lo(node.left)[k], lo(node.right)[k]);
+      h[k] = std::max(hi(node.left)[k], hi(node.right)[k]);
+    }
+  }
+
+  // Distance from q to the box of a node, computed as Space::dist computes a
+  // distance: coordinate differences q - c, squares summed in coordinate
+  // order, square root. Every step rounds monotonically, so the result is at
+  // most the computed distance of every point in the box, with no slack.
+  double box_bound(int node_idx, const Query& q) const {
+    const double* l = lo(node_idx);
+    const double* h = hi(node_idx);
+    double sum = 0.0;
+    for (int k = 0; k < DIM; k++) {
+      const double c = q[k];
+      const double e = c < l[k] ? c - l[k] : (c > h[k] ? c - h[k] : 0.0);
+      sum += e * e;
+    }
+    return std::sqrt(sum);
+  }
+
+  // Lower bound on the distance from q to any remaining point of a node.
+  double lower_bound(double d_pivot, double box_lb, int node_idx) const {
+    return std::max(d_pivot - nodes[node_idx].radius, box_lb);
+  }
 
   double dist(int i, int j) const { return space.dist(space.point(i), j); }
 
@@ -152,6 +231,7 @@ private:
     nodes[node_idx].end = end;
     nodes[node_idx].parent = parent;
     nodes[node_idx].remaining = end - start;
+    box.resize(nodes.size() * 2 * DIM);
 
     int count = end - start;
 
@@ -175,6 +255,7 @@ private:
       nodes[node_idx].left = -1;
       nodes[node_idx].right = -1;
       for (int i = start; i < end; i++) leaf_of[indices[i]] = node_idx;
+      fit_leaf_box(node_idx);
       return node_idx;
     }
 
@@ -244,6 +325,7 @@ private:
     nodes[node_idx].left = left_idx;
     int right_idx = build(mid, end, node_idx);
     nodes[node_idx].right = right_idx;
+    fit_union_box(node_idx);
 
     return node_idx;
   }
@@ -263,12 +345,13 @@ private:
     return d_pivot - radius > bound + slack;
   }
 
-  // `d_pivot` is the distance from the query to this node's pivot.
-  void search(int node_idx, double d_pivot, const Query& q,
+  // `d_pivot` is the distance from the query to this node's pivot, `box_lb`
+  // the distance to its box.
+  void search(int node_idx, double d_pivot, double box_lb, const Query& q,
               double& best_dist, int& best_idx) const {
     const Node& node = nodes[node_idx];
     if (node.remaining == 0) return;
-    if (beyond(d_pivot, node.radius, best_dist)) return;
+    if (box_lb > best_dist || beyond(d_pivot, node.radius, best_dist)) return;
 
     consider(node.pivot, d_pivot, best_dist, best_idx);
 
@@ -288,19 +371,21 @@ private:
     double d_left = (lnode.pivot == node.pivot) ? d_pivot : space.dist(q, lnode.pivot);
     double d_right = (rnode.pivot == node.pivot) ? d_pivot : space.dist(q, rnode.pivot);
 
-    if (d_right - rnode.radius < d_left - lnode.radius) {
-      search(node.right, d_right, q, best_dist, best_idx);
-      search(node.left, d_left, q, best_dist, best_idx);
+    const double b_left = box_bound(node.left, q), b_right = box_bound(node.right, q);
+    if (lower_bound(d_right, b_right, node.right) < lower_bound(d_left, b_left, node.left)) {
+      search(node.right, d_right, b_right, q, best_dist, best_idx);
+      search(node.left, d_left, b_left, q, best_dist, best_idx);
     } else {
-      search(node.left, d_left, q, best_dist, best_idx);
-      search(node.right, d_right, q, best_dist, best_idx);
+      search(node.left, d_left, b_left, q, best_dist, best_idx);
+      search(node.right, d_right, b_right, q, best_dist, best_idx);
     }
   }
 
   void collect(int node_idx, double d_pivot, const Query& q, double r,
                std::vector<int>& out) const {
     const Node& node = nodes[node_idx];
-    if (node.remaining == 0 || beyond(d_pivot, node.radius, r)) return;
+    if (node.remaining == 0 || box_bound(node_idx, q) > r ||
+        beyond(d_pivot, node.radius, r)) return;
     if (node.left == -1) {
       for (int i = node.start; i < node.end; i++) {
         const int idx = indices[i];

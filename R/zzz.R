@@ -26,6 +26,7 @@ utils::globalVariables(c(
   "cpp_beta_coords_order_parallel", "cpp_beta_order_parallel", "cpp_curveball",
   "cpp_independent_swap", "cpp_max_site_distance", "cpp_nearest_point",
   "cpp_nearest_sites", "cpp_pairwise_beta", "cpp_pairwise_beta_matrix",
+  "cpp_decay_curve",
   "cpp_cone_matrix_order", "cpp_cone_order", "cpp_distance_matrix",
   "cpp_focal_matrix_order", "cpp_kncn_matrix_order",
   "cpp_focal_order", "cpp_func_order_parallel", "cpp_gaussian_matrix_order",

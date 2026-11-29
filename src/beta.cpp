@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "core/beta_core.h"
+#include "core/exp_core.h"
 #include "parallel_utils.h"
 using namespace Rcpp;
 using namespace RcppParallel;
@@ -168,4 +169,31 @@ List cpp_pairwise_beta_matrix(IntegerMatrix species_pa, NumericMatrix dist_mat,
                               bool use_jaccard = false) {
   const RMatrix<double> d(dist_mat);
   return pairwise_beta(species_pa, [d](int i, int j) { return d(i, j); }, use_jaccard);
+}
+
+// Distance-decay curve and its gradient in (a, b) at distances d > 0, the
+// model function of the nls() fits in betaDecay():
+//   exponential  1 - a exp(-b d),  gradient (-exp(-b d), a d exp(-b d))
+//   power        a d^b,            gradient (d^b, a d^b log d)
+// [[Rcpp::export]]
+NumericVector cpp_decay_curve(NumericVector d, double a, double b, bool power) {
+  const R_xlen_t n = d.size();
+  NumericVector value(n);
+  NumericMatrix gradient(n, 2);
+  for (R_xlen_t i = 0; i < n; i++) {
+    if (power) {
+      const double log_d = std::log(d[i]), p = spacc::expd(b * log_d);
+      value[i] = a * p;
+      gradient(i, 0) = p;
+      gradient(i, 1) = value[i] * log_d;
+    } else {
+      const double e = spacc::expd(-b * d[i]);
+      value[i] = 1.0 - a * e;
+      gradient(i, 0) = -e;
+      gradient(i, 1) = a * d[i] * e;
+    }
+  }
+  colnames(gradient) = CharacterVector::create("a", "b");
+  value.attr("gradient") = gradient;
+  return value;
 }

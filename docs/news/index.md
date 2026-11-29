@@ -46,6 +46,20 @@
   on unit vectors and decide among the chord-nearest candidates with the
   haversine formula (`kncn`, 50,000 sites, one thread: 570 s to 28 s);
   orders are unchanged.
+- The Gaussian method evaluates its weights with an inline exponential
+  (Cephes coefficients, relative error about 3e-16) instead of the C
+  library’s (10,000 sites, 10 seeds, one thread: 36 s to 6.8 s); orders
+  and the random-number stream are unchanged in all tested cases,
+  including bandwidths small enough for weights to underflow.
+- Tree nodes also keep the bounding box of their unvisited sites, which
+  shrinks as sites are visited and bounds the distance to them more
+  tightly than the ball when the query lies inside the visited set
+  (`kncn`, 20,000 sites, 4 seeds, one thread: Euclidean 0.36 s to 0.25
+  s, haversine 0.67 s to 0.64 s); orders are unchanged.
+- [`betaDecay()`](https://gillescolling.com/spacc/reference/betaDecay.md)
+  evaluates its decay curves and their gradients in compiled code;
+  [`nls()`](https://rdrr.io/r/stats/nls.html) no longer differences
+  numerically (2,000 sites: 8.2 s to 5.7 s).
 - The curveball, independent swap, spatial swap and torus null models of
   [`ses()`](https://gillescolling.com/spacc/reference/ses.md) are
   compiled code drawing the same random numbers as before (1,000 sites,
@@ -68,6 +82,14 @@
 
 ### Bug fixes
 
+- [`betaDecay()`](https://gillescolling.com/spacc/reference/betaDecay.md)
+  fitted the power model to `log(beta)` of the pairs with `beta > 0` and
+  compared its AIC with the AIC of the other models, fitted to `beta` of
+  all pairs, so the power model could not be selected. All three models
+  are now fitted by least squares to `beta` of all pairs at positive
+  distance, as
+  [`betapart::decay.model()`](https://rdrr.io/pkg/betapart/man/decay.model.html)
+  does; `fits$power` is an `nls` fit.
 - `spaccEndemism(map = TRUE)` gave every site total richness. Per-site
   values are now endemism richness (Kier et al. 2009): each species
   contributes `1 / (number of sites it occupies)`, so the map sums to

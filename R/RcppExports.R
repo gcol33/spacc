@@ -45,6 +45,10 @@ cpp_pairwise_beta_matrix <- function(species_pa, dist_mat, use_jaccard = FALSE) 
     .Call(`_spacc_cpp_pairwise_beta_matrix`, species_pa, dist_mat, use_jaccard)
 }
 
+cpp_decay_curve <- function(d, a, b, power) {
+    .Call(`_spacc_cpp_decay_curve`, d, a, b, power)
+}
+
 calc_coverage <- function(abundances) {
     .Call(`_spacc_calc_coverage`, abundances)
 }

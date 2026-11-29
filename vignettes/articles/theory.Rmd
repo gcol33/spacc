@@ -447,7 +447,10 @@ count is zero. For `nn_walk` the query point is the last site added, at
 the edge of the visited set. For `kncn` it is the centroid, in the middle
 of the visited set; the nodes that lie wholly inside that set are empty
 and skipped at once, so the query only works through the nodes along its
-edge. The build is $O(n \log n)$.
+edge. A ball there still reaches into the visited set, so each node also
+keeps the bounding box of its unvisited sites, which shrinks as sites are
+removed; a node is skipped when either its ball or its box lies farther
+away than the best site found so far. The build is $O(n \log n)$.
 
 | Backend | Distance | Memory | Selected when |
 |---|---|---|---|

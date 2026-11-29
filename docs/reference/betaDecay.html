@@ -203,7 +203,10 @@ Default 50.</p></dd>
     <p>Three decay models are available:</p><ul><li><p><strong>Exponential</strong>: \(\beta = 1 - a \cdot e^{-b \cdot d}\)</p></li>
 <li><p><strong>Power</strong>: \(\beta = a \cdot d^b\)</p></li>
 <li><p><strong>Linear</strong>: \(\beta = a + b \cdot d\)</p></li>
-</ul><p>The half-life (exponential model) is the distance at which similarity
+</ul><p>Each model is fitted by least squares to the dissimilarities of all pairs
+at positive distance, so the AIC values of the three models compare fits
+to the same data, as in <code><a href="https://rdrr.io/pkg/betapart/man/decay.model.html" class="external-link">betapart::decay.model()</a></code>.</p>
+<p>The half-life (exponential model) is the distance at which similarity
 decays to half its initial value: \(d_{1/2} = \ln(2) / b\).</p>
     </div>
     <div class="section level2">

@@ -36,6 +36,10 @@
 #' - **Power**: \eqn{\beta = a \cdot d^b}
 #' - **Linear**: \eqn{\beta = a + b \cdot d}
 #'
+#' Each model is fitted by least squares to the dissimilarities of all pairs
+#' at positive distance, so the AIC values of the three models compare fits
+#' to the same data, as in `betapart::decay.model()`.
+#'
 #' The half-life (exponential model) is the distance at which similarity
 #' decays to half its initial value: \eqn{d_{1/2} = \ln(2) / b}.
 #'
@@ -167,7 +171,15 @@ betaDecay <- function(x,
 }
 
 
-# Fit a single decay model to pairwise data
+# Decay curves with their gradients in (a, b), which nls() uses in place of
+# numerical derivatives.
+.exp_decay <- function(d, a, b) cpp_decay_curve(d, a, b, power = FALSE)
+
+.power_decay <- function(d, a, b) cpp_decay_curve(d, a, b, power = TRUE)
+
+# Fit a single decay model to pairwise data. Every model is fitted by least
+# squares to the dissimilarities of all pairs at positive distance, so their
+# AIC values compare fits to the same data (as betapart::decay.model() does).
 fit_decay_model <- function(pairs, model) {
   d <- pairs$distance
   beta <- pairs$dissimilarity
@@ -176,29 +188,35 @@ fit_decay_model <- function(pairs, model) {
   valid <- d > 0
   d <- d[valid]
   beta <- beta[valid]
+  control <- stats::nls.control(maxiter = 100, warnOnly = TRUE)
 
   if (model == "exponential") {
-    # beta = 1 - a * exp(-b * d)
     fit <- stats::nls(
-      beta ~ 1 - a * exp(-b * d),
+      beta ~ .exp_decay(d, a, b),
       start = list(a = 1, b = 1 / stats::median(d)),
-      control = stats::nls.control(maxiter = 100, warnOnly = TRUE),
+      control = control,
       algorithm = "port",
       lower = c(0, 0),
       upper = c(1, Inf)
     )
     cf <- stats::coef(fit)
-    return(list(fit = fit, a = cf["a"], b = cf["b"],
+    return(list(fit = fit, a = cf[["a"]], b = cf[["b"]],
                 aic = stats::AIC(fit)))
 
   } else if (model == "power") {
-    # log(beta) = log(a) + b * log(d)
-    # Only use pairs with beta > 0
+    # Start from the log-log regression on the pairs with beta > 0
     pos <- beta > 0
     if (sum(pos) < 3) return(NULL)
-    fit <- stats::lm(log(beta[pos]) ~ log(d[pos]))
+    start <- stats::coef(stats::lm(log(beta[pos]) ~ log(d[pos])))
+    fit <- stats::nls(
+      beta ~ .power_decay(d, a, b),
+      start = list(a = exp(start[[1]]), b = start[[2]]),
+      control = control,
+      algorithm = "port",
+      lower = c(0, -Inf)
+    )
     cf <- stats::coef(fit)
-    return(list(fit = fit, a = exp(cf[1]), b = cf[2],
+    return(list(fit = fit, a = cf[["a"]], b = cf[["b"]],
                 aic = stats::AIC(fit)))
 
   } else if (model == "linear") {

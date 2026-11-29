@@ -16,6 +16,7 @@
 #include <cstring>
 #include <limits>
 #include <vector>
+#include "exp_core.h"
 
 namespace spacc {
 namespace arc {
@@ -26,32 +27,8 @@ constexpr double kPi = 3.14159265358979323846;
 
 // ---- special functions --------------------------------------------------
 
-// exp(x). The argument is reduced to |r| <= log(2) / 2 with log(2) split in
-// two parts, and exp(r) = 1 + 2 r P(r^2) / (Q(r^2) - r P(r^2)) with the
-// coefficients of the Cephes library (Moshier 1989); the relative error is
-// about 3e-16. The fits call it for every point of every pass, and it is
-// several times faster than the C library's on some platforms.
-inline double expd(double x) {
-  if (!(x > -708.0)) return x != x ? x : 0.0;
-  if (x > 709.78) return kInf;
-  const double scaled = 1.4426950408889634074 * x;
-  const int ki = static_cast<int>(scaled < 0.0 ? scaled - 0.5 : scaled + 0.5);
-  const double k = ki;
-  double r = x - k * 6.93145751953125e-1;
-  r -= k * 1.42860682030941723212e-6;
-  const double rr = r * r;
-  const double p = r * ((1.26177193074810590878e-4 * rr + 3.02994407707441961300e-2) * rr +
-                        9.99999999999999999910e-1);
-  const double q = ((3.00198505138664455042e-6 * rr + 2.52448340349684104192e-3) * rr +
-                    2.27265548208155028766e-1) * rr + 2.00000000000000000009e0;
-  const double e = 1.0 + 2.0 * p / (q - p);
-  // 2^k from its bit pattern, in two factors where k = 1024
-  const int half = ki > 1023 ? 1 : 0;
-  std::uint64_t bits = static_cast<std::uint64_t>(ki - half + 1023) << 52;
-  double scale;
-  std::memcpy(&scale, &bits, sizeof scale);
-  return half ? e * scale * 2.0 : e * scale;
-}
+// The fits call exp for every point of every pass (core/exp_core.h).
+using spacc::expd;
 
 // exp(x) - 1 without cancellation near 0 (Kahan): with u = exp(x) rounded,
 // (u - 1) x / log(u) carries the rounding of u in both factors.

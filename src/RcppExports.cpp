@@ -175,6 +175,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_decay_curve
+NumericVector cpp_decay_curve(NumericVector d, double a, double b, bool power);
+RcppExport SEXP _spacc_cpp_decay_curve(SEXP dSEXP, SEXP aSEXP, SEXP bSEXP, SEXP powerSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type d(dSEXP);
+    Rcpp::traits::input_parameter< double >::type a(aSEXP);
+    Rcpp::traits::input_parameter< double >::type b(bSEXP);
+    Rcpp::traits::input_parameter< bool >::type power(powerSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_decay_curve(d, a, b, power));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_coverage
 double calc_coverage(NumericVector abundances);
 RcppExport SEXP _spacc_calc_coverage(SEXP abundancesSEXP) {
@@ -801,6 +815,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_spacc_cpp_beta_coords_order_parallel", (DL_FUNC) &_spacc_cpp_beta_coords_order_parallel, 7},
     {"_spacc_cpp_pairwise_beta", (DL_FUNC) &_spacc_cpp_pairwise_beta, 5},
     {"_spacc_cpp_pairwise_beta_matrix", (DL_FUNC) &_spacc_cpp_pairwise_beta_matrix, 3},
+    {"_spacc_cpp_decay_curve", (DL_FUNC) &_spacc_cpp_decay_curve, 4},
     {"_spacc_calc_coverage", (DL_FUNC) &_spacc_calc_coverage, 1},
     {"_spacc_cpp_more_undetected", (DL_FUNC) &_spacc_cpp_more_undetected, 4},
     {"_spacc_calc_chiu_coverage", (DL_FUNC) &_spacc_calc_chiu_coverage, 4},

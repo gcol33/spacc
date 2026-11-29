@@ -130,10 +130,10 @@ summary(decay)
 #> [1] 0.5569438
 #> 
 #> $coefficients
-#>                    model         a           b        AIC
-#> a            exponential 0.6639603 0.008131670 -1925.4191
-#> (Intercept)        power 0.2005184 0.256130232   481.6219
-#> (Intercept)1      linear 0.3656503 0.003674776 -1943.9352
+#>                   model         a           b       AIC
+#> 1           exponential 0.6639603 0.008131670 -1925.419
+#> 2                 power 0.1844173 0.286615740 -1865.285
+#> (Intercept)      linear 0.3656503 0.003674776 -1943.935
 #> 
 #> $best_model
 #> [1] "linear"
