@@ -1,23 +1,43 @@
 # Build the README banner man/figures/spacc-hero.svg.
 #
-# The 70 soil cores of the oribatid mite survey (vegan::mite, a 10 x 2.6 m
-# strip of Sphagnum peat, 35 species; Borcard & Legendre 1994), drawn with the
-# strip lying horizontally. On the left, the cores of one focal point coloured
-# by their rank in distance from it, with rings every metre; on the right, the
-# accumulation curves of spacc() with 50 focal points against the random
-# order.
+# Sampling sites spread evenly over a disk, with species that each occur
+# round their own centre, so neighbouring sites share species. On the left,
+# the sites coloured by their rank in distance from a red focal point, with
+# distance rings; on the right, the accumulation curves of spacc() with 50
+# focal points against the random order. The logo (data-raw/logo.R) draws
+# the same picture.
 #
 # Run from the package root:  Rscript data-raw/hero.R
-# Needs vegan, ggplot2, svglite and xml2 only here; vegan is not a dependency.
+# Needs ggplot2, svglite and xml2 only here.
 
 suppressMessages(library(ggplot2))
 pkgload::load_all(quiet = TRUE)
 
-data(mite, mite.xy, package = "vegan", envir = environment())
-coords <- data.frame(x = mite.xy$y, y = mite.xy$x)
+# Sites: Mitchell's best-candidate sampling in the unit disk.
+set.seed(3)
+n_sites <- 120
+draw <- function(k) {
+  r <- sqrt(runif(k)); a <- runif(k, 0, 2 * pi)
+  cbind(r * cos(a), r * sin(a))
+}
+pts <- draw(1)
+while (nrow(pts) < n_sites) {
+  cand <- draw(30)
+  gap <- apply(cand, 1, function(p) min((pts[, 1] - p[1])^2 + (pts[, 2] - p[2])^2))
+  pts <- rbind(pts, cand[which.max(gap), ])
+}
+coords <- data.frame(x = pts[, 1], y = pts[, 2])
 
-sac <- spacc(mite, coords, n_seeds = 50, seed = 1, progress = FALSE)
-sac_random <- spacc(mite, coords, method = "random", n_seeds = 50, seed = 1,
+# Species: 40, each with a Gaussian occurrence probability round its centre.
+n_species <- 40
+centres <- draw(n_species)
+d2 <- outer(coords$x, centres[, 1], "-")^2 + outer(coords$y, centres[, 2], "-")^2
+species <- matrix(rbinom(length(d2), 1, 0.9 * exp(-d2 / (2 * 0.3^2))), nrow = n_sites)
+species <- species[, colSums(species) > 0]
+n_species <- ncol(species)
+
+sac <- spacc(species, coords, n_seeds = 50, seed = 1, progress = FALSE)
+sac_random <- spacc(species, coords, method = "random", n_seeds = 50, seed = 1,
                     progress = FALSE)
 
 blue <- "#2E6F9E"
@@ -26,35 +46,29 @@ grey <- "#5C6166"
 ink <- "#5C6166"
 mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 
-# The focal point drawn on the map: the one nearest the strip's centre line
-# at a quarter of its length, so the rings spread over most of the strip.
-fp <- sac$focal_points
-pick <- which.min((fp$x - 2.6)^2 + (fp$y - 1.3)^2)
-focus <- unlist(fp[pick, c("x", "y")])
+# The map's focal point is the disk centre.
+focus <- c(0, 0)
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
-pad <- 0.9
-xlim <- c(0, 10) + c(-0.15, 0.15)
-ylim <- c(0, 2.6) + c(-pad, pad)
-ring_r <- seq_len(ceiling(max(abs(c(xlim - focus[1], ylim - focus[2]))) * sqrt(2)))
+lim <- c(-1.08, 1.08)
 theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(ring_r, function(r) data.frame(
-  r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
+rings <- do.call(rbind, lapply(seq(0.2, 1, 0.2), function(r) data.frame(
+  r = r, x = r * cos(theta), y = r * sin(theta))))
+disk <- data.frame(x = 1.04 * cos(theta), y = 1.04 * sin(theta))
 
-ramp <- colorRampPalette(c("#1B4566", blue, "#BCD2E4"))(nrow(coords))
+ramp <- colorRampPalette(c("#173A57", blue, "#B9D1E6"))(nrow(coords))
 
 map <- ggplot() +
-  annotate("rect", xmin = 0, xmax = 10, ymin = 0, ymax = 2.6,
-           fill = "#F5F6F8", colour = NA) +
+  geom_polygon(data = disk, aes(x, y), fill = "#F5F6F8", colour = NA) +
   geom_path(data = rings, aes(x, y, group = r), colour = "#C3CAD2",
             linewidth = 0.45) +
   geom_point(data = coords[order(-coords$rank), ], aes(x, y, fill = rank),
              shape = 21, size = 3.8, colour = "white", stroke = 0.5) +
-  annotate("point", x = focus[1], y = focus[2], shape = 21, size = 4.6,
+  annotate("point", x = focus[1], y = focus[2], shape = 21, size = 5,
            fill = red, colour = "white", stroke = 0.9) +
   scale_fill_gradientn(colours = ramp, guide = "none") +
-  coord_equal(xlim = xlim, ylim = ylim, expand = FALSE) +
+  coord_equal(xlim = lim, ylim = lim, expand = FALSE) +
   theme_void() + theme(plot.margin = margin(0, 0, 0, 0))
 
 curve_band <- function(obj, label) {
@@ -65,9 +79,12 @@ curve_band <- function(obj, label) {
 bands <- rbind(curve_band(sac, "spatial"), curve_band(sac_random, "random"))
 cols <- c(spatial = blue, random = grey)
 
+spatial_mean <- bands$mean[bands$order == "spatial"]
+lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
-  sites = c(30, 4), species = c(17, 38.5), order = c("spatial", "random"),
-  text = c("spatial walk", "random order"))
+  sites = c(lab_x, 0.04 * n_sites),
+  species = c(spatial_mean[lab_x] - 0.1 * n_species, 1.1 * n_species),
+  order = c("spatial", "random"), text = c("spatial walk", "random order"))
 
 curves <- ggplot(bands, aes(sites)) +
   geom_ribbon(aes(ymin = lower, ymax = upper, fill = order), alpha = 0.18) +
@@ -76,8 +93,8 @@ curves <- ggplot(bands, aes(sites)) +
             hjust = 0, size = 5.6, fontface = "bold") +
   scale_colour_manual(values = cols, guide = "none") +
   scale_fill_manual(values = cols, guide = "none") +
-  scale_x_continuous(breaks = c(1, 20, 40, 60), expand = expansion(c(0, 0.02))) +
-  scale_y_continuous(breaks = c(0, 10, 20, 30), limits = c(0, 40),
+  scale_x_continuous(breaks = c(1, 40, 80, 120), expand = expansion(c(0, 0.02))) +
+  scale_y_continuous(breaks = seq(0, n_species, 10), limits = c(0, 1.15 * n_species),
                      expand = expansion(c(0, 0))) +
   labs(x = "sites added", y = "species") +
   theme_minimal(base_size = 17) +
@@ -108,14 +125,14 @@ height_in <- 4.5
 W <- 72 * width_in
 H <- 72 * height_in
 
-map_w <- 5.6
-map_h <- map_w * diff(ylim) / diff(xlim)
+map_w <- 4.3
+map_h <- 4.3
 curve_w <- 4.9
 curve_h <- 4.2
 map_svg <- svg_body(map, map_w, map_h)
 curve_svg <- svg_body(curves, curve_w, curve_h)
 
-map_x <- 0.25 * 72
+map_x <- 1.0 * 72
 map_y <- (H - 72 * map_h) / 2
 curve_x <- W - 72 * curve_w - 0.15 * 72
 curve_y <- (H - 72 * curve_h) / 2
@@ -124,13 +141,18 @@ label_x <- (map_x + 72 * map_w + curve_x) / 2
 label_y <- H / 2 - 8
 arrow_y <- label_y + 24
 
-alt <- paste(
-  "The 70 soil cores of an oribatid mite survey in a 10 by 2.6 metre strip,",
-  "coloured from dark to light blue by their distance from a red focal point,",
-  "with distance rings every metre. On the right, the mean species",
-  "accumulation curve over 50 focal points from spacc(), walking out",
-  "from each point to its nearest cores, reaches all 35 species after 58 cores; the random-order",
-  "curve reaches them after 31.")
+# Sites at which a mean curve first reaches the given share of the species.
+reach <- function(obj, share) which(colMeans(obj$curves) >= share * n_species)[1]
+all_sp <- c(reach(sac, 1 - 1e-9), reach(sac_random, 1 - 1e-9))
+all_sp[is.na(all_sp)] <- n_sites
+alt <- paste0(
+  sprintf("%d sampling sites spread over a disk, coloured from dark to light blue ", n_sites),
+  "by their distance from a red focal point at its centre, with distance rings. ",
+  sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
+  sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
+  sprintf("after %d sites and all of them after %d; the random-order curve reaches 90%% after %d sites ",
+          reach(sac, 0.9), all_sp[1], reach(sac_random, 0.9)),
+  sprintf("and all after %d.", all_sp[2]))
 
 svg <- paste0(
   '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ',
@@ -150,5 +172,4 @@ svg <- gsub("font-family: \"Arial\";",
 
 stopifnot(!grepl("Inf|NaN", svg))
 writeLines(svg, "man/figures/spacc-hero.svg", useBytes = TRUE)
-message(sprintf("focal point %d at (%.2f, %.2f); %.0f KB", pick, focus[1], focus[2],
-                file.size("man/figures/spacc-hero.svg") / 1024))
+message(sprintf("%.0f KB\nALT: %s", file.size("man/figures/spacc-hero.svg") / 1024, alt))
