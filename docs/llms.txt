@@ -1,6 +1,6 @@
 # spacc
 
-*species accumulating in the neighbourhood*
+*Species accumulation curves in spatial order*
 
 ![46 sampling sites on distance rings round a red focal point, inside a
 band with round ends, coloured from dark to light blue by their distance

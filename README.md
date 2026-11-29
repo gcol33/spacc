@@ -1,7 +1,7 @@
 
 # spacc <img src="man/figures/logo.svg" align="right" height="139" alt="spacc logo" />
 
-*species accumulating in the neighbourhood*
+*Species accumulation curves in spatial order*
 
 <!-- badges: start -->
 
