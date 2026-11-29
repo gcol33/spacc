@@ -27,17 +27,13 @@ draw <- function(k) {
   }
   p[seq_len(k), , drop = FALSE]
 }
-# Sites sit on the distance rings round the focal point, evenly spaced
-# along each ring and staggered between rings, inside the band.
+# Sites on the distance rings round the focal point, irregularly spaced
+# along them (data-raw/ring-sites.R), inside the region.
+source("data-raw/ring-sites.R")
 focus <- c(-0.6, 0)
 ring_step <- 0.3
 ring_r <- seq(ring_step, 3, ring_step)
-pts <- do.call(rbind, lapply(seq_along(ring_r), function(j) {
-  r <- ring_r[j]
-  m <- round(2 * pi * r / 0.3)
-  a <- (seq_len(m) - 1 + (j %% 2) / 2) * 2 * pi / m
-  cbind(focus[1] + r * cos(a), focus[2] + r * sin(a))
-}))
+pts <- ring_sites(focus, ring_r, spacing = ring_step)
 pts <- pts[abs(pts[, 2]) <= band_h & rowSums(pts^2) <= disk_r^2, ]
 n_sites <- nrow(pts)
 coords <- data.frame(x = pts[, 1], y = pts[, 2])
@@ -110,7 +106,7 @@ curves <- ggplot(bands, aes(sites)) +
   geom_ribbon(aes(ymin = lower, ymax = upper, fill = order), alpha = 0.18) +
   geom_line(aes(y = mean, colour = order), linewidth = 1.1) +
   geom_text(data = labels, aes(sites, species, label = text, colour = order),
-            hjust = 0, size = 5.6, fontface = "bold") +
+            hjust = 0, size = 6.4, fontface = "bold") +
   scale_colour_manual(values = cols, guide = "none") +
   scale_fill_manual(values = cols, guide = "none") +
   scale_x_continuous(breaks = c(1, seq(20, 100, 20)), expand = expansion(c(0, 0.02))) +
@@ -121,7 +117,7 @@ curves <- ggplot(bands, aes(sites)) +
   theme(panel.grid.minor = element_blank(),
         panel.grid.major = element_blank(),
         axis.line = element_line(colour = "#C3CAD2", linewidth = 0.5),
-        axis.title = element_text(colour = ink),
+        axis.title = element_text(colour = ink, size = 23),
         axis.text = element_blank(),
         plot.margin = margin(6, 6, 6, 6))
 
@@ -146,7 +142,7 @@ height_in <- 4.5
 W <- 72 * width_in
 H <- 72 * height_in
 
-map_w <- 5.6
+map_w <- 5.0
 map_h <- map_w * diff(ylim) / diff(xlim)
 curve_w <- 4.9
 curve_h <- 4.2

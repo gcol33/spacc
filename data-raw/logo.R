@@ -24,16 +24,13 @@ hex_pts <- function(r) {
 }
 pts_attr <- function(m) paste(sprintf("%.1f,%.1f", m[, 1], m[, 2]), collapse = " ")
 
-# Sites sit on the distance rings round the focal point, evenly spaced
-# along each ring and staggered between rings, as in the README banner.
+# Sites on the distance rings round the focal point, irregularly spaced
+# along them (data-raw/ring-sites.R), as in the README banner.
+source("data-raw/ring-sites.R")
 focus <- c(cx, 262)
 step <- 56
-sites <- do.call(rbind, lapply(1:8, function(j) {
-  r <- j * step
-  m <- round(2 * pi * r / step)
-  a <- (seq_len(m) - 1 + (j %% 2) / 2) * 2 * pi / m + pi / 2
-  cbind(focus[1] + r * cos(a), focus[2] + r * sin(a))
-}))
+set.seed(7)
+sites <- ring_sites(focus, step * 1:8, spacing = step)
 d <- sqrt((sites[, 1] - focus[1])^2 + (sites[, 2] - focus[2])^2)
 dx <- abs(sites[, 1] - cx); dy <- abs(sites[, 2] - cy)
 in_hex <- dx <= 0.866 * (R - 12) + 8 & dy + dx / sqrt(3) <= R - 12 + 8
