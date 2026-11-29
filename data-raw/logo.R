@@ -1,6 +1,6 @@
 # Build the animated hex logo man/figures/logo.svg.
 #
-# Sampling sites spread evenly over a disk round a red focal point, coloured
+# Sampling sites on distance rings round a red focal point, coloured
 # from dark to light blue by their rank in distance from it: the order in
 # which spacc() adds them. Distance rings spread from the focal point and
 # drift outward by one ring per cycle, so the loop closes on itself; each
@@ -24,22 +24,16 @@ hex_pts <- function(r) {
 }
 pts_attr <- function(m) paste(sprintf("%.1f,%.1f", m[, 1], m[, 2]), collapse = " ")
 
-# Sites: Mitchell's best-candidate sampling in a disk round the focal point,
-# which spreads points evenly without a grid.
+# Sites sit on the distance rings round the focal point, evenly spaced
+# along each ring and staggered between rings, as in the README banner.
 focus <- c(cx, 262)
-disk_r <- 300
-n_sites <- 70
-set.seed(7)
-draw <- function(k) {
-  r <- disk_r * sqrt(runif(k)); a <- runif(k, 0, 2 * pi)
+step <- 56
+sites <- do.call(rbind, lapply(1:8, function(j) {
+  r <- j * step
+  m <- round(2 * pi * r / step)
+  a <- (seq_len(m) - 1 + (j %% 2) / 2) * 2 * pi / m + pi / 2
   cbind(focus[1] + r * cos(a), focus[2] + r * sin(a))
-}
-sites <- draw(1)
-while (nrow(sites) < n_sites) {
-  cand <- draw(30)
-  gap <- apply(cand, 1, function(p) min((sites[, 1] - p[1])^2 + (sites[, 2] - p[2])^2))
-  sites <- rbind(sites, cand[which.max(gap), ])
-}
+}))
 d <- sqrt((sites[, 1] - focus[1])^2 + (sites[, 2] - focus[2])^2)
 dx <- abs(sites[, 1] - cx); dy <- abs(sites[, 2] - cy)
 in_hex <- dx <= 0.866 * (R - 12) + 8 & dy + dx / sqrt(3) <= R - 12 + 8
@@ -56,7 +50,6 @@ site_col <- ramp(length(d))[rank(d, ties.method = "first")]
 # last frame is the first; a ring's opacity falls with its radius, and is
 # animated with it, so the fading also loops without a jump.
 period <- 4
-step <- 56
 far <- max(sqrt((hex_pts(R)[, 1] - focus[1])^2 + (hex_pts(R)[, 2] - focus[2])^2))
 n_rings <- ceiling(far / step) + 1
 ring_op <- function(r) round(1 - 0.75 * pmin(r / far, 1), 3)

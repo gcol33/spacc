@@ -2,13 +2,13 @@
 
 *Species accumulation curves in spatial order*
 
-![46 sampling sites on distance rings round a red focal point, inside a
-band with round ends, coloured from dark to light blue by their distance
-from that point. On the right, the mean species accumulation curve over
-50 focal points from spacc(), walking out from each point to its nearest
-sites, reaches 90% of the 40 species after 37 sites and all of them
-after 45; the random-order curve reaches 90% after 21 sites and all
-after 45.](reference/figures/spacc-hero.svg)
+![68 sampling sites on distance rings round a red focal point, inside a
+disk cut off at the top and bottom, coloured from dark to light blue by
+their distance from that point. On the right, the mean species
+accumulation curve over 50 focal points from spacc(), walking out from
+each point to its nearest sites, reaches 90% of the 40 species after 49
+sites and all of them after 67; the random-order curve reaches 90% after
+32 sites and all after 67.](reference/figures/spacc-hero.svg)
 
 spacc builds species accumulation curves that add sampling sites in the
 order of their distance from a starting point, such as plots added one

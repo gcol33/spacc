@@ -1,7 +1,7 @@
 # Build the README banner man/figures/spacc-hero.svg.
 #
-# Sampling sites on the distance rings round a focal point, inside a band
-# with round ends (a disk cut above and below), with species that each occur
+# Sampling sites on the distance rings round a focal point, inside a disk
+# cut off at the top and bottom of the panel, with species that each occur
 # round their own centre, so neighbouring sites share species. On the left,
 # the sites coloured by their rank in distance from a red focal point, with
 # distance rings; on the right, the accumulation curves of spacc() with 50
@@ -14,11 +14,11 @@
 suppressMessages(library(ggplot2))
 pkgload::load_all(quiet = TRUE)
 
-# The band: the disk of radius disk_r cut to |y| <= band_h; species centres
-# are drawn uniformly in it.
+# The region: the disk of radius disk_r cut to |y| <= band_h, the panel's
+# top and bottom; species centres are drawn uniformly in it.
 set.seed(3)
 disk_r <- 1.7
-band_h <- 0.62
+band_h <- 0.98
 draw <- function(k) {
   p <- matrix(numeric(0), ncol = 2)
   while (nrow(p) < k) {
@@ -66,10 +66,11 @@ coords$rank <- rank(d, ties.method = "first")
 xlim <- c(-1.8, 1.8)
 ylim <- c(-1.05, 1.05)
 theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(ring_r, function(r) data.frame(
+rings <- do.call(rbind, lapply(ring_r[ring_r <= max(d) + 1e-9], function(r) data.frame(
   r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
-# The band's outline, padded by the point radius: right arc, left arc.
-br <- disk_r + 0.07; bh <- band_h + 0.07; a <- asin(bh / br)
+# The region's outline, padded by the point radius and cut by the panel
+# edges: right arc, left arc.
+br <- disk_r + 0.07; bh <- ylim[2]; a <- asin(bh / br)
 arc <- function(from, to) {
   t <- seq(from, to, length.out = 40)
   data.frame(x = br * cos(t), y = br * sin(t))
@@ -112,15 +113,16 @@ curves <- ggplot(bands, aes(sites)) +
             hjust = 0, size = 5.6, fontface = "bold") +
   scale_colour_manual(values = cols, guide = "none") +
   scale_fill_manual(values = cols, guide = "none") +
-  scale_x_continuous(breaks = c(1, 20, 40, 60), expand = expansion(c(0, 0.02))) +
+  scale_x_continuous(breaks = c(1, seq(20, 100, 20)), expand = expansion(c(0, 0.02))) +
   scale_y_continuous(breaks = seq(0, n_species, 10), limits = c(0, 1.15 * n_species),
                      expand = expansion(c(0, 0))) +
   labs(x = "sites added", y = "species") +
   theme_minimal(base_size = 17) +
   theme(panel.grid.minor = element_blank(),
-        panel.grid.major = element_line(colour = "#E3E6EA", linewidth = 0.4),
+        panel.grid.major = element_blank(),
+        axis.line = element_line(colour = "#C3CAD2", linewidth = 0.5),
         axis.title = element_text(colour = ink),
-        axis.text = element_text(colour = ink),
+        axis.text = element_blank(),
         plot.margin = margin(6, 6, 6, 6))
 
 # Renders a plot with svglite and returns its children for nesting.
@@ -165,7 +167,7 @@ reach <- function(obj, share) which(colMeans(obj$curves) >= share * n_species)[1
 all_sp <- c(reach(sac, 1 - 1e-9), reach(sac_random, 1 - 1e-9))
 all_sp[is.na(all_sp)] <- n_sites
 alt <- paste0(
-  sprintf("%d sampling sites on distance rings round a red focal point, inside a band with round ends, coloured from dark to light blue ", n_sites),
+  sprintf("%d sampling sites on distance rings round a red focal point, inside a disk cut off at the top and bottom, coloured from dark to light blue ", n_sites),
   "by their distance from that point. ",
   sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
   sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
