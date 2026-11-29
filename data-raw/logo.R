@@ -28,7 +28,7 @@ pts_attr <- function(m) paste(sprintf("%.1f,%.1f", m[, 1], m[, 2]), collapse = "
 # which spreads points evenly without a grid.
 focus <- c(cx, 262)
 disk_r <- 300
-n_sites <- 110
+n_sites <- 70
 set.seed(7)
 draw <- function(k) {
   r <- disk_r * sqrt(runif(k)); a <- runif(k, 0, 2 * pi)

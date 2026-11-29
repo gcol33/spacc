@@ -15,7 +15,7 @@ pkgload::load_all(quiet = TRUE)
 
 # Sites: Mitchell's best-candidate sampling in the unit disk.
 set.seed(3)
-n_sites <- 120
+n_sites <- 70
 draw <- function(k) {
   r <- sqrt(runif(k)); a <- runif(k, 0, 2 * pi)
   cbind(r * cos(a), r * sin(a))
@@ -93,7 +93,7 @@ curves <- ggplot(bands, aes(sites)) +
             hjust = 0, size = 5.6, fontface = "bold") +
   scale_colour_manual(values = cols, guide = "none") +
   scale_fill_manual(values = cols, guide = "none") +
-  scale_x_continuous(breaks = c(1, 40, 80, 120), expand = expansion(c(0, 0.02))) +
+  scale_x_continuous(breaks = c(1, 20, 40, 60), expand = expansion(c(0, 0.02))) +
   scale_y_continuous(breaks = seq(0, n_species, 10), limits = c(0, 1.15 * n_species),
                      expand = expansion(c(0, 0))) +
   labs(x = "sites added", y = "species") +
