@@ -1,22 +1,20 @@
 # Build the animated hex logo man/figures/logo.svg.
 #
-# The 70 soil cores of the oribatid mite survey (vegan::mite.xy, a 10 x 2.6 m
-# strip of Sphagnum peat; Borcard & Legendre 1994), with the strip lying
-# horizontally across the hex and overfilling it at the sides. Distance rings
-# one metre apart spread from a red focal point in the strip and drift
-# outward by one ring per cycle, so the loop closes on itself; each core
-# pulses as a ring passes over it. Under prefers-reduced-motion the rings
-# stand still and the cores do not pulse.
+# Sampling sites spread evenly over a disk round a red focal point, coloured
+# from dark to light blue by their rank in distance from it: the order in
+# which spacc() adds them. Distance rings spread from the focal point and
+# drift outward by one ring per cycle, so the loop closes on itself; each
+# site pulses as a ring passes over it. The sites fade out above the name.
+# Under prefers-reduced-motion the rings stand still and the sites do not
+# pulse.
 #
 # Run from the package root:  Rscript data-raw/logo.R
-# Needs vegan only here; it is not a package dependency.
 
 out <- "man/figures/logo.svg"
 
-col <- c(border = "#2B3A4A", paper = "#F5F6F8", strip = "#E3E7EC",
-         ring = "#9AA6B3", core = "#2E6F9E", focus = "#B5342B", name = "#2E6F9E")
-
-data(mite.xy, package = "vegan", envir = environment())
+col <- c(border = "#2B3A4A", paper = "#F5F6F8", ring = "#9AA6B3",
+         focus = "#B5342B", name = "#2E6F9E")
+ramp <- colorRampPalette(c("#173A57", "#2E6F9E", "#B9D1E6"))
 
 # Hex geometry: pointy top, circumradius R, centred in a 520 x 600 viewBox.
 W <- 520; H <- 600; R <- 300; cx <- W / 2; cy <- H / 2
@@ -26,25 +24,42 @@ hex_pts <- function(r) {
 }
 pts_attr <- function(m) paste(sprintf("%.1f,%.1f", m[, 1], m[, 2]), collapse = " ")
 
-# The strip: `unit` viewBox units per metre, its 10 m length along x, centred
-# on the hex, its centre line at strip_y. The focal point sits in the strip
-# at focus_m (metres along, across).
-unit <- 62
-strip_y <- 232
-focus_m <- c(5.1, 1.3)
-to_view <- function(along, across) cbind(cx + unit * (along - 5), strip_y + unit * (across - 1.3))
-cores <- to_view(mite.xy$y, mite.xy$x)
-strip <- to_view(c(-0.15, 10.15), c(-0.15, 2.75))
-focus <- to_view(focus_m[1], focus_m[2])
+# Sites: Mitchell's best-candidate sampling in a disk round the focal point,
+# which spreads points evenly without a grid.
+focus <- c(cx, 262)
+disk_r <- 300
+n_sites <- 110
+set.seed(7)
+draw <- function(k) {
+  r <- disk_r * sqrt(runif(k)); a <- runif(k, 0, 2 * pi)
+  cbind(focus[1] + r * cos(a), focus[2] + r * sin(a))
+}
+sites <- draw(1)
+while (nrow(sites) < n_sites) {
+  cand <- draw(30)
+  gap <- apply(cand, 1, function(p) min((sites[, 1] - p[1])^2 + (sites[, 2] - p[2])^2))
+  sites <- rbind(sites, cand[which.max(gap), ])
+}
+d <- sqrt((sites[, 1] - focus[1])^2 + (sites[, 2] - focus[2])^2)
+dx <- abs(sites[, 1] - cx); dy <- abs(sites[, 2] - cy)
+in_hex <- dx <= 0.866 * (R - 12) + 8 & dy + dx / sqrt(3) <= R - 12 + 8
+keep <- d > 24 & in_hex
+sites <- sites[keep, ]; d <- d[keep]
 
-# Rings every metre. Over one period every ring grows by one step, so the
+# Fade above the name: full opacity down to y 375, gone by y 425.
+site_op <- round(pmin(1, pmax(0, (425 - sites[, 2]) / 50)), 2)
+show <- site_op > 0
+sites <- sites[show, ]; d <- d[show]; site_op <- site_op[show]
+site_col <- ramp(length(d))[rank(d, ties.method = "first")]
+
+# Rings every `step`. Over one period every ring grows by one step, so the
 # last frame is the first; a ring's opacity falls with its radius, and is
 # animated with it, so the fading also loops without a jump.
 period <- 4
-step <- unit
+step <- 56
 far <- max(sqrt((hex_pts(R)[, 1] - focus[1])^2 + (hex_pts(R)[, 2] - focus[2])^2))
 n_rings <- ceiling(far / step) + 1
-ring_op <- function(r) round(1 - 0.65 * pmin(r / far, 1), 3)
+ring_op <- function(r) round(1 - 0.75 * pmin(r / far, 1), 3)
 k <- seq_len(n_rings) - 1
 moving <- sprintf(
   paste0('<circle cx="%.1f" cy="%.1f" r="%.1f" stroke-opacity="%s">',
@@ -57,21 +72,21 @@ moving <- sprintf(
 still <- sprintf('<circle cx="%.1f" cy="%.1f" r="%.1f" stroke-opacity="%s"/>',
                  focus[1], focus[2], k[-1] * step, ring_op(k[-1] * step))
 
-# A core's pulse peaks when a ring passes over it: the rings stand at
+# A site's pulse peaks when a ring passes over it: the rings stand at
 # radius step * (j + t / period), so the ring reaches distance d at
 # t = period * (d / step mod 1), and the keyframes peak half-way.
-d <- sqrt((cores[, 1] - focus[1])^2 + (cores[, 2] - focus[2])^2)
 delay <- (0.5 - (d / step) %% 1) %% 1 * period
-core_svg <- sprintf('<circle class="core" cx="%.1f" cy="%.1f" r="11" style="animation-delay:-%.2fs"/>',
-                    cores[, 1], cores[, 2], delay)
+site_svg <- sprintf(
+  '<g opacity="%s"><circle class="site" cx="%.1f" cy="%.1f" r="12" fill="%s" style="animation-delay:-%.2fs"/></g>',
+  site_op, sites[, 1], sites[, 2], site_col, delay)
 
 css <- sprintf('
-.rings { fill: none; stroke: %1$s; stroke-width: 3; }
-.core { fill: %2$s; stroke: %3$s; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse %4$gs ease-in-out infinite; }
-@keyframes pulse { 0%%, 100%% { transform: scale(1); opacity: 0.55; } 50%% { transform: scale(1.25); opacity: 1; } }
+.rings { fill: none; stroke: %1$s; stroke-width: 3.5; }
+.site { stroke: %2$s; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse %3$gs ease-in-out infinite; }
+@keyframes pulse { 0%%, 100%% { transform: scale(1); } 50%% { transform: scale(1.22); } }
 .still { display: none; }
-@media (prefers-reduced-motion: reduce) { .moving { display: none; } .still { display: inline; } .core { animation: none; } }
-', col[["ring"]], col[["core"]], col[["paper"]], period)
+@media (prefers-reduced-motion: reduce) { .moving { display: none; } .still { display: inline; } .site { animation: none; } }
+', col[["ring"]], col[["paper"]], period)
 
 svg <- c(
   sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="spacc logo">', W, H, W, H),
@@ -82,15 +97,13 @@ svg <- c(
   "</defs>",
   sprintf('<polygon points="%s" fill="%s"/>', pts_attr(hex_pts(R - 12)), col[["paper"]]),
   '<g clip-path="url(#inner)">',
-  sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="10" fill="%s"/>',
-          strip[1, 1], strip[1, 2], diff(strip[, 1]), diff(strip[, 2]), col[["strip"]]),
   '<g class="rings moving">', moving, "</g>",
   '<g class="rings still">', still, "</g>",
-  core_svg,
-  sprintf('<circle cx="%.1f" cy="%.1f" r="14" fill="%s" stroke="%s" stroke-width="4"/>',
+  site_svg,
+  sprintf('<circle cx="%.1f" cy="%.1f" r="16" fill="%s" stroke="%s" stroke-width="4"/>',
           focus[1], focus[2], col[["focus"]], col[["paper"]]),
   sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-weight="bold" font-size="78" fill="%s" stroke="%s" stroke-width="10" stroke-linejoin="round" paint-order="stroke">spacc</text>',
-          cx, 472, col[["name"]], col[["paper"]]),
+          cx, 488, col[["name"]], col[["paper"]]),
   "</g>",
   sprintf('<polygon points="%s" fill="none" stroke="%s" stroke-width="18" stroke-linejoin="round"/>', pts_attr(hex_pts(R - 9)), col[["border"]]),
   "</svg>"
@@ -98,6 +111,5 @@ svg <- c(
 
 svg_text <- paste(svg, collapse = "\n")
 stopifnot(!grepl("Inf|NaN", svg_text))
-dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 writeLines(svg, out, useBytes = TRUE)
-message(sprintf("%s: %.0f KB, %d rings", out, file.size(out) / 1024, n_rings))
+message(sprintf("%s: %.0f KB, %d sites, %d rings", out, file.size(out) / 1024, nrow(sites), n_rings))

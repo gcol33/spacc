@@ -20,7 +20,7 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 
 <p align="center">
 
-<img src="man/figures/spacc-hero.svg" alt="The 70 soil cores of an oribatid mite survey in a 10 by 2.6 metre strip, coloured from dark to light blue by their distance from a red focal point, with distance rings every metre. On the right, the mean species accumulation curve over 50 focal points from spacc(), adding cores nearest first, reaches all 35 species after 58 cores; the random-order curve reaches them after 31." width="100%">
+<img src="man/figures/spacc-hero.svg" alt="The 70 soil cores of an oribatid mite survey in a 10 by 2.6 metre strip, coloured from dark to light blue by their distance from a red focal point, with distance rings every metre. On the right, the mean species accumulation curve over 50 focal points from spacc(), walking out from each point to its nearest cores, reaches all 35 species after 58 cores; the random-order curve reaches them after 31." width="100%">
 </p>
 
 spacc builds species accumulation curves that add sampling sites in the
