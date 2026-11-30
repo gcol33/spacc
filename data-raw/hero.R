@@ -1,7 +1,7 @@
 # Build the README banner man/figures/spacc-hero.svg.
 #
-# Sampling sites on the distance rings round a focal point, inside a disk
-# cut off at the top and bottom of the panel, with species that each occur
+# Sampling sites on the distance rings round a focal point, inside a
+# rectangle that cuts the rings off, with species that each occur
 # round their own centre, so neighbouring sites share species. On the left,
 # the sites coloured by their rank in distance from a red focal point, with
 # distance rings; on the right, the accumulation curves of spacc() with 50
@@ -14,8 +14,7 @@
 suppressMessages(library(ggplot2))
 pkgload::load_all(quiet = TRUE)
 
-# The region: the disk of radius disk_r cut to |y| <= band_h, the panel's
-# top and bottom; species centres are drawn uniformly in it.
+# The region: a rectangle; species centres are drawn uniformly in it.
 set.seed(3)
 # Map panel as tall as the curve panel: the x range fixes the y range.
 map_w <- 5.0
@@ -23,32 +22,27 @@ curve_w <- 4.9
 curve_h <- 4.2
 xlim <- c(-1.8, 1.8)
 ylim <- c(-1, 1) * diff(xlim) * curve_h / map_w / 2
-disk_r <- 1.75
-band_h <- ylim[2] - 0.07
-draw <- function(k) {
-  p <- matrix(numeric(0), ncol = 2)
-  while (nrow(p) < k) {
-    q <- cbind(runif(4 * k, -disk_r, disk_r), runif(4 * k, -band_h, band_h))
-    p <- rbind(p, q[rowSums(q^2) <= disk_r^2, , drop = FALSE])
-  }
-  p[seq_len(k), , drop = FALSE]
-}
+half_w <- xlim[2] - 0.07
+half_h <- ylim[2] - 0.07
+draw <- function(k) cbind(runif(k, -half_w, half_w), runif(k, -half_h, half_h))
+
 # Sites on the distance rings round the focal point, irregularly spaced
 # along them (data-raw/ring-sites.R), inside the region.
 source("data-raw/ring-sites.R")
 focus <- c(-0.6, 0)
-ring_step <- 0.3
+ring_step <- 0.36
 ring_r <- seq(ring_step, 3, ring_step)
 pts <- ring_sites(focus, ring_r, spacing = ring_step)
-pts <- pts[abs(pts[, 2]) <= band_h & rowSums(pts^2) <= disk_r^2, ]
+pts <- pts[abs(pts[, 1]) <= half_w & abs(pts[, 2]) <= half_h, ]
 n_sites <- nrow(pts)
 coords <- data.frame(x = pts[, 1], y = pts[, 2])
 
-# Species: 40, each with a Gaussian occurrence probability round its centre.
+# Species: 40, each with a Gaussian occurrence probability round its centre,
+# as wide as the ring spacing.
 n_species <- 40
 centres <- draw(n_species)
 d2 <- outer(coords$x, centres[, 1], "-")^2 + outer(coords$y, centres[, 2], "-")^2
-species <- matrix(rbinom(length(d2), 1, 0.9 * exp(-d2 / (2 * 0.3^2))), nrow = n_sites)
+species <- matrix(rbinom(length(d2), 1, 0.9 * exp(-d2 / (2 * ring_step^2))), nrow = n_sites)
 species <- species[, colSums(species) > 0]
 n_species <- ncol(species)
 
@@ -66,23 +60,14 @@ d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
 theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(ring_r[ring_r <= max(d) + 1e-9], function(r) data.frame(
+rings <- do.call(rbind, lapply(ring_r, function(r) data.frame(
   r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
-# Rings stop at the region's edge (NA breaks the path).
-rings$x[rings$x^2 + rings$y^2 > (disk_r + 0.07)^2] <- NA
-# The region's outline, padded by the point radius and cut by the panel
-# edges: right arc, left arc.
-br <- disk_r + 0.07; bh <- ylim[2]; a <- asin(bh / br)
-arc <- function(from, to) {
-  t <- seq(from, to, length.out = 40)
-  data.frame(x = br * cos(t), y = br * sin(t))
-}
-band <- rbind(arc(-a, a), arc(pi - a, pi + a))
 
 ramp <- colorRampPalette(c("#173A57", blue, "#B9D1E6"))(nrow(coords))
 
 map <- ggplot() +
-  geom_polygon(data = band, aes(x, y), fill = "#F5F6F8", colour = NA) +
+  annotate("rect", xmin = xlim[1], xmax = xlim[2], ymin = ylim[1], ymax = ylim[2],
+           fill = "#F5F6F8") +
   geom_path(data = rings, aes(x, y, group = r), colour = "#C3CAD2",
             linewidth = 0.45) +
   geom_point(data = coords[order(-coords$rank), ], aes(x, y, fill = rank),
@@ -103,11 +88,11 @@ cols <- c(spatial = blue, random = grey)
 
 spatial_mean <- bands$mean[bands$order == "spatial"]
 random_mean <- bands$mean[bands$order == "random"]
-rnd_x <- round(0.5 * n_sites)
+rnd_x <- round(0.45 * n_sites)
 lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
-  sites = c(lab_x, 0.05 * n_sites),
-  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.03 * n_species),
+  sites = c(lab_x, 0.04 * n_sites),
+  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.05 * n_species),
   order = c("spatial", "random"), text = c("spatial walk", "random order"))
 
 curves <- ggplot(bands, aes(sites)) +
@@ -168,7 +153,7 @@ reach <- function(obj, share) which(colMeans(obj$curves) >= share * n_species)[1
 all_sp <- c(reach(sac, 1 - 1e-9), reach(sac_random, 1 - 1e-9))
 all_sp[is.na(all_sp)] <- n_sites
 alt <- paste0(
-  sprintf("%d sampling sites on distance rings round a red focal point, inside a disk cut off at the top and bottom, coloured from dark to light blue ", n_sites),
+  sprintf("%d sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue ", n_sites),
   "by their distance from that point. ",
   sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
   sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
