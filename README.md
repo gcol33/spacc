@@ -297,7 +297,7 @@ spacc is licensed under MIT.
 ``` text
 Colling G (2026). _spacc: Fast Spatial Species Accumulation Curves_.
 doi:10.32614/CRAN.package.spacc
-<https://doi.org/10.32614/CRAN.package.spacc>. R package version 1.0.0,
+<https://doi.org/10.32614/CRAN.package.spacc>. R package version 1.1.0,
 <https://gillescolling.com/spacc/>.
 ```
 
@@ -308,7 +308,7 @@ BibTeX:
   title = {spacc: Fast Spatial Species Accumulation Curves},
   author = {Gilles Colling},
   year = {2026},
-  note = {R package version 1.0.0},
+  note = {R package version 1.1.0},
   url = {https://gillescolling.com/spacc/},
   doi = {10.32614/CRAN.package.spacc},
 }

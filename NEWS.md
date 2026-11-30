@@ -1,4 +1,4 @@
-# spacc 1.0.0
+# spacc 1.1.0
 
 ## New features
 
@@ -13,6 +13,14 @@
   `spaccNetwork()` and `spaccMetrics()`) when the order reads no positions:
   `method = "random"`, `"collector"`, or `order`. `spaccBeta()` then reports
   `NA` distances.
+
+## Bug fixes
+
+- `spaccMetrics(method = "random")` starts each curve at its own site, as
+  documented; the random orders ignored the site before.
+- `ses()` runs on curves built with `order`, reusing their orders.
+
+# spacc 1.0.0
 
 ## Performance
 
@@ -79,9 +87,6 @@
 
 ## Bug fixes
 
-- `spaccMetrics(method = "random")` starts each curve at its own site, as
-  documented; the random orders ignored the site before.
-- `ses()` runs on curves built with `order`, reusing their orders.
 - `betaDecay()` fitted the power model to `log(beta)` of the pairs with
   `beta > 0` and compared its AIC with the AIC of the other models, fitted
   to `beta` of all pairs, so the power model could not be selected. All
@@ -415,6 +420,7 @@
   the Hill, phylogenetic, functional, and coverage accumulation endpoints match
   their defining formulae (#2).
 
+
 # spacc 0.8.3
 
 ## Documentation
@@ -428,6 +434,7 @@
   `diversityProfile()`, `spatialEigenvectors()`/`spatialPartition()`,
   `wavefront()`, and `compareModels()`).
 
+
 # spacc 0.8.2
 
 ## Improvements
@@ -436,6 +443,7 @@
   metric-neutral default y-axis label ("Cumulative diversity") and a
   `ylab`/`title` argument, so custom-metric curves are no longer labelled
   as species counts.
+
 
 # spacc 0.8.1
 
@@ -446,6 +454,7 @@
   functional accumulation backends use double-precision community matrices
   instead of truncating to integers. Presence-based metrics (MPD/MNTD/PD/FRic)
   are unaffected.
+
 
 # spacc 0.8.0
 
@@ -472,6 +481,7 @@
   other orders report the Hill number of order `q`) instead of silently
   falling back to richness.
 
+
 # spacc 0.7.1
 
 ## New Features
@@ -484,6 +494,7 @@
   - Each ordering must be a permutation of `seq_len(nrow(x))`.
   - Backed by `cpp_order_parallel()`, which reuses the random-accumulation
     worker with caller-supplied orderings.
+
 
 # spacc 0.7.0
 
