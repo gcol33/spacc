@@ -17,10 +17,10 @@ pkgload::load_all(quiet = TRUE)
 # The region: a rectangle; species centres are drawn uniformly in it.
 set.seed(3)
 # Map panel as tall as the curve panel: the x range fixes the y range.
-map_w <- 5.0
-curve_w <- 4.9
+map_w <- 4.2
+curve_w <- 5.6
 curve_h <- 4.2
-xlim <- c(-1.8, 1.8)
+xlim <- c(-1.51, 1.51)
 ylim <- c(-1, 1) * diff(xlim) * curve_h / map_w / 2
 half_w <- xlim[2] - 0.07
 half_h <- ylim[2] - 0.07
@@ -29,7 +29,7 @@ draw <- function(k) cbind(runif(k, -half_w, half_w), runif(k, -half_h, half_h))
 # Sites on the distance rings round the focal point, irregularly spaced
 # along them (data-raw/ring-sites.R), inside the region.
 source("data-raw/ring-sites.R")
-focus <- c(-0.6, 0)
+focus <- c(-0.45, 0)
 ring_step <- 0.36
 ring_r <- seq(ring_step, 3, ring_step)
 pts <- ring_sites(focus, ring_r, spacing = ring_step)
@@ -54,6 +54,9 @@ blue <- "#2E6F9E"
 red <- "#B5342B"
 grey <- "#5C6166"
 ink <- "#5C6166"
+# The banner is about 360 px wide on a phone, 0.4 of its 900 units, so 32
+# units show as 13 px.
+label_pt <- 32
 mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
@@ -88,18 +91,19 @@ cols <- c(spatial = blue, random = grey)
 
 spatial_mean <- bands$mean[bands$order == "spatial"]
 random_mean <- bands$mean[bands$order == "random"]
-rnd_x <- round(0.45 * n_sites)
+rnd_x <- round(0.34 * n_sites)
 lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
   sites = c(lab_x, 0.04 * n_sites),
-  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.05 * n_species),
-  order = c("spatial", "random"), text = c("spatial walk", "random order"))
+  species = c(spatial_mean[lab_x] - 0.11 * n_species, random_mean[rnd_x] + 0.09 * n_species),
+  order = c("spatial", "random"), text = c("spatial walk", "random
+order"))
 
 curves <- ggplot(bands, aes(sites)) +
   geom_ribbon(aes(ymin = lower, ymax = upper, fill = order), alpha = 0.18) +
   geom_line(aes(y = mean, colour = order), linewidth = 1.1) +
   geom_text(data = labels, aes(sites, species, label = text, colour = order),
-            hjust = 0, size = 6.4, fontface = "bold") +
+            hjust = 0, size = label_pt / .pt, lineheight = 0.9, fontface = "bold") +
   scale_colour_manual(values = cols, guide = "none") +
   scale_fill_manual(values = cols, guide = "none") +
   scale_x_continuous(breaks = c(1, seq(20, 100, 20)), expand = expansion(c(0, 0.02))) +
@@ -110,7 +114,7 @@ curves <- ggplot(bands, aes(sites)) +
   theme(panel.grid.minor = element_blank(),
         panel.grid.major = element_blank(),
         axis.line = element_line(colour = "#C3CAD2", linewidth = 0.5),
-        axis.title = element_text(colour = ink, size = 23),
+        axis.title = element_text(colour = ink, size = label_pt),
         axis.text = element_blank(),
         plot.margin = margin(6, 6, 6, 6))
 
@@ -169,7 +173,7 @@ svg <- paste0(
   sprintf('<rect width="%d" height="%d" fill="#FFFFFF"/>', W, H),
   nest(map_svg, map_x, map_y, 72 * map_w, 72 * map_h),
   nest(curve_svg, curve_x, curve_y, 72 * curve_w, 72 * curve_h),
-  sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="30" font-weight="bold" fill="%s">spacc()</text>',
+  sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="32" font-weight="bold" fill="%s">spacc()</text>',
           label_x, label_y, mono, ink),
   sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.5" marker-end="url(#head)"/>',
           label_x - 55, arrow_y, label_x + 55, arrow_y, ink),
