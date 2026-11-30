@@ -1,7 +1,7 @@
 # Story: spacc
 
 ## Claim
-Spatial species accumulation curves: sites added in order of distance from many focal points, in C++, with the spread across focal points as uncertainty.
+Species accumulation curves for any site order: random (the classical curve), data order, user-supplied, and spatial, where sites are added in order of distance from many focal points, in C++, with the spread across focal points as uncertainty.
 
 ## Audience
 Community ecologists and biogeographers who know vegan::specaccum() and iNEXT-style diversity curves.
@@ -10,7 +10,7 @@ Community ecologists and biogeographers who know vegan::specaccum() and iNEXT-st
 - to: vegan::specaccum() (classical random-order curve); iNEXT family (Hill numbers, coverage)
 - phrase: the classical curve of `specaccum()` in vegan adds sites in random order
 - same: method = "random" gives the random-order curve; as_spacc() imports specaccum objects
-- differs: spatial ordering from continuous focal points; seven expansion orders
+- differs: adds spatial orders from continuous focal points; seven accumulation orders in all. The other diversity measures (Hill, beta, coverage, phylogenetic, functional) take spatial orders only
 - home: vignettes/articles/theory.Rmd (Relationship to random-order curves)
 
 ## Arcs

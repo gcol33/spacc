@@ -140,19 +140,21 @@
 <img src="logo.svg" class="logo" alt=""><h1 id="spacc-">spacc <a class="anchor" aria-label="anchor" href="#spacc-"></a>
 </h1>
 </div>
-<p><em>Species accumulation curves in spatial order</em></p>
+<p><em>Species accumulation curves in spatial, random or any other order</em></p>
 <!-- badges: start -->
 
 <p align="center">
-<img src="reference/figures/spacc-hero.svg" alt="49 sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue by their distance from that point. On the right, the mean species accumulation curve over 50 focal points from spacc(), walking out from each point to its nearest sites, reaches 90% of the 40 species after 37 sites and all of them after 48; the random-order curve reaches 90% after 27 sites and all after 49." width="100%"></p>
-<p>spacc builds species accumulation curves that add sampling sites in the order of their distance from a starting point, such as plots added one by one outward from a point in a survey region, and shows how the curve changes with that point.</p>
-<p>The classical curve of <code>specaccum()</code> in <a href="https://vegandevs.github.io/vegan/" class="external-link">vegan</a> adds sites in random order, without using their spatial arrangement. spacc samples a focal point in continuous space, ranks every site by its distance from that point and counts the new species along the ranking. It repeats this from many focal points in C++ with RcppParallel, so the curve carries a confidence ribbon showing how richness depends on where the expansion begins. spacc also computes the random-order curve, so you can compare the two and judge how much the spatial arrangement of your sites matters.</p>
+<img src="reference/figures/spacc-hero.svg" alt="49 sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue by their distance from that point. On the right, two mean species accumulation curves from spacc(): the spatial curve over 50 focal points, walking out from each point to its nearest sites, reaches 90% of the 40 species after 37 sites and all of them after 48; the random-order curve reaches 90% after 27 sites and all after 49." width="100%"></p>
+<p>spacc builds species accumulation curves for any order in which sampling sites are added: at random (the classical curve), outward from a starting point in a survey region, in the order of the data, or in an order you supply.</p>
+<p>The classical curve of <code>specaccum()</code> in <a href="https://vegandevs.github.io/vegan/" class="external-link">vegan</a> adds sites in random order, without using their spatial arrangement. spacc computes this curve with <code>method = "random"</code>. For a spatial curve it samples a focal point in continuous space, ranks every site by its distance from that point and counts the new species along the ranking, and repeats this from many focal points in C++ with RcppParallel. The confidence ribbon of a spatial curve then shows how richness depends on where the expansion begins. The curves of all orders share the same summary, plot, extrapolation and comparison functions, so you can judge how much the spatial arrangement of your sites matters.</p>
 <p>spacc supports:</p>
 <ul>
 <li>
-<strong>Seven expansion orders.</strong> Fixed-focus nearest neighbours, nearest-centroid expansion, a nearest-neighbour walk, distance-weighted and direction-weighted growth, the classical random order and the data order, chosen through <code>method</code>.</li>
+<strong>Seven accumulation orders.</strong> The classical random order, the data order, fixed-focus nearest neighbours, nearest-centroid expansion, a nearest-neighbour walk, and distance-weighted and direction-weighted growth, chosen through <code>method</code>. The <code>order</code> argument takes your own site orders.</li>
 <li>
-<strong>Diversity beyond richness.</strong> Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along the same spatial order; <a href="https://gillescolling.com/spacc/reference/spaccHill.html"><code>spaccHill()</code></a> is the entry point.</li>
+<strong>Classical expected curves.</strong> <a href="https://gillescolling.com/spacc/reference/mao_tau.html"><code>mao_tau()</code></a> and <a href="https://gillescolling.com/spacc/reference/coleman.html"><code>coleman()</code></a> compute the expected curve from closed formulas instead of repeated random orders, and <a href="https://gillescolling.com/spacc/reference/rarefy.html"><code>rarefy()</code></a> rarefies to equal numbers of individuals.</li>
+<li>
+<strong>Diversity beyond richness.</strong> Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along spatial orders; <a href="https://gillescolling.com/spacc/reference/spaccHill.html"><code>spaccHill()</code></a> is the entry point.</li>
 <li>
 <strong>Geographic coordinates.</strong> <code>distance = "haversine"</code> works on longitude and latitude with no projection step, and an sf polygon through <code>focal_domain</code> restricts the focal points to a known study boundary.</li>
 <li>
@@ -160,7 +162,7 @@
 <li>
 <strong>Fitting and comparing curves.</strong> <a href="https://gillescolling.com/spacc/reference/extrapolate.html"><code>extrapolate()</code></a> fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and <code><a href="reference/compare.html">compare()</a></code> tests two curves by permutation, bootstrap or area under the curve.</li>
 </ul>
-<p>Existing curves from <code><a href="https://vegandevs.github.io/vegan/reference/specaccum.html" class="external-link">vegan::specaccum()</a></code> enter through <code><a href="reference/as_spacc.html">as_spacc()</a></code>, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in <a href="https://gillescolling.com/spacc/articles/theory.html">How spatial accumulation works</a>, and a methods section can cite those papers for the estimators and spacc for the spatial ordering.</p>
+<p>Existing curves from <code><a href="https://vegandevs.github.io/vegan/reference/specaccum.html" class="external-link">vegan::specaccum()</a></code> enter through <code><a href="reference/as_spacc.html">as_spacc()</a></code>, so they share the plotting and comparison methods. Each method follows a published definition, listed with its reference in the DESCRIPTION and in <a href="https://gillescolling.com/spacc/articles/theory.html">How spatial accumulation works</a>, and a methods section can cite those papers for the estimators and spacc for the site ordering.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -207,7 +209,7 @@
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>Build a spatial accumulation curve with <code><a href="reference/spacc.html">spacc()</a></code> from a site-by-species matrix and the site coordinates.</li>
+<li>Build an accumulation curve with <code><a href="reference/spacc.html">spacc()</a></code>, spatial by default, from a site-by-species matrix and the site coordinates.</li>
 <li>Build the random-order curve with <code>method = "random"</code> and test the difference with <code><a href="reference/compare.html">compare()</a></code>.</li>
 <li>Fit an asymptote with <code><a href="reference/extrapolate.html">extrapolate()</a></code>, or follow other diversity measures with <code><a href="reference/spaccHill.html">spaccHill()</a></code> and <code><a href="reference/spaccBeta.html">spaccBeta()</a></code>.</li>
 </ol>

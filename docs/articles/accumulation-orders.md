@@ -1,7 +1,7 @@
 # Choosing an accumulation order
 
-A spatial accumulation curve depends on the rule that decides which site
-enters next. This article runs every rule of
+An accumulation curve depends on the rule that decides which site enters
+next. This article runs every rule of
 [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) on one
 simulated survey, maps the route each one takes, and ends with guidance
 on which rule answers which sampling question. The formal definition of

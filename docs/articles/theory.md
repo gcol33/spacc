@@ -2,15 +2,16 @@
 
 A classical species accumulation curve adds sampling units in random
 order and averages over many orders (Gotelli & Colwell 2001; Ugland et
-al. 2003; Colwell et al. 2012). spacc adds them in spatial order,
-expanding outward from a point, so the curve shows how richness grows
-with the surveyed area, the relationship between species and area that
-goes back to Arrhenius (1921) and that Scheiner (2003) divides into six
-types of curves. This article defines the terms, states the accumulation
-problem formally, derives each ordering rule, gives the distances the
-rules use, and explains the nearest-neighbour backends and the
-confidence band. The worked comparison of the rules on one dataset is in
-[Choosing an accumulation
+al. 2003; Colwell et al. 2012). spacc computes this random-order curve,
+and it can also add the units in spatial order, expanding outward from a
+point. A spatial curve shows how richness grows with the surveyed area,
+the relationship between species and area that goes back to Arrhenius
+(1921) and that Scheiner (2003) divides into six types of curves. This
+article defines the terms, states the accumulation problem formally,
+derives each ordering rule, gives the distances the rules use, and
+explains the nearest-neighbour backends and the confidence band. The
+worked comparison of the rules on one dataset is in [Choosing an
+accumulation
 order](https://gillescolling.com/spacc/articles/accumulation-orders.md);
 installation is in [Get
 started](https://gillescolling.com/spacc/spacc.md).

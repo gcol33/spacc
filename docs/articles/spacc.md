@@ -1,13 +1,15 @@
 # Getting started with spacc
 
-spacc builds species accumulation curves in which sites enter the count
-in spatial order: starting from a point in the study area, the nearest
-sites are added first. This tutorial starts from a table of species
-records per site and a table of site coordinates, and ends with a
-spatial accumulation curve, its summary and plot, a test against the
-classical random-order curve, and one short example of each analysis
-built on the same orders. It assumes basic R: matrices, data frames and
-function calls.
+spacc builds species accumulation curves for any order in which sites
+enter the count. By default the order is spatial: starting from a point
+in the study area, the nearest sites are added first. The classical
+random order, the order of the data and orders you supply yourself are
+available too. This tutorial starts from a table of species records per
+site and a table of site coordinates, and ends with a spatial
+accumulation curve, its summary and plot, a test against the classical
+random-order curve, and one short example of each analysis built on the
+same orders. It assumes basic R: matrices, data frames and function
+calls.
 
 ## Installation
 

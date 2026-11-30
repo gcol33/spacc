@@ -104,9 +104,9 @@ articles:
   contents:
   - articles/theory
 reference:
-- title: Building spatial accumulation curves
-  desc: Order the sites outward from focal points and count species along each order, with distances computed once
-    for reuse. See [Choosing an accumulation order](../articles/accumulation-orders.html) and [Running on many sites](../articles/large-data.html).
+- title: Building accumulation curves
+  desc: Order the sites in space, at random, as in the data or as supplied, and count species along each order, with
+    distances computed once for reuse. See [Choosing an accumulation order](../articles/accumulation-orders.html) and [Running on many sites](../articles/large-data.html).
   contents:
   - spacc
   - distances

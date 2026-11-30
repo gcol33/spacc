@@ -13,7 +13,7 @@ source("../setup.R")
 docs_setup()
 ```
 
-A spatial accumulation curve depends on the rule that decides which site
+An accumulation curve depends on the rule that decides which site
 enters next. This article runs every rule of `spacc()` on one simulated
 survey, maps the route each one takes, and ends with guidance on which
 rule answers which sampling question. The formal definition of each rule

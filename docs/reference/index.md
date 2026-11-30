@@ -1,16 +1,16 @@
 # Package index
 
-## Building spatial accumulation curves
+## Building accumulation curves
 
-Order the sites outward from focal points and count species along each
-order, with distances computed once for reuse. See [Choosing an
-accumulation
+Order the sites in space, at random, as in the data or as supplied, and
+count species along each order, with distances computed once for reuse.
+See [Choosing an accumulation
 order](https://gillescolling.com/spacc/articles/accumulation-orders.md)
 and [Running on many
 sites](https://gillescolling.com/spacc/articles/large-data.md).
 
 - [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) :
-  Build spatial species accumulation curves
+  Build species accumulation curves
 - [`distances()`](https://gillescolling.com/spacc/reference/distances.md)
   : Compute a distance matrix between sites
 - [`plot(`*`<spacc>`*`)`](https://gillescolling.com/spacc/reference/plot.spacc.md)

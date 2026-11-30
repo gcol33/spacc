@@ -1,7 +1,7 @@
 
 # spacc <img src="man/figures/logo.svg" align="right" height="139" alt="spacc logo" />
 
-*Species accumulation curves in spatial order*
+*Species accumulation curves in spatial, random or any other order*
 
 <!-- badges: start -->
 
@@ -20,33 +20,44 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 
 <p align="center">
 
-<img src="man/figures/spacc-hero.svg" alt="49 sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue by their distance from that point. On the right, the mean species accumulation curve over 50 focal points from spacc(), walking out from each point to its nearest sites, reaches 90% of the 40 species after 37 sites and all of them after 48; the random-order curve reaches 90% after 27 sites and all after 49." width="100%">
+<img src="man/figures/spacc-hero.svg" alt="49 sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue by their distance from that point. On the right, two mean species accumulation curves from spacc(): the spatial curve over 50 focal points, walking out from each point to its nearest sites, reaches 90% of the 40 species after 37 sites and all of them after 48; the random-order curve reaches 90% after 27 sites and all after 49." width="100%">
 </p>
 
-spacc builds species accumulation curves that add sampling sites in the
-order of their distance from a starting point, such as plots added one
-by one outward from a point in a survey region, and shows how the curve
-changes with that point.
+spacc builds species accumulation curves for any order in which sampling
+sites are added: at random (the classical curve), outward from a
+starting point in a survey region, in the order of the data, or in an
+order you supply.
 
 The classical curve of `specaccum()` in
 [vegan](https://vegandevs.github.io/vegan/) adds sites in random order,
-without using their spatial arrangement. spacc samples a focal point in
+without using their spatial arrangement. spacc computes this curve with
+`method = "random"`. For a spatial curve it samples a focal point in
 continuous space, ranks every site by its distance from that point and
-counts the new species along the ranking. It repeats this from many
-focal points in C++ with RcppParallel, so the curve carries a confidence
-ribbon showing how richness depends on where the expansion begins. spacc
-also computes the random-order curve, so you can compare the two and
-judge how much the spatial arrangement of your sites matters.
+counts the new species along the ranking, and repeats this from many
+focal points in C++ with RcppParallel. The confidence ribbon of a
+spatial curve then shows how richness depends on where the expansion
+begins. The curves of all orders share the same summary, plot,
+extrapolation and comparison functions, so you can judge how much the
+spatial arrangement of your sites matters.
 
 spacc supports:
 
-- **Seven expansion orders.** Fixed-focus nearest neighbours,
-  nearest-centroid expansion, a nearest-neighbour walk,
-  distance-weighted and direction-weighted growth, the classical random
-  order and the data order, chosen through `method`.
+- **Seven accumulation orders.** The classical random order, the data
+  order, fixed-focus nearest neighbours, nearest-centroid expansion, a
+  nearest-neighbour walk, and distance-weighted and direction-weighted
+  growth, chosen through `method`. The `order` argument takes your own
+  site orders.
+- **Classical expected curves.**
+  [`mao_tau()`](https://gillescolling.com/spacc/reference/mao_tau.html)
+  and
+  [`coleman()`](https://gillescolling.com/spacc/reference/coleman.html)
+  compute the expected curve from closed formulas instead of repeated
+  random orders, and
+  [`rarefy()`](https://gillescolling.com/spacc/reference/rarefy.html)
+  rarefies to equal numbers of individuals.
 - **Diversity beyond richness.** Hill numbers, beta diversity with
   turnover and nestedness, coverage-based rarefaction, and phylogenetic
-  and functional diversity accumulate along the same spatial order;
+  and functional diversity accumulate along spatial orders;
   [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html)
   is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on
@@ -71,7 +82,7 @@ published definition, listed with its reference in the DESCRIPTION and
 in [How spatial accumulation
 works](https://gillescolling.com/spacc/articles/theory.html), and a
 methods section can cite those papers for the estimators and spacc for
-the spatial ordering.
+the site ordering.
 
 ## Installation
 
@@ -110,8 +121,8 @@ system libraries are needed.
 
 ## Usage
 
-1.  Build a spatial accumulation curve with `spacc()` from a
-    site-by-species matrix and the site coordinates.
+1.  Build an accumulation curve with `spacc()`, spatial by default, from
+    a site-by-species matrix and the site coordinates.
 2.  Build the random-order curve with `method = "random"` and test the
     difference with `compare()`.
 3.  Fit an asymptote with `extrapolate()`, or follow other diversity

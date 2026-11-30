@@ -159,7 +159,7 @@ all_sp[is.na(all_sp)] <- n_sites
 alt <- paste0(
   sprintf("%d sampling sites on distance rings round a red focal point, inside a rectangle that cuts the rings off, coloured from dark to light blue ", n_sites),
   "by their distance from that point. ",
-  sprintf("On the right, the mean species accumulation curve over 50 focal points from spacc(), "),
+  sprintf("On the right, two mean species accumulation curves from spacc(): the spatial curve over 50 focal points, "),
   sprintf("walking out from each point to its nearest sites, reaches 90%% of the %d species ", n_species),
   sprintf("after %d sites and all of them after %d; the random-order curve reaches 90%% after %d sites ",
           reach(sac, 0.9), all_sp[1], reach(sac_random, 0.9)),

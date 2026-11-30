@@ -1,25 +1,27 @@
 # spacc: Fast Spatial Species Accumulation Curves
 
-High-performance spatial species accumulation curves using fixed-focus
-spatially constrained rarefaction, nearest-centroid expansion, and
-nearest-neighbor walks with a C++ backend for speed. Supports Hill
-numbers (q=0,1,2), beta diversity partitioning (turnover/nestedness) at
-site and pooled resolution, coverage-based rarefaction and extrapolation
-of alpha and beta diversity, phylogenetic diversity (PD; Faith's PD,
-EvoHeritage, mean pairwise distance, mean nearest taxon distance),
-functional diversity accumulation including aggregated functional
-diversity and intraspecific trait variation, phylogenetic and functional
-redundancy, interaction network accumulation, diversity-area
-relationships (DAR), endemism-area curves, sampling-effort correction
-and fragmentation analysis, species-area relationship (SAR) models based
-on extreme value theory (EVT), and area-based richness extrapolation via
-the total-species curve. Total richness is also estimated from frequency
-counts, including the accumulation rate curve estimator and an estimator
-for sites sampled without replacement, and shift-and-rotate null models
-test the position of a sampling design. Multiple starting points (seeds)
-provide uncertainty quantification. Methods are described in Chao et al.
-(2014) [doi:10.1890/13-0133.1](https://doi.org/10.1890/13-0133.1) ,
-Baselga (2010)
+High-performance species accumulation curves for sites added in spatial,
+random, observed or user-supplied order. Spatial orders include
+fixed-focus spatially constrained rarefaction, nearest-centroid
+expansion, and nearest-neighbor walks with a C++ backend for speed.
+Supports Hill numbers (q=0,1,2), beta diversity partitioning
+(turnover/nestedness) at site and pooled resolution, coverage-based
+rarefaction and extrapolation of alpha and beta diversity, phylogenetic
+diversity (PD; Faith's PD, EvoHeritage, mean pairwise distance, mean
+nearest taxon distance), functional diversity accumulation including
+aggregated functional diversity and intraspecific trait variation,
+phylogenetic and functional redundancy, interaction network
+accumulation, diversity-area relationships (DAR), endemism-area curves,
+sampling-effort correction and fragmentation analysis, species-area
+relationship (SAR) models based on extreme value theory (EVT), and
+area-based richness extrapolation via the total-species curve. Total
+richness is also estimated from frequency counts, including the
+accumulation rate curve estimator and an estimator for sites sampled
+without replacement, and shift-and-rotate null models test the position
+of a sampling design. Multiple starting points (seeds) provide
+uncertainty quantification. Methods are described in Chao et al. (2014)
+[doi:10.1890/13-0133.1](https://doi.org/10.1890/13-0133.1) , Baselga
+(2010)
 [doi:10.1111/j.1466-8238.2009.00490.x](https://doi.org/10.1111/j.1466-8238.2009.00490.x)
 , Chao and Jost (2012)
 [doi:10.1890/11-1952.1](https://doi.org/10.1890/11-1952.1) , Faith

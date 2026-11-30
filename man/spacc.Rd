@@ -2,7 +2,7 @@
 % Please edit documentation in R/spacc.R
 \name{spacc}
 \alias{spacc}
-\title{Build spatial species accumulation curves}
+\title{Build species accumulation curves}
 \usage{
 spacc(
   x,
@@ -51,7 +51,7 @@ uncertainty quantification. Default 50.}
 \item \code{"kncn"}: k-Nearest Centroid Neighbor (visit closest to centroid)
 \item \code{"nn_walk"}: nearest-neighbour walk (move from the current site to the
 closest unvisited site)
-\item \code{"random"}: Random order (null model)
+\item \code{"random"}: Random order (the classical curve)
 \item \code{"gaussian"}: Probabilistic selection weighted by distance
 \item \code{"cone"}: Directional expansion: sites whose direction from the seed
 lies within \code{cone_width} of a random direction are added first, by
@@ -172,8 +172,9 @@ order in which each curve visited the sites}
 \item{focal_points}{Continuous focal points used by \code{method = "knn"}}
 }
 \description{
-Compute species accumulation curves using various spatial sampling methods
-with C++ backend for performance.
+Count the species found as sites are added in spatial order, in random order
+(the classical curve), in the order of the data or in a supplied order,
+with the site orders and counts computed in C++.
 }
 \details{
 The canonical \code{knn} method follows Chiarucci et al. (2009): each curve uses

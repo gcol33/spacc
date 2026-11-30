@@ -1,7 +1,8 @@
-#' Build spatial species accumulation curves
+#' Build species accumulation curves
 #'
-#' Compute species accumulation curves using various spatial sampling methods
-#' with C++ backend for performance.
+#' Count the species found as sites are added in spatial order, in random order
+#' (the classical curve), in the order of the data or in a supplied order,
+#' with the site orders and counts computed in C++.
 #'
 #' @param x A site-by-species matrix (rows = sites, cols = species) with
 #'   presence/absence (0/1) or abundance data. Can also be a data.frame.
@@ -19,7 +20,7 @@
 #'   - `"kncn"`: k-Nearest Centroid Neighbor (visit closest to centroid)
 #'   - `"nn_walk"`: nearest-neighbour walk (move from the current site to the
 #'     closest unvisited site)
-#'   - `"random"`: Random order (null model)
+#'   - `"random"`: Random order (the classical curve)
 #'   - `"gaussian"`: Probabilistic selection weighted by distance
 #'   - `"cone"`: Directional expansion: sites whose direction from the seed
 #'     lies within `cone_width` of a random direction are added first, by
