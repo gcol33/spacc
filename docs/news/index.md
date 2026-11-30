@@ -1,8 +1,6 @@
 # Changelog
 
-## spacc 1.0.0
-
-CRAN release: 2026-11-29
+## spacc 1.1.0
 
 ### New features
 
@@ -34,6 +32,17 @@ CRAN release: 2026-11-29
   or `order`.
   [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
   then reports `NA` distances.
+
+### Bug fixes
+
+- `spaccMetrics(method = "random")` starts each curve at its own site,
+  as documented; the random orders ignored the site before.
+- [`ses()`](https://gillescolling.com/spacc/reference/ses.md) runs on
+  curves built with `order`, reusing their orders.
+
+## spacc 1.0.0
+
+CRAN release: 2026-11-29
 
 ### Performance
 
@@ -119,10 +128,6 @@ CRAN release: 2026-11-29
 
 ### Bug fixes
 
-- `spaccMetrics(method = "random")` starts each curve at its own site,
-  as documented; the random orders ignored the site before.
-- [`ses()`](https://gillescolling.com/spacc/reference/ses.md) runs on
-  curves built with `order`, reusing their orders.
 - [`betaDecay()`](https://gillescolling.com/spacc/reference/betaDecay.md)
   fitted the power model to `log(beta)` of the pairs with `beta > 0` and
   compared its AIC with the AIC of the other models, fitted to `beta` of

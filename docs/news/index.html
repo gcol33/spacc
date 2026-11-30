@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,13 +109,23 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.0" id="spacc-100">spacc 1.0.0<a class="anchor" aria-label="anchor" href="#spacc-100"></a></h2><p class="text-muted">CRAN release: 2026-11-29</p>
+<h2 class="pkg-version" data-toc-text="1.1.0" id="spacc-110">spacc 1.1.0<a class="anchor" aria-label="anchor" href="#spacc-110"></a></h2>
 <div class="section level3">
-<h3 id="new-features-1-0-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-0"></a></h3>
+<h3 id="new-features-1-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0"></a></h3>
 <ul><li>The diversity functions take the site orders of <code><a href="../reference/spacc.html">spacc()</a></code>: <code><a href="../reference/spaccHill.html">spaccHill()</a></code>, <code><a href="../reference/spaccHillBeta.html">spaccHillBeta()</a></code>, <code><a href="../reference/spaccHillCoverage.html">spaccHillCoverage()</a></code>, <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>, <code><a href="../reference/spaccCoverage.html">spaccCoverage()</a></code>, <code><a href="../reference/spaccPhylo.html">spaccPhylo()</a></code>, <code><a href="../reference/spaccFunc.html">spaccFunc()</a></code>, <code><a href="../reference/spaccRedundancy.html">spaccRedundancy()</a></code>, <code><a href="../reference/spaccEndemism.html">spaccEndemism()</a></code>, <code><a href="../reference/spaccNetwork.html">spaccNetwork()</a></code>, <code><a href="../reference/spaccDiversity.html">spaccDiversity()</a></code> and <code><a href="../reference/dar.html">dar()</a></code> accept every <code>method</code>, random and data order included, and <code>order</code> for user-supplied orders, such as the <code>orders</code> of a <code>spacc</code> object. <code><a href="../reference/spaccMetrics.html">spaccMetrics()</a></code> also accepts <code>"gaussian"</code> and <code>"cone"</code>.</li>
 <li>
 <code>coords</code> is optional in <code><a href="../reference/spacc.html">spacc()</a></code> and these functions (except <code><a href="../reference/spaccNetwork.html">spaccNetwork()</a></code> and <code><a href="../reference/spaccMetrics.html">spaccMetrics()</a></code>) when the order reads no positions: <code>method = "random"</code>, <code>"collector"</code>, or <code>order</code>. <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code> then reports <code>NA</code> distances.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0"></a></h3>
+<ul><li>
+<code>spaccMetrics(method = "random")</code> starts each curve at its own site, as documented; the random orders ignored the site before.</li>
+<li>
+<code><a href="../reference/ses.html">ses()</a></code> runs on curves built with <code>order</code>, reusing their orders.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.0" id="spacc-100">spacc 1.0.0<a class="anchor" aria-label="anchor" href="#spacc-100"></a></h2><p class="text-muted">CRAN release: 2026-11-29</p>
 <div class="section level3">
 <h3 id="performance-1-0-0">Performance<a class="anchor" aria-label="anchor" href="#performance-1-0-0"></a></h3>
 <ul><li>
@@ -141,10 +151,6 @@
 <div class="section level3">
 <h3 id="bug-fixes-1-0-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-0"></a></h3>
 <ul><li>
-<code>spaccMetrics(method = "random")</code> starts each curve at its own site, as documented; the random orders ignored the site before.</li>
-<li>
-<code><a href="../reference/ses.html">ses()</a></code> runs on curves built with <code>order</code>, reusing their orders.</li>
-<li>
 <code><a href="../reference/betaDecay.html">betaDecay()</a></code> fitted the power model to <code>log(beta)</code> of the pairs with <code>beta &gt; 0</code> and compared its AIC with the AIC of the other models, fitted to <code>beta</code> of all pairs, so the power model could not be selected. All three models are now fitted by least squares to <code>beta</code> of all pairs at positive distance, as <code><a href="https://rdrr.io/pkg/betapart/man/decay.model.html" class="external-link">betapart::decay.model()</a></code> does; <code>fits$power</code> is an <code>nls</code> fit.</li>
 <li>
 <code>spaccEndemism(map = TRUE)</code> gave every site total richness. Per-site values are now endemism richness (Kier et al. 2009): each species contributes <code>1 / (number of sites it occupies)</code>, so the map sums to total richness.</li>
