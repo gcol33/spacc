@@ -54,9 +54,9 @@ blue <- "#2E6F9E"
 red <- "#B5342B"
 grey <- "#5C6166"
 ink <- "#5C6166"
-# The banner is about 360 px wide on a phone, 0.4 of its 900 units, so 32
-# units show as 13 px.
-label_pt <- 32
+# The banner is about 360 px wide on a phone, 0.4 of its 900 units, so 24
+# units show as about 10 px.
+label_pt <- 24
 mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
@@ -95,7 +95,7 @@ rnd_x <- round(0.34 * n_sites)
 lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
   sites = c(lab_x, 0.04 * n_sites),
-  species = c(spatial_mean[lab_x] - 0.11 * n_species, random_mean[rnd_x] + 0.09 * n_species),
+  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.06 * n_species),
   order = c("spatial", "random"), text = c("spatial walk", "random
 order"))
 
@@ -173,7 +173,7 @@ svg <- paste0(
   sprintf('<rect width="%d" height="%d" fill="#FFFFFF"/>', W, H),
   nest(map_svg, map_x, map_y, 72 * map_w, 72 * map_h),
   nest(curve_svg, curve_x, curve_y, 72 * curve_w, 72 * curve_h),
-  sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="32" font-weight="bold" fill="%s">spacc()</text>',
+  sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="26" font-weight="bold" fill="%s">spacc()</text>',
           label_x, label_y, mono, ink),
   sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.5" marker-end="url(#head)"/>',
           label_x - 55, arrow_y, label_x + 55, arrow_y, ink),
