@@ -5,8 +5,9 @@
 # round their own centre, so neighbouring sites share species. On the left,
 # the sites coloured by their rank in distance from a red focal point, with
 # distance rings; on the right, the accumulation curves of spacc() with 50
-# focal points against the random order. The logo (data-raw/logo.R) draws
-# the same picture.
+# focal points against the random order, in a plot panel as tall as the map.
+# The rings drift outward and each site pulses as a ring passes over it, as in
+# the logo (data-raw/logo.R), which draws the same picture.
 #
 # Run from the package root:  Rscript data-raw/hero.R
 # Needs ggplot2, svglite and xml2 only here.
@@ -16,12 +17,11 @@ pkgload::load_all(quiet = TRUE)
 
 # The region: a rectangle; species centres are drawn uniformly in it.
 set.seed(3)
-# Map panel as tall as the curve panel: the x range fixes the y range.
-map_w <- 4.2
+# Square map of map_size inches.
+map_size <- 4.2
 curve_w <- 5.2
-curve_h <- 4.2
 xlim <- c(-1.51, 1.51)
-ylim <- c(-1, 1) * diff(xlim) * curve_h / map_w / 2
+ylim <- xlim
 half_w <- xlim[2] - 0.07
 half_h <- ylim[2] - 0.07
 draw <- function(k) cbind(runif(k, -half_w, half_w), runif(k, -half_h, half_h))
@@ -62,24 +62,31 @@ mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
-theta <- seq(0, 2 * pi, length.out = 181)
-rings <- do.call(rbind, lapply(ring_r, function(r) data.frame(
-  r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
-
 ramp <- colorRampPalette(c("#173A57", blue, "#B9D1E6"))(nrow(coords))
 
-map <- ggplot() +
-  annotate("rect", xmin = xlim[1], xmax = xlim[2], ymin = ylim[1], ymax = ylim[2],
-           fill = "#F5F6F8") +
-  geom_path(data = rings, aes(x, y, group = r), colour = "#C3CAD2",
-            linewidth = 0.45) +
-  geom_point(data = coords[order(-coords$rank), ], aes(x, y, fill = rank),
-             shape = 21, size = 3.8, colour = "white", stroke = 0.5) +
-  annotate("point", x = focus[1], y = focus[2], shape = 21, size = 5,
-           fill = red, colour = "white", stroke = 0.9) +
-  scale_fill_gradientn(colours = ramp, guide = "none") +
-  coord_equal(xlim = xlim, ylim = ylim, expand = FALSE) +
-  theme_void() + theme(plot.margin = margin(0, 0, 0, 0))
+# The map in user units (72 per inch), y pointing down.
+source("data-raw/ring-animation.R")
+map_px <- 72 * map_size
+scale_px <- map_px / diff(xlim)
+to_px <- function(x, y) cbind((x - xlim[1]) * scale_px, (ylim[2] - y) * scale_px)
+focus_px <- to_px(focus[1], focus[2])
+corners <- as.matrix(expand.grid(c(0, map_px), c(0, map_px)))
+far <- max(sqrt((corners[, 1] - focus_px[1])^2 + (corners[, 2] - focus_px[2])^2))
+period <- 4
+step_px <- ring_step * scale_px
+by_rank <- order(-coords$rank)
+paper <- "#F5F6F8"
+map_body <- paste(c(
+  sprintf("<style>%s</style>",
+          ring_css(ring = "#9AA6B3", ring_width = 1.5, site_stroke = paper,
+                   site_width = 1, period, pulse = 1.45, prefix = "hero-")),
+  sprintf('<rect width="%.1f" height="%.1f" fill="%s"/>', map_px, map_px, paper),
+  animated_rings(focus_px, step_px, far, period, prefix = "hero-"),
+  animated_sites(to_px(coords$x, coords$y)[by_rank, ], d[by_rank] * scale_px,
+                 ramp[coords$rank[by_rank]], r = 4.8, step_px, period, prefix = "hero-"),
+  sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="%s" stroke="%s" stroke-width="1.5"/>',
+          focus_px[1], focus_px[2], red, paper)), collapse = "\n")
+map_svg <- list(body = map_body, viewbox = sprintf("0 0 %.1f %.1f", map_px, map_px))
 
 curve_band <- function(obj, label) {
   st <- .curve_stats(obj$curves)
@@ -116,7 +123,7 @@ curves <- ggplot(bands, aes(sites)) +
         axis.line = element_line(colour = "#C3CAD2", linewidth = 0.5),
         axis.title = element_text(colour = ink, size = label_pt),
         axis.text = element_blank(),
-        plot.margin = margin(6, 6, 6, 6))
+        plot.margin = margin(0, 6, 6, 6))
 
 # Renders a plot with svglite and returns its children for nesting.
 svg_body <- function(p, width, height) {
@@ -133,23 +140,27 @@ nest <- function(part, x, y, w, h) sprintf(
   '<svg x="%.1f" y="%.1f" width="%.1f" height="%.1f" viewBox="%s">%s</svg>',
   x, y, w, h, part$viewbox, part$body)
 
-# Frame in user units (72 per inch, as svglite writes).
-width_in <- 12.5
-height_in <- 4.5
-W <- 72 * width_in
-H <- 72 * height_in
-
-map_h <- map_w * diff(ylim) / diff(xlim)
-map_svg <- svg_body(map, map_w, map_h)
+# The curve plot is as tall as the map plus what stands below its panel (the
+# axis title and margin), so the panel itself is as tall as the map.
+below_panel <- function(p) {
+  path <- tempfile(fileext = ".svg")
+  svglite::svglite(path, width = 5, height = 5, system_fonts = list(sans = "Arial"))
+  on.exit({ dev.off(); unlink(path) })
+  heights <- ggplotGrob(p)$heights
+  sum(grid::convertHeight(heights[grid::unitType(heights) != "null"], "in", valueOnly = TRUE))
+}
+curve_h <- map_size + below_panel(curves)
 curve_svg <- svg_body(curves, curve_w, curve_h)
 
-map_x <- 0.25 * 72
-map_y <- (H - 72 * map_h) / 2
-curve_x <- W - 72 * curve_w - 0.15 * 72
-curve_y <- (H - 72 * curve_h) / 2
+# Frame in user units.
+W <- 900
+pad <- 10.8
+H <- ceiling(72 * curve_h + 2 * pad)
+map_x <- 18
+curve_x <- W - 72 * curve_w - pad
 
-label_x <- (map_x + 72 * map_w + curve_x) / 2
-label_y <- H / 2 - 8
+label_x <- (map_x + map_px + curve_x) / 2
+label_y <- pad + map_px / 2 - 8
 arrow_y <- label_y + 24
 
 # Sites at which a mean curve first reaches the given share of the species.
@@ -171,8 +182,8 @@ svg <- paste0(
   sprintf('aria-label="%s">', alt),
   sprintf('<marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>', ink),
   sprintf('<rect width="%d" height="%d" fill="#FFFFFF"/>', W, H),
-  nest(map_svg, map_x, map_y, 72 * map_w, 72 * map_h),
-  nest(curve_svg, curve_x, curve_y, 72 * curve_w, 72 * curve_h),
+  nest(map_svg, map_x, pad, map_px, map_px),
+  nest(curve_svg, curve_x, pad, 72 * curve_w, 72 * curve_h),
   sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="26" font-weight="bold" fill="%s">spacc()</text>',
           label_x, label_y, mono, ink),
   sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.5" marker-end="url(#head)"/>',

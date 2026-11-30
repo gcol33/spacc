@@ -43,40 +43,14 @@ show <- site_op > 0
 sites <- sites[show, ]; d <- d[show]; site_op <- site_op[show]
 site_col <- ramp(length(d))[rank(d, ties.method = "first")]
 
-# Rings every `step`. Over one period every ring grows by one step, so the
-# last frame is the first; a ring's opacity falls with its radius, and is
-# animated with it, so the fading also loops without a jump.
+# Animated rings and sites (data-raw/ring-animation.R).
+source("data-raw/ring-animation.R")
 period <- 4
 far <- max(sqrt((hex_pts(R)[, 1] - focus[1])^2 + (hex_pts(R)[, 2] - focus[2])^2))
-n_rings <- ceiling(far / step) + 1
-ring_op <- function(r) round(1 - 0.75 * pmin(r / far, 1), 3)
-k <- seq_len(n_rings) - 1
-moving <- sprintf(
-  paste0('<circle cx="%.1f" cy="%.1f" r="%.1f" stroke-opacity="%s">',
-         '<animate attributeName="r" from="%.1f" to="%.1f" dur="%gs" repeatCount="indefinite"/>',
-         '<animate attributeName="stroke-opacity" from="%s" to="%s" dur="%gs" repeatCount="indefinite"/>',
-         '</circle>'),
-  focus[1], focus[2], k * step, ring_op(k * step),
-  k * step, (k + 1) * step, period,
-  ring_op(k * step), ring_op((k + 1) * step), period)
-still <- sprintf('<circle cx="%.1f" cy="%.1f" r="%.1f" stroke-opacity="%s"/>',
-                 focus[1], focus[2], k[-1] * step, ring_op(k[-1] * step))
-
-# A site's pulse peaks when a ring passes over it: the rings stand at
-# radius step * (j + t / period), so the ring reaches distance d at
-# t = period * (d / step mod 1), and the keyframes peak half-way.
-delay <- (0.5 - (d / step) %% 1) %% 1 * period
-site_svg <- sprintf(
-  '<g opacity="%s"><circle class="site" cx="%.1f" cy="%.1f" r="12" fill="%s" style="animation-delay:-%.2fs"/></g>',
-  site_op, sites[, 1], sites[, 2], site_col, delay)
-
-css <- sprintf('
-.rings { fill: none; stroke: %1$s; stroke-width: 3.5; }
-.site { stroke: %2$s; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse %3$gs ease-in-out infinite; }
-@keyframes pulse { 0%%, 100%% { transform: scale(1); } 50%% { transform: scale(1.22); } }
-.still { display: none; }
-@media (prefers-reduced-motion: reduce) { .moving { display: none; } .still { display: inline; } .site { animation: none; } }
-', col[["ring"]], col[["paper"]], period)
+ring_svg <- animated_rings(focus, step, far, period)
+site_svg <- animated_sites(sites, d, site_col, r = 12, step, period, opacity = site_op)
+css <- ring_css(ring = col[["ring"]], ring_width = 3.5, site_stroke = col[["paper"]],
+                site_width = 3, period)
 
 svg <- c(
   sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="spacc logo">', W, H, W, H),
@@ -87,8 +61,7 @@ svg <- c(
   "</defs>",
   sprintf('<polygon points="%s" fill="%s"/>', pts_attr(hex_pts(R - 12)), col[["paper"]]),
   '<g clip-path="url(#inner)">',
-  '<g class="rings moving">', moving, "</g>",
-  '<g class="rings still">', still, "</g>",
+  ring_svg,
   site_svg,
   sprintf('<circle cx="%.1f" cy="%.1f" r="16" fill="%s" stroke="%s" stroke-width="4"/>',
           focus[1], focus[2], col[["focus"]], col[["paper"]]),
@@ -102,4 +75,4 @@ svg <- c(
 svg_text <- paste(svg, collapse = "\n")
 stopifnot(!grepl("Inf|NaN", svg_text))
 writeLines(svg, out, useBytes = TRUE)
-message(sprintf("%s: %.0f KB, %d sites, %d rings", out, file.size(out) / 1024, nrow(sites), n_rings))
+message(sprintf("%s: %.0f KB, %d sites", out, file.size(out) / 1024, nrow(sites)))
