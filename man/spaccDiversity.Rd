@@ -2,28 +2,31 @@
 % Please edit documentation in R/custom.R
 \name{spaccDiversity}
 \alias{spaccDiversity}
-\title{Accumulate a custom diversity metric along a spatial order}
+\title{Accumulate a custom diversity metric along a site order}
 \usage{
 spaccDiversity(
   x,
-  coords,
+  coords = NULL,
   fun,
   ...,
-  method = c("knn", "kncn", "nn_walk", "random", "collector"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   incidence = FALSE,
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
   progress = TRUE,
   seed = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix (rows = sites, cols = species), abundance
 or presence/absence.}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{fun}{A function applied to the cumulative community at each step. It
 receives a named numeric vector of length \code{ncol(x)} (cumulative summed
@@ -32,8 +35,9 @@ passed through \code{...}, and must return a single numeric value.}
 
 \item{...}{Additional arguments passed to \code{fun}.}
 
-\item{method}{Character. Spatial ordering of sites: \code{"knn"} (default),
-\code{"kncn"}, \code{"nn_walk"}, \code{"random"}, or \code{"collector"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{incidence}{Logical. If \code{TRUE}, \code{fun} receives 0/1 incidences instead
 of summed abundances. Default \code{FALSE}.}
@@ -51,6 +55,9 @@ Ignored for \code{"collector"} (a single data-order curve). Default 50.}
 ordering. See \code{\link[=spacc]{spacc()}}.}
 
 \item{focal_domain}{Optional polygonal focal domain passed to \code{\link[=spacc]{spacc()}}.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_diversity} that inherits from \code{spacc}, so
@@ -66,9 +73,7 @@ behind the built-in metric functions: use it for indices that spacc does
 not implement directly.
 }
 \details{
-The site ordering reuses the same spatial traversals as the built-in
-methods (fixed-focus, nearest-neighbour walk, nearest-centroid, random, or
-data order), then evaluates \code{fun} on the accumulating community. Because the
+The site ordering reuses the traversals of \code{\link[=spacc]{spacc()}}, then evaluates \code{fun} on the accumulating community. Because the
 index is an arbitrary R function, this trades the speed of the compiled
 metrics for full flexibility.
 }

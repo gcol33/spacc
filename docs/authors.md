@@ -12,13 +12,13 @@ Source:
 
 Colling G (2026). *spacc: Fast Spatial Species Accumulation Curves*.
 [doi:10.32614/CRAN.package.spacc](https://doi.org/10.32614/CRAN.package.spacc).
-R package version 1.0.0, <https://gillescolling.com/spacc/>.
+R package version 1.0.0.9000, <https://gillescolling.com/spacc/>.
 
     @Manual{colling2026spacc,
       title = {spacc: Fast Spatial Species Accumulation Curves},
       author = {Gilles Colling},
       year = {2026},
-      note = {R package version 1.0.0},
+      note = {R package version 1.0.0.9000},
       url = {https://gillescolling.com/spacc/},
       doi = {10.32614/CRAN.package.spacc},
     }

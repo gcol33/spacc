@@ -44,7 +44,7 @@ test_that("print.summary.spacc works", {
   sac <- spacc(species, coords, n_seeds = 3, method = "knn",
                parallel = FALSE, progress = FALSE, seed = 1)
 
-  expect_output(print(summary(sac)), "Spatial Species Accumulation")
+  expect_output(print(summary(sac)), "Species Accumulation")
 })
 
 

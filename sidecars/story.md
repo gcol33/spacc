@@ -10,7 +10,7 @@ Community ecologists and biogeographers who know vegan::specaccum() and iNEXT-st
 - to: vegan::specaccum() (classical random-order curve); iNEXT family (Hill numbers, coverage)
 - phrase: the classical curve of `specaccum()` in vegan adds sites in random order
 - same: method = "random" gives the random-order curve; as_spacc() imports specaccum objects
-- differs: adds spatial orders from continuous focal points; seven accumulation orders in all. The other diversity measures (Hill, beta, coverage, phylogenetic, functional) take spatial orders only
+- differs: adds spatial orders from continuous focal points; seven accumulation orders in all, shared by every diversity measure (method or order); coords optional for random, collector and order
 - home: vignettes/articles/theory.Rmd (Relationship to random-order curves)
 
 ## Arcs

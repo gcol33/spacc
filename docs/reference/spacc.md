@@ -9,7 +9,7 @@ order, with the site orders and counts computed in C++.
 ``` r
 spacc(
   x,
-  coords,
+  coords = NULL,
   n_seeds = 50L,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
@@ -54,6 +54,9 @@ spacc(
     [`distances()`](https://gillescolling.com/spacc/reference/distances.md).
     Its distances are then the ones every method uses, in place of
     `distance` (see Details).
+
+  - `NULL` (default) when the order reads no positions:
+    `method = "random"`, `"collector"`, or `order`.
 
 - n_seeds:
 

@@ -6,7 +6,7 @@
 \usage{
 spacc(
   x,
-  coords,
+  coords = NULL,
   n_seeds = 50L,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
@@ -40,6 +40,8 @@ was looked for and not found, or drop the sites that were not surveyed.}
 \item An \code{sf} object with point geometries (CRS is preserved)
 \item A \code{spacc_dist} object from \code{\link[=distances]{distances()}}. Its distances are then the
 ones every method uses, in place of \code{distance} (see Details).
+\item \code{NULL} (default) when the order reads no positions: \code{method = "random"},
+\code{"collector"}, or \code{order}.
 }}
 
 \item{n_seeds}{Integer. Number of random focal points or starting sites for

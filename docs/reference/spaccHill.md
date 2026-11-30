@@ -1,4 +1,4 @@
-# Accumulate Hill numbers along a spatial order
+# Accumulate Hill numbers along a site order
 
 Compute spatial species accumulation curves using Hill numbers
 (effective number of species) instead of raw richness. Hill numbers
@@ -10,10 +10,10 @@ q=2 is inverse Simpson.
 ``` r
 spaccHill(
   x,
-  coords,
+  coords = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
@@ -22,7 +22,8 @@ spaccHill(
   map = FALSE,
   map_k = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -38,6 +39,8 @@ spaccHill(
   A data.frame with columns `x` and `y` containing site coordinates, or
   a `spacc_dist` object from
   [`distances()`](https://gillescolling.com/spacc/reference/distances.md).
+  Not needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - q:
 
@@ -55,7 +58,10 @@ spaccHill(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -101,6 +107,12 @@ spaccHill(
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

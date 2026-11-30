@@ -6,9 +6,14 @@
 #'
 #' @param x A site-by-species matrix with abundance data.
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: canonical fixed-focus `"knn"`
-#'   or `"nn_walk"`. Default `"knn"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param coverage Character. Coverage estimator to use: `"chao"` (default)
 #'   for the individual-based Chao & Jost (2012) estimator using
@@ -117,9 +122,9 @@
 #'
 #' @export
 spaccCoverage <- function(x,
-                          coords,
+                          coords = NULL,
                           n_seeds = 50L,
-                          method = c("knn", "nn_walk"),
+                          method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                           distance = c("euclidean", "haversine"),
                           coverage = c("chao", "chiu"),
                           n_units = NULL,
@@ -130,7 +135,8 @@ spaccCoverage <- function(x,
                           map = FALSE,
                           map_k = NULL,
                           focal_points = NULL,
-                          focal_domain = NULL) {
+                          focal_domain = NULL,
+                          order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -141,10 +147,9 @@ spaccCoverage <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  if (map) map_k <- .check_map_k(map_k, nrow(x))
-  site <- .resolve_coords(coords)
+  if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
@@ -161,7 +166,8 @@ spaccCoverage <- function(x,
 
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   run <- function(orders) {
     cpp_order_coverage_parallel(x, orders - 1L, coverage_type,
                                 if (is.null(n_units)) Inf else n_units, n_cores)
@@ -195,7 +201,7 @@ spaccCoverage <- function(x,
       n_seeds = ordering$n_seeds,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance = distance,
       coverage_type = coverage,
       n_units = n_units,
@@ -510,7 +516,7 @@ plot.spacc_coverage <- function(x, type = c("curve", "map"),
   .plot_curve(summary(x), x = axis[1], y = "mean_richness",
               lower = "richness_lower", upper = "richness_upper",
               xlab = axis[2], ylab = "Species richness",
-              title = "Coverage-Based Spatial Accumulation",
+              title = "Coverage-Based Accumulation",
               ci = ci, ci_alpha = ci_alpha)
 }
 

@@ -1,3 +1,25 @@
+# spacc (development version)
+
+## New features
+
+- The diversity functions take the site orders of `spacc()`: `spaccHill()`,
+  `spaccHillBeta()`, `spaccHillCoverage()`, `spaccBeta()`, `spaccCoverage()`,
+  `spaccPhylo()`, `spaccFunc()`, `spaccRedundancy()`, `spaccEndemism()`,
+  `spaccNetwork()`, `spaccDiversity()` and `dar()` accept every `method`,
+  random and data order included, and `order` for user-supplied orders, such
+  as the `orders` of a `spacc` object. `spaccMetrics()` also accepts
+  `"gaussian"` and `"cone"`.
+- `coords` is optional in `spacc()` and these functions (except
+  `spaccNetwork()` and `spaccMetrics()`) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`. `spaccBeta()` then reports
+  `NA` distances.
+
+## Bug fixes
+
+- `spaccMetrics(method = "random")` starts each curve at its own site, as
+  documented; the random orders ignored the site before.
+- `ses()` runs on curves built with `order`, reusing their orders.
+
 # spacc 1.0.0
 
 ## Performance

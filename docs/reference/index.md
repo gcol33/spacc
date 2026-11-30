@@ -46,7 +46,7 @@ partitioning
 diversity](https://gillescolling.com/spacc/articles/hill-numbers.md).
 
 - [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.md)
-  : Accumulate Hill numbers along a spatial order
+  : Accumulate Hill numbers along a site order
 - [`spaccHillBeta()`](https://gillescolling.com/spacc/reference/spaccHillBeta.md)
   : Partition accumulated Hill numbers into alpha, beta and gamma
 - [`alphaDiversity()`](https://gillescolling.com/spacc/reference/alphaDiversity.md)
@@ -67,7 +67,7 @@ parts. See [Accumulating beta
 diversity](https://gillescolling.com/spacc/articles/beta-diversity.md).
 
 - [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
-  : Accumulate beta diversity along a spatial order
+  : Accumulate beta diversity along a site order
 
 ## Phylogenetic, functional and custom diversity
 
@@ -77,16 +77,15 @@ functional
 diversity](https://gillescolling.com/spacc/articles/phylo-functional.md).
 
 - [`spaccPhylo()`](https://gillescolling.com/spacc/reference/spaccPhylo.md)
-  : Accumulate phylogenetic diversity along a spatial order
+  : Accumulate phylogenetic diversity along a site order
 - [`spaccFunc()`](https://gillescolling.com/spacc/reference/spaccFunc.md)
-  : Accumulate functional diversity along a spatial order
+  : Accumulate functional diversity along a site order
 - [`spaccRedundancy()`](https://gillescolling.com/spacc/reference/spaccRedundancy.md)
-  : Accumulate phylogenetic or functional redundancy along a spatial
-  order
+  : Accumulate phylogenetic or functional redundancy along a site order
 - [`spaccNetwork()`](https://gillescolling.com/spacc/reference/spaccNetwork.md)
-  : Accumulate interaction diversity along a spatial order
+  : Accumulate interaction diversity along a site order
 - [`spaccDiversity()`](https://gillescolling.com/spacc/reference/spaccDiversity.md)
-  : Accumulate a custom diversity metric along a spatial order
+  : Accumulate a custom diversity metric along a site order
 
 ## Rarefaction and expected curves
 
@@ -200,7 +199,7 @@ area](https://gillescolling.com/spacc/articles/area-relationships.md).
 - [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md) : Fit
   the species-fragmented area relationship (SFAR)
 - [`spaccEndemism()`](https://gillescolling.com/spacc/reference/spaccEndemism.md)
-  : Accumulate endemic species along a spatial order
+  : Accumulate endemic species along a site order
 
 ## Per-site maps and wavefronts
 

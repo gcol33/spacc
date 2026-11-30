@@ -1,4 +1,4 @@
-# Accumulate phylogenetic diversity along a spatial order
+# Accumulate phylogenetic diversity along a site order
 
 Compute spatial accumulation of phylogenetic diversity metrics (MPD,
 MNTD, PD).
@@ -8,12 +8,12 @@ MNTD, PD).
 ``` r
 spaccPhylo(
   x,
-  coords,
+  coords = NULL,
   tree,
   metric = c("mpd", "mntd"),
   rho = 0,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
@@ -22,7 +22,8 @@ spaccPhylo(
   map = FALSE,
   map_k = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -34,7 +35,9 @@ spaccPhylo(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - tree:
 
@@ -71,7 +74,10 @@ spaccPhylo(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -117,6 +123,12 @@ spaccPhylo(
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

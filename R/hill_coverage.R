@@ -8,6 +8,8 @@
 #'   abundance data.
 #' @param coords A data.frame with columns `x` and `y` containing site
 #'   coordinates, or a `spacc_dist` object from [distances()].
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param q Numeric vector. Orders of diversity. Default `c(0, 1, 2)`.
 #' @param target_coverage Numeric vector. Target coverage levels for
 #'   standardization. Default `NULL` (no standardization). Values in (0, 1).
@@ -17,7 +19,11 @@
 #' @param n_cores Integer. Number of cores. Default `NULL` uses all minus one.
 #' @param progress Logical. Show progress? Default `TRUE`.
 #' @param seed Integer. Random seed for reproducibility.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
 #'
@@ -73,7 +79,7 @@
 #'
 #' @export
 spaccHillCoverage <- function(x,
-                               coords,
+                               coords = NULL,
                                q = c(0, 1, 2),
                                target_coverage = NULL,
                                n_seeds = 50L,
@@ -82,9 +88,10 @@ spaccHillCoverage <- function(x,
                                n_cores = NULL,
                                progress = TRUE,
                                seed = NULL,
-                               method = c("knn", "nn_walk"),
+                               method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                                focal_points = NULL,
-                               focal_domain = NULL) {
+                               focal_domain = NULL,
+                               order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -103,9 +110,8 @@ spaccHillCoverage <- function(x,
     )
   }
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
@@ -116,7 +122,8 @@ spaccHillCoverage <- function(x,
 
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   n_seeds <- ordering$n_seeds
   result <- cpp_order_hill_coverage_parallel(x, ordering$orders - 1L, q, n_cores)
 
@@ -155,7 +162,7 @@ spaccHillCoverage <- function(x,
       n_sites = n_sites,
       n_species = n_species,
       distance = distance,
-      method = method,
+      method = ordering$method,
       focal_points = ordering$focal_points,
       call = match.call()
     ),

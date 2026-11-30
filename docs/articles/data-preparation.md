@@ -327,7 +327,7 @@ A species table and coordinates with different numbers of rows:
 ``` r
 
 spacc(mat[-4, ], xy, progress = FALSE)
-#> Error in `spacc()`:
+#> Error in `.resolve_sites()`:
 #> ! x and coords must have same number of rows
 ```
 

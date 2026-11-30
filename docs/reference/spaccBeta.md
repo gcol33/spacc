@@ -1,4 +1,4 @@
-# Accumulate beta diversity along a spatial order
+# Accumulate beta diversity along a site order
 
 Analyze how beta diversity changes as sites are accumulated spatially.
 Partitions beta diversity into turnover (species replacement) and
@@ -9,11 +9,11 @@ nestedness (species loss) components following Baselga (2010).
 ``` r
 spaccBeta(
   x,
-  coords,
+  coords = NULL,
   traits = NULL,
   tree = NULL,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   index = c("sorensen", "jaccard"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
@@ -24,7 +24,8 @@ spaccBeta(
   map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL,
-  pool = NULL
+  pool = NULL,
+  order = NULL
 )
 ```
 
@@ -36,7 +37,9 @@ spaccBeta(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - traits:
 
@@ -57,7 +60,10 @@ spaccBeta(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - index:
 
@@ -111,6 +117,12 @@ spaccBeta(
   Optional vector with one value per site (habitat, degradation level,
   region) grouping sites into pools. The partition is then also computed
   between pooled assemblages along the same orders.
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

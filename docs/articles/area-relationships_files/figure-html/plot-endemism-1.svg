@@ -66,7 +66,7 @@
 <line x1='253.66' y1='294.99' x2='269.78' y2='294.99' style='stroke-width: 2.13; stroke: #C62828; stroke-linecap: butt;' />
 <text x='149.28' y='300.43' style='font-size: 1.52em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Total richness</text>
 <text x='281.26' y='300.43' style='font-size: 1.52em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Endemic species</text>
-<text x='57.23' y='25.79' style='font-size: 2.28em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Spatial Endemism Accumulation</text>
+<text x='57.23' y='25.79' style='font-size: 2.28em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Endemism Accumulation</text>
 </g>
 </g>
 </svg>

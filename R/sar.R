@@ -9,10 +9,16 @@
 #'   `spacc_redundancy`. A matrix is first passed to [spaccHill()] with `q`.
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist`
 #'   object (matrix input only).
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param q Numeric vector. Diversity orders (matrix input only). Default
 #'   `c(0, 1, 2)`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param area_method Character. How to measure the area covered by the first
 #'   k sites of an order: `"convex_hull"` (area of their convex hull, 0 until
 #'   three sites span a polygon), `"voronoi"` (summed area of their Voronoi
@@ -87,7 +93,7 @@ dar <- function(x, ...) UseMethod("dar")
 #' @rdname dar
 #' @export
 dar.default <- function(x,
-                        coords,
+                        coords = NULL,
                         q = c(0, 1, 2),
                         n_seeds = 50L,
                         method = "knn",
@@ -99,6 +105,7 @@ dar.default <- function(x,
                         seed = NULL,
                         focal_points = NULL,
                         focal_domain = NULL,
+                        order = NULL,
                         ...) {
   area_method <- match.arg(area_method)
   distance <- match.arg(distance)
@@ -107,7 +114,7 @@ dar.default <- function(x,
                         parallel = parallel, n_cores = n_cores,
                         progress = progress, seed = seed,
                         focal_points = focal_points,
-                        focal_domain = focal_domain)
+                        focal_domain = focal_domain, order = order)
   dar(hill_obj, area_method = area_method)
 }
 
@@ -167,9 +174,15 @@ dar.spacc_redundancy <- function(x, area_method = c("convex_hull", "voronoi", "c
 
 
 .dar_build <- function(obj, curves, area_method, q = NULL) {
-  if (is.null(obj$orders) || is.null(obj$coords)) {
+  if (is.null(obj$orders)) {
     stop("This object carries no site orders; recompute it with the current spacc",
          call. = FALSE)
+  }
+  if (is.null(obj$coords) && area_method != "count") {
+    stop(sprintf(paste0(
+      "area_method = \"%s\" needs site coordinates, which this object does not ",
+      "carry; use \"count\" or recompute it with `coords`."), area_method),
+      call. = FALSE)
   }
   area <- .cumulative_area(obj$coords, obj$orders, area_method)
   mean_area <- colMeans(area)
@@ -674,16 +687,22 @@ plot.spacc_sfar <- function(x, ...) {
 # ENDEMISM-AREA RELATIONSHIP
 # ============================================================================
 
-#' Accumulate endemic species along a spatial order
+#' Accumulate endemic species along a site order
 #'
 #' Compute the number of endemic species (species found only within the
-#' accumulated area) as sites are added spatially. Complements the standard
+#' accumulated area) as sites are added. Complements the standard
 #' SAC by tracking species unique to each spatial extent.
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method. Default `"knn"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
@@ -747,9 +766,9 @@ plot.spacc_sfar <- function(x, ...) {
 #'
 #' @export
 spaccEndemism <- function(x,
-                           coords,
+                           coords = NULL,
                            n_seeds = 50L,
-                           method = c("knn", "nn_walk"),
+                           method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                            distance = c("euclidean", "haversine"),
                            map = FALSE,
                            parallel = TRUE,
@@ -757,7 +776,8 @@ spaccEndemism <- function(x,
                            progress = TRUE,
                            seed = NULL,
                            focal_points = NULL,
-                           focal_domain = NULL) {
+                           focal_domain = NULL,
+                           order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -769,15 +789,15 @@ spaccEndemism <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(species_pa)
   n_species <- ncol(species_pa)
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   n_seeds <- ordering$n_seeds
 
   # A species is endemic to the accumulated area once all of its occurrences
@@ -805,6 +825,9 @@ spaccEndemism <- function(x,
   }
 
   site_values <- NULL
+  if (map && is.null(coord_data)) {
+    stop("`map = TRUE` needs `coords`, the positions the map is drawn at.", call. = FALSE)
+  }
   if (map) {
     # Endemism richness: every species spreads one range equivalent equally
     # over the sites it occupies.
@@ -831,7 +854,7 @@ spaccEndemism <- function(x,
       n_seeds = n_seeds,
       n_sites = n_sites,
       n_species = ncol(species_pa),
-      method = method,
+      method = ordering$method,
       distance = distance,
       focal_points = ordering$focal_points,
       call = match.call()
@@ -921,7 +944,7 @@ plot.spacc_endemism <- function(x, type = c("curve", "map"),
       x = "Sites accumulated",
       y = "Species count",
       color = NULL, fill = NULL,
-      title = "Spatial Endemism Accumulation"
+      title = "Endemism Accumulation"
     ) +
     spacc_theme() +
     ggplot2::theme(legend.position = "bottom")

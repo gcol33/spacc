@@ -13,6 +13,8 @@
 #'   - An `sf` object with point geometries (CRS is preserved)
 #'   - A `spacc_dist` object from [distances()]. Its distances are then the
 #'     ones every method uses, in place of `distance` (see Details).
+#'   - `NULL` (default) when the order reads no positions: `method = "random"`,
+#'     `"collector"`, or `order`.
 #' @param n_seeds Integer. Number of random focal points or starting sites for
 #'   uncertainty quantification. Default 50.
 #' @param method Character. Accumulation method:
@@ -168,7 +170,7 @@
 #'
 #' @export
 spacc <- function(x,
-                  coords,
+                  coords = NULL,
                   n_seeds = 50L,
                   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                   distance = c("euclidean", "haversine"),
@@ -199,15 +201,13 @@ spacc <- function(x,
 
   x <- .as_species_matrix(x)
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  n_located <- if (is.null(coord_data)) nrow(dist_mat) else nrow(coord_data)
-
-  stopifnot(
-    "x and coords must have same number of rows" = nrow(x) == n_located,
-    "n_seeds must be positive integer" = n_seeds > 0
-  )
+  stopifnot("n_seeds must be positive integer" = n_seeds > 0)
+  if (!is.null(support) && is.null(coord_data)) {
+    stop("`support` needs `coords` to place the sites inside or outside it.", call. = FALSE)
+  }
 
   if (!is.null(order)) {
     if (!is.null(support)) {
@@ -218,7 +218,7 @@ spacc <- function(x,
     }
   }
   if (!is.null(time)) {
-    .check_time(time, w_space, w_time, n_located, method)
+    .check_time(time, w_space, w_time, nrow(x), method)
     if (!is.null(focal_points) || !is.null(focal_domain)) {
       stop("`focal_points` and `focal_domain` have no time coordinate, so they ",
            "cannot be combined with `time`; with `time`, `knn` uses the sites ",
@@ -319,24 +319,18 @@ spacc <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  if (!is.null(order)) {
-    orders <- .build_orders(order, n_sites)
-    ordering <- list(orders = orders, n_seeds = nrow(orders), focal_points = NULL,
-                     backend = NA_character_, sigma = NULL)
-    method <- "user"
-    if (progress) cli_info(sprintf("Running user-defined accumulation (%d ordering%s)",
-                                    nrow(orders), if (nrow(orders) == 1L) "" else "s"))
-  } else {
-    ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
-                                     dist_mat, focal_points, focal_domain,
-                                     seed_pool = seed_pool, backend = backend,
-                                     sigma = sigma, cone_width = cone_width,
-                                     n_cores = n_cores)
-    if (progress) {
-      backend_note <- if (is.na(ordering$backend)) "" else sprintf(", %s backend", ordering$backend)
-      cli_info(sprintf("Running %s accumulation (%d seeds, %d cores%s)",
-                       method, ordering$n_seeds, n_cores, backend_note))
-    }
+  ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
+                                   dist_mat, focal_points, focal_domain,
+                                   seed_pool = seed_pool, backend = backend,
+                                   sigma = sigma, cone_width = cone_width,
+                                   n_cores = n_cores, order = order,
+                                   n_sites = n_sites)
+  method <- ordering$method
+  if (progress) {
+    backend_note <- if (is.na(ordering$backend)) "" else sprintf(", %s backend", ordering$backend)
+    cli_info(sprintf("Running %s accumulation (%d order%s, %d cores%s)", method,
+                     ordering$n_seeds, if (ordering$n_seeds == 1L) "" else "s",
+                     n_cores, backend_note))
   }
 
   curves <- cpp_order_parallel(species_pa, ordering$orders - 1L, n_cores)

@@ -1,4 +1,4 @@
-#' Accumulate interaction diversity along a spatial order
+#' Accumulate interaction diversity along a site order
 #'
 #' Accumulate an interaction network over space: interaction richness and
 #' interaction Hill numbers, sample coverage, the richness of the two
@@ -14,7 +14,11 @@
 #'   the row names of `coords`, otherwise taken as row numbers.
 #' @param q Numeric vector. Orders of diversity. Default `c(0, 1, 2)`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
@@ -71,14 +75,15 @@ spaccNetwork <- function(interactions,
                          coords,
                          q = c(0, 1, 2),
                          n_seeds = 50L,
-                         method = c("knn", "nn_walk"),
+                         method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                          distance = c("euclidean", "haversine"),
                          parallel = TRUE,
                          n_cores = NULL,
                          progress = TRUE,
                          seed = NULL,
                          focal_points = NULL,
-                         focal_domain = NULL) {
+                         focal_domain = NULL,
+                         order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -95,7 +100,8 @@ spaccNetwork <- function(interactions,
                                   n_seeds))
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(coord_data))
   orders <- ordering$orders - 1L
   q_run <- sort(unique(c(0, q)))
   run <- function(m) cpp_order_hill_coverage_parallel(m, orders, q_run, n_cores)
@@ -122,7 +128,7 @@ spaccNetwork <- function(interactions,
       n_interactions = ncol(mats$interaction),
       n_lower = ncol(mats$lower),
       n_upper = ncol(mats$upper),
-      method = method,
+      method = ordering$method,
       distance = distance,
       orders = ordering$orders,
       focal_points = ordering$focal_points,
@@ -210,7 +216,7 @@ plot.spacc_network <- function(x, component = c("interaction", "species", "conne
     df$label <- .q_label(df$q)
     return(.plot_curves_by(df, "label", "Order", xlab = "Sites accumulated",
                            ylab = "Interaction diversity",
-                           title = "Spatial Accumulation of Interactions",
+                           title = "Accumulation of Interactions",
                            ci = ci, ci_alpha = ci_alpha))
   }
   if (component == "species") {

@@ -1,17 +1,17 @@
-# Accumulate endemic species along a spatial order
+# Accumulate endemic species along a site order
 
 Compute the number of endemic species (species found only within the
-accumulated area) as sites are added spatially. Complements the standard
-SAC by tracking species unique to each spatial extent.
+accumulated area) as sites are added. Complements the standard SAC by
+tracking species unique to each spatial extent.
 
 ## Usage
 
 ``` r
 spaccEndemism(
   x,
-  coords,
+  coords = NULL,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   map = FALSE,
   parallel = TRUE,
@@ -19,7 +19,8 @@ spaccEndemism(
   progress = TRUE,
   seed = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -31,7 +32,9 @@ spaccEndemism(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - n_seeds:
 
@@ -39,7 +42,10 @@ spaccEndemism(
 
 - method:
 
-  Character. Accumulation method. Default `"knn"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -78,6 +84,12 @@ spaccEndemism(
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

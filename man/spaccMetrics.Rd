@@ -8,7 +8,7 @@ spaccMetrics(
   x,
   coords,
   metrics = c("slope_10", "half_richness", "auc"),
-  method = c("knn", "kncn", "nn_walk", "random"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
@@ -32,7 +32,7 @@ or a \code{spacc_dist} object from \code{\link[=distances]{distances()}}.}
 \code{"final_richness"} (total species starting from this site).}
 
 \item{method}{Character. Accumulation method: \code{"knn"}, \code{"kncn"},
-\code{"nn_walk"}, or \code{"random"}.
+\code{"nn_walk"}, \code{"random"}, \code{"gaussian"} or \code{"cone"}.
 Default \code{"knn"}.}
 
 \item{distance}{Character. Distance method: \code{"euclidean"} or \code{"haversine"}.}

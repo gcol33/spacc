@@ -6,9 +6,9 @@
 \usage{
 spaccCoverage(
   x,
-  coords,
+  coords = NULL,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   coverage = c("chao", "chiu"),
   n_units = NULL,
@@ -19,18 +19,22 @@ spaccCoverage(
   map = FALSE,
   map_k = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix with abundance data.}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{n_seeds}{Integer. Number of random starting points. Default 50.}
 
-\item{method}{Character. Accumulation method: canonical fixed-focus \code{"knn"}
-or \code{"nn_walk"}. Default \code{"knn"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{distance}{Character. Distance method: \code{"euclidean"} or \code{"haversine"}.}
 
@@ -68,6 +72,9 @@ the same for all sites.}
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 
 \item{focal_domain}{Optional polygonal focal domain. See \code{\link[=spacc]{spacc()}}.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_coverage} containing:

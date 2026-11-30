@@ -24,6 +24,29 @@
 }
 
 
+# Methods that order sites without reading where they are.
+.unplaced_methods <- c("random", "collector")
+
+# `.resolve_coords()` for an accumulation over `n_sites` sites: checks that the
+# positions match the sites, and lets `coords` be NULL when the order comes
+# from `order` or a method that reads no positions.
+.resolve_sites <- function(coords, n_sites, method, order = NULL) {
+  if (is.null(coords)) {
+    if (is.null(order) && !method %in% .unplaced_methods) {
+      stop(sprintf(paste0(
+        "method = \"%s\" needs `coords`. Without site positions, use %s or `order`."),
+        method, paste0("method = \"", .unplaced_methods, "\"", collapse = ", ")),
+        call. = FALSE)
+    }
+    return(list(coords = NULL, dist_mat = NULL, crs = NULL))
+  }
+  site <- .resolve_coords(coords)
+  n_located <- if (is.null(site$coords)) nrow(site$dist_mat) else nrow(site$coords)
+  stopifnot("x and coords must have same number of rows" = n_sites == n_located)
+  site
+}
+
+
 # Row of each value of `site` among the sites of `coords`: matched to
 # coords$site if present, otherwise to non-default row names of coords,
 # otherwise taken as row numbers.

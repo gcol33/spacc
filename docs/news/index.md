@@ -1,5 +1,45 @@
 # Changelog
 
+## spacc (development version)
+
+### New features
+
+- The diversity functions take the site orders of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.md),
+  [`spaccHillBeta()`](https://gillescolling.com/spacc/reference/spaccHillBeta.md),
+  [`spaccHillCoverage()`](https://gillescolling.com/spacc/reference/spaccHillCoverage.md),
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md),
+  [`spaccCoverage()`](https://gillescolling.com/spacc/reference/spaccCoverage.md),
+  [`spaccPhylo()`](https://gillescolling.com/spacc/reference/spaccPhylo.md),
+  [`spaccFunc()`](https://gillescolling.com/spacc/reference/spaccFunc.md),
+  [`spaccRedundancy()`](https://gillescolling.com/spacc/reference/spaccRedundancy.md),
+  [`spaccEndemism()`](https://gillescolling.com/spacc/reference/spaccEndemism.md),
+  [`spaccNetwork()`](https://gillescolling.com/spacc/reference/spaccNetwork.md),
+  [`spaccDiversity()`](https://gillescolling.com/spacc/reference/spaccDiversity.md)
+  and [`dar()`](https://gillescolling.com/spacc/reference/dar.md) accept
+  every `method`, random and data order included, and `order` for
+  user-supplied orders, such as the `orders` of a `spacc` object.
+  [`spaccMetrics()`](https://gillescolling.com/spacc/reference/spaccMetrics.md)
+  also accepts `"gaussian"` and `"cone"`.
+- `coords` is optional in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) and
+  these functions (except
+  [`spaccNetwork()`](https://gillescolling.com/spacc/reference/spaccNetwork.md)
+  and
+  [`spaccMetrics()`](https://gillescolling.com/spacc/reference/spaccMetrics.md))
+  when the order reads no positions: `method = "random"`, `"collector"`,
+  or `order`.
+  [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
+  then reports `NA` distances.
+
+### Bug fixes
+
+- `spaccMetrics(method = "random")` starts each curve at its own site,
+  as documented; the random orders ignored the site before.
+- [`ses()`](https://gillescolling.com/spacc/reference/ses.md) runs on
+  curves built with `order`, reusing their orders.
+
 ## spacc 1.0.0
 
 CRAN release: 2026-11-29

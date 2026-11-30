@@ -1,4 +1,4 @@
-# Accumulate a custom diversity metric along a spatial order
+# Accumulate a custom diversity metric along a site order
 
 Accumulate any user-supplied diversity index along a spatial ordering of
 sites. At each accumulation step the cumulative community is passed to
@@ -11,17 +11,18 @@ not implement directly.
 ``` r
 spaccDiversity(
   x,
-  coords,
+  coords = NULL,
   fun,
   ...,
-  method = c("knn", "kncn", "nn_walk", "random", "collector"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   incidence = FALSE,
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
   progress = TRUE,
   seed = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -34,7 +35,9 @@ spaccDiversity(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - fun:
 
@@ -50,8 +53,10 @@ spaccDiversity(
 
 - method:
 
-  Character. Spatial ordering of sites: `"knn"` (default), `"kncn"`,
-  `"nn_walk"`, `"random"`, or `"collector"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - incidence:
 
@@ -85,6 +90,12 @@ spaccDiversity(
   Optional polygonal focal domain passed to
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
 
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
+
 ## Value
 
 An object of class `spacc_diversity` that inherits from `spacc`, so the
@@ -97,11 +108,11 @@ accumulation.
 
 ## Details
 
-The site ordering reuses the same spatial traversals as the built-in
-methods (fixed-focus, nearest-neighbour walk, nearest-centroid, random,
-or data order), then evaluates `fun` on the accumulating community.
-Because the index is an arbitrary R function, this trades the speed of
-the compiled metrics for full flexibility.
+The site ordering reuses the traversals of
+[`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), then
+evaluates `fun` on the accumulating community. Because the index is an
+arbitrary R function, this trades the speed of the compiled metrics for
+full flexibility.
 
 ## See also
 

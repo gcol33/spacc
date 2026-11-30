@@ -2,16 +2,16 @@
 % Please edit documentation in R/redundancy.R
 \name{spaccRedundancy}
 \alias{spaccRedundancy}
-\title{Accumulate phylogenetic or functional redundancy along a spatial order}
+\title{Accumulate phylogenetic or functional redundancy along a site order}
 \usage{
 spaccRedundancy(
   x,
-  coords,
+  coords = NULL,
   tree = NULL,
   traits = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   dist_method = c("euclidean", "gower"),
   normalize = TRUE,
@@ -20,13 +20,16 @@ spaccRedundancy(
   progress = TRUE,
   seed = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix (abundance or presence/absence).}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{tree}{A phylogenetic tree of class \code{phylo} with branch lengths.
 Supply either \code{tree} or \code{traits}.}
@@ -38,7 +41,9 @@ the columns of \code{x}.}
 
 \item{n_seeds}{Integer. Number of random starting points. Default 50.}
 
-\item{method}{Character. Accumulation method: \code{"knn"} or \code{"nn_walk"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{distance}{Character. Site distance method: \code{"euclidean"} or \code{"haversine"}.}
 
@@ -59,6 +64,9 @@ Default \code{TRUE}.}
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 
 \item{focal_domain}{Optional polygonal focal domain. See \code{\link[=spacc]{spacc()}}.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_redundancy} containing:

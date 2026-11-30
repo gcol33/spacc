@@ -1,4 +1,4 @@
-# Accumulate phylogenetic or functional redundancy along a spatial order
+# Accumulate phylogenetic or functional redundancy along a site order
 
 Track how much of the taxonomic diversity added along the spatial
 accumulation is new phylogenetic or functional diversity, as the ratio
@@ -10,12 +10,12 @@ number of the accumulated community.
 ``` r
 spaccRedundancy(
   x,
-  coords,
+  coords = NULL,
   tree = NULL,
   traits = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   dist_method = c("euclidean", "gower"),
   normalize = TRUE,
@@ -24,7 +24,8 @@ spaccRedundancy(
   progress = TRUE,
   seed = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -36,7 +37,9 @@ spaccRedundancy(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - tree:
 
@@ -58,7 +61,10 @@ spaccRedundancy(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -98,6 +104,12 @@ spaccRedundancy(
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

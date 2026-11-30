@@ -331,13 +331,16 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
   # spacc_beta keeps the cumulative distances in `distance`
   distance <- if (cls == "spacc_beta") original$distance_type else original$distance
   distance <- distance %||% "euclidean"
+  # User-supplied orders are reused as they are; `method` is then not read.
+  order <- if (identical(original$method, "user")) original$orders
+  method <- if (is.null(order)) original$method else "collector"
 
   switch(cls,
     "spacc" = {
       # Under `time`, knn draws focal sites and takes no focal points.
       spacc(null_species, coords,
             n_seeds = original$n_seeds,
-            method = original$method,
+            method = method, order = order,
             distance = distance,
             focal_points = if (is.null(original$time)) focal_points else NULL,
             sigma = original$sigma,
@@ -352,7 +355,7 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
       spaccHill(null_species, coords,
                 q = original$q,
                 n_seeds = original$n_seeds,
-                method = original$method,
+                method = method, order = order,
                 distance = distance,
                 focal_points = focal_points,
                 parallel = parallel, n_cores = n_cores,
@@ -361,7 +364,7 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
     "spacc_beta" = {
       spaccBeta(null_species, coords,
                 n_seeds = original$n_seeds,
-                method = original$method,
+                method = method, order = order,
                 index = original$index,
                 distance = distance,
                 focal_points = focal_points,
@@ -373,7 +376,7 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
                  metric = unique(sub("^evoheritage_rho.*$", "evoheritage", original$metric)),
                  rho = original$rho %||% 0,
                  n_seeds = original$n_seeds,
-                 method = original$method,
+                 method = method, order = order,
                  distance = distance,
                  focal_points = focal_points,
                  parallel = parallel, n_cores = n_cores,
@@ -385,7 +388,7 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
                 axis_length_k = original$axis_length_k,
                 itv = isTRUE(original$itv),
                 n_seeds = original$n_seeds,
-                method = original$method,
+                method = method, order = order,
                 distance = distance,
                 focal_points = focal_points,
                 parallel = parallel, n_cores = n_cores,

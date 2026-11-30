@@ -231,9 +231,9 @@ agree; the species are then attached to the wrong sites.
 
 ## Other measures along the same orders
 
-Each function below visits the sites in the same spatial orders as
-`spacc()` and counts something other than species. One short call shows
-what it returns; the linked article covers it in full. The abundance matrix
+Each function below visits the sites in the same orders as `spacc()`, chosen
+through the same `method` argument or given as `order`, and counts something
+other than species. One short call shows what it returns; the linked article covers it in full. The abundance matrix
 `abund` gives each species a Poisson count at every site, since several of
 these measures weigh species by their abundance.
 

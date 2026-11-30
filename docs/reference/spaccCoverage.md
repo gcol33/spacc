@@ -10,9 +10,9 @@ size, following Chao & Jost (2012) or the sample-based estimator of Chiu
 ``` r
 spaccCoverage(
   x,
-  coords,
+  coords = NULL,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   coverage = c("chao", "chiu"),
   n_units = NULL,
@@ -23,7 +23,8 @@ spaccCoverage(
   map = FALSE,
   map_k = NULL,
   focal_points = NULL,
-  focal_domain = NULL
+  focal_domain = NULL,
+  order = NULL
 )
 ```
 
@@ -35,7 +36,9 @@ spaccCoverage(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - n_seeds:
 
@@ -43,8 +46,10 @@ spaccCoverage(
 
 - method:
 
-  Character. Accumulation method: canonical fixed-focus `"knn"` or
-  `"nn_walk"`. Default `"knn"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -108,6 +113,12 @@ spaccCoverage(
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

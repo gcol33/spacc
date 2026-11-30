@@ -2,15 +2,15 @@
 % Please edit documentation in R/phylofunc.R
 \name{spaccFunc}
 \alias{spaccFunc}
-\title{Accumulate functional diversity along a spatial order}
+\title{Accumulate functional diversity along a site order}
 \usage{
 spaccFunc(
   x,
-  coords,
+  coords = NULL,
   traits,
   metric = c("fdis", "fric"),
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
@@ -21,13 +21,16 @@ spaccFunc(
   focal_points = NULL,
   focal_domain = NULL,
   axis_length_k = NULL,
-  itv = FALSE
+  itv = FALSE,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix (abundance data recommended).}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{traits}{A species-by-traits matrix. Row names should match species (columns of x).}
 
@@ -45,7 +48,9 @@ with its four facets as \code{k_richness}, \code{k_biomass_evenness},
 
 \item{n_seeds}{Integer. Number of random starting points. Default 50.}
 
-\item{method}{Character. Accumulation method: \code{"knn"} or \code{"nn_walk"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{distance}{Character. Site distance method: \code{"euclidean"} or \code{"haversine"}.}
 
@@ -79,6 +84,9 @@ range of each trait over all species in \code{traits}.}
 a long data frame with one row per individual or population, a
 \code{species} column, an optional \code{site} column (matched like the sites of
 \code{\link[=spaccNetwork]{spaccNetwork()}}) and numeric trait columns. Default \code{FALSE}.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_func} containing:

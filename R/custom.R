@@ -1,4 +1,4 @@
-#' Accumulate a custom diversity metric along a spatial order
+#' Accumulate a custom diversity metric along a site order
 #'
 #' Accumulate any user-supplied diversity index along a spatial ordering of
 #' sites. At each accumulation step the cumulative community is passed to
@@ -9,13 +9,18 @@
 #' @param x A site-by-species matrix (rows = sites, cols = species), abundance
 #'   or presence/absence.
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param fun A function applied to the cumulative community at each step. It
 #'   receives a named numeric vector of length `ncol(x)` (cumulative summed
 #'   abundances, or 0/1 incidences when `incidence = TRUE`) plus any arguments
 #'   passed through `...`, and must return a single numeric value.
 #' @param ... Additional arguments passed to `fun`.
-#' @param method Character. Spatial ordering of sites: `"knn"` (default),
-#'   `"kncn"`, `"nn_walk"`, `"random"`, or `"collector"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param incidence Logical. If `TRUE`, `fun` receives 0/1 incidences instead
 #'   of summed abundances. Default `FALSE`.
 #' @param n_seeds Integer. Number of random starting points / orderings.
@@ -33,9 +38,7 @@
 #'   along the accumulation.
 #'
 #' @details
-#' The site ordering reuses the same spatial traversals as the built-in
-#' methods (fixed-focus, nearest-neighbour walk, nearest-centroid, random, or
-#' data order), then evaluates `fun` on the accumulating community. Because the
+#' The site ordering reuses the traversals of [spacc()], then evaluates `fun` on the accumulating community. Because the
 #' index is an arbitrary R function, this trades the speed of the compiled
 #' metrics for full flexibility.
 #'
@@ -56,15 +59,16 @@
 #' @seealso [spaccHill()], [spaccPhylo()], [spaccFunc()] for built-in metrics.
 #'
 #' @export
-spaccDiversity <- function(x, coords, fun, ...,
-                           method = c("knn", "kncn", "nn_walk", "random", "collector"),
+spaccDiversity <- function(x, coords = NULL, fun, ...,
+                           method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                            incidence = FALSE,
                            n_seeds = 50L,
                            distance = c("euclidean", "haversine"),
                            progress = TRUE,
                            seed = NULL,
                            focal_points = NULL,
-                           focal_domain = NULL) {
+                           focal_domain = NULL,
+                           order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -73,13 +77,10 @@ spaccDiversity <- function(x, coords, fun, ...,
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
 
-  stopifnot(
-    "x and coords must have same number of rows" = nrow(x) == nrow(coord_data),
-    "n_seeds must be positive" = n_seeds > 0
-  )
+  stopifnot("n_seeds must be positive" = n_seeds > 0)
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
@@ -89,12 +90,13 @@ spaccDiversity <- function(x, coords, fun, ...,
   storage.mode(comm_mat) <- "double"
 
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
-                                   site$dist_mat, focal_points, focal_domain)
+                                   site$dist_mat, focal_points, focal_domain,
+                                   order = order, n_sites = nrow(x))
   orders <- ordering$orders
   n_curves <- nrow(orders)
 
   if (progress) cli_info(sprintf("Running custom diversity accumulation (%s, %d ordering%s)",
-                                  method, n_curves, if (n_curves == 1L) "" else "s"))
+                                  ordering$method, n_curves, if (n_curves == 1L) "" else "s"))
 
   curves <- matrix(NA_real_, nrow = n_curves, ncol = n_sites)
   for (s in seq_len(n_curves)) {
@@ -120,7 +122,7 @@ spaccDiversity <- function(x, coords, fun, ...,
       n_seeds = n_curves,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance = distance,
       focal_points = ordering$focal_points,
       fun = fun,

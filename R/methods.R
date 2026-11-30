@@ -78,7 +78,7 @@ summary.spacc <- function(object, saturation_threshold = 0.9, ci_level = 0.95, .
 
 #' @export
 print.summary.spacc <- function(x, ...) {
-  cat("Spatial Species Accumulation Curve\n")
+  cat("Species Accumulation Curve\n")
   cat(strrep("-", 36), "\n")
   cat("Method:          ", x$method, "\n")
   cat("Seeds:           ", x$n_seeds, "\n")

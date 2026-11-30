@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -323,7 +323,7 @@ plotted values are the mean over those curves.</p>
       <text x="211.29" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 0</text>
       <text x="284.60" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 1</text>
       <text x="357.91" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 2</text>
-      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Spatial Hill Number Accumulation</text>
+      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Hill Number Accumulation</text>
     </g>
   </g>
 </svg>
@@ -739,9 +739,9 @@ number. Here the function computes Shannon entropy.</p>
 </div></p>
 <p>The function receives a named vector of cumulative counts, or 0/1
 incidences with <code>incidence = TRUE</code>, plus any extra arguments
-given through <code>...</code>. The orders are <code>"knn"</code>,
-<code>"kncn"</code>, <code>"nn_walk"</code>, <code>"random"</code> and
-<code>"collector"</code>. The result has class <code>spacc</code>, so
+given through <code>...</code>. The orders are those of
+<code><a href="../reference/spacc.html">spacc()</a></code>, set through <code>method</code> or
+<code>order</code>. The result has class <code>spacc</code>, so
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> apply; the plot uses a neutral axis label unless
 you set <code>ylab</code>. Because the index is an R function called at

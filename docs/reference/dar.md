@@ -12,7 +12,7 @@ dar(x, ...)
 # Default S3 method
 dar(
   x,
-  coords,
+  coords = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
   method = "knn",
@@ -24,6 +24,7 @@ dar(
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
+  order = NULL,
   ...
 )
 
@@ -60,7 +61,8 @@ dar(x, area_method = c("convex_hull", "voronoi", "count"), ...)
 - coords:
 
   A data.frame with columns `x` and `y`, or a `spacc_dist` object
-  (matrix input only).
+  (matrix input only). Not needed (`NULL`, the default) when the order
+  reads no positions: `method = "random"`, `"collector"`, or `order`.
 
 - q:
 
@@ -73,7 +75,10 @@ dar(x, area_method = c("convex_hull", "voronoi", "count"), ...)
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - area_method:
 
@@ -112,6 +117,12 @@ dar(x, area_method = c("convex_hull", "voronoi", "count"), ...)
 
   Optional polygonal focal domain. See
   [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md).
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

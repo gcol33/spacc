@@ -1,9 +1,11 @@
-#' Accumulate phylogenetic diversity along a spatial order
+#' Accumulate phylogenetic diversity along a site order
 #'
 #' Compute spatial accumulation of phylogenetic diversity metrics (MPD, MNTD, PD).
 #'
 #' @param x A site-by-species matrix.
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param tree A phylogenetic tree of class `phylo` (from ape package), or
 #'   a pairwise phylogenetic distance matrix.
 #' @param metric Character vector. Metrics to compute:
@@ -19,7 +21,11 @@
 #'   `"evoheritage"`, per unit of branch length. `rho = 0` gives Faith's PD.
 #'   Several values give one curve each, named `evoheritage_rho<value>`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Site distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
@@ -96,12 +102,12 @@
 #'
 #' @export
 spaccPhylo <- function(x,
-                       coords,
+                       coords = NULL,
                        tree,
                        metric = c("mpd", "mntd"),
                        rho = 0,
                        n_seeds = 50L,
-                       method = c("knn", "nn_walk"),
+                       method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                        distance = c("euclidean", "haversine"),
                        parallel = TRUE,
                        n_cores = NULL,
@@ -110,7 +116,8 @@ spaccPhylo <- function(x,
                        map = FALSE,
                        map_k = NULL,
                        focal_points = NULL,
-                       focal_domain = NULL) {
+                       focal_domain = NULL,
+                       order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -124,16 +131,16 @@ spaccPhylo <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  if (map) map_k <- .check_map_k(map_k, nrow(x))
-  site <- .resolve_coords(coords)
+  if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
 
   phylo_dist_mat <- .phylo_distances(tree, colnames(x))
   tree_metrics <- intersect(metric, c("pd", "evoheritage"))
@@ -204,7 +211,7 @@ spaccPhylo <- function(x,
       n_seeds = ordering$n_seeds,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance = distance,
       orders = ordering$orders,
       focal_points = ordering$focal_points,
@@ -358,12 +365,14 @@ spaccPhylo <- function(x,
 }
 
 
-#' Accumulate functional diversity along a spatial order
+#' Accumulate functional diversity along a site order
 #'
 #' Compute spatial accumulation of functional diversity metrics based on traits.
 #'
 #' @param x A site-by-species matrix (abundance data recommended).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param traits A species-by-traits matrix. Row names should match species (columns of x).
 #' @param metric Character vector. Metrics to compute:
 #'   - `"fdis"`: Functional Dispersion (mean distance to centroid)
@@ -375,7 +384,11 @@ spaccPhylo <- function(x,
 #'     with its four facets as `k_richness`, `k_biomass_evenness`,
 #'     `k_trait_evenness`, `k_dispersion` and `K`
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Site distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
@@ -475,11 +488,11 @@ spaccPhylo <- function(x,
 #'
 #' @export
 spaccFunc <- function(x,
-                      coords,
+                      coords = NULL,
                       traits,
                       metric = c("fdis", "fric"),
                       n_seeds = 50L,
-                      method = c("knn", "nn_walk"),
+                      method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
                       n_cores = NULL,
@@ -490,7 +503,8 @@ spaccFunc <- function(x,
                       focal_points = NULL,
                       focal_domain = NULL,
                       axis_length_k = NULL,
-                      itv = FALSE) {
+                      itv = FALSE,
+                      order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -501,19 +515,19 @@ spaccFunc <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  if (map) map_k <- .check_map_k(map_k, nrow(x))
+  if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
   # Keep abundance data as doubles (supports non-integer abundances,
   # e.g. cover or biomass, for FDis and Rao weighting)
   storage.mode(x) <- "double"
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
 
   # The kernel sees units (columns of `units`) with one trait row each:
   # species, or with itv = TRUE the individual or population trait rows.
@@ -566,7 +580,7 @@ spaccFunc <- function(x,
       n_species = n_species,
       n_traits = ncol(unit_traits),
       axis_length_k = if (length(axis_length) > 0) axis_length else NULL,
-      method = method,
+      method = ordering$method,
       distance = distance,
       orders = ordering$orders,
       focal_points = ordering$focal_points,
@@ -616,7 +630,7 @@ plot.spacc_phylo <- function(x, type = c("curve", "map"), ci = TRUE, ci_alpha = 
   .plot_metric_curves(x, match.arg(type), ci, ci_alpha, metric, point_size, palette,
                       map_title = "Phylogenetic diversity map: %s",
                       ylab = "Phylogenetic diversity",
-                      title = "Spatial Phylogenetic Diversity Accumulation")
+                      title = "Phylogenetic Diversity Accumulation")
 }
 
 
@@ -647,7 +661,7 @@ plot.spacc_func <- function(x, type = c("curve", "map"), ci = TRUE, ci_alpha = 0
   .plot_metric_curves(x, match.arg(type), ci, ci_alpha, metric, point_size, palette,
                       map_title = "Functional diversity map: %s",
                       ylab = "Functional diversity",
-                      title = "Spatial Functional Diversity Accumulation")
+                      title = "Functional Diversity Accumulation")
 }
 
 

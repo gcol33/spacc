@@ -14,7 +14,7 @@ dar(x, ...)
 
 \method{dar}{default}(
   x,
-  coords,
+  coords = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
   method = "knn",
@@ -26,6 +26,7 @@ dar(x, ...)
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
+  order = NULL,
   ...
 )
 
@@ -47,14 +48,18 @@ curve object: \code{spacc}, \code{spacc_hill}, \code{spacc_phylo}, \code{spacc_f
 \item{...}{Arguments passed to methods.}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist}
-object (matrix input only).}
+object (matrix input only).
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{q}{Numeric vector. Diversity orders (matrix input only). Default
 \code{c(0, 1, 2)}.}
 
 \item{n_seeds}{Integer. Number of random starting points. Default 50.}
 
-\item{method}{Character. Accumulation method: \code{"knn"} or \code{"nn_walk"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{area_method}{Character. How to measure the area covered by the first
 k sites of an order: \code{"convex_hull"} (area of their convex hull, 0 until
@@ -75,6 +80,9 @@ sites). Areas are in squared coordinate units. Default \code{"convex_hull"}.}
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 
 \item{focal_domain}{Optional polygonal focal domain. See \code{\link[=spacc]{spacc()}}.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_dar} containing:

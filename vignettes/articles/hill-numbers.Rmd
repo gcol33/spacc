@@ -185,7 +185,7 @@ div <- spaccDiversity(species, coords, shannon,
 plot(div, ylab = "Cumulative Shannon entropy")
 ```
 
-The function receives a named vector of cumulative counts, or 0/1 incidences with `incidence = TRUE`, plus any extra arguments given through `...`. The orders are `"knn"`, `"kncn"`, `"nn_walk"`, `"random"` and `"collector"`. The result has class `spacc`, so `summary()`, `as.data.frame()` and `predict()` apply; the plot uses a neutral axis label unless you set `ylab`. Because the index is an R function called at every step, it runs slower than the compiled metrics, so keep it for indices that are not built in.
+The function receives a named vector of cumulative counts, or 0/1 incidences with `incidence = TRUE`, plus any extra arguments given through `...`. The orders are those of `spacc()`, set through `method` or `order`. The result has class `spacc`, so `summary()`, `as.data.frame()` and `predict()` apply; the plot uses a neutral axis label unless you set `ylab`. Because the index is an R function called at every step, it runs slower than the compiled metrics, so keep it for indices that are not built in.
 
 ### Standardising by coverage
 

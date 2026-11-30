@@ -17,7 +17,7 @@
 #'   `"auc"` (area under accumulation curve),
 #'   `"final_richness"` (total species starting from this site).
 #' @param method Character. Accumulation method: `"knn"`, `"kncn"`,
-#'   `"nn_walk"`, or `"random"`.
+#'   `"nn_walk"`, `"random"`, `"gaussian"` or `"cone"`.
 #'   Default `"knn"`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
@@ -62,7 +62,7 @@
 spaccMetrics <- function(x,
                          coords,
                          metrics = c("slope_10", "half_richness", "auc"),
-                         method = c("knn", "kncn", "nn_walk", "random"),
+                         method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone"),
                          distance = c("euclidean", "haversine"),
                          parallel = TRUE,
                          n_cores = NULL,

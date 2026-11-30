@@ -1,4 +1,4 @@
-#' Accumulate beta diversity along a spatial order
+#' Accumulate beta diversity along a site order
 #'
 #' Analyze how beta diversity changes as sites are accumulated spatially.
 #' Partitions beta diversity into turnover (species replacement) and
@@ -6,6 +6,8 @@
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param traits Optional species-by-traits matrix or data.frame of numeric
 #'   traits (row names matching species). When supplied, functional beta
 #'   diversity is computed.
@@ -14,7 +16,11 @@
 #'   tip distances of a dated tree). When supplied, phylogenetic beta diversity
 #'   is computed. Supply at most one of `traits` or `tree`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param index Character. Dissimilarity index: `"sorensen"` (default) or `"jaccard"`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
@@ -142,11 +148,11 @@
 #'
 #' @export
 spaccBeta <- function(x,
-                      coords,
+                      coords = NULL,
                       traits = NULL,
                       tree = NULL,
                       n_seeds = 50L,
-                      method = c("knn", "nn_walk"),
+                      method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                       index = c("sorensen", "jaccard"),
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
@@ -157,7 +163,8 @@ spaccBeta <- function(x,
                       map_k = NULL,
                       focal_points = NULL,
                       focal_domain = NULL,
-                      pool = NULL) {
+                      pool = NULL,
+                      order = NULL) {
 
   method <- match.arg(method)
   index <- match.arg(index)
@@ -175,24 +182,27 @@ spaccBeta <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  map_k <- if (map) .check_map_k(map_k, nrow(x), min_k = 2L) else NULL
+  map_k <- if (map) .check_map_k(map_k, nrow(x), method, order, coords, min_k = 2L) else NULL
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  n_located <- if (is.null(coord_data)) nrow(site$dist_mat) else nrow(coord_data)
-  stopifnot("x and coords must have same rows" = nrow(x) == n_located)
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   n_seeds <- ordering$n_seeds
 
-  # Every variant reports the cumulative distance along the orders
+  # Every variant reports the cumulative distance along the orders, which is
+  # unknown (NA) for sites without positions
   dist_mat <- site$dist_mat
+  if (is.null(coord_data) && is.null(dist_mat)) {
+    dist_mat <- matrix(NA_real_, n_sites, n_sites)
+  }
   if (is.null(dist_mat) && (!is.null(traits) || !is.null(tree) || !is.null(pool))) {
     if (progress) cli_info("Computing site distances")
     dist_mat <- cpp_distance_matrix(coord_data$x, coord_data$y, distance)
@@ -233,7 +243,7 @@ spaccBeta <- function(x,
       n_seeds = n_seeds,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance_type = distance,
       focal_points = ordering$focal_points,
       index = index,
@@ -348,7 +358,7 @@ plot.spacc_beta <- function(x, type = c("curve", "map"), partition = TRUE,
     xlab <- "Cumulative distance"
   }
   ylab <- paste0("Beta diversity (", x$index, ")")
-  title <- "Spatial Beta Diversity Accumulation"
+  title <- "Beta Diversity Accumulation"
 
   if (!partition && resolution != "both") {
     return(.plot_curve(summ, x = "x", y = "beta_total",

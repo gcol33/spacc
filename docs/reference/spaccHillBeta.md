@@ -8,7 +8,7 @@ numbers along the spatial accumulation curve (Jost 2007 framework).
 ``` r
 spaccHillBeta(
   x,
-  coords,
+  coords = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
@@ -16,11 +16,12 @@ spaccHillBeta(
   n_cores = NULL,
   progress = TRUE,
   seed = NULL,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   focal_points = NULL,
   focal_domain = NULL,
   standardize = c("none", "coverage"),
-  coverage = NULL
+  coverage = NULL,
+  order = NULL
 )
 ```
 
@@ -32,7 +33,9 @@ spaccHillBeta(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - q:
 
@@ -64,7 +67,10 @@ spaccHillBeta(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - focal_points:
 
@@ -88,6 +94,12 @@ spaccHillBeta(
   Numeric in (0, 1\]. Fixed coverage for `standardize = "coverage"`, the
   same at every step. `NULL` (default) uses, at each step, the lower of
   the observed coverages of the pooled and joint samples.
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 

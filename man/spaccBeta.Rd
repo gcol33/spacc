@@ -2,15 +2,15 @@
 % Please edit documentation in R/beta.R
 \name{spaccBeta}
 \alias{spaccBeta}
-\title{Accumulate beta diversity along a spatial order}
+\title{Accumulate beta diversity along a site order}
 \usage{
 spaccBeta(
   x,
-  coords,
+  coords = NULL,
   traits = NULL,
   tree = NULL,
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   index = c("sorensen", "jaccard"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
@@ -21,13 +21,16 @@ spaccBeta(
   map_k = NULL,
   focal_points = NULL,
   focal_domain = NULL,
-  pool = NULL
+  pool = NULL,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix (presence/absence or abundance).}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{traits}{Optional species-by-traits matrix or data.frame of numeric
 traits (row names matching species). When supplied, functional beta
@@ -40,7 +43,9 @@ is computed. Supply at most one of \code{traits} or \code{tree}.}
 
 \item{n_seeds}{Integer. Number of random starting points. Default 50.}
 
-\item{method}{Character. Accumulation method: \code{"knn"} or \code{"nn_walk"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{index}{Character. Dissimilarity index: \code{"sorensen"} (default) or \code{"jaccard"}.}
 
@@ -70,6 +75,9 @@ accumulated from each site and the \code{map_k}-th. Required with
 \item{pool}{Optional vector with one value per site (habitat, degradation
 level, region) grouping sites into pools. The partition is then also
 computed between pooled assemblages along the same orders.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_beta} containing:

@@ -256,7 +256,10 @@ adds; the random curve's slope would overstate it whenever neighbouring
 sites share species. Draw a
 `random` curve next to any spatial one, since their difference is what
 the spatial order adds. When sites carry no meaningful positions, or the
-design already randomised them, `random` alone answers the question.
+design already randomised them, `random` alone answers the question, and
+`spacc(species, method = "random")` then runs without coordinates. The
+diversity functions, such as `spaccHill()` and `spaccBeta()`, take the same
+`method` and `order` arguments.
 [Comparing curves between groups and regions](comparing-curves.html)
 tests such differences; [Running on many sites](large-data.html) gives
 the run times of each rule on large site sets.

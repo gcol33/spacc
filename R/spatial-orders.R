@@ -232,6 +232,17 @@
   pool[sample.int(length(pool), n_seeds, replace = TRUE)]
 }
 
+# Uniformly random site orders, one row per element of `first`: a whole
+# permutation where `first` is NA, else a permutation starting at that site.
+.random_orders <- function(n_sites, first) {
+  orders <- vapply(first, function(f) {
+    if (is.na(f)) return(sample.int(n_sites))
+    rest <- seq_len(n_sites)[-f]
+    c(as.integer(f), rest[sample.int(length(rest))])
+  }, integer(n_sites))
+  matrix(orders, nrow = length(first), ncol = n_sites, byrow = TRUE)
+}
+
 # Geometry in which the cone reads directions from the coordinates: bearings
 # on the sphere when the coordinates are longitude and latitude (haversine
 # distance, or a supplied matrix of haversine or geodesic distances), planar
@@ -254,7 +265,8 @@
 #' @param method One of `"knn"`, `"kncn"`, `"nn_walk"`, `"random"`,
 #'   `"gaussian"`, `"cone"`, `"collector"`.
 #' @param coords Data frame with `x` and `y` columns; may be `NULL` when
-#'   `dist_mat` is given (not for `"cone"`).
+#'   `dist_mat` is given (not for `"cone"`), or for an order that reads no
+#'   positions.
 #' @param n_seeds Number of orders to draw (ignored when `all_sites = TRUE`).
 #' @param distance `"euclidean"` or `"haversine"`.
 #' @param dist_mat Optional site distance matrix, a `spacc_dist` object or a
@@ -266,17 +278,31 @@
 #' @param sigma Gaussian bandwidth; `NULL` uses the median positive distance.
 #' @param cone_width Cone half-width in radians.
 #' @param n_cores Threads for the parallel order generators.
+#' @param order User-supplied order(s) that replace `method` (see
+#'   `.build_orders()`).
+#' @param n_sites Number of sites; needed when neither `coords` nor `dist_mat`
+#'   is given.
 #' @return List with `orders` (1-based matrix, one row per order), `n_seeds`,
-#'   `focal_points`, `backend` label and resolved `sigma`.
+#'   `method` (`"user"` for `order`), `focal_points`, `backend` label and
+#'   resolved `sigma`.
 #' @noRd
 .accumulation_orders <- function(method, coords, n_seeds, distance = "euclidean",
                                  dist_mat = NULL, focal_points = NULL,
                                  focal_domain = NULL, all_sites = FALSE,
                                  seed_pool = NULL, backend = "auto",
                                  sigma = NULL, cone_width = pi / 4,
-                                 n_cores = 1L) {
-  n_sites <- if (is.null(coords)) nrow(dist_mat) else nrow(coords)
-  result <- list(focal_points = NULL, backend = NA_character_, sigma = NULL)
+                                 n_cores = 1L, order = NULL, n_sites = NULL) {
+  if (is.null(n_sites)) n_sites <- if (is.null(coords)) nrow(dist_mat) else nrow(coords)
+  result <- list(method = method, focal_points = NULL, backend = NA_character_,
+                 sigma = NULL)
+
+  if (!is.null(order)) {
+    result$method <- "user"
+    result$orders <- .build_orders(order, n_sites)
+    result$n_seeds <- nrow(result$orders)
+    return(result)
+  }
+
   supplied <- inherits(dist_mat, "spacc_dist")
 
   if (method == "knn" && supplied) {
@@ -345,8 +371,7 @@
       result$backend <- "exact"
       cpp_kncn_order(coords$x, coords$y, seeds0, distance, n_cores)
     },
-    random = t(vapply(seq_len(n_orders), function(i) sample.int(n_sites) - 1L,
-                      integer(n_sites))),
+    random = .random_orders(n_sites, if (all_sites) seeds else rep(NA, n_orders)) - 1L,
     gaussian = {
       if (is.null(sigma)) sigma <- .median_positive_distance(coords, dist_mat, distance, n_cores)
       result$sigma <- sigma
@@ -382,8 +407,16 @@
   mat[cbind(seq_len(nrow(mat)), ncol(mat))]
 }
 
-# Check `map_k`, the number of accumulated sites a map value is read at.
-.check_map_k <- function(map_k, n_sites, min_k = 1L) {
+# Check `map_k`, the number of accumulated sites a map value is read at, and
+# that the method gives every site an order of its own to read it from.
+.check_map_k <- function(map_k, n_sites, method, order, coords, min_k = 1L) {
+  if (!is.null(order) || method == "collector") {
+    stop("`map = TRUE` starts one order at every site, which `order` and ",
+         "method = \"collector\" do not; use another method.", call. = FALSE)
+  }
+  if (is.null(coords)) {
+    stop("`map = TRUE` needs `coords`, the positions the map is drawn at.", call. = FALSE)
+  }
   if (is.null(map_k)) {
     stop("`map = TRUE` needs `map_k`, the number of sites accumulated from each ",
          "site before its value is read (the size of its neighbourhood).",

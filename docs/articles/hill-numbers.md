@@ -384,8 +384,9 @@ off.](hill-numbers_files/figure-html/plot-custom-1.svg)
 
 The function receives a named vector of cumulative counts, or 0/1
 incidences with `incidence = TRUE`, plus any extra arguments given
-through `...`. The orders are `"knn"`, `"kncn"`, `"nn_walk"`, `"random"`
-and `"collector"`. The result has class `spacc`, so
+through `...`. The orders are those of
+[`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), set
+through `method` or `order`. The result has class `spacc`, so
 [`summary()`](https://rdrr.io/r/base/summary.html),
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) and
 [`predict()`](https://rdrr.io/r/stats/predict.html) apply; the plot uses

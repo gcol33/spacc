@@ -6,7 +6,7 @@
 \usage{
 spaccHillBeta(
   x,
-  coords,
+  coords = NULL,
   q = c(0, 1, 2),
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
@@ -14,17 +14,20 @@ spaccHillBeta(
   n_cores = NULL,
   progress = TRUE,
   seed = NULL,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   focal_points = NULL,
   focal_domain = NULL,
   standardize = c("none", "coverage"),
-  coverage = NULL
+  coverage = NULL,
+  order = NULL
 )
 }
 \arguments{
 \item{x}{A site-by-species matrix (rows = sites, cols = species).}
 
-\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.}
+\item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
+Not needed (\code{NULL}, the default) when the order reads no positions:
+\code{method = "random"}, \code{"collector"}, or \code{order}.}
 
 \item{q}{Numeric vector. Orders of diversity. Default \code{c(0, 1, 2)}.}
 
@@ -40,7 +43,9 @@ spaccHillBeta(
 
 \item{seed}{Integer. Random seed.}
 
-\item{method}{Character. Accumulation method: \code{"knn"} or \code{"nn_walk"}.}
+\item{method}{Character. Accumulation method, one of those of \code{\link[=spacc]{spacc()}}:
+\code{"knn"} (default), \code{"kncn"}, \code{"nn_walk"}, \code{"random"}, \code{"gaussian"},
+\code{"cone"} or \code{"collector"}.}
 
 \item{focal_points}{Optional focal points for \code{method = "knn"}. See \code{\link[=spacc]{spacc()}}.}
 
@@ -55,6 +60,9 @@ abundances.}
 \code{standardize = "coverage"}, the same at every step. \code{NULL} (default)
 uses, at each step, the lower of the observed coverages of the pooled and
 joint samples.}
+
+\item{order}{Optional site order(s) that replace \code{method}, as in \code{\link[=spacc]{spacc()}},
+for example the \code{orders} of a \code{spacc} object. Default \code{NULL}.}
 }
 \value{
 An object of class \code{spacc_hill_beta} containing:

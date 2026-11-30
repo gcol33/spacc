@@ -31,7 +31,7 @@ spacc supports:
 
 - **Seven accumulation orders.** The classical random order, the data order, fixed-focus nearest neighbours, nearest-centroid expansion, a nearest-neighbour walk, and distance-weighted and direction-weighted growth, chosen through `method`. The `order` argument takes your own site orders.
 - **Classical expected curves.** [`mao_tau()`](https://gillescolling.com/spacc/reference/mao_tau.html) and [`coleman()`](https://gillescolling.com/spacc/reference/coleman.html) compute the expected curve from closed formulas instead of repeated random orders, and [`rarefy()`](https://gillescolling.com/spacc/reference/rarefy.html) rarefies to equal numbers of individuals.
-- **Diversity beyond richness.** Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along spatial orders; [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html) is the entry point.
+- **Diversity beyond richness.** Hill numbers, beta diversity with turnover and nestedness, coverage-based rarefaction, and phylogenetic and functional diversity accumulate along the same orders; [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html) is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on longitude and latitude with no projection step, and an sf polygon through `focal_domain` restricts the focal points to a known study boundary.
 - **Large site sets.** Above 500 sites the nearest-neighbour walk switches from a distance matrix to a ball tree that drops visited sites as the walk proceeds, and the centroid walk recomputes only the distances that the centroid's movement could have made the smallest, for Euclidean and haversine distances alike ([How spatial accumulation works](https://gillescolling.com/spacc/articles/theory.html#the-two-tier-traversal-backend)).
 - **Fitting and comparing curves.** [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.html) fits asymptotic richness models, including Michaelis-Menten, Lomolino, Weibull, logistic and extreme value models, and `compare()` tests two curves by permutation, bootstrap or area under the curve.
@@ -75,7 +75,7 @@ The build needs GNU make and a C++17 compiler, which the build tools above provi
 2. Build the random-order curve with `method = "random"` and test the difference with `compare()`.
 3. Fit an asymptote with `extrapolate()`, or follow other diversity measures with `spaccHill()` and `spaccBeta()`.
 
-The input is a matrix or data frame with one row per site and one column per species, with presence-absence or abundance values, and the site coordinates as a data frame with columns `x` and `y` or an sf object of points. Coordinates are planar by default; `distance = "haversine"` reads the two columns as longitude and latitude in degrees.
+The input is a matrix or data frame with one row per site and one column per species, with presence-absence or abundance values, and the site coordinates as a data frame with columns `x` and `y` or an sf object of points. Random order, the data order and your own orders need no coordinates. Coordinates are planar by default; `distance = "haversine"` reads the two columns as longitude and latitude in degrees.
 
 In the example below, each of 40 species occurs around its own position along the x axis, so neighbouring sites share species:
 

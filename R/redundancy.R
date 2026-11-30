@@ -1,4 +1,4 @@
-#' Accumulate phylogenetic or functional redundancy along a spatial order
+#' Accumulate phylogenetic or functional redundancy along a site order
 #'
 #' Track how much of the taxonomic diversity added along the spatial
 #' accumulation is new phylogenetic or functional diversity, as the ratio of
@@ -7,13 +7,19 @@
 #'
 #' @param x A site-by-species matrix (abundance or presence/absence).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param tree A phylogenetic tree of class `phylo` with branch lengths.
 #'   Supply either `tree` or `traits`.
 #' @param traits A species-by-traits matrix or data.frame, row names matching
 #'   the columns of `x`.
 #' @param q Numeric vector. Orders of diversity. Default `c(0, 1, 2)`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Site distance method: `"euclidean"` or `"haversine"`.
 #' @param dist_method Character. Trait distance for `traits`: `"euclidean"`
 #'   on standardised traits (default) or `"gower"`.
@@ -78,12 +84,12 @@
 #'
 #' @export
 spaccRedundancy <- function(x,
-                            coords,
+                            coords = NULL,
                             tree = NULL,
                             traits = NULL,
                             q = c(0, 1, 2),
                             n_seeds = 50L,
-                            method = c("knn", "nn_walk"),
+                            method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                             distance = c("euclidean", "haversine"),
                             dist_method = c("euclidean", "gower"),
                             normalize = TRUE,
@@ -92,7 +98,8 @@ spaccRedundancy <- function(x,
                             progress = TRUE,
                             seed = NULL,
                             focal_points = NULL,
-                            focal_domain = NULL) {
+                            focal_domain = NULL,
+                            order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -106,9 +113,8 @@ spaccRedundancy <- function(x,
 
   x <- .as_species_matrix(x)
   storage.mode(x) <- "double"
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
   n_species <- ncol(x)
 
   if (!is.null(tree)) {
@@ -128,7 +134,8 @@ spaccRedundancy <- function(x,
                                   type, paste(q, collapse = ", "), n_seeds))
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   result <- do.call(cpp_redundancy_order_parallel,
                     c(list(x, ordering$orders - 1L, q, n_cores), dimension_args))
   if (progress) cli_success("Done")
@@ -144,7 +151,7 @@ spaccRedundancy <- function(x,
       n_seeds = ordering$n_seeds,
       n_sites = nrow(x),
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance = distance,
       orders = ordering$orders,
       focal_points = ordering$focal_points,
@@ -188,7 +195,7 @@ plot.spacc_redundancy <- function(x, ci = TRUE, ci_alpha = 0.2, ...) {
   .plot_curves_by(summ, "q_label", "Order",
                   xlab = "Sites accumulated",
                   ylab = "Redundancy ratio",
-                  title = sprintf("Spatial %s Redundancy", tools::toTitleCase(x$type)),
+                  title = sprintf("%s Redundancy", tools::toTitleCase(x$type)),
                   ci = ci, ci_alpha = ci_alpha) +
     ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50")
 }

@@ -45,7 +45,7 @@ spacc supports:
   rarefies to equal numbers of individuals.
 - **Diversity beyond richness.** Hill numbers, beta diversity with
   turnover and nestedness, coverage-based rarefaction, and phylogenetic
-  and functional diversity accumulate along spatial orders;
+  and functional diversity accumulate along the same orders;
   [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html)
   is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on
@@ -133,7 +133,8 @@ system libraries are needed.
 The input is a matrix or data frame with one row per site and one column
 per species, with presence-absence or abundance values, and the site
 coordinates as a data frame with columns `x` and `y` or an sf object of
-points. Coordinates are planar by default; `distance = "haversine"`
+points. Random order, the data order and your own orders need no
+coordinates. Coordinates are planar by default; `distance = "haversine"`
 reads the two columns as longitude and latitude in degrees.
 
 In the example below, each of 40 species occurs around its own position
@@ -306,8 +307,8 @@ spacc is licensed under MIT.
 ``` text
 Colling G (2026). _spacc: Fast Spatial Species Accumulation Curves_.
 doi:10.32614/CRAN.package.spacc
-<https://doi.org/10.32614/CRAN.package.spacc>. R package version 1.0.0,
-<https://gillescolling.com/spacc/>.
+<https://doi.org/10.32614/CRAN.package.spacc>. R package version
+1.0.0.9000, <https://gillescolling.com/spacc/>.
 ```
 
 BibTeX:
@@ -317,7 +318,7 @@ BibTeX:
   title = {spacc: Fast Spatial Species Accumulation Curves},
   author = {Gilles Colling},
   year = {2026},
-  note = {R package version 1.0.0},
+  note = {R package version 1.0.0.9000},
   url = {https://gillescolling.com/spacc/},
   doi = {10.32614/CRAN.package.spacc},
 }

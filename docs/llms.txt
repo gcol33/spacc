@@ -45,7 +45,7 @@ spacc supports:
   rarefies to equal numbers of individuals.
 - **Diversity beyond richness.** Hill numbers, beta diversity with
   turnover and nestedness, coverage-based rarefaction, and phylogenetic
-  and functional diversity accumulate along spatial orders;
+  and functional diversity accumulate along the same orders;
   [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.html)
   is the entry point.
 - **Geographic coordinates.** `distance = "haversine"` works on
@@ -133,7 +133,8 @@ system libraries are needed.
 The input is a matrix or data frame with one row per site and one column
 per species, with presence-absence or abundance values, and the site
 coordinates as a data frame with columns `x` and `y` or an sf object of
-points. Coordinates are planar by default; `distance = "haversine"`
+points. Random order, the data order and your own orders need no
+coordinates. Coordinates are planar by default; `distance = "haversine"`
 reads the two columns as longitude and latitude in degrees.
 
 In the example below, each of 40 species occurs around its own position
@@ -306,8 +307,8 @@ spacc is licensed under MIT.
 ``` text
 Colling G (2026). _spacc: Fast Spatial Species Accumulation Curves_.
 doi:10.32614/CRAN.package.spacc
-<https://doi.org/10.32614/CRAN.package.spacc>. R package version 1.0.0,
-<https://gillescolling.com/spacc/>.
+<https://doi.org/10.32614/CRAN.package.spacc>. R package version
+1.0.0.9000, <https://gillescolling.com/spacc/>.
 ```
 
 BibTeX:
@@ -317,7 +318,7 @@ BibTeX:
   title = {spacc: Fast Spatial Species Accumulation Curves},
   author = {Gilles Colling},
   year = {2026},
-  note = {R package version 1.0.0},
+  note = {R package version 1.0.0.9000},
   url = {https://gillescolling.com/spacc/},
   doi = {10.32614/CRAN.package.spacc},
 }
@@ -375,7 +376,7 @@ partitioning
 diversity](https://gillescolling.com/spacc/articles/hill-numbers.md).
 
 - [`spaccHill()`](https://gillescolling.com/spacc/reference/spaccHill.md)
-  : Accumulate Hill numbers along a spatial order
+  : Accumulate Hill numbers along a site order
 - [`spaccHillBeta()`](https://gillescolling.com/spacc/reference/spaccHillBeta.md)
   : Partition accumulated Hill numbers into alpha, beta and gamma
 - [`alphaDiversity()`](https://gillescolling.com/spacc/reference/alphaDiversity.md)
@@ -396,7 +397,7 @@ parts. See [Accumulating beta
 diversity](https://gillescolling.com/spacc/articles/beta-diversity.md).
 
 - [`spaccBeta()`](https://gillescolling.com/spacc/reference/spaccBeta.md)
-  : Accumulate beta diversity along a spatial order
+  : Accumulate beta diversity along a site order
 
 ## Phylogenetic, functional and custom diversity
 
@@ -406,16 +407,15 @@ functional
 diversity](https://gillescolling.com/spacc/articles/phylo-functional.md).
 
 - [`spaccPhylo()`](https://gillescolling.com/spacc/reference/spaccPhylo.md)
-  : Accumulate phylogenetic diversity along a spatial order
+  : Accumulate phylogenetic diversity along a site order
 - [`spaccFunc()`](https://gillescolling.com/spacc/reference/spaccFunc.md)
-  : Accumulate functional diversity along a spatial order
+  : Accumulate functional diversity along a site order
 - [`spaccRedundancy()`](https://gillescolling.com/spacc/reference/spaccRedundancy.md)
-  : Accumulate phylogenetic or functional redundancy along a spatial
-  order
+  : Accumulate phylogenetic or functional redundancy along a site order
 - [`spaccNetwork()`](https://gillescolling.com/spacc/reference/spaccNetwork.md)
-  : Accumulate interaction diversity along a spatial order
+  : Accumulate interaction diversity along a site order
 - [`spaccDiversity()`](https://gillescolling.com/spacc/reference/spaccDiversity.md)
-  : Accumulate a custom diversity metric along a spatial order
+  : Accumulate a custom diversity metric along a site order
 
 ## Rarefaction and expected curves
 
@@ -529,7 +529,7 @@ area](https://gillescolling.com/spacc/articles/area-relationships.md).
 - [`sfar()`](https://gillescolling.com/spacc/reference/sfar.md) : Fit
   the species-fragmented area relationship (SFAR)
 - [`spaccEndemism()`](https://gillescolling.com/spacc/reference/spaccEndemism.md)
-  : Accumulate endemic species along a spatial order
+  : Accumulate endemic species along a site order
 
 ## Per-site maps and wavefronts
 

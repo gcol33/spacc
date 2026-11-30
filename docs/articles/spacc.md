@@ -102,7 +102,7 @@ mean, halfway along the curve, in percent.
 ``` r
 
 summary(sac)
-#> Spatial Species Accumulation Curve
+#> Species Accumulation Curve
 #> ------------------------------------ 
 #> Method:           knn 
 #> Seeds:            30 
@@ -278,7 +278,7 @@ Filtering one table and not the other leaves different row counts:
 
 keep <- dat$easting < 50
 spacc(x[keep, ], xy, progress = FALSE)
-#> Error in `spacc()`:
+#> Error in `.resolve_sites()`:
 #> ! x and coords must have same number of rows
 ```
 
@@ -296,12 +296,13 @@ agree; the species are then attached to the wrong sites.
 
 ## Other measures along the same orders
 
-Each function below visits the sites in the same spatial orders as
-[`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) and
-counts something other than species. One short call shows what it
-returns; the linked article covers it in full. The abundance matrix
-`abund` gives each species a Poisson count at every site, since several
-of these measures weigh species by their abundance.
+Each function below visits the sites in the same orders as
+[`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), chosen
+through the same `method` argument or given as `order`, and counts
+something other than species. One short call shows what it returns; the
+linked article covers it in full. The abundance matrix `abund` gives
+each species a Poisson count at every site, since several of these
+measures weigh species by their abundance.
 
 ``` r
 

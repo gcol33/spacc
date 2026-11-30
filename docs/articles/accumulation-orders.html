@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1668,9 +1668,12 @@ whenever neighbouring sites share species. Draw a <code>random</code>
 curve next to any spatial one, since their difference is what the
 spatial order adds. When sites carry no meaningful positions, or the
 design already randomised them, <code>random</code> alone answers the
-question. <a href="comparing-curves.html">Comparing curves between
-groups and regions</a> tests such differences; <a href="large-data.html">Running on many sites</a> gives the run times of
-each rule on large site sets.</p>
+question, and <code>spacc(species, method = "random")</code> then runs
+without coordinates. The diversity functions, such as
+<code><a href="../reference/spaccHill.html">spaccHill()</a></code> and <code><a href="../reference/spaccBeta.html">spaccBeta()</a></code>, take the same
+<code>method</code> and <code>order</code> arguments. <a href="comparing-curves.html">Comparing curves between groups and
+regions</a> tests such differences; <a href="large-data.html">Running on
+many sites</a> gives the run times of each rule on large site sets.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

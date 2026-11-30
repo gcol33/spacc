@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -417,7 +417,7 @@ the data frame, is rejected:</p>
 <p>A species table and coordinates with different numbers of rows:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">mat</span><span class="op">[</span><span class="op">-</span><span class="fl">4</span>, <span class="op">]</span>, <span class="va">xy</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `spacc()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `.resolve_sites()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> x and coords must have same number of rows</span></span></code></pre></div>
 <p>A <code>groups</code> vector with one entry per site instead of one
 per species:</p>

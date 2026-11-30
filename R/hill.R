@@ -1,4 +1,4 @@
-#' Accumulate Hill numbers along a spatial order
+#' Accumulate Hill numbers along a site order
 #'
 #' Compute spatial species accumulation curves using Hill numbers (effective
 #' number of species) instead of raw richness. Hill numbers unify diversity
@@ -8,12 +8,18 @@
 #'   presence/absence (0/1) or abundance data.
 #' @param coords A data.frame with columns `x` and `y` containing site coordinates,
 #'   or a `spacc_dist` object from [distances()].
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param q Numeric vector. Orders of diversity to compute. Default `c(0, 1, 2)`.
 #'   - q = 0: Species richness
 #'   - q = 1: Exponential of Shannon entropy (effective common species)
 #'   - q = 2: Inverse Simpson (effective dominant species)
 #' @param n_seeds Integer. Number of random starting points. Default 50.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores. Default `NULL` uses `detectCores() - 1`.
@@ -71,10 +77,10 @@
 #'
 #' @export
 spaccHill <- function(x,
-                      coords,
+                      coords = NULL,
                       q = c(0, 1, 2),
                       n_seeds = 50L,
-                      method = c("knn", "nn_walk"),
+                      method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
                       n_cores = NULL,
@@ -83,7 +89,8 @@ spaccHill <- function(x,
                       map = FALSE,
                       map_k = NULL,
                       focal_points = NULL,
-                      focal_domain = NULL) {
+                      focal_domain = NULL,
+                      order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -93,16 +100,15 @@ spaccHill <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  if (map) map_k <- .check_map_k(map_k, nrow(x))
+  if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
   stopifnot(
     "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
     "n_seeds must be positive" = n_seeds > 0
   )
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
@@ -113,7 +119,8 @@ spaccHill <- function(x,
 
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   curves <- cpp_order_hill_parallel(x, ordering$orders - 1L, q, n_cores)
 
   if (progress) cli_success("Done")
@@ -137,7 +144,7 @@ spaccHill <- function(x,
       n_seeds = ordering$n_seeds,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       distance = distance,
       focal_points = ordering$focal_points,
       orders = ordering$orders,
@@ -179,7 +186,7 @@ plot.spacc_hill <- function(x, type = c("curve", "map"), ci = TRUE, ci_alpha = 0
   summ$q_label <- .q_label(summ$q)
   .plot_curves_by(summ, "q_label", "Order",
                   xlab = "Sites accumulated", ylab = "Hill number (effective species)",
-                  title = "Spatial Hill Number Accumulation",
+                  title = "Hill Number Accumulation",
                   ci = ci, ci_alpha = ci_alpha)
 }
 
@@ -199,6 +206,8 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #'
 #' @param x A site-by-species matrix (rows = sites, cols = species).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+#'   Not needed (`NULL`, the default) when the order reads no positions:
+#'   `method = "random"`, `"collector"`, or `order`.
 #' @param q Numeric vector. Orders of diversity. Default `c(0, 1, 2)`.
 #' @param n_seeds Integer. Number of random starting points. Default 50.
 #' @param distance Character. `"euclidean"` or `"haversine"`.
@@ -206,7 +215,11 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #' @param n_cores Integer. Number of cores. Default `NULL`.
 #' @param progress Logical. Show progress? Default `TRUE`.
 #' @param seed Integer. Random seed.
-#' @param method Character. Accumulation method: `"knn"` or `"nn_walk"`.
+#' @param method Character. Accumulation method, one of those of [spacc()]:
+#'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+#'   `"cone"` or `"collector"`.
+#' @param order Optional site order(s) that replace `method`, as in [spacc()],
+#'   for example the `orders` of a `spacc` object. Default `NULL`.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
 #' @param standardize Character. `"none"` (default) decomposes the observed
@@ -292,7 +305,7 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #'
 #' @export
 spaccHillBeta <- function(x,
-                           coords,
+                           coords = NULL,
                            q = c(0, 1, 2),
                            n_seeds = 50L,
                            distance = c("euclidean", "haversine"),
@@ -300,11 +313,12 @@ spaccHillBeta <- function(x,
                            n_cores = NULL,
                            progress = TRUE,
                            seed = NULL,
-                           method = c("knn", "nn_walk"),
+                           method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                            focal_points = NULL,
                            focal_domain = NULL,
                            standardize = c("none", "coverage"),
-                           coverage = NULL) {
+                           coverage = NULL,
+                           order = NULL) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)
@@ -329,9 +343,8 @@ spaccHillBeta <- function(x,
     }
   }
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_sites(coords, nrow(x), method, order)
   coord_data <- site$coords
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
@@ -342,7 +355,8 @@ spaccHillBeta <- function(x,
 
   ordering <- .accumulation_orders(method, coord_data, n_seeds, distance,
                                    site$dist_mat, focal_points, focal_domain,
-                                   n_cores = n_cores)
+                                   n_cores = n_cores, order = order,
+                                   n_sites = nrow(x))
   result <- cpp_order_hill_beta_parallel(x, ordering$orders - 1L, q, n_cores,
                                          standardize == "coverage",
                                          if (is.null(coverage)) NA_real_ else coverage)
@@ -368,7 +382,7 @@ spaccHillBeta <- function(x,
       n_seeds = ordering$n_seeds,
       n_sites = n_sites,
       n_species = n_species,
-      method = method,
+      method = ordering$method,
       focal_points = ordering$focal_points,
       distance = distance,
       call = match.call()

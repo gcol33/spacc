@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -229,7 +229,7 @@ at midpoint is the standard deviation across seeds divided by the mean,
 halfway along the curve, in percent.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sac</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Spatial Species Accumulation Curve</span></span>
+<span><span class="co">#&gt; Species Accumulation Curve</span></span>
 <span><span class="co">#&gt; ------------------------------------ </span></span>
 <span><span class="co">#&gt; Method:           knn </span></span>
 <span><span class="co">#&gt; Seeds:            30 </span></span>
@@ -493,7 +493,7 @@ counts:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">$</span><span class="va">easting</span> <span class="op">&lt;</span> <span class="fl">50</span></span>
 <span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span>, <span class="va">xy</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `spacc()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `.resolve_sites()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> x and coords must have same number of rows</span></span></code></pre></div>
 <p>Apply the same filter to both:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
@@ -506,12 +506,13 @@ still agree; the species are then attached to the wrong sites.</p>
 <div class="section level2">
 <h2 id="other-measures-along-the-same-orders">Other measures along the same orders<a class="anchor" aria-label="anchor" href="#other-measures-along-the-same-orders"></a>
 </h2>
-<p>Each function below visits the sites in the same spatial orders as
-<code><a href="../reference/spacc.html">spacc()</a></code> and counts something other than species. One short
-call shows what it returns; the linked article covers it in full. The
-abundance matrix <code>abund</code> gives each species a Poisson count
-at every site, since several of these measures weigh species by their
-abundance.</p>
+<p>Each function below visits the sites in the same orders as
+<code><a href="../reference/spacc.html">spacc()</a></code>, chosen through the same <code>method</code>
+argument or given as <code>order</code>, and counts something other than
+species. One short call shows what it returns; the linked article covers
+it in full. The abundance matrix <code>abund</code> gives each species a
+Poisson count at every site, since several of these measures weigh
+species by their abundance.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">abund</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n_sites</span> <span class="op">*</span> <span class="va">n_species</span>, lambda <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="va">n_sites</span>, <span class="va">n_species</span><span class="op">)</span></span>
@@ -606,7 +607,7 @@ index.</p>
       <text x="211.29" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 0</text>
       <text x="284.60" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 1</text>
       <text x="357.91" y="300.43" style="font-size: 1.52em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">q = 2</text>
-      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Spatial Hill Number Accumulation</text>
+      <text x="57.23" y="25.79" style="font-size: 2.28em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Hill Number Accumulation</text>
     </g>
   </g>
 </svg>

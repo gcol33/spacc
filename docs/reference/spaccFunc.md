@@ -1,4 +1,4 @@
-# Accumulate functional diversity along a spatial order
+# Accumulate functional diversity along a site order
 
 Compute spatial accumulation of functional diversity metrics based on
 traits.
@@ -8,11 +8,11 @@ traits.
 ``` r
 spaccFunc(
   x,
-  coords,
+  coords = NULL,
   traits,
   metric = c("fdis", "fric"),
   n_seeds = 50L,
-  method = c("knn", "nn_walk"),
+  method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
@@ -23,7 +23,8 @@ spaccFunc(
   focal_points = NULL,
   focal_domain = NULL,
   axis_length_k = NULL,
-  itv = FALSE
+  itv = FALSE,
+  order = NULL
 )
 ```
 
@@ -35,7 +36,9 @@ spaccFunc(
 
 - coords:
 
-  A data.frame with columns `x` and `y`, or a `spacc_dist` object.
+  A data.frame with columns `x` and `y`, or a `spacc_dist` object. Not
+  needed (`NULL`, the default) when the order reads no positions:
+  `method = "random"`, `"collector"`, or `order`.
 
 - traits:
 
@@ -64,7 +67,10 @@ spaccFunc(
 
 - method:
 
-  Character. Accumulation method: `"knn"` or `"nn_walk"`.
+  Character. Accumulation method, one of those of
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md):
+  `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
+  `"cone"` or `"collector"`.
 
 - distance:
 
@@ -124,6 +130,12 @@ spaccFunc(
   column, an optional `site` column (matched like the sites of
   [`spaccNetwork()`](https://gillescolling.com/spacc/reference/spaccNetwork.md))
   and numeric trait columns. Default `FALSE`.
+
+- order:
+
+  Optional site order(s) that replace `method`, as in
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md), for
+  example the `orders` of a `spacc` object. Default `NULL`.
 
 ## Value
 
