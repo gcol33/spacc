@@ -17,8 +17,14 @@ pkgload::load_all(quiet = TRUE)
 # The region: the disk of radius disk_r cut to |y| <= band_h, the panel's
 # top and bottom; species centres are drawn uniformly in it.
 set.seed(3)
-disk_r <- 1.7
-band_h <- 0.98
+# Map panel as tall as the curve panel: the x range fixes the y range.
+map_w <- 5.0
+curve_w <- 4.9
+curve_h <- 4.2
+xlim <- c(-1.8, 1.8)
+ylim <- c(-1, 1) * diff(xlim) * curve_h / map_w / 2
+disk_r <- 1.75
+band_h <- ylim[2] - 0.07
 draw <- function(k) {
   p <- matrix(numeric(0), ncol = 2)
   while (nrow(p) < k) {
@@ -59,11 +65,11 @@ mono <- "Consolas, 'SFMono-Regular', Menlo, monospace"
 d <- sqrt((coords$x - focus[1])^2 + (coords$y - focus[2])^2)
 coords$rank <- rank(d, ties.method = "first")
 
-xlim <- c(-1.8, 1.8)
-ylim <- c(-1.05, 1.05)
 theta <- seq(0, 2 * pi, length.out = 181)
 rings <- do.call(rbind, lapply(ring_r[ring_r <= max(d) + 1e-9], function(r) data.frame(
   r = r, x = focus[1] + r * cos(theta), y = focus[2] + r * sin(theta))))
+# Rings stop at the region's edge (NA breaks the path).
+rings$x[rings$x^2 + rings$y^2 > (disk_r + 0.07)^2] <- NA
 # The region's outline, padded by the point radius and cut by the panel
 # edges: right arc, left arc.
 br <- disk_r + 0.07; bh <- ylim[2]; a <- asin(bh / br)
@@ -96,10 +102,12 @@ bands <- rbind(curve_band(sac, "spatial"), curve_band(sac_random, "random"))
 cols <- c(spatial = blue, random = grey)
 
 spatial_mean <- bands$mean[bands$order == "spatial"]
+random_mean <- bands$mean[bands$order == "random"]
+rnd_x <- round(0.5 * n_sites)
 lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
-  sites = c(lab_x, 0.04 * n_sites),
-  species = c(spatial_mean[lab_x] - 0.1 * n_species, 1.1 * n_species),
+  sites = c(lab_x, 0.05 * n_sites),
+  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.03 * n_species),
   order = c("spatial", "random"), text = c("spatial walk", "random order"))
 
 curves <- ggplot(bands, aes(sites)) +
@@ -142,10 +150,7 @@ height_in <- 4.5
 W <- 72 * width_in
 H <- 72 * height_in
 
-map_w <- 5.0
 map_h <- map_w * diff(ylim) / diff(xlim)
-curve_w <- 4.9
-curve_h <- 4.2
 map_svg <- svg_body(map, map_w, map_h)
 curve_svg <- svg_body(curves, curve_w, curve_h)
 
