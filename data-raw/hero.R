@@ -18,7 +18,7 @@ pkgload::load_all(quiet = TRUE)
 set.seed(3)
 # Map panel as tall as the curve panel: the x range fixes the y range.
 map_w <- 4.2
-curve_w <- 5.6
+curve_w <- 5.2
 curve_h <- 4.2
 xlim <- c(-1.51, 1.51)
 ylim <- c(-1, 1) * diff(xlim) * curve_h / map_w / 2
@@ -94,8 +94,8 @@ random_mean <- bands$mean[bands$order == "random"]
 rnd_x <- round(0.34 * n_sites)
 lab_x <- round(0.42 * n_sites)
 labels <- data.frame(
-  sites = c(lab_x, 0.04 * n_sites),
-  species = c(spatial_mean[lab_x] - 0.1 * n_species, random_mean[rnd_x] + 0.06 * n_species),
+  sites = c(lab_x + 1, 0.06 * n_sites),
+  species = c(spatial_mean[lab_x] - 0.14 * n_species, random_mean[rnd_x] + 0.17 * n_species),
   order = c("spatial", "random"), text = c("spatial walk", "random
 order"))
 
@@ -176,7 +176,7 @@ svg <- paste0(
   sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="26" font-weight="bold" fill="%s">spacc()</text>',
           label_x, label_y, mono, ink),
   sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.5" marker-end="url(#head)"/>',
-          label_x - 55, arrow_y, label_x + 55, arrow_y, ink),
+          label_x - 52, arrow_y, label_x + 52, arrow_y, ink),
   '</svg>')
 svg <- gsub("font-family: \"Arial\";",
             "font-family: \"Segoe UI\", Helvetica, Arial, sans-serif;", svg, fixed = TRUE)
