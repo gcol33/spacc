@@ -2,6 +2,10 @@
 % Please edit documentation in R/beta.R
 \name{spaccBeta}
 \alias{spaccBeta}
+\alias{as.data.frame.spacc_beta}
+\alias{plot.spacc_beta}
+\alias{print.spacc_beta}
+\alias{summary.spacc_beta}
 \title{Accumulate beta diversity along a site order}
 \usage{
 spaccBeta(
@@ -15,7 +19,7 @@ spaccBeta(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   map = FALSE,
   map_k = NULL,
@@ -55,7 +59,7 @@ is computed. Supply at most one of \code{traits} or \code{tree}.}
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

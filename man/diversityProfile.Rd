@@ -2,6 +2,10 @@
 % Please edit documentation in R/diversity.R
 \name{diversityProfile}
 \alias{diversityProfile}
+\alias{as.data.frame.spacc_profile}
+\alias{plot.spacc_profile}
+\alias{print.spacc_profile}
+\alias{summary.spacc_profile}
 \title{Compute a diversity profile across orders q}
 \usage{
 diversityProfile(

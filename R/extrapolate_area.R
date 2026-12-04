@@ -108,7 +108,7 @@
 #'   interval. Default 200.
 #' @param level Numeric. Confidence level. Default 0.95.
 #' @param seed Optional integer for reproducibility.
-#' @param progress Logical. Show a progress message. Default `TRUE`.
+#' @param progress Logical. Show a progress message. Default `interactive()`, so on in an interactive session and off in scripts.
 #'
 #' @return An object of class `spacc_area` with components:
 #'   \item{ts_curve}{Data frame of the T-S curve (`n_sub`, `area`, `richness`,
@@ -137,6 +137,7 @@
 #' print(area_fit)
 #' }
 #'
+#' @aliases as.data.frame.spacc_area plot.spacc_area print.spacc_area summary.spacc_area
 #' @export
 extrapolateArea <- function(x, coords,
                             target_area = NULL,
@@ -147,7 +148,7 @@ extrapolateArea <- function(x, coords,
                             R = 200L,
                             level = 0.95,
                             seed = NULL,
-                            progress = TRUE) {
+                            progress = interactive()) {
 
   model <- match.arg(model)
   if (!is.null(seed)) set.seed(seed)

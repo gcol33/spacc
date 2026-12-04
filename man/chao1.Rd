@@ -2,6 +2,10 @@
 % Please edit documentation in R/estimators.R
 \name{chao1}
 \alias{chao1}
+\alias{as.data.frame.spacc_estimate}
+\alias{plot.spacc_estimate}
+\alias{print.spacc_estimate}
+\alias{summary.spacc_estimate}
 \title{Estimate richness with Chao1}
 \usage{
 chao1(x)

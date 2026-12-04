@@ -17,7 +17,7 @@
 #'   Default `"knn"`.
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param seed Integer. Random seed for reproducibility. Default `NULL`.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #'
 #' @return An object of class `spacc_zeta` containing:
 #'   \item{zeta}{Mean zeta values per order}
@@ -66,6 +66,7 @@
 #' plot(zeta)
 #' }
 #'
+#' @aliases as.data.frame.spacc_zeta plot.spacc_zeta print.spacc_zeta summary.spacc_zeta
 #' @export
 zetaDiversity <- function(x, coords,
                            orders = 1:10,
@@ -73,7 +74,7 @@ zetaDiversity <- function(x, coords,
                            method = c("knn", "random"),
                            distance = c("euclidean", "haversine"),
                            seed = NULL,
-                           progress = TRUE) {
+                           progress = interactive()) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)

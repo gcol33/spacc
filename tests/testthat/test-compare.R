@@ -95,7 +95,7 @@ test_that("print.spacc_comp works", {
 
   comp <- compare(sac1, sac2, n_perm = 99)
 
-  expect_output(print(comp), "Comparison")
+  expect_output(print(comp), "comparison")
 })
 
 

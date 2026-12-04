@@ -2,6 +2,10 @@
 % Please edit documentation in R/mem.R
 \name{spatialEigenvectors}
 \alias{spatialEigenvectors}
+\alias{as.data.frame.spacc_mem}
+\alias{plot.spacc_mem}
+\alias{print.spacc_mem}
+\alias{summary.spacc_mem}
 \title{Compute spatial eigenvectors (PCNM/dbMEM)}
 \usage{
 spatialEigenvectors(

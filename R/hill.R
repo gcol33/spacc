@@ -23,7 +23,7 @@
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores. Default `NULL` uses `detectCores() - 1`.
-#' @param progress Logical. Show progress bar? Default `TRUE`.
+#' @param progress Logical. Show progress bar? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed for reproducibility.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
 #'   and store per-site Hill numbers at `map_k` sites for spatial mapping.
@@ -75,6 +75,7 @@
 #' summary(hill)
 #' }
 #'
+#' @aliases as.data.frame.spacc_hill plot.spacc_hill print.spacc_hill summary.spacc_hill
 #' @export
 spaccHill <- function(x,
                       coords = NULL,
@@ -84,7 +85,7 @@ spaccHill <- function(x,
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
                       n_cores = NULL,
-                      progress = TRUE,
+                      progress = interactive(),
                       seed = NULL,
                       map = FALSE,
                       map_k = NULL,
@@ -158,7 +159,7 @@ spaccHill <- function(x,
 #' @export
 print.spacc_hill <- function(x, ...) {
   .print_curves(x, "spacc Hill numbers",
-                sprintf("Orders (q): %s", paste(x$q, collapse = ", ")),
+                sprintf("q: %s", paste(x$q, collapse = ", ")),
                 sprintf("Method: %s", x$method))
 }
 
@@ -213,7 +214,7 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #' @param distance Character. `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores. Default `NULL`.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param method Character. Accumulation method, one of those of [spacc()]:
 #'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
@@ -303,6 +304,7 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #' plot(hb)
 #' }
 #'
+#' @aliases as.data.frame.spacc_hill_beta plot.spacc_hill_beta print.spacc_hill_beta summary.spacc_hill_beta
 #' @export
 spaccHillBeta <- function(x,
                            coords = NULL,
@@ -311,7 +313,7 @@ spaccHillBeta <- function(x,
                            distance = c("euclidean", "haversine"),
                            parallel = TRUE,
                            n_cores = NULL,
-                           progress = TRUE,
+                           progress = interactive(),
                            seed = NULL,
                            method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                            focal_points = NULL,
@@ -398,7 +400,7 @@ spaccHillBeta <- function(x,
 print.spacc_hill_beta <- function(x, ...) {
   final_beta <- vapply(seq_along(x$q), function(i) mean(x$beta[[i]][, x$n_sites]), numeric(1))
   standardized <- identical(x$standardize, "coverage")
-  header <- sprintf("Orders (q): %s", paste(x$q, collapse = ", "))
+  header <- sprintf("q: %s", paste(x$q, collapse = ", "))
   if (standardized) {
     header <- c(header, sprintf("Coverage-standardised (%s)",
                                 if (is.null(x$target_coverage)) "per-step reference coverage"

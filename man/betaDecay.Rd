@@ -2,6 +2,10 @@
 % Please edit documentation in R/beta_decay.R
 \name{betaDecay}
 \alias{betaDecay}
+\alias{as.data.frame.spacc_beta_decay}
+\alias{plot.spacc_beta_decay}
+\alias{print.spacc_beta_decay}
+\alias{summary.spacc_beta_decay}
 \title{Fit distance-decay models to pairwise beta dissimilarity}
 \usage{
 betaDecay(
@@ -11,7 +15,7 @@ betaDecay(
   model = c("all", "exponential", "power", "linear"),
   distance = c("euclidean", "haversine"),
   n_bins = 50L,
-  progress = TRUE
+  progress = interactive()
 )
 }
 \arguments{
@@ -34,7 +38,7 @@ the best by AIC.}
 \item{n_bins}{Integer. Number of distance bins for binned means in plots.
 Default 50.}
 
-\item{progress}{Logical. Show progress messages? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress messages? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 }
 \value{
 An object of class \code{spacc_beta_decay} containing:

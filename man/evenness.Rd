@@ -2,6 +2,10 @@
 % Please edit documentation in R/evenness.R
 \name{evenness}
 \alias{evenness}
+\alias{as.data.frame.spacc_evenness}
+\alias{plot.spacc_evenness}
+\alias{print.spacc_evenness}
+\alias{summary.spacc_evenness}
 \title{Compute evenness profiles across sites}
 \usage{
 evenness(

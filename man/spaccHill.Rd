@@ -2,6 +2,10 @@
 % Please edit documentation in R/hill.R
 \name{spaccHill}
 \alias{spaccHill}
+\alias{as.data.frame.spacc_hill}
+\alias{plot.spacc_hill}
+\alias{print.spacc_hill}
+\alias{summary.spacc_hill}
 \title{Accumulate Hill numbers along a site order}
 \usage{
 spaccHill(
@@ -13,7 +17,7 @@ spaccHill(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   map = FALSE,
   map_k = NULL,
@@ -50,7 +54,7 @@ Not needed (\code{NULL}, the default) when the order reads no positions:
 
 \item{n_cores}{Integer. Number of cores. Default \code{NULL} uses \code{detectCores() - 1}.}
 
-\item{progress}{Logical. Show progress bar? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress bar? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed for reproducibility.}
 

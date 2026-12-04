@@ -39,6 +39,7 @@
 #' sac <- spacc(species, d)
 #' }
 #'
+#' @aliases plot.spacc_dist print.spacc_dist
 #' @export
 distances <- function(x, method = NULL, fun = NULL, which = NULL) {
   UseMethod("distances")

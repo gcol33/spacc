@@ -32,6 +32,7 @@
 #' # Mean alpha diversity
 #' colMeans(alpha)
 #'
+#' @aliases as.data.frame.spacc_alpha plot.spacc_alpha print.spacc_alpha summary.spacc_alpha
 #' @export
 alphaDiversity <- function(x, q = c(0, 1, 2), coords = NULL) {
   x <- .as_species_matrix(x)
@@ -172,6 +173,7 @@ gammaDiversity <- function(x, q = c(0, 1, 2)) {
 #' # Beta near 1 = homogeneous region
 #' # Beta near n_sites = heterogeneous region
 #'
+#' @aliases as.data.frame.spacc_partition plot.spacc_partition print.spacc_partition summary.spacc_partition
 #' @export
 diversityPartition <- function(x, q = c(0, 1, 2), weights = "equal", coords = NULL) {
   x <- .as_species_matrix(x)
@@ -269,7 +271,7 @@ summary.spacc_partition <- function(object, ...) {
 print.spacc_alpha <- function(x, ...) {
   cat(sprintf("spacc alpha diversity: %d sites, %d species\n",
               x$n_sites, x$n_species))
-  cat(sprintf("Orders (q): %s\n", paste(x$q, collapse = ", ")))
+  cat(sprintf("q: %s\n", paste(x$q, collapse = ", ")))
   if (!is.null(x$coords)) cat("Coordinates: available\n")
   invisible(x)
 }
@@ -452,6 +454,7 @@ as_sf.spacc_partition <- function(x, crs = NULL) {
 #' fp <- diversityProfile(species, traits = traits)
 #' }
 #'
+#' @aliases as.data.frame.spacc_profile plot.spacc_profile print.spacc_profile summary.spacc_profile
 #' @export
 diversityProfile <- function(x, q = seq(0, 3, by = 0.1),
                               type = c("both", "per_site", "regional"),

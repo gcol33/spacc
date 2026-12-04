@@ -2,6 +2,10 @@
 % Please edit documentation in R/redundancy.R
 \name{spaccRedundancy}
 \alias{spaccRedundancy}
+\alias{as.data.frame.spacc_redundancy}
+\alias{plot.spacc_redundancy}
+\alias{print.spacc_redundancy}
+\alias{summary.spacc_redundancy}
 \title{Accumulate phylogenetic or functional redundancy along a site order}
 \usage{
 spaccRedundancy(
@@ -17,7 +21,7 @@ spaccRedundancy(
   normalize = TRUE,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -57,7 +61,7 @@ Default \code{TRUE}.}
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

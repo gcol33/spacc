@@ -2,6 +2,9 @@
 % Please edit documentation in R/mem.R
 \name{spatialPartition}
 \alias{spatialPartition}
+\alias{plot.spacc_mem_partition}
+\alias{print.spacc_mem_partition}
+\alias{summary.spacc_mem_partition}
 \title{Partition diversity variation into spatial and non-spatial parts}
 \usage{
 spatialPartition(x, mem, metric = NULL, forward = TRUE, alpha = 0.05)

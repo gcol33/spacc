@@ -185,7 +185,20 @@ test_that("spacc works with nn_walk method", {
 })
 
 
-test_that("spacc works with kdtree backend", {
+test_that("backend = 'kdtree' is a deprecated name of 'index'", {
+  set.seed(1)
+  species <- matrix(rbinom(60 * 8, 1, 0.3), nrow = 60)
+  coords <- data.frame(x = runif(60), y = runif(60))
+  expect_warning(
+    old <- spacc(species, coords, method = "nn_walk", backend = "kdtree",
+                 n_seeds = 3, seed = 1, progress = FALSE),
+    "deprecated")
+  new <- spacc(species, coords, method = "nn_walk", backend = "index",
+               n_seeds = 3, seed = 1, progress = FALSE)
+  expect_identical(old$curves, new$curves)
+})
+
+test_that("spacc works with index backend", {
   skip_on_cran()
 
   set.seed(42)
@@ -193,11 +206,11 @@ test_that("spacc works with kdtree backend", {
   species <- matrix(rbinom(20 * 10, 1, 0.4), nrow = 20)
 
   result <- spacc(species, coords, n_seeds = 3, method = "nn_walk",
-                  backend = "kdtree",
+                  backend = "index",
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")
-  expect_equal(result$backend, "kdtree")
+  expect_equal(result$backend, "index")
 })
 
 
@@ -217,7 +230,7 @@ test_that("spacc works with exact backend", {
 })
 
 
-test_that("spacc kncn with kdtree backend", {
+test_that("spacc kncn with index backend", {
   skip_on_cran()
 
   set.seed(42)
@@ -225,7 +238,7 @@ test_that("spacc kncn with kdtree backend", {
   species <- matrix(rbinom(15 * 8, 1, 0.4), nrow = 15)
 
   result <- spacc(species, coords, n_seeds = 3, method = "kncn",
-                  backend = "kdtree",
+                  backend = "index",
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")
@@ -341,7 +354,7 @@ test_that("spacc with kncn method works", {
 })
 
 
-test_that("spacc with kncn kdtree backend works", {
+test_that("spacc with kncn index backend works", {
   skip_on_cran()
 
   set.seed(42)
@@ -349,11 +362,11 @@ test_that("spacc with kncn kdtree backend works", {
   species <- matrix(rbinom(15 * 8, 1, 0.4), nrow = 15)
 
   result <- spacc(species, coords, n_seeds = 3, method = "kncn",
-                  backend = "kdtree",
+                  backend = "index",
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")
-  expect_equal(result$backend, "kdtree")
+  expect_equal(result$backend, "index")
 })
 
 
@@ -430,7 +443,7 @@ test_that("spacc with kncn haversine distance works", {
   species <- matrix(rbinom(15 * 8, 1, 0.4), nrow = 15)
 
   result <- spacc(species, coords, n_seeds = 3, method = "kncn",
-                  distance = "haversine", backend = "kdtree",
+                  distance = "haversine", backend = "index",
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")

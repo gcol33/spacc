@@ -2,6 +2,10 @@
 % Please edit documentation in R/network.R
 \name{spaccNetwork}
 \alias{spaccNetwork}
+\alias{as.data.frame.spacc_network}
+\alias{plot.spacc_network}
+\alias{print.spacc_network}
+\alias{summary.spacc_network}
 \title{Accumulate interaction diversity along a site order}
 \usage{
 spaccNetwork(
@@ -13,7 +17,7 @@ spaccNetwork(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -44,7 +48,7 @@ the row names of \code{coords}, otherwise taken as row numbers.}
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

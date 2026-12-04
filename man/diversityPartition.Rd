@@ -2,6 +2,10 @@
 % Please edit documentation in R/diversity.R
 \name{diversityPartition}
 \alias{diversityPartition}
+\alias{as.data.frame.spacc_partition}
+\alias{plot.spacc_partition}
+\alias{print.spacc_partition}
+\alias{summary.spacc_partition}
 \title{Partition diversity into alpha, beta and gamma components}
 \usage{
 diversityPartition(x, q = c(0, 1, 2), weights = "equal", coords = NULL)

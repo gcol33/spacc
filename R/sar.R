@@ -27,7 +27,7 @@
 #' @param distance Character. Distance method. Default `"euclidean"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
@@ -86,6 +86,7 @@
 #' dar(func)
 #' }
 #'
+#' @aliases as.data.frame.spacc_dar plot.spacc_dar print.spacc_dar summary.spacc_dar
 #' @export
 dar <- function(x, ...) UseMethod("dar")
 
@@ -101,7 +102,7 @@ dar.default <- function(x,
                         distance = c("euclidean", "haversine"),
                         parallel = TRUE,
                         n_cores = NULL,
-                        progress = TRUE,
+                        progress = interactive(),
                         seed = NULL,
                         focal_points = NULL,
                         focal_domain = NULL,
@@ -214,7 +215,7 @@ dar.spacc_redundancy <- function(x, area_method = c("convex_hull", "voronoi", "c
 #' @export
 print.spacc_dar <- function(x, ...) {
   cat(sprintf("spacc DAR: %d sites, %d seeds (from %s)\n", x$n_sites, x$n_seeds, x$source))
-  if (!is.null(x$q)) cat(sprintf("Orders (q): %s\n", paste(x$q, collapse = ", ")))
+  if (!is.null(x$q)) cat(sprintf("q: %s\n", paste(x$q, collapse = ", ")))
   cat(sprintf("Area method: %s\n", x$area_method))
   cat("Power law D = c * A^z:\n")
   for (i in seq_len(nrow(x$power_law))) {
@@ -382,6 +383,7 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
 #' print(ses)
 #' }
 #'
+#' @aliases plot.spacc_sesars print.spacc_sesars summary.spacc_sesars
 #' @export
 sesars <- function(object, effort, model = c("power", "additive"), ...) {
   model <- match.arg(model)
@@ -544,6 +546,7 @@ plot.spacc_sesars <- function(x, ...) {
 #' print(sfar_result)
 #' }
 #'
+#' @aliases plot.spacc_sfar print.spacc_sfar summary.spacc_sfar
 #' @export
 sfar <- function(object, patches, dispersal, scaling = c(1.5, 1), ...) {
   if (missing(dispersal)) {
@@ -709,7 +712,7 @@ plot.spacc_sfar <- function(x, ...) {
 #' @param map Logical. If `TRUE`, compute the endemism richness of each site
 #'   (Kier et al. 2009; see Details) and store it in a `site_values`
 #'   data.frame, enabling `plot(type = "map")` and [as_sf()]. Default `FALSE`.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
@@ -764,6 +767,7 @@ plot.spacc_sfar <- function(x, ...) {
 #' plot(end)
 #' }
 #'
+#' @aliases as.data.frame.spacc_endemism plot.spacc_endemism print.spacc_endemism summary.spacc_endemism
 #' @export
 spaccEndemism <- function(x,
                            coords = NULL,
@@ -773,7 +777,7 @@ spaccEndemism <- function(x,
                            map = FALSE,
                            parallel = TRUE,
                            n_cores = NULL,
-                           progress = TRUE,
+                           progress = interactive(),
                            seed = NULL,
                            focal_points = NULL,
                            focal_domain = NULL,

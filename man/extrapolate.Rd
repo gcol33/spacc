@@ -2,6 +2,10 @@
 % Please edit documentation in R/extrapolate.R
 \name{extrapolate}
 \alias{extrapolate}
+\alias{as.data.frame.spacc_fit}
+\alias{plot.spacc_fit}
+\alias{print.spacc_fit}
+\alias{summary.spacc_fit}
 \title{Extrapolate total species richness}
 \usage{
 extrapolate(

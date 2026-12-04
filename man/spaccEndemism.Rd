@@ -2,6 +2,10 @@
 % Please edit documentation in R/sar.R
 \name{spaccEndemism}
 \alias{spaccEndemism}
+\alias{as.data.frame.spacc_endemism}
+\alias{plot.spacc_endemism}
+\alias{print.spacc_endemism}
+\alias{summary.spacc_endemism}
 \title{Accumulate endemic species along a site order}
 \usage{
 spaccEndemism(
@@ -13,7 +17,7 @@ spaccEndemism(
   map = FALSE,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -43,7 +47,7 @@ data.frame, enabling \code{plot(type = "map")} and \code{\link[=as_sf]{as_sf()}}
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

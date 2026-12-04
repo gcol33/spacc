@@ -32,7 +32,7 @@ test_that("tree and exact backends return identical orders, ties included", {
                 list(lonlat, "haversine"))
   for (case in cases) {
     for (method in c("kncn", "nn_walk")) {
-      orders <- lapply(c("exact", "kdtree"), function(backend) {
+      orders <- lapply(c("exact", "index"), function(backend) {
         set.seed(11)
         spacc:::.accumulation_orders(method, case[[1]], 6, distance = case[[2]],
                                      backend = backend)$orders
@@ -52,7 +52,7 @@ test_that("the tree does not fall behind the exact scan for kncn", {
     cpu_and_elapsed(spacc:::.accumulation_orders("kncn", coords, 8, backend = backend))
   }
   exact <- run("exact")
-  tree <- run("kdtree")
+  tree <- run("index")
   expect_lt(tree[["cpu"]], 2 * exact[["cpu"]] + 0.5)
 })
 

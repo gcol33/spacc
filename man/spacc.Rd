@@ -2,6 +2,10 @@
 % Please edit documentation in R/spacc.R
 \name{spacc}
 \alias{spacc}
+\alias{as.data.frame.spacc}
+\alias{print.spacc}
+\alias{print.summary.spacc}
+\alias{summary.spacc}
 \title{Build species accumulation curves}
 \usage{
 spacc(
@@ -10,14 +14,14 @@ spacc(
   n_seeds = 50L,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
-  backend = c("auto", "exact", "kdtree"),
+  backend = c("auto", "exact", "index"),
   support = NULL,
   include_halo = TRUE,
   sigma = NULL,
   cone_width = pi/4,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   groups = NULL,
   time = NULL,
   w_space = 1,
@@ -72,12 +76,14 @@ directions as great-circle bearings.}
 index for >500 sites.
 \item \code{"exact"}: Always scan all unvisited sites (\code{nn_walk} from a
 precomputed distance matrix).
-\item \code{"kdtree"}: Always use the index, for Euclidean and haversine
+\item \code{"index"}: Always use the index, for Euclidean and haversine
 distances. For \code{nn_walk} it is a ball tree from which visited sites
 are removed; for \code{kncn} a heap of the unvisited sites' distances from
 earlier centroids, of which only those the centroid's movement could
 make the nearest are evaluated again. Faster for large datasets, no
 distance matrix needed.
+\code{"kdtree"}, the name of \code{"index"} before version 1.1.1, is accepted
+with a deprecation warning.
 Both backends return the same orders. A supplied distance matrix
 (\code{spacc_dist} coordinates or the spatiotemporal composite built from
 \code{time}) is always used as given, so those inputs take the exact backend.
@@ -109,7 +115,7 @@ Set to \code{FALSE} for political/hard boundary.}
 \item{n_cores}{Integer. Number of threads the seeds are spread over.
 Default \code{NULL} uses \code{detectCores() - 1}.}
 
-\item{progress}{Logical. Show progress bar? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress bar? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{groups}{Optional. A factor, character, or integer vector of length
 \code{ncol(x)} assigning each species (column) to a group. When provided,

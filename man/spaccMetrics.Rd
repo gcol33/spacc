@@ -2,6 +2,9 @@
 % Please edit documentation in R/metrics.R
 \name{spaccMetrics}
 \alias{spaccMetrics}
+\alias{as.data.frame.spacc_metrics}
+\alias{print.spacc_metrics}
+\alias{summary.spacc_metrics}
 \title{Compute accumulation metrics for each site as starting point}
 \usage{
 spaccMetrics(
@@ -12,7 +15,7 @@ spaccMetrics(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 }
 \arguments{
@@ -41,7 +44,7 @@ Default \code{"knn"}.}
 
 \item{n_cores}{Integer. Number of cores for parallel processing.}
 
-\item{progress}{Logical. Show progress bar? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress bar? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 }
 \value{
 An object of class \code{spacc_metrics} containing:

@@ -2,6 +2,9 @@
 % Please edit documentation in R/sar.R
 \name{sesars}
 \alias{sesars}
+\alias{plot.spacc_sesars}
+\alias{print.spacc_sesars}
+\alias{summary.spacc_sesars}
 \title{Fit the sampling-effort species-area relationship (SESARS)}
 \usage{
 sesars(object, effort, model = c("power", "additive"), ...)

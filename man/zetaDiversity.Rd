@@ -2,6 +2,10 @@
 % Please edit documentation in R/zeta.R
 \name{zetaDiversity}
 \alias{zetaDiversity}
+\alias{as.data.frame.spacc_zeta}
+\alias{plot.spacc_zeta}
+\alias{print.spacc_zeta}
+\alias{summary.spacc_zeta}
 \title{Compute zeta diversity across orders k}
 \usage{
 zetaDiversity(
@@ -12,7 +16,7 @@ zetaDiversity(
   method = c("knn", "random"),
   distance = c("euclidean", "haversine"),
   seed = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 }
 \arguments{
@@ -35,7 +39,7 @@ Default \code{"knn"}.}
 
 \item{seed}{Integer. Random seed for reproducibility. Default \code{NULL}.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 }
 \value{
 An object of class \code{spacc_zeta} containing:

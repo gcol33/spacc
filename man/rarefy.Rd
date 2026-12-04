@@ -2,6 +2,11 @@
 % Please edit documentation in R/rarefy.R
 \name{rarefy}
 \alias{rarefy}
+\alias{as.data.frame.spacc_rare}
+\alias{plot.spacc_rare}
+\alias{print.spacc_rare}
+\alias{print.summary.spacc_rare}
+\alias{summary.spacc_rare}
 \title{Rarefy Hill numbers by individuals}
 \usage{
 rarefy(x, n_individuals = NULL, q = 0, n_boot = 100L)

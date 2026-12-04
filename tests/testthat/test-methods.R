@@ -316,7 +316,7 @@ test_that("summary.spacc_comp works", {
 
   comp <- compare(sac1, sac2, n_perm = 19)
 
-  expect_output(summary(comp), "Comparison")
+  expect_output(print(summary(comp)), "Mean area")
 })
 
 

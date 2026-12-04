@@ -41,6 +41,7 @@
 #' species <- matrix(rpois(50 * 30, 2), nrow = 50)
 #' chao1(species)
 #'
+#' @aliases as.data.frame.spacc_estimate plot.spacc_estimate print.spacc_estimate summary.spacc_estimate
 #' @export
 chao1 <- function(x) {
   r <- .chao1_from_abund(colSums(as.matrix(x)))

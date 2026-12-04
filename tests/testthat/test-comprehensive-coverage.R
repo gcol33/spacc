@@ -175,7 +175,7 @@ test_that("compare print shows significance stars", {
 
   comp <- compare(sac1, sac2, method = "permutation", n_perm = 99)
 
-  expect_output(print(comp), "Comparison")
+  expect_output(print(comp), "comparison")
 })
 
 
@@ -194,8 +194,9 @@ test_that("compare summary works", {
 
   comp <- compare(sac1, sac2, method = "auc")
 
-  # summary just calls print
-  expect_output(summary(comp), "Comparison")
+  s <- summary(comp)
+  expect_s3_class(s, "summary.spacc_comp")
+  expect_output(print(s), "Mean area")
 })
 
 

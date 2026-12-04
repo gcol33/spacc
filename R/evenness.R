@@ -58,6 +58,7 @@
 #' ev_j <- evenness(species, type = "pielou")
 #' print(ev_j)
 #'
+#' @aliases as.data.frame.spacc_evenness plot.spacc_evenness print.spacc_evenness summary.spacc_evenness
 #' @export
 evenness <- function(x, q = seq(0.1, 3, by = 0.1),
                      type = c("hill", "pielou", "simpson"),

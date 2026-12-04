@@ -22,7 +22,7 @@
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores for parallel processing.
-#' @param progress Logical. Show progress bar? Default `TRUE`.
+#' @param progress Logical. Show progress bar? Default `interactive()`, so on in an interactive session and off in scripts.
 #'
 #' @return An object of class `spacc_metrics` containing:
 #'   \item{metrics}{Data frame with one row per site and columns for each metric}
@@ -58,6 +58,7 @@
 #' 7, 480-488.
 #'
 #' @seealso [spacc()] for standard accumulation curves
+#' @aliases as.data.frame.spacc_metrics print.spacc_metrics summary.spacc_metrics
 #' @export
 spaccMetrics <- function(x,
                          coords,
@@ -66,7 +67,7 @@ spaccMetrics <- function(x,
                          distance = c("euclidean", "haversine"),
                          parallel = TRUE,
                          n_cores = NULL,
-                         progress = TRUE) {
+                         progress = interactive()) {
 
   method <- match.arg(method)
   distance <- match.arg(distance)

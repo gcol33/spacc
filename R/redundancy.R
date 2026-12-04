@@ -27,7 +27,7 @@
 #'   Default `TRUE`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
@@ -82,6 +82,7 @@
 #' }
 #' }
 #'
+#' @aliases as.data.frame.spacc_redundancy plot.spacc_redundancy print.spacc_redundancy summary.spacc_redundancy
 #' @export
 spaccRedundancy <- function(x,
                             coords = NULL,
@@ -95,7 +96,7 @@ spaccRedundancy <- function(x,
                             normalize = TRUE,
                             parallel = TRUE,
                             n_cores = NULL,
-                            progress = TRUE,
+                            progress = interactive(),
                             seed = NULL,
                             focal_points = NULL,
                             focal_domain = NULL,
@@ -166,7 +167,7 @@ spaccRedundancy <- function(x,
 print.spacc_redundancy <- function(x, ...) {
   final <- vapply(x$curves, function(m) mean(m[, x$n_sites]), numeric(1))
   .print_curves(x, sprintf("spacc %s redundancy", x$type),
-                sprintf("Orders (q): %s", paste(x$q, collapse = ", ")),
+                sprintf("q: %s", paste(x$q, collapse = ", ")),
                 sprintf("  q = %s: mean final redundancy = %.2f", x$q, final))
 }
 

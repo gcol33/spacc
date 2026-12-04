@@ -2,6 +2,11 @@
 % Please edit documentation in R/spacc.R
 \name{distanceDecay}
 \alias{distanceDecay}
+\alias{as.data.frame.spacc_decay}
+\alias{plot.spacc_decay}
+\alias{print.spacc_decay}
+\alias{print.summary.spacc_decay}
+\alias{summary.spacc_decay}
 \title{Count species within growing distances of focal points}
 \usage{
 distanceDecay(
@@ -10,7 +15,7 @@ distanceDecay(
   n_seeds = 50L,
   breaks = NULL,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL
 )
 }

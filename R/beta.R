@@ -25,7 +25,7 @@
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
 #'   and store per-site beta values at `map_k` sites for spatial mapping.
@@ -146,6 +146,7 @@
 #' beta_func <- spaccBeta(species, coords, traits = traits)
 #' }
 #'
+#' @aliases as.data.frame.spacc_beta plot.spacc_beta print.spacc_beta summary.spacc_beta
 #' @export
 spaccBeta <- function(x,
                       coords = NULL,
@@ -157,7 +158,7 @@ spaccBeta <- function(x,
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
                       n_cores = NULL,
-                      progress = TRUE,
+                      progress = interactive(),
                       seed = NULL,
                       map = FALSE,
                       map_k = NULL,

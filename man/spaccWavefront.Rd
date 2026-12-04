@@ -2,6 +2,10 @@
 % Please edit documentation in R/spacc.R
 \name{spaccWavefront}
 \alias{spaccWavefront}
+\alias{as.data.frame.spacc_wavefront}
+\alias{plot.spacc_wavefront}
+\alias{print.spacc_wavefront}
+\alias{summary.spacc_wavefront}
 \title{Accumulate species within an expanding radius}
 \usage{
 spaccWavefront(
@@ -12,7 +16,7 @@ spaccWavefront(
   dr = NULL,
   n_steps = 50L,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL
 )
 }

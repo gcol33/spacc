@@ -60,6 +60,7 @@
 #' extrapolation with Hill numbers: a framework for sampling and estimation
 #' in species diversity studies. Ecological Monographs, 84, 45-67.
 #'
+#' @aliases as.data.frame.spacc_rare plot.spacc_rare print.spacc_rare print.summary.spacc_rare summary.spacc_rare
 #' @export
 rarefy <- function(x, n_individuals = NULL, q = 0, n_boot = 100L) {
 

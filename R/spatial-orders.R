@@ -176,7 +176,7 @@
 .use_tree <- function(backend, n_sites, dist_mat) {
   if (inherits(dist_mat, "spacc_dist")) return(FALSE)
   switch(backend,
-    kdtree = TRUE,
+    index = TRUE,
     exact = FALSE,
     auto = n_sites > 500L,
     stop("Unknown backend: ", backend, call. = FALSE)
@@ -274,7 +274,7 @@
 #' @param focal_points,focal_domain Passed to `.knn_orders()` for `"knn"`.
 #' @param all_sites Use every site once as seed (or focus) instead of sampling.
 #' @param seed_pool Optional 1-based site indices from which seeds are drawn.
-#' @param backend `"auto"`, `"exact"` or `"kdtree"` for `"nn_walk"` and `"kncn"`.
+#' @param backend `"auto"`, `"exact"` or `"index"` for `"nn_walk"` and `"kncn"`.
 #' @param sigma Gaussian bandwidth; `NULL` uses the median positive distance.
 #' @param cone_width Cone half-width in radians.
 #' @param n_cores Threads for the parallel order generators.
@@ -355,7 +355,7 @@
 
   orders <- switch(method,
     nn_walk = if (use_tree) {
-      result$backend <- "kdtree"
+      result$backend <- "index"
       cpp_nn_walk_tree_order(coords$x, coords$y, seeds0, distance, n_cores)
     } else {
       result$backend <- "exact"
@@ -365,7 +365,7 @@
       result$backend <- "exact"
       cpp_kncn_matrix_order(dist_mat, seeds0, n_cores)
     } else if (use_tree) {
-      result$backend <- "kdtree"
+      result$backend <- "index"
       cpp_kncn_bound_order(coords$x, coords$y, seeds0, distance, n_cores)
     } else {
       result$backend <- "exact"

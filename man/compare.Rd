@@ -2,6 +2,11 @@
 % Please edit documentation in R/compare.R
 \name{compare}
 \alias{compare}
+\alias{as.data.frame.spacc_comp}
+\alias{plot.spacc_comp}
+\alias{print.spacc_comp}
+\alias{print.summary.spacc_comp}
+\alias{summary.spacc_comp}
 \title{Compare two accumulation curves}
 \usage{
 compare(
@@ -10,6 +15,7 @@ compare(
   method = c("permutation", "bootstrap", "auc"),
   normalize = FALSE,
   n_perm = 999L,
+  seed = NULL,
   ...
 )
 }
@@ -28,6 +34,9 @@ final value before computing AUC, so that curves are compared on a
 of accumulation rather than absolute species counts. Default \code{FALSE}.}
 
 \item{n_perm}{Integer. Number of permutations/bootstrap replicates. Default 999.}
+
+\item{seed}{Integer or \code{NULL}. Seed of the random number generator for the
+permutations or bootstrap replicates; \code{NULL} uses the current state.}
 
 \item{...}{Additional arguments passed to comparison methods.}
 }

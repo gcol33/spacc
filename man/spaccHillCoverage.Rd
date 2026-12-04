@@ -2,6 +2,10 @@
 % Please edit documentation in R/hill_coverage.R
 \name{spaccHillCoverage}
 \alias{spaccHillCoverage}
+\alias{as.data.frame.spacc_hill_coverage}
+\alias{plot.spacc_hill_coverage}
+\alias{print.spacc_hill_coverage}
+\alias{summary.spacc_hill_coverage}
 \title{Accumulate Hill numbers at standardized coverage}
 \usage{
 spaccHillCoverage(
@@ -13,7 +17,7 @@ spaccHillCoverage(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   focal_points = NULL,
@@ -43,7 +47,7 @@ standardization. Default \code{NULL} (no standardization). Values in (0, 1).}
 
 \item{n_cores}{Integer. Number of cores. Default \code{NULL} uses all minus one.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed for reproducibility.}
 

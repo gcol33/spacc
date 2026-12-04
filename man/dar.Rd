@@ -2,6 +2,10 @@
 % Please edit documentation in R/sar.R
 \name{dar}
 \alias{dar}
+\alias{as.data.frame.spacc_dar}
+\alias{plot.spacc_dar}
+\alias{print.spacc_dar}
+\alias{summary.spacc_dar}
 \alias{dar.default}
 \alias{dar.spacc}
 \alias{dar.spacc_hill}
@@ -22,7 +26,7 @@ dar(x, ...)
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -73,7 +77,7 @@ sites). Areas are in squared coordinate units. Default \code{"convex_hull"}.}
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

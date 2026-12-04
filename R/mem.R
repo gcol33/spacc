@@ -49,6 +49,7 @@
 #' mem <- spatialEigenvectors(coords)
 #' print(mem)
 #'
+#' @aliases as.data.frame.spacc_mem plot.spacc_mem print.spacc_mem summary.spacc_mem
 #' @export
 spatialEigenvectors <- function(coords,
                                  threshold = NULL,
@@ -210,6 +211,7 @@ mst_max_edge <- function(D, n) {
 #' print(part)
 #' }
 #'
+#' @aliases plot.spacc_mem_partition print.spacc_mem_partition summary.spacc_mem_partition
 #' @export
 spatialPartition <- function(x, mem, metric = NULL,
                               forward = TRUE, alpha = 0.05) {

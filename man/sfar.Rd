@@ -2,6 +2,9 @@
 % Please edit documentation in R/sar.R
 \name{sfar}
 \alias{sfar}
+\alias{plot.spacc_sfar}
+\alias{print.spacc_sfar}
+\alias{summary.spacc_sfar}
 \title{Fit the species-fragmented area relationship (SFAR)}
 \usage{
 sfar(object, patches, dispersal, scaling = c(1.5, 1), ...)

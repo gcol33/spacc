@@ -27,7 +27,7 @@ test_that("spaccBeta queries the spatial tree above the threshold like spacc", {
              parallel = FALSE, progress = FALSE)
   b <- spaccBeta(species, coords, n_seeds = 3, method = "nn_walk", seed = 5,
                  parallel = FALSE, progress = FALSE)
-  expect_identical(a$backend, "kdtree")
+  expect_identical(a$backend, "index")
   expect_identical(b$orders, a$orders)
 
   # the cumulative distance still steps along the visited sites

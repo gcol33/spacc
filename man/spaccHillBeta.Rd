@@ -2,6 +2,10 @@
 % Please edit documentation in R/hill.R
 \name{spaccHillBeta}
 \alias{spaccHillBeta}
+\alias{as.data.frame.spacc_hill_beta}
+\alias{plot.spacc_hill_beta}
+\alias{print.spacc_hill_beta}
+\alias{summary.spacc_hill_beta}
 \title{Partition accumulated Hill numbers into alpha, beta and gamma}
 \usage{
 spaccHillBeta(
@@ -12,7 +16,7 @@ spaccHillBeta(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   focal_points = NULL,
@@ -39,7 +43,7 @@ Not needed (\code{NULL}, the default) when the order reads no positions:
 
 \item{n_cores}{Integer. Number of cores. Default \code{NULL}.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

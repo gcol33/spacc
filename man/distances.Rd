@@ -2,6 +2,8 @@
 % Please edit documentation in R/distances.R
 \name{distances}
 \alias{distances}
+\alias{plot.spacc_dist}
+\alias{print.spacc_dist}
 \title{Compute a distance matrix between sites}
 \usage{
 distances(x, method = NULL, fun = NULL, which = NULL)

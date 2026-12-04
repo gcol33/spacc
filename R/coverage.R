@@ -27,7 +27,7 @@
 #'   `Inf` assumes sampling with replacement. See Details.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
 #'   and store per-site coverage, richness and individuals at `map_k` sites
@@ -120,6 +120,7 @@
 #' interp <- interpolateCoverage(cov, target = c(0.90, 0.95))
 #' }
 #'
+#' @aliases as.data.frame.spacc_coverage plot.spacc_coverage print.spacc_coverage summary.spacc_coverage
 #' @export
 spaccCoverage <- function(x,
                           coords = NULL,
@@ -130,7 +131,7 @@ spaccCoverage <- function(x,
                           n_units = NULL,
                           parallel = TRUE,
                           n_cores = NULL,
-                          progress = TRUE,
+                          progress = interactive(),
                           seed = NULL,
                           map = FALSE,
                           map_k = NULL,
@@ -339,6 +340,7 @@ interpolateCoverage <- function(x, target = c(0.90, 0.95, 0.99)) {
 #' print(ext)
 #' }
 #'
+#' @aliases plot.spacc_coverage_ext print.spacc_coverage_ext summary.spacc_coverage_ext
 #' @export
 extrapolateCoverage <- function(x, target_coverage = c(0.90, 0.95, 0.99), q = 0) {
   stopifnot("x must be a spacc_coverage or spacc_hill_coverage object" =

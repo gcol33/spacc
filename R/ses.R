@@ -38,7 +38,7 @@
 #' @param parallel Logical. Use parallel processing for the underlying analysis?
 #'   Default `TRUE`.
 #' @param n_cores Integer. Number of cores. Default `NULL` (auto-detect).
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed for reproducibility.
 #'
 #' @return An object of class `spacc_ses` containing:
@@ -129,6 +129,7 @@
 #' print(result)
 #' }
 #'
+#' @aliases as.data.frame.spacc_ses plot.spacc_ses print.spacc_ses summary.spacc_ses
 #' @export
 ses <- function(x, species,
                 coords = NULL,
@@ -138,7 +139,7 @@ ses <- function(x, species,
                 n_perm = 999L,
                 parallel = TRUE,
                 n_cores = NULL,
-                progress = TRUE,
+                progress = interactive(),
                 seed = NULL) {
 
   null_model <- match.arg(null_model)
@@ -558,10 +559,9 @@ print.spacc_ses <- function(x, ...) {
   cat(sprintf("Metric: %s\n", x$metric))
   cat(sprintf("Null model: %s (%d permutations)\n", x$null_model, x$n_valid))
   cat(sprintf("SES range: [%.2f, %.2f]\n", min(x$ses), max(x$ses)))
-  cat(sprintf("Mean SES: %.2f\n", mean(x$ses)))
 
   n_sig <- sum(x$p_value < 0.05)
-  cat(sprintf("Significant (p < 0.05): %d / %d values (%.0f%%)\n",
+  cat(sprintf("Values with p < 0.05: %d / %d (%.0f%%)\n",
               n_sig, length(x$p_value), 100 * n_sig / length(x$p_value)))
   invisible(x)
 }

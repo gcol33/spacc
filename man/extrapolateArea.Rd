@@ -2,6 +2,10 @@
 % Please edit documentation in R/extrapolate_area.R
 \name{extrapolateArea}
 \alias{extrapolateArea}
+\alias{as.data.frame.spacc_area}
+\alias{plot.spacc_area}
+\alias{print.spacc_area}
+\alias{summary.spacc_area}
 \title{Extrapolate richness to a larger area (Ugland T-S curve)}
 \usage{
 extrapolateArea(
@@ -14,7 +18,7 @@ extrapolateArea(
   R = 200L,
   level = 0.95,
   seed = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 }
 \arguments{
@@ -42,7 +46,7 @@ interval. Default 200.}
 
 \item{seed}{Optional integer for reproducibility.}
 
-\item{progress}{Logical. Show a progress message. Default \code{TRUE}.}
+\item{progress}{Logical. Show a progress message. Default \code{interactive()}, so on in an interactive session and off in scripts.}
 }
 \value{
 An object of class \code{spacc_area} with components:

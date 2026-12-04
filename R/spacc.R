@@ -58,12 +58,14 @@
 #'     index for >500 sites.
 #'   - `"exact"`: Always scan all unvisited sites (`nn_walk` from a
 #'     precomputed distance matrix).
-#'   - `"kdtree"`: Always use the index, for Euclidean and haversine
+#'   - `"index"`: Always use the index, for Euclidean and haversine
 #'     distances. For `nn_walk` it is a ball tree from which visited sites
 #'     are removed; for `kncn` a heap of the unvisited sites' distances from
 #'     earlier centroids, of which only those the centroid's movement could
 #'     make the nearest are evaluated again. Faster for large datasets, no
 #'     distance matrix needed.
+#'   `"kdtree"`, the name of `"index"` before version 1.1.1, is accepted
+#'   with a deprecation warning.
 #'   Both backends return the same orders. A supplied distance matrix
 #'   (`spacc_dist` coordinates or the spatiotemporal composite built from
 #'   `time`) is always used as given, so those inputs take the exact backend.
@@ -72,7 +74,7 @@
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of threads the seeds are spread over.
 #'   Default `NULL` uses `detectCores() - 1`.
-#' @param progress Logical. Show progress bar? Default `TRUE`.
+#' @param progress Logical. Show progress bar? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param groups Optional. A factor, character, or integer vector of length
 #'   `ncol(x)` assigning each species (column) to a group. When provided,
 #'   separate accumulation curves are computed for each group using the
@@ -168,20 +170,21 @@
 #' autocorrelated structure of biological communities into sample-based
 #' rarefaction. Community Ecology, 10, 209-214.
 #'
+#' @aliases as.data.frame.spacc print.spacc print.summary.spacc summary.spacc
 #' @export
 spacc <- function(x,
                   coords = NULL,
                   n_seeds = 50L,
                   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                   distance = c("euclidean", "haversine"),
-                  backend = c("auto", "exact", "kdtree"),
+                  backend = c("auto", "exact", "index"),
                   support = NULL,
                   include_halo = TRUE,
                   sigma = NULL,
                   cone_width = pi / 4,
                   parallel = TRUE,
                   n_cores = NULL,
-                  progress = TRUE,
+                  progress = interactive(),
                   groups = NULL,
                   time = NULL,
                   w_space = 1,
@@ -193,6 +196,11 @@ spacc <- function(x,
 
   method <- match.arg(method)
   distance <- match.arg(distance)
+  if (identical(backend, "kdtree")) {
+    warning('backend = "kdtree" is deprecated; use backend = "index".',
+            call. = FALSE)
+    backend <- "index"
+  }
   backend <- match.arg(backend)
   call <- match.call()
 
@@ -589,6 +597,7 @@ spacc <- function(x,
 #' plot(wf)
 #' }
 #'
+#' @aliases as.data.frame.spacc_wavefront plot.spacc_wavefront print.spacc_wavefront summary.spacc_wavefront
 #' @export
 spaccWavefront <- function(x,
                       coords,
@@ -597,7 +606,7 @@ spaccWavefront <- function(x,
                       dr = NULL,
                       n_steps = 50L,
                       distance = c("euclidean", "haversine"),
-                      progress = TRUE,
+                      progress = interactive(),
                       seed = NULL) {
 
   distance <- match.arg(distance)
@@ -717,13 +726,14 @@ plot.spacc_wavefront <- function(x, ci = TRUE, ci_alpha = 0.3,
 #' Soininen, J., McDonald, R. & Hillebrand, H. (2007). The distance decay of
 #' similarity in ecological communities. Ecography, 30, 3-12.
 #'
+#' @aliases as.data.frame.spacc_decay plot.spacc_decay print.spacc_decay print.summary.spacc_decay summary.spacc_decay
 #' @export
 distanceDecay <- function(x,
                            coords,
                            n_seeds = 50L,
                            breaks = NULL,
                            distance = c("euclidean", "haversine"),
-                           progress = TRUE,
+                           progress = interactive(),
                            seed = NULL) {
 
   distance <- match.arg(distance)

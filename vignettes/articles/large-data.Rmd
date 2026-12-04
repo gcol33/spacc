@@ -68,8 +68,7 @@ centroid, which moves little from one step to the next. The index keeps
 each unvisited site's distance from an earlier centroid, and a site's
 distance is computed again only when the centroid has since moved far
 enough for that site to be the nearest. The `backend` element of the
-result records the choice; the index is labelled `kdtree`, the value of
-the `backend` argument that selects it.
+result records the choice.
 
 ```{r auto}
 small <- sim_survey(400)
@@ -94,7 +93,7 @@ same_orders <- function(method) {
   e <- spacc(large$species, large$coords, method = method,
              backend = "exact", n_seeds = 20, seed = 1, progress = FALSE)
   k <- spacc(large$species, large$coords, method = method,
-             backend = "kdtree", n_seeds = 20, seed = 1, progress = FALSE)
+             backend = "index", n_seeds = 20, seed = 1, progress = FALSE)
   identical(e$orders, k$orders)
 }
 c(nn_walk = same_orders("nn_walk"), kncn = same_orders("kncn"))
@@ -107,9 +106,9 @@ The chunk below times 50 seeds of each rule and backend at 2,000 and
 
 ```{r bench, cache = TRUE}
 grid <- expand.grid(method = c("knn", "kncn", "nn_walk"),
-                    backend = c("exact", "kdtree"), n = c(2000, 5000),
+                    backend = c("exact", "index"), n = c(2000, 5000),
                     stringsAsFactors = FALSE)
-grid <- grid[!(grid$method == "knn" & grid$backend == "kdtree"), ]
+grid <- grid[!(grid$method == "knn" & grid$backend == "index"), ]
 grid$seconds <- NA_real_
 for (i in seq_len(nrow(grid))) {
   d <- sim_survey(grid$n[i])
@@ -144,10 +143,10 @@ c(knn = timed(spacc(big$species, big$coords, method = "knn",
                            backend = "exact", n_seeds = 50,
                            progress = FALSE)),
   kncn_tree = timed(spacc(big$species, big$coords, method = "kncn",
-                          backend = "kdtree", n_seeds = 50,
+                          backend = "index", n_seeds = 50,
                           progress = FALSE)),
   nn_walk_tree = timed(spacc(big$species, big$coords, method = "nn_walk",
-                             backend = "kdtree", n_seeds = 50,
+                             backend = "index", n_seeds = 50,
                              progress = FALSE)))
 ```
 
@@ -164,7 +163,7 @@ lonlat_survey <- function(n) {
   d$coords <- data.frame(x = d$coords$x * 0.4 - 10, y = d$coords$y * 0.35 + 35)
   d
 }
-hav <- expand.grid(backend = c("exact", "kdtree"), n = c(1000, 4000),
+hav <- expand.grid(backend = c("exact", "index"), n = c(1000, 4000),
                    stringsAsFactors = FALSE)
 hav$seconds <- mapply(function(backend, n) {
   d <- lonlat_survey(n)

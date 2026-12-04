@@ -288,7 +288,7 @@ test_that("compareModels S3 methods work", {
   cm <- compareModels(sac, models = c("michaelis-menten", "asymptotic"))
 
   # print
-  expect_output(print(cm), "SAR Model Comparison")
+  expect_output(print(cm), "Curve model comparison")
 
   # coef
   co <- coef(cm)

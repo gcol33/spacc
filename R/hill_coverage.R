@@ -17,7 +17,7 @@
 #' @param distance Character. Distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores. Default `NULL` uses all minus one.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed for reproducibility.
 #' @param method Character. Accumulation method, one of those of [spacc()]:
 #'   `"knn"` (default), `"kncn"`, `"nn_walk"`, `"random"`, `"gaussian"`,
@@ -77,6 +77,7 @@
 #' summary(hc2)
 #' }
 #'
+#' @aliases as.data.frame.spacc_hill_coverage plot.spacc_hill_coverage print.spacc_hill_coverage summary.spacc_hill_coverage
 #' @export
 spaccHillCoverage <- function(x,
                                coords = NULL,
@@ -86,7 +87,7 @@ spaccHillCoverage <- function(x,
                                distance = c("euclidean", "haversine"),
                                parallel = TRUE,
                                n_cores = NULL,
-                               progress = TRUE,
+                               progress = interactive(),
                                seed = NULL,
                                method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                                focal_points = NULL,
@@ -176,7 +177,7 @@ spaccHillCoverage <- function(x,
 #' @export
 print.spacc_hill_coverage <- function(x, ...) {
   .print_curves(x, "spacc Hill + Coverage",
-                sprintf("Orders (q): %s", paste(x$q, collapse = ", ")),
+                sprintf("q: %s", paste(x$q, collapse = ", ")),
                 sprintf("Mean final coverage: %.3f", mean(x$coverage[, x$n_sites])),
                 if (!is.null(x$target_coverage)) {
                   sprintf("Target coverage: %s", paste(x$target_coverage, collapse = ", "))

@@ -2,6 +2,10 @@
 % Please edit documentation in R/diversity.R
 \name{alphaDiversity}
 \alias{alphaDiversity}
+\alias{as.data.frame.spacc_alpha}
+\alias{plot.spacc_alpha}
+\alias{print.spacc_alpha}
+\alias{summary.spacc_alpha}
 \title{Compute alpha diversity per site}
 \usage{
 alphaDiversity(x, q = c(0, 1, 2), coords = NULL)

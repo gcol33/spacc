@@ -12,6 +12,8 @@
 #'   \[0, 1\] scale (proportion of total species). This compares the **shape**
 #'   of accumulation rather than absolute species counts. Default `FALSE`.
 #' @param n_perm Integer. Number of permutations/bootstrap replicates. Default 999.
+#' @param seed Integer or `NULL`. Seed of the random number generator for the
+#'   permutations or bootstrap replicates; `NULL` uses the current state.
 #' @param ... Additional arguments passed to comparison methods.
 #'
 #' @return An object of class `spacc_comp` containing:
@@ -83,11 +85,13 @@
 #' Statistical Applications in Genetics and Molecular Biology, 9, Article 39.
 #' \doi{10.2202/1544-6115.1585}
 #'
+#' @aliases as.data.frame.spacc_comp plot.spacc_comp print.spacc_comp print.summary.spacc_comp summary.spacc_comp
 #' @export
 compare <- function(x, y, method = c("permutation", "bootstrap", "auc"),
-                    normalize = FALSE, n_perm = 999L, ...) {
+                    normalize = FALSE, n_perm = 999L, seed = NULL, ...) {
 
   method <- match.arg(method)
+  if (!is.null(seed)) set.seed(seed)
 
   stopifnot(
     "x must be a spacc object" = inherits(x, "spacc"),
@@ -217,44 +221,56 @@ compare <- function(x, y, method = c("permutation", "bootstrap", "auc"),
 
 #' @export
 print.spacc_comp <- function(x, ...) {
-  cat("Comparison:", x$x_name, "vs", x$y_name, "\n")
-  cat(strrep("-", 40), "\n")
-  cat(sprintf("Method: %s (n=%d)\n", x$method, x$n_perm))
-  if (isTRUE(x$normalized)) cat("Normalized: yes (shape comparison)\n")
-  cat(sprintf("AUC difference: %.1f", x$auc_diff))
-  if (!is.na(x$p_value)) {
-    sig <- ifelse(x$p_value < 0.001, "***",
-           ifelse(x$p_value < 0.01, "**",
-           ifelse(x$p_value < 0.05, "*", "")))
-    p_str <- if (x$p_value < 0.001) "p < 0.001" else sprintf("p = %.3f", x$p_value)
-    cat(sprintf(" (%s%s)\n", p_str, sig))
-  } else {
-    cat("\n")
-  }
-  if (!is.null(x$auc_diff_ci)) {
-    cat(sprintf("95%% bootstrap interval: %.1f to %.1f\n",
-                x$auc_diff_ci[1], x$auc_diff_ci[2]))
-  }
-  cat(sprintf("Saturation: %s at %d sites, %s at %d sites\n",
-              x$x_name, x$saturation_x,
-              x$y_name, x$saturation_y))
-
-  # Interpretation
-  if (!is.na(x$p_value) && x$p_value < 0.05) {
-    if (x$saturation_x < x$saturation_y) {
-      cat(sprintf("\n%s saturates faster.\n", x$x_name))
-    } else if (x$saturation_x > x$saturation_y) {
-      cat(sprintf("\n%s saturates faster.\n", x$y_name))
-    }
-  }
+  cat(sprintf("spacc comparison: %s vs %s (%s)\n", x$x_name, x$y_name,
+              .comp_method_label(x)))
+  cat(sprintf("Area difference: %.1f%s\n", x$auc_diff, .comp_p_label(x)))
   invisible(x)
+}
+
+
+.comp_method_label <- function(x) {
+  label <- switch(x$method,
+    permutation = sprintf("permutation test, %d permutations", x$n_perm),
+    bootstrap = sprintf("bootstrap test, %d replicates", x$n_perm),
+    auc = "areas only")
+  if (isTRUE(x$normalized)) paste0(label, ", normalized curves") else label
+}
+
+
+.comp_p_label <- function(x) {
+  if (is.na(x$p_value)) return("")
+  sprintf(", p = %.3f", x$p_value)
 }
 
 
 #' @export
 summary.spacc_comp <- function(object, ...) {
-  print(object)
-  invisible(object)
+  structure(object, class = c("summary.spacc_comp", class(object)))
+}
+
+
+#' @export
+print.summary.spacc_comp <- function(x, ...) {
+  cat(sprintf("spacc comparison: %s vs %s\n", x$x_name, x$y_name))
+  cat(strrep("-", 40), "\n")
+  cat(sprintf("Test:             %s\n", .comp_method_label(x)))
+  cat(sprintf("Starting points:  %d (%s), %d (%s)\n", x$x$n_seeds, x$x_name,
+              x$y$n_seeds, x$y_name))
+  cat(sprintf("Mean area:        %.1f (%s), %.1f (%s)\n", x$auc_x, x$x_name,
+              x$auc_y, x$y_name))
+  cat(sprintf("Area difference:  %.1f\n", x$auc_diff))
+  if (!is.null(x$auc_diff_ci)) {
+    cat(sprintf("95%% bootstrap interval: %.1f to %.1f\n",
+                x$auc_diff_ci[1], x$auc_diff_ci[2]))
+  }
+  if (!is.na(x$p_value)) {
+    floor_p <- 1 / (x$n_perm + 1)
+    cat(sprintf("p value:          %.4f%s\n", x$p_value,
+                if (x$p_value <= floor_p + 1e-12) " (the smallest possible)" else ""))
+  }
+  cat(sprintf("90%% of final mean: %d sites (%s), %d sites (%s)\n",
+              x$saturation_x, x$x_name, x$saturation_y, x$y_name))
+  invisible(x)
 }
 
 

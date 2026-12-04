@@ -2,6 +2,10 @@
 % Please edit documentation in R/ses.R
 \name{ses}
 \alias{ses}
+\alias{as.data.frame.spacc_ses}
+\alias{plot.spacc_ses}
+\alias{print.spacc_ses}
+\alias{summary.spacc_ses}
 \title{Compute standardized effect sizes (SES) against null models}
 \usage{
 ses(
@@ -14,7 +18,7 @@ ses(
   n_perm = 999L,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL
 )
 }
@@ -63,7 +67,7 @@ Default \code{TRUE}.}
 
 \item{n_cores}{Integer. Number of cores. Default \code{NULL} (auto-detect).}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed for reproducibility.}
 }

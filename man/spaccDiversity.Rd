@@ -2,6 +2,8 @@
 % Please edit documentation in R/custom.R
 \name{spaccDiversity}
 \alias{spaccDiversity}
+\alias{plot.spacc_diversity}
+\alias{print.spacc_diversity}
 \title{Accumulate a custom diversity metric along a site order}
 \usage{
 spaccDiversity(
@@ -13,7 +15,7 @@ spaccDiversity(
   incidence = FALSE,
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -47,7 +49,7 @@ Ignored for \code{"collector"} (a single data-order curve). Default 50.}
 
 \item{distance}{Character. \code{"euclidean"} or \code{"haversine"}.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed for reproducibility.}
 

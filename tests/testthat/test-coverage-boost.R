@@ -571,7 +571,7 @@ test_that("summary.spacc_comp returns invisibly", {
 
   comp <- compare(sac1, sac2, n_perm = 10)
 
-  expect_output(summary(comp), "Comparison")
+  expect_output(print(summary(comp)), "smallest possible|p value")
 })
 
 

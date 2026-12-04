@@ -29,7 +29,7 @@
 #' @param distance Character. Site distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
 #'   and store per-site values at `map_k` sites for spatial mapping. Enables
@@ -100,6 +100,7 @@
 #' }
 #' }
 #'
+#' @aliases as.data.frame.spacc_phylo plot.spacc_phylo print.spacc_phylo summary.spacc_phylo
 #' @export
 spaccPhylo <- function(x,
                        coords = NULL,
@@ -111,7 +112,7 @@ spaccPhylo <- function(x,
                        distance = c("euclidean", "haversine"),
                        parallel = TRUE,
                        n_cores = NULL,
-                       progress = TRUE,
+                       progress = interactive(),
                        seed = NULL,
                        map = FALSE,
                        map_k = NULL,
@@ -392,7 +393,7 @@ spaccPhylo <- function(x,
 #' @param distance Character. Site distance method: `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param map Logical. If `TRUE`, run accumulation from every site as seed
 #'   and store per-site values at `map_k` sites for spatial mapping. Enables
@@ -486,6 +487,7 @@ spaccPhylo <- function(x,
 #' plot(func)
 #' }
 #'
+#' @aliases as.data.frame.spacc_func plot.spacc_func print.spacc_func summary.spacc_func
 #' @export
 spaccFunc <- function(x,
                       coords = NULL,
@@ -496,7 +498,7 @@ spaccFunc <- function(x,
                       distance = c("euclidean", "haversine"),
                       parallel = TRUE,
                       n_cores = NULL,
-                      progress = TRUE,
+                      progress = interactive(),
                       seed = NULL,
                       map = FALSE,
                       map_k = NULL,

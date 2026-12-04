@@ -22,7 +22,7 @@
 #' @param distance Character. `"euclidean"` or `"haversine"`.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of cores.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed.
 #' @param focal_points Optional focal points for `method = "knn"`. See [spacc()].
 #' @param focal_domain Optional polygonal focal domain. See [spacc()].
@@ -70,6 +70,7 @@
 #' plot(net)
 #' }
 #'
+#' @aliases as.data.frame.spacc_network plot.spacc_network print.spacc_network summary.spacc_network
 #' @export
 spaccNetwork <- function(interactions,
                          coords,
@@ -79,7 +80,7 @@ spaccNetwork <- function(interactions,
                          distance = c("euclidean", "haversine"),
                          parallel = TRUE,
                          n_cores = NULL,
-                         progress = TRUE,
+                         progress = interactive(),
                          seed = NULL,
                          focal_points = NULL,
                          focal_domain = NULL,

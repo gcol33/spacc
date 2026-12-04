@@ -45,6 +45,33 @@ changes.
 - `vignettes/` contains worked documentation.
 - `paper/` contains the manuscript and its figures.
 
+## Adding an ordering rule
+
+Every accumulation method is a rule for ordering sites, and every
+accumulation function works on the matrix of orders it produces. A new
+built-in rule needs three changes:
+
+1. Write the order generator in `src/core/accumulation_core.h`: a function
+   that fills one order (a permutation of the sites) given a starting point.
+   Read distances through the accessors (`SiteDistance` for coordinates,
+   `DistanceRows` for a supplied matrix), so the rule works for both.
+2. Export it from `src/orders.cpp` through the `OrderWorker` template, which
+   runs it in parallel over starting points, and add the new wrapper to
+   `utils::globalVariables()` in `R/zzz.R`.
+3. Add its branch to `.accumulation_orders()` in `R/spatial-orders.R`.
+
+Then run `Rcpp::compileAttributes()`, `devtools::document()` and the tests.
+Every accumulation function accepts the new method without further changes.
+
+## Adding a quantity
+
+A quantity that needs no compiled code is an R function of the pooled
+community, passed to `spaccDiversity()`. A compiled quantity is one struct
+with `scratch()` and `at_step()` methods, run by `OrderMetricWorker`
+(`src/parallel_utils.h`), plus one export. `at_step()` receives the nonzero
+entries of the site just added, so each update costs the number of species
+in that site.
+
 ## Pull requests
 
 1. Create a focused branch.

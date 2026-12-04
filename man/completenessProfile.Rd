@@ -2,6 +2,10 @@
 % Please edit documentation in R/completeness.R
 \name{completenessProfile}
 \alias{completenessProfile}
+\alias{as.data.frame.spacc_completeness}
+\alias{plot.spacc_completeness}
+\alias{print.spacc_completeness}
+\alias{summary.spacc_completeness}
 \title{Compute a sample completeness profile across diversity orders}
 \usage{
 completenessProfile(x, q = seq(0, 2, by = 0.2), coords = NULL)

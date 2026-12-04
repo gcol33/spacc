@@ -90,10 +90,10 @@ test_that("spacc with random method produces different curves than knn", {
 
 
 # ============================================================================
-# Test spatial tree backends - kdtree and exact
+# Test spatial tree backends - index and exact
 # ============================================================================
 
-test_that("spacc with kdtree backend works", {
+test_that("spacc with index backend works", {
   skip_on_cran()
 
   set.seed(42)
@@ -101,11 +101,11 @@ test_that("spacc with kdtree backend works", {
   species <- matrix(rbinom(30 * 15, 1, 0.3), nrow = 30)
 
   result <- spacc(species, coords, n_seeds = 3, method = "nn_walk",
-                  backend = "kdtree",
+                  backend = "index",
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")
-  expect_equal(result$backend, "kdtree")
+  expect_equal(result$backend, "index")
 })
 
 
@@ -137,11 +137,11 @@ test_that("spacc with auto backend works", {
                   parallel = FALSE, progress = FALSE, seed = 1)
 
   expect_s3_class(result, "spacc")
-  expect_true(result$backend %in% c("exact", "kdtree"))
+  expect_true(result$backend %in% c("exact", "index"))
 })
 
 
-test_that("exact and kdtree backends give same results", {
+test_that("exact and index backends give same results", {
   skip_on_cran()
 
   set.seed(42)
@@ -152,7 +152,7 @@ test_that("exact and kdtree backends give same results", {
                         backend = "exact",
                         parallel = FALSE, progress = FALSE, seed = 1)
   result_tree <- spacc(species, coords, n_seeds = 3, method = "nn_walk",
-                       backend = "kdtree",
+                       backend = "index",
                        parallel = FALSE, progress = FALSE, seed = 1)
 
   # Results should be essentially identical

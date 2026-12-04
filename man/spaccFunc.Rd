@@ -2,6 +2,10 @@
 % Please edit documentation in R/phylofunc.R
 \name{spaccFunc}
 \alias{spaccFunc}
+\alias{as.data.frame.spacc_func}
+\alias{plot.spacc_func}
+\alias{print.spacc_func}
+\alias{summary.spacc_func}
 \title{Accumulate functional diversity along a site order}
 \usage{
 spaccFunc(
@@ -14,7 +18,7 @@ spaccFunc(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   map = FALSE,
   map_k = NULL,
@@ -58,7 +62,7 @@ with its four facets as \code{k_richness}, \code{k_biomass_evenness},
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

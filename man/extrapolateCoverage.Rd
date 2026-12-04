@@ -2,6 +2,9 @@
 % Please edit documentation in R/coverage.R
 \name{extrapolateCoverage}
 \alias{extrapolateCoverage}
+\alias{plot.spacc_coverage_ext}
+\alias{print.spacc_coverage_ext}
+\alias{summary.spacc_coverage_ext}
 \title{Extrapolate diversity beyond observed coverage}
 \usage{
 extrapolateCoverage(x, target_coverage = c(0.9, 0.95, 0.99), q = 0)

@@ -59,6 +59,7 @@
 #' plot(comp)
 #' }
 #'
+#' @aliases as.data.frame.spacc_completeness plot.spacc_completeness print.spacc_completeness summary.spacc_completeness
 #' @export
 completenessProfile <- function(x, q = seq(0, 2, by = 0.2),
                                  coords = NULL) {

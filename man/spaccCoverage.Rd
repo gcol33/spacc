@@ -2,6 +2,10 @@
 % Please edit documentation in R/coverage.R
 \name{spaccCoverage}
 \alias{spaccCoverage}
+\alias{as.data.frame.spacc_coverage}
+\alias{plot.spacc_coverage}
+\alias{print.spacc_coverage}
+\alias{summary.spacc_coverage}
 \title{Accumulate species with sample coverage tracking}
 \usage{
 spaccCoverage(
@@ -14,7 +18,7 @@ spaccCoverage(
   n_units = NULL,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   map = FALSE,
   map_k = NULL,
@@ -54,7 +58,7 @@ cells, a plot network). Requires \code{coverage = "chiu"}. \code{NULL} (default)
 
 \item{n_cores}{Integer. Number of cores.}
 
-\item{progress}{Logical. Show progress? Default \code{TRUE}.}
+\item{progress}{Logical. Show progress? Default \code{interactive()}, so on in an interactive session and off in scripts.}
 
 \item{seed}{Integer. Random seed.}
 

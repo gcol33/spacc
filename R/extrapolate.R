@@ -211,6 +211,7 @@
 #' print(fit)
 #' }
 #'
+#' @aliases as.data.frame.spacc_fit plot.spacc_fit print.spacc_fit summary.spacc_fit
 #' @export
 extrapolate <- function(object,
                         model = c("michaelis-menten", "lomolino", "asymptotic",
@@ -355,8 +356,6 @@ print.spacc_fit <- function(x, ...) {
     cat(sprintf("   RMSE: %.2f (%.1f%% of mean)\n",
                 x$gof$rmse, 100 * x$gof$rmse_rel))
   } else cat("\n")
-  cat(sprintf("Reliable to ~%.0f sites (2.5x sampled effort of %d)\n",
-              2.5 * x$max_effort, x$max_effort))
 
   if (!is.null(x$compare)) {
     cat(strrep("-", 38), "\n")
@@ -560,6 +559,7 @@ plot.spacc_fit <- function(x, extrapolate_to = NULL, interval = TRUE, ...) {
 #' print(cm)
 #' }
 #'
+#' @aliases as.data.frame.spacc_model_compare plot.spacc_model_compare print.spacc_model_compare summary.spacc_model_compare
 #' @export
 compareModels <- function(object,
                           models = c("michaelis-menten", "lomolino",
@@ -629,7 +629,7 @@ compareModels <- function(object,
 
 #' @export
 print.spacc_model_compare <- function(x, ...) {
-  cat("SAR Model Comparison\n")
+  cat("Curve model comparison\n")
   cat(strrep("-", 30), "\n")
 
   tbl <- x$table
@@ -646,6 +646,12 @@ print.spacc_model_compare <- function(x, ...) {
   cat(strrep("-", 30), "\n")
   if (!is.na(x$best_model)) {
     cat(sprintf("Best model: %s\n", x$best_model))
+  }
+  observed <- max(x$data$y)
+  below <- tbl$model[tbl$converged & tbl$asymptote < observed]
+  if (length(below)) {
+    cat(sprintf("Asymptote below the %.0f species observed: %s\n", observed,
+                paste(below, collapse = ", ")))
   }
   invisible(x)
 }
@@ -743,7 +749,7 @@ plot.spacc_model_compare <- function(x, extrapolate_to = NULL, ...) {
     ggplot2::labs(
       x = "Sites sampled",
       y = "Cumulative species",
-      title = "SAR Model Comparison",
+      title = "Curve model comparison",
       subtitle = sprintf("Best model: %s", x$best_model),
       color = "Model"
     ) +

@@ -26,7 +26,7 @@
 #' @param n_seeds Integer. Number of random starting points / orderings.
 #'   Ignored for `"collector"` (a single data-order curve). Default 50.
 #' @param distance Character. `"euclidean"` or `"haversine"`.
-#' @param progress Logical. Show progress? Default `TRUE`.
+#' @param progress Logical. Show progress? Default `interactive()`, so on in an interactive session and off in scripts.
 #' @param seed Integer. Random seed for reproducibility.
 #' @param focal_points Optional focal points passed to the canonical `knn`
 #'   ordering. See [spacc()].
@@ -58,13 +58,14 @@
 #'
 #' @seealso [spaccHill()], [spaccPhylo()], [spaccFunc()] for built-in metrics.
 #'
+#' @aliases plot.spacc_diversity print.spacc_diversity
 #' @export
 spaccDiversity <- function(x, coords = NULL, fun, ...,
                            method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
                            incidence = FALSE,
                            n_seeds = 50L,
                            distance = c("euclidean", "haversine"),
-                           progress = TRUE,
+                           progress = interactive(),
                            seed = NULL,
                            focal_points = NULL,
                            focal_domain = NULL,
@@ -135,7 +136,7 @@ spaccDiversity <- function(x, coords = NULL, fun, ...,
 
 #' @export
 print.spacc_diversity <- function(x, ...) {
-  cat(sprintf("spacc custom diversity: %d sites, %d species, %d ordering%s (%s)\n",
+  cat(sprintf("spacc custom diversity: %d sites, %d species, %d seed%s (%s)\n",
               x$n_sites, x$n_species, x$n_seeds,
               if (x$n_seeds == 1L) "" else "s", x$method))
   invisible(x)

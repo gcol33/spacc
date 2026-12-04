@@ -16,7 +16,7 @@
 #'   `"haversine"`.
 #' @param n_bins Integer. Number of distance bins for binned means in plots.
 #'   Default 50.
-#' @param progress Logical. Show progress messages? Default `TRUE`.
+#' @param progress Logical. Show progress messages? Default `interactive()`, so on in an interactive session and off in scripts.
 #'
 #' @return An object of class `spacc_beta_decay` containing:
 #'   \item{pairs}{Data.frame with columns `distance`, `dissimilarity`, `site_i`,
@@ -64,6 +64,7 @@
 #' plot(bd)
 #' }
 #'
+#' @aliases as.data.frame.spacc_beta_decay plot.spacc_beta_decay print.spacc_beta_decay summary.spacc_beta_decay
 #' @export
 betaDecay <- function(x,
                       coords,
@@ -71,7 +72,7 @@ betaDecay <- function(x,
                       model = c("all", "exponential", "power", "linear"),
                       distance = c("euclidean", "haversine"),
                       n_bins = 50L,
-                      progress = TRUE) {
+                      progress = interactive()) {
 
   index <- match.arg(index)
   model <- match.arg(model)

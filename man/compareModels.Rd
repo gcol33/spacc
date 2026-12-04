@@ -2,6 +2,10 @@
 % Please edit documentation in R/extrapolate.R
 \name{compareModels}
 \alias{compareModels}
+\alias{as.data.frame.spacc_model_compare}
+\alias{plot.spacc_model_compare}
+\alias{print.spacc_model_compare}
+\alias{summary.spacc_model_compare}
 \title{Compare asymptotic accumulation models}
 \usage{
 compareModels(

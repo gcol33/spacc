@@ -1,3 +1,24 @@
+# spacc 1.1.1
+
+* `backend = "kdtree"` is now `backend = "index"`: for `kncn` the index is a
+  heap with drift bounds, not a tree. `"kdtree"` still works, with a
+  deprecation warning.
+
+* `print()` of a `compare()` result is two lines (the test and the area
+  difference with its p value); `summary()` gives the full report, with the
+  mean area and the starting points of each curve and a note when the p value
+  is the smallest the number of permutations allows. Significance stars and
+  the line naming the curve that "saturates faster" are gone.
+* `compare()` takes `seed`, like `spacc()` and `ses()`.
+* `summary()` of a richness curve labels the quantiles across starting points
+  as a band, not a confidence interval, and names the site of the CV.
+* `print()` of an `extrapolate()` fit no longer prints a reliability range;
+  `compareModels()` is titled "Curve model comparison" and names the models
+  whose asymptote lies below the observed richness.
+* `print()` of `ses()` drops the mean SES over steps.
+* Hill orders print as `q: 0, 1, 2`; custom diversity counts seeds.
+* `progress` defaults to `interactive()` in every function.
+
 # spacc 1.1.0
 
 ## New features
