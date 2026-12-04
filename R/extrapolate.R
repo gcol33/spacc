@@ -13,8 +13,12 @@
   ),
   "lomolino" = list(
     fn = function(x, a, b, c) a / (1 + b^(log(c / x))),
+    # The curve rises with x only for b > 1 and c > 0; outside these bounds
+    # b^log(c / x) is undefined or decreasing.
     start = function(ym, xh) list(a = ym * 1.2, b = 2, c = xh),
-    algorithm = "default",
+    lower = function(ym, xh) c(ym * 0.5, 1 + 1e-6, 1e-6),
+    upper = function(ym, xh) c(Inf, Inf, Inf),
+    algorithm = "port",
     control = stats::nls.control(maxiter = 200)
   ),
   "asymptotic" = list(
@@ -35,9 +39,9 @@
     algorithm = "default",
     control = stats::nls.control()
   ),
-  "evt" = list(
-    # EVT-inspired triphasic SAR (Borda-de-Agua et al. 2025): mixture of two
-    # Weibull components capturing the small/intermediate/large-scale phases.
+  "weibull_mixture" = list(
+    # Mixture of two Weibull curves with separate scales and shapes and a
+    # mixing weight, so the curve can bend twice.
     fn = function(x, a, w, b1, c1, b2, c2)
       a * (w * (1 - exp(-(x / b1)^c1)) + (1 - w) * (1 - exp(-(x / b2)^c2))),
     start = function(ym, xh) list(a = ym * 1.3, w = 0.7,
@@ -73,8 +77,8 @@
     stop(sprintf("Unknown argument(s) passed on to nls(): %s",
                  paste(unknown, collapse = ", ")), call. = FALSE)
   }
-  if (model == "evt" && nrow(df) < 10) {
-    if (!quiet) warning("EVT model requires >= 10 data points; falling back to Weibull",
+  if (model == "weibull_mixture" && nrow(df) < 10) {
+    if (!quiet) warning("The Weibull mixture needs >= 10 data points; falling back to Weibull",
                         call. = FALSE)
     return(.fit_sar(df, "weibull", quiet = quiet, ...))
   }
@@ -140,8 +144,13 @@
 #'
 #' @param object A `spacc` object.
 #' @param model Character. Model to fit: `"michaelis-menten"` (default),
-#'   `"lomolino"`, `"asymptotic"`, `"weibull"`, `"logistic"`, or `"evt"`
-#'   (Extreme Value Theory, Borda-de-Agua et al. 2025).
+#'   `"lomolino"`, `"asymptotic"`, `"weibull"`, `"logistic"`, or
+#'   `"weibull_mixture"`, a mixture of two Weibull curves,
+#'   \eqn{a [w (1 - e^{-(x/b_1)^{c_1}}) + (1 - w)(1 - e^{-(x/b_2)^{c_2}})]},
+#'   that can bend twice, as the multiphasic species-area curves of
+#'   Borda-de-Agua et al. (2025) do; it is not their extreme-value model.
+#'   `"evt"`, its name before version 1.1.1, is accepted with a deprecation
+#'   warning.
 #' @param interval Character. How to build the asymptote confidence interval:
 #'   `"bootstrap"` (default) refits the model across resampled seed curves and
 #'   takes percentile bounds; `"profile"` uses the (over-confident) `nls`
@@ -181,11 +190,12 @@
 #' overestimate true richness, sometimes substantially, because the curve is far
 #' from saturation. The bootstrap interval quantifies the uncertainty of the
 #' fitted asymptote (curve-fit and across-seed variability) and is much wider
-#' than the `nls` profile interval, but it is *not* a calibrated interval for
-#' true total richness: it is centred on a possibly biased point estimate. For
-#' calibrated total-richness estimates prefer the nonparametric estimators
-#' [chao2()] / [iChao2()], which are unbiased on the same data. The printout
-#' shows their values alongside the asymptote for comparison.
+#' than the `nls` profile interval, but it is *not* an interval for true
+#' total richness: it is centred on a possibly biased point estimate. For the
+#' richness of the sampled community, the nonparametric estimators [chao2()] /
+#' [iChao2()] estimate from the numbers of species found in one and two sites;
+#' Chao2 is a lower bound, and both assume exchangeable sampling units. The
+#' printout shows their values alongside the asymptote for comparison.
 #'
 #' @references
 #' Lomolino, M.V. (2000). Ecology's most general, yet protean pattern: the
@@ -215,7 +225,7 @@
 #' @export
 extrapolate <- function(object,
                         model = c("michaelis-menten", "lomolino", "asymptotic",
-                                  "weibull", "logistic", "evt"),
+                                  "weibull", "logistic", "weibull_mixture"),
                         interval = c("bootstrap", "profile", "none"),
                         R = 200L,
                         level = 0.95,
@@ -224,6 +234,11 @@ extrapolate <- function(object,
                         warn_ratio = 2,
                         ...) {
 
+  if (identical(model, "evt")) {
+    warning('model = "evt" is deprecated; use model = "weibull_mixture".',
+            call. = FALSE)
+    model <- "weibull_mixture"
+  }
   model <- match.arg(model)
   interval <- match.arg(interval)
 
@@ -365,7 +380,7 @@ print.spacc_fit <- function(x, ...) {
       cat(sprintf("Without replacement (%d of %s units):  MoRE = %.1f\n",
                   x$max_effort, format(x$compare$n_units), x$compare$MoRE))
     }
-    cat("(prefer these for calibrated total-richness intervals; see ?extrapolate)\n")
+    cat("(estimates from species frequencies; see ?extrapolate)\n")
   }
   invisible(x)
 }
@@ -393,7 +408,7 @@ coef.spacc_fit <- function(object, ...) {
 
 #' Compute a confidence interval for an extrapolated asymptote
 #'
-#' Returns the calibrated bootstrap interval stored on the fit by default. With
+#' Returns the bootstrap interval stored on the fit by default. With
 #' `method = "profile"` the (over-confident) `nls` profile interval is computed
 #' instead. The interval is for the asymptote *parameter*; see the bias caveat
 #' in [extrapolate()].
@@ -540,7 +555,8 @@ plot.spacc_fit <- function(x, extrapolate_to = NULL, interval = TRUE, ...) {
 #' @param object A `spacc` object.
 #' @param models Character vector of models to fit. Defaults to all six:
 #'   `"michaelis-menten"`, `"lomolino"`, `"asymptotic"`, `"weibull"`,
-#'   `"logistic"`, `"evt"`.
+#'   `"logistic"`, `"weibull_mixture"` (`"evt"` is accepted with a
+#'   deprecation warning).
 #' @param ... Additional arguments passed to [extrapolate()].
 #'
 #' @return An object of class `spacc_model_compare` containing:
@@ -564,10 +580,14 @@ plot.spacc_fit <- function(x, extrapolate_to = NULL, interval = TRUE, ...) {
 compareModels <- function(object,
                           models = c("michaelis-menten", "lomolino",
                                      "asymptotic", "weibull",
-                                     "logistic", "evt"),
+                                     "logistic", "weibull_mixture"),
                           ...) {
 
   stopifnot("object must be a spacc object" = inherits(object, "spacc"))
+  if ("evt" %in% models) {
+    warning('model "evt" is deprecated; use "weibull_mixture".', call. = FALSE)
+    models[models == "evt"] <- "weibull_mixture"
+  }
   models <- match.arg(models, several.ok = TRUE)
 
   # Model comparison is about AIC, not intervals: skip the bootstrap and

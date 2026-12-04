@@ -21,7 +21,7 @@
 A 1-row matrix with the lower and upper bound for \code{a}.
 }
 \description{
-Returns the calibrated bootstrap interval stored on the fit by default. With
+Returns the bootstrap interval stored on the fit by default. With
 \code{method = "profile"} the (over-confident) \code{nls} profile interval is computed
 instead. The interval is for the asymptote \emph{parameter}; see the bias caveat
 in \code{\link[=extrapolate]{extrapolate()}}.

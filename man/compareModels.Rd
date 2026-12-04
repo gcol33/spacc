@@ -10,7 +10,8 @@
 \usage{
 compareModels(
   object,
-  models = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic", "evt"),
+  models = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic",
+    "weibull_mixture"),
   ...
 )
 }
@@ -19,7 +20,8 @@ compareModels(
 
 \item{models}{Character vector of models to fit. Defaults to all six:
 \code{"michaelis-menten"}, \code{"lomolino"}, \code{"asymptotic"}, \code{"weibull"},
-\code{"logistic"}, \code{"evt"}.}
+\code{"logistic"}, \code{"weibull_mixture"} (\code{"evt"} is accepted with a
+deprecation warning).}
 
 \item{...}{Additional arguments passed to \code{\link[=extrapolate]{extrapolate()}}.}
 }

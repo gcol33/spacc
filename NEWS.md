@@ -1,5 +1,23 @@
 # spacc 1.1.1
 
+* Starting sites are drawn without replacement while `n_seeds` does not
+  exceed the number of sites, so `n_seeds` equal to the number of sites starts
+  once from every site. Seeded `kncn`, `nn_walk`, `gaussian` and `cone` runs
+  therefore start from other sites than in 1.1.0.
+
+* `model = "evt"` of `extrapolate()` and `compareModels()` is now
+  `model = "weibull_mixture"`: it is a mixture of two Weibull curves, not the
+  extreme-value model of Borda-de-Agua et al. (2025). `"evt"` still works,
+  with a deprecation warning.
+* `summary()` of a `spacc` object shows the band halfway along the curve in
+  place of the band at the last site, which is a single value for a complete
+  curve.
+* The `extrapolate()` printout and help no longer call the nonparametric
+  estimators calibrated or unbiased.
+* The Lomolino model is fitted with `b > 1` and `c > 0`, the region where the
+  curve rises; before, a Gauss-Newton step outside it could stop the fit with
+  "Missing value or an infinity produced".
+
 * `backend = "kdtree"` is now `backend = "index"`: for `kncn` the index is a
   heap with drift bounds, not a tree. `"kdtree"` still works, with a
   deprecation warning.

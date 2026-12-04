@@ -5,7 +5,18 @@
 # R/extrapolate.R - Additional coverage
 # ===========================================================================
 
-test_that("extrapolate with evt model works", {
+test_that("model = 'evt' is a deprecated name of 'weibull_mixture'", {
+  set.seed(42)
+  species <- matrix(rbinom(40 * 15, 1, 0.3), nrow = 40)
+  coords <- data.frame(x = runif(40), y = runif(40))
+  sac <- spacc(species, coords, n_seeds = 5, progress = FALSE, seed = 1)
+  expect_warning(old <- extrapolate(sac, model = "evt", interval = "none"),
+                 "deprecated")
+  new <- extrapolate(sac, model = "weibull_mixture", interval = "none")
+  expect_equal(coef(old), coef(new))
+})
+
+test_that("extrapolate with the Weibull mixture works", {
   skip_on_cran()
 
   set.seed(42)
@@ -15,7 +26,7 @@ test_that("extrapolate with evt model works", {
   sac <- spacc(species, coords, n_seeds = 5, method = "knn",
                parallel = FALSE, progress = FALSE, seed = 1)
 
-  fit <- extrapolate(sac, model = "evt")
+  fit <- extrapolate(sac, model = "weibull_mixture")
 
   expect_s3_class(fit, "spacc_fit")
 })
@@ -37,7 +48,7 @@ test_that("extrapolate handles failed fit gracefully", {
                parallel = FALSE, progress = FALSE, seed = 1)
 
   # evt with very few points should warn and fallback
-  fit <- suppressWarnings(extrapolate(sac, model = "evt"))
+  fit <- suppressWarnings(extrapolate(sac, model = "weibull_mixture"))
   expect_s3_class(fit, "spacc_fit")
 })
 

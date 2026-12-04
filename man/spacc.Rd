@@ -49,7 +49,9 @@ ones every method uses, in place of \code{distance} (see Details).
 }}
 
 \item{n_seeds}{Integer. Number of random focal points or starting sites for
-uncertainty quantification. Default 50.}
+uncertainty quantification. Default 50. Starting sites are drawn without
+replacement while \code{n_seeds} does not exceed the number of sites, so
+\code{n_seeds} equal to the number of sites starts once from every site.}
 
 \item{method}{Character. Accumulation method:
 \itemize{
@@ -199,7 +201,7 @@ When \code{coords} is a \code{spacc_dist} object, or \code{time} is given, every
 takes its distances from that matrix (the space-time distance under
 \code{time}), which only holds distances between sites:
 \itemize{
-\item \code{knn} uses sites as focal points (drawn with replacement) and ranks the
+\item \code{knn} uses sites as focal points (drawn as the starting sites are) and ranks the
 other sites by their distance from the focal site, so \code{focal_points} and
 \code{focal_domain} are not available.
 \item \code{kncn} adds the unvisited site with the smallest sum of squared distances

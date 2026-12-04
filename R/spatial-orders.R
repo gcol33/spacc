@@ -224,12 +224,13 @@
   do.call(rbind, orders)
 }
 
-# Seed (or focal) sites of the orders: every site once, or n_seeds draws with
-# replacement from the seed pool.
+# Seed (or focal) sites of the orders: every site once, or n_seeds draws from
+# the seed pool, without replacement while the pool has enough sites, so that
+# n_seeds equal to the number of sites starts once from every site.
 .draw_seed_sites <- function(n_sites, n_seeds, all_sites, seed_pool) {
   if (all_sites) return(seq_len(n_sites))
   pool <- if (is.null(seed_pool)) seq_len(n_sites) else seed_pool
-  pool[sample.int(length(pool), n_seeds, replace = TRUE)]
+  pool[sample.int(length(pool), n_seeds, replace = n_seeds > length(pool))]
 }
 
 # Uniformly random site orders, one row per element of `first`: a whole

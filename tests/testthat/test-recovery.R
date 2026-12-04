@@ -217,6 +217,20 @@ test_that("extrapolate() warns on aggressive extrapolation and disagreement", {
   expect_warning(predict(fit, n = 100 * sac$n_sites), "beyond")
 })
 
+test_that("the Lomolino fit stays where the curve rises", {
+  set.seed(404)
+  d <- sim_clustered()
+  keep <- sample(nrow(d$comm), nrow(d$comm) %/% 2)
+  for (s in 1:5) {
+    sac <- spacc(d$comm[keep, ], d$xy[keep, ], method = "kncn",
+                 n_seeds = 40, seed = s, progress = FALSE)
+    fit <- suppressWarnings(extrapolate(sac, model = "lomolino",
+                                        interval = "none"))
+    expect_true(is.finite(fit$asymptote))
+    expect_gt(coef(fit)[["b"]], 1)
+  }
+})
+
 
 # ---- extrapolateArea(): area extrapolation is sane -----------------------
 test_that("extrapolateArea() interpolates the observed area and extrapolates up", {

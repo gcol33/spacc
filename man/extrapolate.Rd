@@ -10,7 +10,8 @@
 \usage{
 extrapolate(
   object,
-  model = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic", "evt"),
+  model = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic",
+    "weibull_mixture"),
   interval = c("bootstrap", "profile", "none"),
   R = 200L,
   level = 0.95,
@@ -24,8 +25,13 @@ extrapolate(
 \item{object}{A \code{spacc} object.}
 
 \item{model}{Character. Model to fit: \code{"michaelis-menten"} (default),
-\code{"lomolino"}, \code{"asymptotic"}, \code{"weibull"}, \code{"logistic"}, or \code{"evt"}
-(Extreme Value Theory, Borda-de-Agua et al. 2025).}
+\code{"lomolino"}, \code{"asymptotic"}, \code{"weibull"}, \code{"logistic"}, or
+\code{"weibull_mixture"}, a mixture of two Weibull curves,
+\eqn{a [w (1 - e^{-(x/b_1)^{c_1}}) + (1 - w)(1 - e^{-(x/b_2)^{c_2}})]},
+that can bend twice, as the multiphasic species-area curves of
+Borda-de-Agua et al. (2025) do; it is not their extreme-value model.
+\code{"evt"}, its name before version 1.1.1, is accepted with a deprecation
+warning.}
 
 \item{interval}{Character. How to build the asymptote confidence interval:
 \code{"bootstrap"} (default) refits the model across resampled seed curves and
@@ -78,11 +84,12 @@ clustered or strongly under-sampled presence-absence data it tends to
 overestimate true richness, sometimes substantially, because the curve is far
 from saturation. The bootstrap interval quantifies the uncertainty of the
 fitted asymptote (curve-fit and across-seed variability) and is much wider
-than the \code{nls} profile interval, but it is \emph{not} a calibrated interval for
-true total richness: it is centred on a possibly biased point estimate. For
-calibrated total-richness estimates prefer the nonparametric estimators
-\code{\link[=chao2]{chao2()}} / \code{\link[=iChao2]{iChao2()}}, which are unbiased on the same data. The printout
-shows their values alongside the asymptote for comparison.
+than the \code{nls} profile interval, but it is \emph{not} an interval for true
+total richness: it is centred on a possibly biased point estimate. For the
+richness of the sampled community, the nonparametric estimators \code{\link[=chao2]{chao2()}} /
+\code{\link[=iChao2]{iChao2()}} estimate from the numbers of species found in one and two sites;
+Chao2 is a lower bound, and both assume exchangeable sampling units. The
+printout shows their values alongside the asymptote for comparison.
 }
 
 \examples{

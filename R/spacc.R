@@ -16,7 +16,9 @@
 #'   - `NULL` (default) when the order reads no positions: `method = "random"`,
 #'     `"collector"`, or `order`.
 #' @param n_seeds Integer. Number of random focal points or starting sites for
-#'   uncertainty quantification. Default 50.
+#'   uncertainty quantification. Default 50. Starting sites are drawn without
+#'   replacement while `n_seeds` does not exceed the number of sites, so
+#'   `n_seeds` equal to the number of sites starts once from every site.
 #' @param method Character. Accumulation method:
 #'   - `"knn"`: fixed-focus spatially constrained rarefaction
 #'   - `"kncn"`: k-Nearest Centroid Neighbor (visit closest to centroid)
@@ -133,7 +135,7 @@
 #' When `coords` is a `spacc_dist` object, or `time` is given, every method
 #' takes its distances from that matrix (the space-time distance under
 #' `time`), which only holds distances between sites:
-#' - `knn` uses sites as focal points (drawn with replacement) and ranks the
+#' - `knn` uses sites as focal points (drawn as the starting sites are) and ranks the
 #'   other sites by their distance from the focal site, so `focal_points` and
 #'   `focal_domain` are not available.
 #' - `kncn` adds the unvisited site with the smallest sum of squared distances
@@ -627,7 +629,7 @@ spaccWavefront <- function(x,
 
   if (progress) cli_info(sprintf("Running wavefront expansion (%d seeds, %d steps)", n_seeds, n_steps))
 
-  seeds <- sample.int(n_sites, n_seeds, replace = TRUE)
+  seeds <- .draw_seed_sites(n_sites, n_seeds, all_sites = FALSE, seed_pool = NULL)
   result <- .radius_curves(species_pa, coord_data, dist_mat, distance, seeds, radius)
 
   if (progress) cli_success("Done")
@@ -756,7 +758,7 @@ distanceDecay <- function(x,
 
   if (progress) cli_info(sprintf("Computing distance-decay (%d seeds, %d distances)", n_seeds, length(breaks)))
 
-  seeds <- sample.int(n_sites, n_seeds, replace = TRUE)
+  seeds <- .draw_seed_sites(n_sites, n_seeds, all_sites = FALSE, seed_pool = NULL)
   curves <- .radius_curves(species_pa, coord_data, dist_mat, distance, seeds, breaks)$curves
 
   if (progress) cli_success("Done")

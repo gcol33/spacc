@@ -394,7 +394,7 @@ test_that("extrapolate with EVT model works", {
   sac <- spacc(species, coords, n_seeds = 5, parallel = FALSE, progress = FALSE)
 
   # EVT requires at least 10 data points
-  fit <- extrapolate(sac, model = "evt")
+  fit <- extrapolate(sac, model = "weibull_mixture")
 
   expect_s3_class(fit, "spacc_fit")
 })

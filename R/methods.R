@@ -84,11 +84,9 @@ print.summary.spacc <- function(x, ...) {
   cat("Seeds:           ", x$n_seeds, "\n")
   cat("Sites:           ", length(x$sites), "\n")
   cat("Total species:   ", x$n_species, "\n")
-  cat(sprintf("Final species:   %.1f (%.0f%% band: %.1f - %.1f)\n",
-              x$mean[length(x$mean)],
-              x$ci_level * 100,
-              x$lower[length(x$lower)],
-              x$upper[length(x$upper)]))
+  mid <- ceiling(length(x$sites) / 2)
+  cat(sprintf("Species at site %d: %.1f (%.0f%% band: %.1f - %.1f)\n",
+              mid, x$mean[mid], x$ci_level * 100, x$lower[mid], x$upper[mid]))
   cat(sprintf("%d%% of final:     %d sites\n",
               round(x$saturation_threshold * 100),
               x$saturation_point))
