@@ -137,8 +137,7 @@ print(result)
 #> Metric: richness
 #> Null model: curveball (19 permutations)
 #> SES range: [-5.37, 0.42]
-#> Mean SES: -0.54
-#> Significant (p < 0.05): 0 / 60 values (0%)
+#> Values with p < 0.05: 0 / 60 (0%)
 ```
 
 The SES curve traces the effect size along the accumulation steps. The

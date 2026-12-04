@@ -16,7 +16,7 @@ zetaDiversity(
   method = c("knn", "random"),
   distance = c("euclidean", "haversine"),
   seed = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 ```
 
@@ -57,7 +57,9 @@ zetaDiversity(
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 ## Value
 

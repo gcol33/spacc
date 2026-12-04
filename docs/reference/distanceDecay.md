@@ -11,7 +11,7 @@ distanceDecay(
   n_seeds = 50L,
   breaks = NULL,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL
 )
 ```

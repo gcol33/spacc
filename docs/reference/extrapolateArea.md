@@ -21,7 +21,7 @@ extrapolateArea(
   R = 200L,
   level = 0.95,
   seed = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 ```
 
@@ -71,7 +71,9 @@ extrapolateArea(
 
 - progress:
 
-  Logical. Show a progress message. Default `TRUE`.
+  Logical. Show a progress message. Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 ## Value
 

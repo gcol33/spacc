@@ -240,7 +240,7 @@ hc <- spaccHillCoverage(species, coords, q = c(0, 1, 2),
                         progress = FALSE, seed = 1)
 hc
 #> spacc Hill + Coverage: 60 sites, 20 species, 20 seeds
-#> Orders (q): 0, 1, 2
+#> q: 0, 1, 2
 #> Mean final coverage: 1.000
 #> Target coverage: 0.99
 sapply(hc$standardized, mean)

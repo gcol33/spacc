@@ -1,5 +1,72 @@
 # Changelog
 
+## spacc 1.1.1
+
+- Starting sites are drawn without replacement while `n_seeds` does not
+  exceed the number of sites, so `n_seeds` equal to the number of sites
+  starts once from every site. Seeded `kncn`, `nn_walk`, `gaussian` and
+  `cone` runs therefore start from other sites than in 1.1.0.
+
+- `model = "evt"` of
+  [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.md)
+  and
+  [`compareModels()`](https://gillescolling.com/spacc/reference/compareModels.md)
+  is now `model = "weibull_mixture"`: it is a mixture of two Weibull
+  curves, not the extreme-value model of Borda-de-Agua et al. (2025).
+  `"evt"` still works, with a deprecation warning.
+
+- [`summary()`](https://rdrr.io/r/base/summary.html) of a `spacc` object
+  shows the band halfway along the curve in place of the band at the
+  last site, which is a single value for a complete curve.
+
+- The
+  [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.md)
+  printout and help no longer call the nonparametric estimators
+  calibrated or unbiased.
+
+- The Lomolino model is fitted with `b > 1` and `c > 0`, the region
+  where the curve rises; before, a Gauss-Newton step outside it could
+  stop the fit with “Missing value or an infinity produced”.
+
+- `backend = "kdtree"` is now `backend = "index"`: for `kncn` the index
+  is a heap with drift bounds, not a tree. `"kdtree"` still works, with
+  a deprecation warning.
+
+- [`print()`](https://rdrr.io/r/base/print.html) of a
+  [`compare()`](https://gillescolling.com/spacc/reference/compare.md)
+  result is two lines (the test and the area difference with its p
+  value); [`summary()`](https://rdrr.io/r/base/summary.html) gives the
+  full report, with the mean area and the starting points of each curve
+  and a note when the p value is the smallest the number of permutations
+  allows. Significance stars and the line naming the curve that
+  “saturates faster” are gone.
+
+- [`compare()`](https://gillescolling.com/spacc/reference/compare.md)
+  takes `seed`, like
+  [`spacc()`](https://gillescolling.com/spacc/reference/spacc.md) and
+  [`ses()`](https://gillescolling.com/spacc/reference/ses.md).
+
+- [`summary()`](https://rdrr.io/r/base/summary.html) of a richness curve
+  labels the quantiles across starting points as a band, not a
+  confidence interval, and names the site of the CV.
+
+- [`print()`](https://rdrr.io/r/base/print.html) of an
+  [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.md)
+  fit no longer prints a reliability range;
+  [`compareModels()`](https://gillescolling.com/spacc/reference/compareModels.md)
+  is titled “Curve model comparison” and names the models whose
+  asymptote lies below the observed richness.
+
+- [`print()`](https://rdrr.io/r/base/print.html) of
+  [`ses()`](https://gillescolling.com/spacc/reference/ses.md) drops the
+  mean SES over steps.
+
+- Hill orders print as `q: 0, 1, 2`; custom diversity counts seeds.
+
+- `progress` defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html) in every
+  function.
+
 ## spacc 1.1.0
 
 ### New features

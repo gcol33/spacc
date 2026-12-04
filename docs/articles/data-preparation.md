@@ -130,9 +130,9 @@ round(as.matrix(d_geo)[1, ])
 spacc(x, d_geo, n_seeds = 4, seed = 1, progress = FALSE)$orders
 #>      [,1] [,2] [,3] [,4]
 #> [1,]    1    2    3    4
-#> [2,]    4    3    2    1
-#> [3,]    3    4    2    1
-#> [4,]    1    2    3    4
+#> [2,]    3    4    2    1
+#> [3,]    4    3    2    1
+#> [4,]    2    3    1    4
 ```
 
 A matrix holds distances between sites and nothing else, which changes

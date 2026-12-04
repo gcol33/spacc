@@ -14,7 +14,7 @@ spaccWavefront(
   dr = NULL,
   n_steps = 50L,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL
 )
 ```

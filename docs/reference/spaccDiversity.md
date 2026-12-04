@@ -18,7 +18,7 @@ spaccDiversity(
   incidence = FALSE,
   n_seeds = 50L,
   distance = c("euclidean", "haversine"),
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -74,7 +74,9 @@ spaccDiversity(
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - seed:
 

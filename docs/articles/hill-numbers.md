@@ -105,7 +105,7 @@ hill <- spaccHill(species, coords, q = c(0, 1, 2),
                   n_seeds = 20, progress = FALSE)
 hill
 #> spacc Hill numbers: 60 sites, 30 species, 20 seeds
-#> Orders (q): 0, 1, 2
+#> q: 0, 1, 2
 #> Method: knn
 ```
 

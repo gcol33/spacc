@@ -8,7 +8,8 @@ using AIC, BIC, delta-AIC, and Akaike weights.
 ``` r
 compareModels(
   object,
-  models = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic", "evt"),
+  models = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic",
+    "weibull_mixture"),
   ...
 )
 ```
@@ -23,7 +24,8 @@ compareModels(
 
   Character vector of models to fit. Defaults to all six:
   `"michaelis-menten"`, `"lomolino"`, `"asymptotic"`, `"weibull"`,
-  `"logistic"`, `"evt"`.
+  `"logistic"`, `"weibull_mixture"` (`"evt"` is accepted with a
+  deprecation warning).
 
 - ...:
 

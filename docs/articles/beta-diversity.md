@@ -205,7 +205,7 @@ hb <- spaccHillBeta(species, coords, q = c(0, 1, 2),
                     n_seeds = 15, progress = FALSE)
 hb
 #> spacc Hill beta diversity: 60 sites, 30 species, 15 seeds
-#> Orders (q): 0, 1, 2
+#> q: 0, 1, 2
 #>   q = 0: mean final beta = 1.99
 #>   q = 1: mean final beta = 2.56
 #>   q = 2: mean final beta = 3.24

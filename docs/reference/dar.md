@@ -20,7 +20,7 @@ dar(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -102,7 +102,9 @@ dar(x, area_method = c("convex_hull", "voronoi", "count"), ...)
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - seed:
 

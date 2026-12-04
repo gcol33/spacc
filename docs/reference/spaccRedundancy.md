@@ -21,7 +21,7 @@ spaccRedundancy(
   normalize = TRUE,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   focal_points = NULL,
   focal_domain = NULL,
@@ -89,7 +89,9 @@ spaccRedundancy(
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - seed:
 

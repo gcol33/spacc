@@ -49,7 +49,7 @@ species richness beyond the observed sampling effort."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,8 @@ species richness beyond the observed sampling effort.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">extrapolate</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"michaelis-menten"</span>, <span class="st">"lomolino"</span>, <span class="st">"asymptotic"</span>, <span class="st">"weibull"</span>, <span class="st">"logistic"</span>, <span class="st">"evt"</span><span class="op">)</span>,</span>
+<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"michaelis-menten"</span>, <span class="st">"lomolino"</span>, <span class="st">"asymptotic"</span>, <span class="st">"weibull"</span>, <span class="st">"logistic"</span>,</span>
+<span>    <span class="st">"weibull_mixture"</span><span class="op">)</span>,</span>
 <span>  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bootstrap"</span>, <span class="st">"profile"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  R <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
@@ -141,8 +142,13 @@ species richness beyond the observed sampling effort.</p>
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>Character. Model to fit: <code>"michaelis-menten"</code> (default),
-<code>"lomolino"</code>, <code>"asymptotic"</code>, <code>"weibull"</code>, <code>"logistic"</code>, or <code>"evt"</code>
-(Extreme Value Theory, Borda-de-Agua et al. 2025).</p></dd>
+<code>"lomolino"</code>, <code>"asymptotic"</code>, <code>"weibull"</code>, <code>"logistic"</code>, or
+<code>"weibull_mixture"</code>, a mixture of two Weibull curves,
+\(a [w (1 - e^{-(x/b_1)^{c_1}}) + (1 - w)(1 - e^{-(x/b_2)^{c_2}})]\),
+that can bend twice, as the multiphasic species-area curves of
+Borda-de-Agua et al. (2025) do; it is not their extreme-value model.
+<code>"evt"</code>, its name before version 1.1.1, is accepted with a deprecation
+warning.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
@@ -227,11 +233,12 @@ clustered or strongly under-sampled presence-absence data it tends to
 overestimate true richness, sometimes substantially, because the curve is far
 from saturation. The bootstrap interval quantifies the uncertainty of the
 fitted asymptote (curve-fit and across-seed variability) and is much wider
-than the <code>nls</code> profile interval, but it is <em>not</em> a calibrated interval for
-true total richness: it is centred on a possibly biased point estimate. For
-calibrated total-richness estimates prefer the nonparametric estimators
-<code><a href="chao2.html">chao2()</a></code> / <code><a href="iChao2.html">iChao2()</a></code>, which are unbiased on the same data. The printout
-shows their values alongside the asymptote for comparison.</p>
+than the <code>nls</code> profile interval, but it is <em>not</em> an interval for true
+total richness: it is centred on a possibly biased point estimate. For the
+richness of the sampled community, the nonparametric estimators <code><a href="chao2.html">chao2()</a></code> /
+<code><a href="iChao2.html">iChao2()</a></code> estimate from the numbers of species found in one and two sites;
+Chao2 is a lower bound, and both assume exchangeable sampling units. The
+printout shows their values alongside the asymptote for comparison.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

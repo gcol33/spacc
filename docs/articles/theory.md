@@ -486,7 +486,7 @@ the speed differs.
 
 e <- spacc(species, coords, method = "nn_walk", backend = "exact",
            n_seeds = 30, progress = FALSE, seed = 7)
-k <- spacc(species, coords, method = "nn_walk", backend = "kdtree",
+k <- spacc(species, coords, method = "nn_walk", backend = "index",
            n_seeds = 30, progress = FALSE, seed = 7)
 identical(e$curves, k$curves)
 #> [1] TRUE

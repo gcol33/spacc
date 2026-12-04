@@ -73,9 +73,9 @@ nonlinear model to it by least squares through
 [`stats::nls()`](https://rdrr.io/r/stats/nls.html), and reads the
 model’s asymptote as the estimate of total richness. The `model`
 argument takes `"michaelis-menten"` (the default), `"lomolino"`,
-`"asymptotic"`, `"weibull"`, `"logistic"` or `"evt"`; [The asymptotic
-models](#the-asymptotic-models) gives their equations. The curve comes
-from 30 random starting sites.
+`"asymptotic"`, `"weibull"`, `"logistic"` or `"weibull_mixture"`; [The
+asymptotic models](#the-asymptotic-models) gives their equations. The
+curve comes from 30 random starting sites.
 
 ``` r
 
@@ -136,11 +136,10 @@ The solid line is the observed mean curve, the dashed line the fitted
 model extended past the data, the shaded band the bootstrap prediction
 interval and the dotted horizontal line the estimated asymptote.
 
-### Fitting the EVT mixture
+### Fitting the Weibull mixture
 
-The extreme value theory model of Borda-de-Agua et al. (2025) represents
-the species-area relationship as a two-component Weibull mixture.
-Empirical species-area relationships are often triphasic: a steep
+Empirical species-area relationships are often triphasic (Borda-de-Agua
+et al. 2025, who derive such curves from extreme value theory): a steep
 small-scale phase, a shallower intermediate phase and a second
 steepening at very large extents. A single saturating curve cannot bend
 twice, so the mixture sums two Weibull components with separate scales
@@ -151,18 +150,17 @@ curve has fewer than ten accumulation points.
 ``` r
 
 set.seed(3)
-fit_evt <- extrapolate(sac, model = "evt")
-fit_evt
-#> Extrapolation: evt 
+fit_mix <- extrapolate(sac, model = "weibull_mixture")
+fit_mix
+#> Extrapolation: weibull_mixture 
 #> -------------------------------------- 
 #> Estimated asymptote: 50.1 species
 #> 95% CI (bootstrap):       49.8 - 55.2
 #> Observed:            50.0 species (100% of estimated)
 #> AIC: -68.3   RMSE: 0.16 (0.3% of mean)
-#> Reliable to ~250 sites (2.5x sampled effort of 100)
 #> -------------------------------------- 
 #> Nonparametric:  chao2 = 50.0   iChao2 = 50.0
-#> (prefer these for calibrated total-richness intervals; see ?extrapolate)
+#> (estimates from species frequencies; see ?extrapolate)
 ```
 
 Its asymptote lies within half a species of the single Weibull’s, and
@@ -185,16 +183,17 @@ printed table lists the best model first and stars it.
 set.seed(4)
 cm <- compareModels(sac)
 cm
-#> SAR Model Comparison
+#> Curve model comparison
 #> ------------------------------ 
-#>   evt                  AIC:    -68.3  dAIC:    0.0  w: 1.000  S_max:   50.1 *
+#>   weibull_mixture      AIC:    -68.3  dAIC:    0.0  w: 1.000  S_max:   50.1 *
 #>   weibull              AIC:     30.5  dAIC:   98.9  w: 0.000  S_max:   50.3
 #>   lomolino             AIC:    145.7  dAIC:  214.0  w: 0.000  S_max:   51.5
 #>   michaelis-menten     AIC:    180.2  dAIC:  248.5  w: 0.000  S_max:   50.8
 #>   logistic             AIC:    186.0  dAIC:  254.4  w: 0.000  S_max:   49.9
 #>   asymptotic           AIC:    405.7  dAIC:  474.0  w: 0.000  S_max:   49.3
 #> ------------------------------ 
-#> Best model: evt
+#> Best model: weibull_mixture
+#> Asymptote below the 50 species observed: logistic, asymptotic
 ```
 
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
@@ -205,7 +204,7 @@ the same columns for further use.
 as.data.frame(cm)[, c("model", "AIC", "delta_AIC", "AIC_weight",
                       "converged")]
 #>              model       AIC delta_AIC    AIC_weight converged
-#> 1              evt -68.33915   0.00000  1.000000e+00      TRUE
+#> 1  weibull_mixture -68.33915   0.00000  1.000000e+00      TRUE
 #> 2          weibull  30.52917  98.86832  3.396387e-22      TRUE
 #> 3         lomolino 145.68768 214.02683  3.347068e-47      TRUE
 #> 4 michaelis-menten 180.18855 248.52771  1.078684e-54      TRUE
@@ -280,10 +279,9 @@ best
 #> 95% CI (bootstrap):       49.9 - 50.7
 #> Observed:            50.0 species (99% of estimated)
 #> AIC: 30.5   RMSE: 0.27 (0.6% of mean)
-#> Reliable to ~250 sites (2.5x sampled effort of 100)
 #> -------------------------------------- 
 #> Nonparametric:  chao2 = 50.0   iChao2 = 50.0
-#> (prefer these for calibrated total-richness intervals; see ?extrapolate)
+#> (estimates from species frequencies; see ?extrapolate)
 ```
 
 A small residual confirms that the model tracks the observed range but

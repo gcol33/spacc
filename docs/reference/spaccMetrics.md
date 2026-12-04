@@ -16,7 +16,7 @@ spaccMetrics(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE
+  progress = interactive()
 )
 ```
 
@@ -61,7 +61,9 @@ spaccMetrics(
 
 - progress:
 
-  Logical. Show progress bar? Default `TRUE`.
+  Logical. Show progress bar? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 ## Value
 

@@ -108,9 +108,9 @@ summary(sac)
 #> Seeds:            30 
 #> Sites:            80 
 #> Total species:    40 
-#> Final species:   40.0 (95% CI: 40.0 - 40.0)
-#> Saturation (90%): 18 sites
-#> CV at midpoint:  0.9%
+#> Species at site 40: 39.9 (95% band: 39.0 - 40.0)
+#> 90% of final:     18 sites
+#> CV at site 40:   0.9%
 ```
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the mean
@@ -176,13 +176,8 @@ seeds between them.
 
 set.seed(1)
 compare(sac, rnd, n_perm = 199)
-#> Comparison: sac vs rnd 
-#> ---------------------------------------- 
-#> Method: permutation (n=199)
-#> AUC difference: -114.9 (p = 0.005**)
-#> Saturation: sac at 18 sites, rnd at 9 sites
-#> 
-#> rnd saturates faster.
+#> spacc comparison: sac vs rnd (permutation test, 199 permutations)
+#> Area difference: -114.0, p = 0.005
 ```
 
 Six other ordering rules and user-supplied orders are compared in
@@ -417,10 +412,9 @@ fit
 #> 95% CI (bootstrap):       40.8 - 48.7
 #> Observed:            40.0 species (94% of estimated)
 #> AIC: 170.0   RMSE: 0.67 (1.8% of mean)
-#> Reliable to ~200 sites (2.5x sampled effort of 80)
 #> -------------------------------------- 
 #> Nonparametric:  chao2 = 40.0   iChao2 = 40.0
-#> (prefer these for calibrated total-richness intervals; see ?extrapolate)
+#> (estimates from species frequencies; see ?extrapolate)
 ```
 
 [Extrapolating curves and predicting

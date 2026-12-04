@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -203,9 +203,7 @@ point is the centroid, which moves little from one step to the next. The
 index keeps each unvisited site’s distance from an earlier centroid, and
 a site’s distance is computed again only when the centroid has since
 moved far enough for that site to be the nearest. The
-<code>backend</code> element of the result records the choice; the index
-is labelled <code>kdtree</code>, the value of the <code>backend</code>
-argument that selects it.</p>
+<code>backend</code> element of the result records the choice.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">400</span><span class="op">)</span></span>
 <span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
@@ -213,8 +211,8 @@ argument that selects it.</p>
 <span>               n_seeds <span class="op">=</span> <span class="fl">10</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">backend</span>,</span>
 <span>  n2000 <span class="op">=</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
 <span>                n_seeds <span class="op">=</span> <span class="fl">10</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">backend</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     n400    n2000 </span></span>
-<span><span class="co">#&gt;  "exact" "kdtree"</span></span></code></pre></div>
+<span><span class="co">#&gt;    n400   n2000 </span></span>
+<span><span class="co">#&gt; "exact" "index"</span></span></code></pre></div>
 <p>The rule <code>knn</code> sorts the sites by distance from each focal
 point and needs neither a matrix nor a tree; its backend reads
 <code>fixed_focus</code>. <code>gaussian</code> and <code>cone</code>
@@ -228,7 +226,7 @@ the same seed they return identical orders:</p>
 <span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="va">method</span>,</span>
 <span>             backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">species</span>, <span class="va">large</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="va">method</span>,</span>
-<span>             backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>             backend <span class="op">=</span> <span class="st">"index"</span>, n_seeds <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">orders</span>, <span class="va">k</span><span class="op">$</span><span class="va">orders</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nn_walk <span class="op">=</span> <span class="fu">same_orders</span><span class="op">(</span><span class="st">"nn_walk"</span><span class="op">)</span>, kncn <span class="op">=</span> <span class="fu">same_orders</span><span class="op">(</span><span class="st">"kncn"</span><span class="op">)</span><span class="op">)</span></span>
@@ -242,9 +240,9 @@ the same seed they return identical orders:</p>
 5,000 sites, using all threads.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"knn"</span>, <span class="st">"kncn"</span>, <span class="st">"nn_walk"</span><span class="op">)</span>,</span>
-<span>                    backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"kdtree"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">5000</span><span class="op">)</span>,</span>
+<span>                    backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"index"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">5000</span><span class="op">)</span>,</span>
 <span>                    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">method</span> <span class="op">==</span> <span class="st">"knn"</span> <span class="op">&amp;</span> <span class="va">grid</span><span class="op">$</span><span class="va">backend</span> <span class="op">==</span> <span class="st">"kdtree"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">method</span> <span class="op">==</span> <span class="st">"knn"</span> <span class="op">&amp;</span> <span class="va">grid</span><span class="op">$</span><span class="va">backend</span> <span class="op">==</span> <span class="st">"index"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">grid</span><span class="op">$</span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="cn">NA_real_</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">sim_survey</span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">n</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
@@ -263,8 +261,8 @@ the same seed they return identical orders:</p>
 <tr class="odd">
 <td align="left">knn</td>
 <td align="left">fixed focus</td>
-<td align="right">0.01</td>
-<td align="right">0.03</td>
+<td align="right">0.00</td>
+<td align="right">0.02</td>
 </tr>
 <tr class="even">
 <td align="left">kncn</td>
@@ -275,19 +273,19 @@ the same seed they return identical orders:</p>
 <tr class="odd">
 <td align="left">nn_walk</td>
 <td align="left">exact</td>
-<td align="right">0.05</td>
-<td align="right">0.38</td>
+<td align="right">0.04</td>
+<td align="right">0.33</td>
 </tr>
 <tr class="even">
 <td align="left">kncn</td>
-<td align="left">kdtree</td>
+<td align="left">index</td>
 <td align="right">0.02</td>
-<td align="right">0.04</td>
+<td align="right">0.03</td>
 </tr>
 <tr class="odd">
 <td align="left">nn_walk</td>
-<td align="left">kdtree</td>
-<td align="right">0.01</td>
+<td align="left">index</td>
+<td align="right">0.00</td>
 <td align="right">0.03</td>
 </tr>
 </tbody>
@@ -309,13 +307,13 @@ other paths:</p>
 <span>                           backend <span class="op">=</span> <span class="st">"exact"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                           progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  kncn_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"kncn"</span>,</span>
-<span>                          backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>                          backend <span class="op">=</span> <span class="st">"index"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                          progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  nn_walk_tree <span class="op">=</span> <span class="fu">timed</span><span class="op">(</span><span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">species</span>, <span class="va">big</span><span class="op">$</span><span class="va">coords</span>, method <span class="op">=</span> <span class="st">"nn_walk"</span>,</span>
-<span>                             backend <span class="op">=</span> <span class="st">"kdtree"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>                             backend <span class="op">=</span> <span class="st">"index"</span>, n_seeds <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                             progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          knn   kncn_exact    kncn_tree nn_walk_tree </span></span>
-<span><span class="co">#&gt;         0.04         2.45         0.11         0.09</span></span></code></pre></div>
+<span><span class="co">#&gt;         0.03         2.35         0.11         0.08</span></span></code></pre></div>
 <p>At this size the scan of the exact backend shows for
 <code>kncn</code> as well, and the index, which <code>auto</code> picks,
 is the faster of the two.</p>
@@ -328,7 +326,7 @@ from its matrix. The chunk below runs both backends on one thread:</p>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">x</span> <span class="op">*</span> <span class="fl">0.4</span> <span class="op">-</span> <span class="fl">10</span>, y <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">y</span> <span class="op">*</span> <span class="fl">0.35</span> <span class="op">+</span> <span class="fl">35</span><span class="op">)</span></span>
 <span>  <span class="va">d</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">hav</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"kdtree"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">4000</span><span class="op">)</span>,</span>
+<span><span class="va">hav</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"index"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">4000</span><span class="op">)</span>,</span>
 <span>                   stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">hav</span><span class="op">$</span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">backend</span>, <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">lonlat_survey</span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -338,10 +336,10 @@ from its matrix. The chunk below runs both backends on one thread:</p>
 <span><span class="op">}</span>, <span class="va">hav</span><span class="op">$</span><span class="va">backend</span>, <span class="va">hav</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">hav</span></span>
 <span><span class="co">#&gt;   backend    n seconds</span></span>
-<span><span class="co">#&gt; 1   exact 1000    0.11</span></span>
-<span><span class="co">#&gt; 2  kdtree 1000    0.04</span></span>
-<span><span class="co">#&gt; 3   exact 4000    2.14</span></span>
-<span><span class="co">#&gt; 4  kdtree 4000    0.20</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   exact 1000    0.13</span></span>
+<span><span class="co">#&gt; 2   index 1000    0.03</span></span>
+<span><span class="co">#&gt; 3   exact 4000    1.99</span></span>
+<span><span class="co">#&gt; 4   index 4000    0.17</span></span></code></pre></div>
 <p>The tree is the faster backend at both sizes, and the gap grows with
 the number of sites.</p>
 </div>
@@ -357,7 +355,7 @@ sites: 8 bytes per pair.</p>
 <span><span class="va">build_time</span> <span class="op">&lt;-</span> <span class="fu">timed</span><span class="op">(</span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">d5</span><span class="op">$</span><span class="va">coords</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seconds <span class="op">=</span> <span class="va">build_time</span>, megabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seconds megabytes </span></span>
-<span><span class="co">#&gt;      0.14    200.00</span></span></code></pre></div>
+<span><span class="co">#&gt;      0.11    200.00</span></span></code></pre></div>
 <p>Every ordering rule then takes its distances from the matrix. A
 supplied matrix always takes the exact backend, so for
 <code>nn_walk</code> above a few thousand sites it is slower than the

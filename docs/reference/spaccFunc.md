@@ -16,7 +16,7 @@ spaccFunc(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   map = FALSE,
   map_k = NULL,
@@ -86,7 +86,9 @@ spaccFunc(
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - seed:
 
@@ -214,7 +216,8 @@ dispersion. Methods in Ecology and Evolution, 16, 215-227.
 
 ## See also
 
-`FD::dbFD()` for comprehensive functional diversity analysis
+[`FD::dbFD()`](https://rdrr.io/pkg/FD/man/dbFD.html) for comprehensive
+functional diversity analysis
 
 ## Examples
 

@@ -360,7 +360,7 @@ red <- spaccRedundancy(species, coords, tree = tree,
                        n_seeds = 20, progress = FALSE)
 red
 #> spacc phylogenetic redundancy: 60 sites, 30 species, 20 seeds
-#> Orders (q): 0, 1, 2
+#> q: 0, 1, 2
 #>   q = 0: mean final redundancy = 4.42
 #>   q = 1: mean final redundancy = 7.58
 #>   q = 2: mean final redundancy = 11.44

@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,6 +149,18 @@
 <li>
 <code>paper/</code> contains the manuscript and its figures.</li>
 </ul></div>
+<div class="section level2">
+<h2 id="adding-an-ordering-rule">Adding an ordering rule<a class="anchor" aria-label="anchor" href="#adding-an-ordering-rule"></a></h2>
+<p>Every accumulation method is a rule for ordering sites, and every accumulation function works on the matrix of orders it produces. A new built-in rule needs three changes:</p>
+<ol style="list-style-type: decimal"><li>Write the order generator in <code>src/core/accumulation_core.h</code>: a function that fills one order (a permutation of the sites) given a starting point. Read distances through the accessors (<code>SiteDistance</code> for coordinates, <code>DistanceRows</code> for a supplied matrix), so the rule works for both.</li>
+<li>Export it from <code>src/orders.cpp</code> through the <code>OrderWorker</code> template, which runs it in parallel over starting points, and add the new wrapper to <code><a href="https://rdrr.io/r/utils/globalVariables.html" class="external-link">utils::globalVariables()</a></code> in <code>R/zzz.R</code>.</li>
+<li>Add its branch to <code>.accumulation_orders()</code> in <code>R/spatial-orders.R</code>.</li>
+</ol><p>Then run <code><a href="https://rdrr.io/pkg/Rcpp/man/compileAttributes.html" class="external-link">Rcpp::compileAttributes()</a></code>, <code><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">devtools::document()</a></code> and the tests. Every accumulation function accepts the new method without further changes.</p>
+</div>
+<div class="section level2">
+<h2 id="adding-a-quantity">Adding a quantity<a class="anchor" aria-label="anchor" href="#adding-a-quantity"></a></h2>
+<p>A quantity that needs no compiled code is an R function of the pooled community, passed to <code><a href="reference/spaccDiversity.html">spaccDiversity()</a></code>. A compiled quantity is one struct with <code>scratch()</code> and <code>at_step()</code> methods, run by <code>OrderMetricWorker</code> (<code>src/parallel_utils.h</code>), plus one export. <code>at_step()</code> receives the nonzero entries of the site just added, so each update costs the number of species in that site.</p>
+</div>
 <div class="section level2">
 <h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2>
 <ol style="list-style-type: decimal"><li>Create a focused branch.</li>

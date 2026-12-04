@@ -8,7 +8,8 @@ total species richness beyond the observed sampling effort.
 ``` r
 extrapolate(
   object,
-  model = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic", "evt"),
+  model = c("michaelis-menten", "lomolino", "asymptotic", "weibull", "logistic",
+    "weibull_mixture"),
   interval = c("bootstrap", "profile", "none"),
   R = 200L,
   level = 0.95,
@@ -28,8 +29,12 @@ extrapolate(
 - model:
 
   Character. Model to fit: `"michaelis-menten"` (default), `"lomolino"`,
-  `"asymptotic"`, `"weibull"`, `"logistic"`, or `"evt"` (Extreme Value
-  Theory, Borda-de-Agua et al. 2025).
+  `"asymptotic"`, `"weibull"`, `"logistic"`, or `"weibull_mixture"`, a
+  mixture of two Weibull curves, \\a \[w (1 - e^{-(x/b_1)^{c_1}}) + (1 -
+  w)(1 - e^{-(x/b_2)^{c_2}})\]\\, that can bend twice, as the
+  multiphasic species-area curves of Borda-de-Agua et al. (2025) do; it
+  is not their extreme-value model. `"evt"`, its name before version
+  1.1.1, is accepted with a deprecation warning.
 
 - interval:
 
@@ -123,13 +128,14 @@ overestimate true richness, sometimes substantially, because the curve
 is far from saturation. The bootstrap interval quantifies the
 uncertainty of the fitted asymptote (curve-fit and across-seed
 variability) and is much wider than the `nls` profile interval, but it
-is *not* a calibrated interval for true total richness: it is centred on
-a possibly biased point estimate. For calibrated total-richness
-estimates prefer the nonparametric estimators
+is *not* an interval for true total richness: it is centred on a
+possibly biased point estimate. For the richness of the sampled
+community, the nonparametric estimators
 [`chao2()`](https://gillescolling.com/spacc/reference/chao2.md) /
-[`iChao2()`](https://gillescolling.com/spacc/reference/iChao2.md), which
-are unbiased on the same data. The printout shows their values alongside
-the asymptote for comparison.
+[`iChao2()`](https://gillescolling.com/spacc/reference/iChao2.md)
+estimate from the numbers of species found in one and two sites; Chao2
+is a lower bound, and both assume exchangeable sampling units. The
+printout shows their values alongside the asymptote for comparison.
 
 ## References
 

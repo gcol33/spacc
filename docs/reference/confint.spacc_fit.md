@@ -1,7 +1,7 @@
 # Compute a confidence interval for an extrapolated asymptote
 
-Returns the calibrated bootstrap interval stored on the fit by default.
-With `method = "profile"` the (over-confident) `nls` profile interval is
+Returns the bootstrap interval stored on the fit by default. With
+`method = "profile"` the (over-confident) `nls` profile interval is
 computed instead. The interval is for the asymptote *parameter*; see the
 bias caveat in
 [`extrapolate()`](https://gillescolling.com/spacc/reference/extrapolate.md).

@@ -70,7 +70,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -213,7 +213,7 @@ nonlinear model to it by least squares through
 estimate of total richness. The <code>model</code> argument takes
 <code>"michaelis-menten"</code> (the default), <code>"lomolino"</code>,
 <code>"asymptotic"</code>, <code>"weibull"</code>,
-<code>"logistic"</code> or <code>"evt"</code>; <a href="#the-asymptotic-models">The asymptotic models</a> gives their
+<code>"logistic"</code> or <code>"weibull_mixture"</code>; <a href="#the-asymptotic-models">The asymptotic models</a> gives their
 equations. The curve comes from 30 random starting sites.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spacc.html">spacc</a></span><span class="op">(</span><span class="va">pa</span>, <span class="va">coords</span>, n_seeds <span class="op">=</span> <span class="fl">30</span>, progress <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
@@ -430,31 +430,30 @@ model extended past the data, the shaded band the bootstrap prediction
 interval and the dotted horizontal line the estimated asymptote.</p>
 </div>
 <div class="section level3">
-<h3 id="fitting-the-evt-mixture">Fitting the EVT mixture<a class="anchor" aria-label="anchor" href="#fitting-the-evt-mixture"></a>
+<h3 id="fitting-the-weibull-mixture">Fitting the Weibull mixture<a class="anchor" aria-label="anchor" href="#fitting-the-weibull-mixture"></a>
 </h3>
-<p>The extreme value theory model of Borda-de-Agua et al. (2025)
-represents the species-area relationship as a two-component Weibull
-mixture. Empirical species-area relationships are often triphasic: a
-steep small-scale phase, a shallower intermediate phase and a second
-steepening at very large extents. A single saturating curve cannot bend
-twice, so the mixture sums two Weibull components with separate scales
-and shapes and a mixing weight. It is fitted with the bounded
-<code>"port"</code> algorithm and falls back to a single Weibull, with a
-warning, when the curve has fewer than ten accumulation points.</p>
+<p>Empirical species-area relationships are often triphasic
+(Borda-de-Agua et al. 2025, who derive such curves from extreme value
+theory): a steep small-scale phase, a shallower intermediate phase and a
+second steepening at very large extents. A single saturating curve
+cannot bend twice, so the mixture sums two Weibull components with
+separate scales and shapes and a mixing weight. It is fitted with the
+bounded <code>"port"</code> algorithm and falls back to a single
+Weibull, with a warning, when the curve has fewer than ten accumulation
+points.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">fit_evt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolate.html">extrapolate</a></span><span class="op">(</span><span class="va">sac</span>, model <span class="op">=</span> <span class="st">"evt"</span><span class="op">)</span></span>
-<span><span class="va">fit_evt</span></span>
-<span><span class="co">#&gt; Extrapolation: evt </span></span>
+<span><span class="va">fit_mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolate.html">extrapolate</a></span><span class="op">(</span><span class="va">sac</span>, model <span class="op">=</span> <span class="st">"weibull_mixture"</span><span class="op">)</span></span>
+<span><span class="va">fit_mix</span></span>
+<span><span class="co">#&gt; Extrapolation: weibull_mixture </span></span>
 <span><span class="co">#&gt; -------------------------------------- </span></span>
 <span><span class="co">#&gt; Estimated asymptote: 50.1 species</span></span>
 <span><span class="co">#&gt; 95% CI (bootstrap):       49.8 - 55.2</span></span>
 <span><span class="co">#&gt; Observed:            50.0 species (100% of estimated)</span></span>
 <span><span class="co">#&gt; AIC: -68.3   RMSE: 0.16 (0.3% of mean)</span></span>
-<span><span class="co">#&gt; Reliable to ~250 sites (2.5x sampled effort of 100)</span></span>
 <span><span class="co">#&gt; -------------------------------------- </span></span>
 <span><span class="co">#&gt; Nonparametric:  chao2 = 50.0   iChao2 = 50.0</span></span>
-<span><span class="co">#&gt; (prefer these for calibrated total-richness intervals; see ?extrapolate)</span></span></code></pre></div>
+<span><span class="co">#&gt; (estimates from species frequencies; see ?extrapolate)</span></span></code></pre></div>
 <p>Its asymptote lies within half a species of the single Weibull’s, and
 its AIC is far lower, since six parameters follow the smooth mean curve
 more closely than three. The simulation has a single phase, so the extra
@@ -474,23 +473,24 @@ table lists the best model first and stars it.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">cm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compareModels.html">compareModels</a></span><span class="op">(</span><span class="va">sac</span><span class="op">)</span></span>
 <span><span class="va">cm</span></span>
-<span><span class="co">#&gt; SAR Model Comparison</span></span>
+<span><span class="co">#&gt; Curve model comparison</span></span>
 <span><span class="co">#&gt; ------------------------------ </span></span>
-<span><span class="co">#&gt;   evt                  AIC:    -68.3  dAIC:    0.0  w: 1.000  S_max:   50.1 *</span></span>
+<span><span class="co">#&gt;   weibull_mixture      AIC:    -68.3  dAIC:    0.0  w: 1.000  S_max:   50.1 *</span></span>
 <span><span class="co">#&gt;   weibull              AIC:     30.5  dAIC:   98.9  w: 0.000  S_max:   50.3</span></span>
 <span><span class="co">#&gt;   lomolino             AIC:    145.7  dAIC:  214.0  w: 0.000  S_max:   51.5</span></span>
 <span><span class="co">#&gt;   michaelis-menten     AIC:    180.2  dAIC:  248.5  w: 0.000  S_max:   50.8</span></span>
 <span><span class="co">#&gt;   logistic             AIC:    186.0  dAIC:  254.4  w: 0.000  S_max:   49.9</span></span>
 <span><span class="co">#&gt;   asymptotic           AIC:    405.7  dAIC:  474.0  w: 0.000  S_max:   49.3</span></span>
 <span><span class="co">#&gt; ------------------------------ </span></span>
-<span><span class="co">#&gt; Best model: evt</span></span></code></pre></div>
+<span><span class="co">#&gt; Best model: weibull_mixture</span></span>
+<span><span class="co">#&gt; Asymptote below the 50 species observed: logistic, asymptotic</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the same columns for further
 use.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">cm</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"AIC"</span>, <span class="st">"delta_AIC"</span>, <span class="st">"AIC_weight"</span>,</span>
 <span>                      <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;              model       AIC delta_AIC    AIC_weight converged</span></span>
-<span><span class="co">#&gt; 1              evt -68.33915   0.00000  1.000000e+00      TRUE</span></span>
+<span><span class="co">#&gt; 1  weibull_mixture -68.33915   0.00000  1.000000e+00      TRUE</span></span>
 <span><span class="co">#&gt; 2          weibull  30.52917  98.86832  3.396387e-22      TRUE</span></span>
 <span><span class="co">#&gt; 3         lomolino 145.68768 214.02683  3.347068e-47      TRUE</span></span>
 <span><span class="co">#&gt; 4 michaelis-menten 180.18855 248.52771  1.078684e-54      TRUE</span></span>
@@ -553,10 +553,9 @@ total richness</a>).</p>
 <span><span class="co">#&gt; 95% CI (bootstrap):       49.9 - 50.7</span></span>
 <span><span class="co">#&gt; Observed:            50.0 species (99% of estimated)</span></span>
 <span><span class="co">#&gt; AIC: 30.5   RMSE: 0.27 (0.6% of mean)</span></span>
-<span><span class="co">#&gt; Reliable to ~250 sites (2.5x sampled effort of 100)</span></span>
 <span><span class="co">#&gt; -------------------------------------- </span></span>
 <span><span class="co">#&gt; Nonparametric:  chao2 = 50.0   iChao2 = 50.0</span></span>
-<span><span class="co">#&gt; (prefer these for calibrated total-richness intervals; see ?extrapolate)</span></span></code></pre></div>
+<span><span class="co">#&gt; (estimates from species frequencies; see ?extrapolate)</span></span></code></pre></div>
 <p>A small residual confirms that the model tracks the observed range
 but says nothing about the extrapolated part, where there are no data to
 compute a residual against. Two models can have nearly identical

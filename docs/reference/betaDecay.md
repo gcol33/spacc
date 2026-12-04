@@ -13,7 +13,7 @@ betaDecay(
   model = c("all", "exponential", "power", "linear"),
   distance = c("euclidean", "haversine"),
   n_bins = 50L,
-  progress = TRUE
+  progress = interactive()
 )
 ```
 
@@ -49,7 +49,9 @@ betaDecay(
 
 - progress:
 
-  Logical. Show progress messages? Default `TRUE`.
+  Logical. Show progress messages? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 ## Value
 

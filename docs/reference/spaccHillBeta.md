@@ -14,7 +14,7 @@ spaccHillBeta(
   distance = c("euclidean", "haversine"),
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   seed = NULL,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   focal_points = NULL,
@@ -59,7 +59,9 @@ spaccHillBeta(
 
 - progress:
 
-  Logical. Show progress? Default `TRUE`.
+  Logical. Show progress? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - seed:
 

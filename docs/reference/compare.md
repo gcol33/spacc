@@ -11,6 +11,7 @@ compare(
   method = c("permutation", "bootstrap", "auc"),
   normalize = FALSE,
   n_perm = 999L,
+  seed = NULL,
   ...
 )
 ```
@@ -41,6 +42,11 @@ compare(
 - n_perm:
 
   Integer. Number of permutations/bootstrap replicates. Default 999.
+
+- seed:
+
+  Integer or `NULL`. Seed of the random number generator for the
+  permutations or bootstrap replicates; `NULL` uses the current state.
 
 - ...:
 

@@ -61,8 +61,7 @@ moves little from one step to the next. The index keeps each unvisited
 site’s distance from an earlier centroid, and a site’s distance is
 computed again only when the centroid has since moved far enough for
 that site to be the nearest. The `backend` element of the result records
-the choice; the index is labelled `kdtree`, the value of the `backend`
-argument that selects it.
+the choice.
 
 ``` r
 
@@ -72,8 +71,8 @@ c(n400 = spacc(small$species, small$coords, method = "nn_walk",
                n_seeds = 10, progress = FALSE)$backend,
   n2000 = spacc(large$species, large$coords, method = "nn_walk",
                 n_seeds = 10, progress = FALSE)$backend)
-#>     n400    n2000 
-#>  "exact" "kdtree"
+#>    n400   n2000 
+#> "exact" "index"
 ```
 
 The rule `knn` sorts the sites by distance from each focal point and
@@ -91,7 +90,7 @@ same_orders <- function(method) {
   e <- spacc(large$species, large$coords, method = method,
              backend = "exact", n_seeds = 20, seed = 1, progress = FALSE)
   k <- spacc(large$species, large$coords, method = method,
-             backend = "kdtree", n_seeds = 20, seed = 1, progress = FALSE)
+             backend = "index", n_seeds = 20, seed = 1, progress = FALSE)
   identical(e$orders, k$orders)
 }
 c(nn_walk = same_orders("nn_walk"), kncn = same_orders("kncn"))
@@ -107,9 +106,9 @@ The chunk below times 50 seeds of each rule and backend at 2,000 and
 ``` r
 
 grid <- expand.grid(method = c("knn", "kncn", "nn_walk"),
-                    backend = c("exact", "kdtree"), n = c(2000, 5000),
+                    backend = c("exact", "index"), n = c(2000, 5000),
                     stringsAsFactors = FALSE)
-grid <- grid[!(grid$method == "knn" & grid$backend == "kdtree"), ]
+grid <- grid[!(grid$method == "knn" & grid$backend == "index"), ]
 grid$seconds <- NA_real_
 for (i in seq_len(nrow(grid))) {
   d <- sim_survey(grid$n[i])
@@ -121,11 +120,11 @@ for (i in seq_len(nrow(grid))) {
 
 | Method  | Backend     | 2,000 sites (s) | 5,000 sites (s) |
 |:--------|:------------|----------------:|----------------:|
-| knn     | fixed focus |            0.01 |            0.03 |
+| knn     | fixed focus |            0.00 |            0.02 |
 | kncn    | exact       |            0.03 |            0.14 |
-| nn_walk | exact       |            0.05 |            0.38 |
-| kncn    | kdtree      |            0.02 |            0.04 |
-| nn_walk | kdtree      |            0.01 |            0.03 |
+| nn_walk | exact       |            0.04 |            0.33 |
+| kncn    | index       |            0.02 |            0.03 |
+| nn_walk | index       |            0.00 |            0.03 |
 
 For `nn_walk` the tree is the faster backend, and the gap grows with the
 number of sites, because the exact backend scans a full row of the
@@ -146,13 +145,13 @@ c(knn = timed(spacc(big$species, big$coords, method = "knn",
                            backend = "exact", n_seeds = 50,
                            progress = FALSE)),
   kncn_tree = timed(spacc(big$species, big$coords, method = "kncn",
-                          backend = "kdtree", n_seeds = 50,
+                          backend = "index", n_seeds = 50,
                           progress = FALSE)),
   nn_walk_tree = timed(spacc(big$species, big$coords, method = "nn_walk",
-                             backend = "kdtree", n_seeds = 50,
+                             backend = "index", n_seeds = 50,
                              progress = FALSE)))
 #>          knn   kncn_exact    kncn_tree nn_walk_tree 
-#>         0.04         2.45         0.11         0.09
+#>         0.03         2.35         0.11         0.08
 ```
 
 At this size the scan of the exact backend shows for `kncn` as well, and
@@ -169,7 +168,7 @@ lonlat_survey <- function(n) {
   d$coords <- data.frame(x = d$coords$x * 0.4 - 10, y = d$coords$y * 0.35 + 35)
   d
 }
-hav <- expand.grid(backend = c("exact", "kdtree"), n = c(1000, 4000),
+hav <- expand.grid(backend = c("exact", "index"), n = c(1000, 4000),
                    stringsAsFactors = FALSE)
 hav$seconds <- mapply(function(backend, n) {
   d <- lonlat_survey(n)
@@ -179,10 +178,10 @@ hav$seconds <- mapply(function(backend, n) {
 }, hav$backend, hav$n)
 hav
 #>   backend    n seconds
-#> 1   exact 1000    0.11
-#> 2  kdtree 1000    0.04
-#> 3   exact 4000    2.14
-#> 4  kdtree 4000    0.20
+#> 1   exact 1000    0.13
+#> 2   index 1000    0.03
+#> 3   exact 4000    1.99
+#> 4   index 4000    0.17
 ```
 
 The tree is the faster backend at both sizes, and the gap grows with the
@@ -201,7 +200,7 @@ d5 <- sim_survey(5000)
 build_time <- timed(dm <- distances(d5$coords))
 c(seconds = build_time, megabytes = round(object.size(dm) / 1e6))
 #>   seconds megabytes 
-#>      0.27    200.00
+#>      0.11    200.00
 ```
 
 Every ordering rule then takes its distances from the matrix. A supplied

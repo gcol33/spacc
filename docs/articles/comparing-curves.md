@@ -69,13 +69,8 @@ narrow <- spacc(species[, 21:40], coords, n_seeds = 50, seed = 1,
 set.seed(3)
 comp <- compare(wide, narrow, n_perm = 999)
 comp
-#> Comparison: wide vs narrow 
-#> ---------------------------------------- 
-#> Method: permutation (n=999)
-#> AUC difference: 332.5 (p = 0.001**)
-#> Saturation: wide at 8 sites, narrow at 44 sites
-#> 
-#> wide saturates faster.
+#> spacc comparison: wide vs narrow (permutation test, 999 permutations)
+#> Area difference: 332.5, p = 0.001
 ```
 
 The printout gives the area difference, the p-value and the saturation
@@ -92,14 +87,8 @@ curve by its final value first, which compares the shape of accumulation
 
 set.seed(3)
 compare(wide, narrow, normalize = TRUE, n_perm = 999)
-#> Comparison: wide vs narrow 
-#> ---------------------------------------- 
-#> Method: permutation (n=999)
-#> Normalized: yes (shape comparison)
-#> AUC difference: 16.6 (p = 0.001**)
-#> Saturation: wide at 8 sites, narrow at 44 sites
-#> 
-#> wide saturates faster.
+#> spacc comparison: wide vs narrow (permutation test, 999 permutations, normalized curves)
+#> Area difference: 16.6, p = 0.001
 ```
 
 The permutation test pools the seeds, so it asks whether the two sets of
@@ -121,14 +110,8 @@ percentile bootstrap interval of the area difference.
 
 set.seed(3)
 compare(wide, narrow, method = "bootstrap", n_perm = 999)
-#> Comparison: wide vs narrow 
-#> ---------------------------------------- 
-#> Method: bootstrap (n=999)
-#> AUC difference: 332.5 (p = 0.001**)
-#> 95% bootstrap interval: 292.8 to 372.4
-#> Saturation: wide at 8 sites, narrow at 44 sites
-#> 
-#> wide saturates faster.
+#> spacc comparison: wide vs narrow (bootstrap test, 999 replicates)
+#> Area difference: 332.5, p = 0.001
 ```
 
 `method = "auc"` reports the difference without a test.

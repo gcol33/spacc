@@ -13,14 +13,14 @@ spacc(
   n_seeds = 50L,
   method = c("knn", "kncn", "nn_walk", "random", "gaussian", "cone", "collector"),
   distance = c("euclidean", "haversine"),
-  backend = c("auto", "exact", "kdtree"),
+  backend = c("auto", "exact", "index"),
   support = NULL,
   include_halo = TRUE,
   sigma = NULL,
   cone_width = pi/4,
   parallel = TRUE,
   n_cores = NULL,
-  progress = TRUE,
+  progress = interactive(),
   groups = NULL,
   time = NULL,
   w_space = 1,
@@ -61,7 +61,10 @@ spacc(
 - n_seeds:
 
   Integer. Number of random focal points or starting sites for
-  uncertainty quantification. Default 50.
+  uncertainty quantification. Default 50. Starting sites are drawn
+  without replacement while `n_seeds` does not exceed the number of
+  sites, so `n_seeds` equal to the number of sites starts once from
+  every site.
 
 - method:
 
@@ -101,15 +104,17 @@ spacc(
   - `"exact"`: Always scan all unvisited sites (`nn_walk` from a
     precomputed distance matrix).
 
-  - `"kdtree"`: Always use the index, for Euclidean and haversine
+  - `"index"`: Always use the index, for Euclidean and haversine
     distances. For `nn_walk` it is a ball tree from which visited sites
     are removed; for `kncn` a heap of the unvisited sites' distances
     from earlier centroids, of which only those the centroid's movement
     could make the nearest are evaluated again. Faster for large
-    datasets, no distance matrix needed. Both backends return the same
-    orders. A supplied distance matrix (`spacc_dist` coordinates or the
-    spatiotemporal composite built from `time`) is always used as given,
-    so those inputs take the exact backend.
+    datasets, no distance matrix needed. `"kdtree"`, the name of
+    `"index"` before version 1.1.1, is accepted with a deprecation
+    warning. Both backends return the same orders. A supplied distance
+    matrix (`spacc_dist` coordinates or the spatiotemporal composite
+    built from `time`) is always used as given, so those inputs take the
+    exact backend.
 
 - support:
 
@@ -155,7 +160,9 @@ spacc(
 
 - progress:
 
-  Logical. Show progress bar? Default `TRUE`.
+  Logical. Show progress bar? Default
+  [`interactive()`](https://rdrr.io/r/base/interactive.html), so on in
+  an interactive session and off in scripts.
 
 - groups:
 
@@ -274,8 +281,8 @@ When `coords` is a `spacc_dist` object, or `time` is given, every method
 takes its distances from that matrix (the space-time distance under
 `time`), which only holds distances between sites:
 
-- `knn` uses sites as focal points (drawn with replacement) and ranks
-  the other sites by their distance from the focal site, so
+- `knn` uses sites as focal points (drawn as the starting sites are) and
+  ranks the other sites by their distance from the focal site, so
   `focal_points` and `focal_domain` are not available.
 
 - `kncn` adds the unvisited site with the smallest sum of squared

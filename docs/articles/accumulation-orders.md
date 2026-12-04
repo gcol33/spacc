@@ -107,8 +107,8 @@ and 20 sites:
 early <- sapply(fits, function(f) colMeans(f$curves)[c(10, 20)])
 round(early, 1)
 #>      knn kncn nn_walk gaussian cone random collector
-#> [1,]  31 29.8    29.7     37.3 30.9   37.4        40
-#> [2,]  37 37.0    36.8     39.8 36.9   39.8        40
+#> [1,]  31 28.9    28.1     37.2 30.3   37.4        40
+#> [2,]  37 36.4    35.6     39.6 36.5   39.8        40
 ```
 
 The random order finds more species early than the spatial rules,
@@ -178,7 +178,7 @@ sig <- lapply(c(5, 20, 80), function(s) {
         seed = 1, progress = FALSE)
 })
 round(sapply(sig, function(f) colMeans(f$curves)[10]), 1)
-#> [1] 29.4 35.1 37.3
+#> [1] 30.0 34.2 37.4
 ```
 
 The mean after 10 sites rises with the bandwidth, from close to the
@@ -195,7 +195,7 @@ angles for `distance = "euclidean"` and great-circle bearings for
 narrow <- spacc(species, coords, method = "cone", cone_width = pi / 12,
                 n_seeds = 50, seed = 1, progress = FALSE)
 round(colMeans(narrow$curves)[c(10, 20)], 1)
-#> [1] 31.0 36.8
+#> [1] 30.6 36.8
 ```
 
 A wedge a third as wide as the default changes the mean after 10 and 20

@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spacc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,6 +108,22 @@
       <small>Source: <a href="https://github.com/gcol33/spacc/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.1" id="spacc-111">spacc 1.1.1<a class="anchor" aria-label="anchor" href="#spacc-111"></a></h2>
+<ul><li><p>Starting sites are drawn without replacement while <code>n_seeds</code> does not exceed the number of sites, so <code>n_seeds</code> equal to the number of sites starts once from every site. Seeded <code>kncn</code>, <code>nn_walk</code>, <code>gaussian</code> and <code>cone</code> runs therefore start from other sites than in 1.1.0.</p></li>
+<li><p><code>model = "evt"</code> of <code><a href="../reference/extrapolate.html">extrapolate()</a></code> and <code><a href="../reference/compareModels.html">compareModels()</a></code> is now <code>model = "weibull_mixture"</code>: it is a mixture of two Weibull curves, not the extreme-value model of Borda-de-Agua et al. (2025). <code>"evt"</code> still works, with a deprecation warning.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a <code>spacc</code> object shows the band halfway along the curve in place of the band at the last site, which is a single value for a complete curve.</p></li>
+<li><p>The <code><a href="../reference/extrapolate.html">extrapolate()</a></code> printout and help no longer call the nonparametric estimators calibrated or unbiased.</p></li>
+<li><p>The Lomolino model is fitted with <code>b &gt; 1</code> and <code>c &gt; 0</code>, the region where the curve rises; before, a Gauss-Newton step outside it could stop the fit with “Missing value or an infinity produced”.</p></li>
+<li><p><code>backend = "kdtree"</code> is now <code>backend = "index"</code>: for <code>kncn</code> the index is a heap with drift bounds, not a tree. <code>"kdtree"</code> still works, with a deprecation warning.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of a <code><a href="../reference/compare.html">compare()</a></code> result is two lines (the test and the area difference with its p value); <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives the full report, with the mean area and the starting points of each curve and a note when the p value is the smallest the number of permutations allows. Significance stars and the line naming the curve that “saturates faster” are gone.</p></li>
+<li><p><code><a href="../reference/compare.html">compare()</a></code> takes <code>seed</code>, like <code><a href="../reference/spacc.html">spacc()</a></code> and <code><a href="../reference/ses.html">ses()</a></code>.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a richness curve labels the quantiles across starting points as a band, not a confidence interval, and names the site of the CV.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of an <code><a href="../reference/extrapolate.html">extrapolate()</a></code> fit no longer prints a reliability range; <code><a href="../reference/compareModels.html">compareModels()</a></code> is titled “Curve model comparison” and names the models whose asymptote lies below the observed richness.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of <code><a href="../reference/ses.html">ses()</a></code> drops the mean SES over steps.</p></li>
+<li><p>Hill orders print as <code>q: 0, 1, 2</code>; custom diversity counts seeds.</p></li>
+<li><p><code>progress</code> defaults to <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code> in every function.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="spacc-110">spacc 1.1.0<a class="anchor" aria-label="anchor" href="#spacc-110"></a></h2>
 <div class="section level3">
