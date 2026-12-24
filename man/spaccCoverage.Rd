@@ -28,7 +28,9 @@ spaccCoverage(
 )
 }
 \arguments{
-\item{x}{A site-by-species matrix with abundance data.}
+\item{x}{A site-by-species matrix with abundance data: counts of
+individuals. Sample coverage is estimated from the species with one and
+two individuals, so non-integer abundances are an error.}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
 Not needed (\code{NULL}, the default) when the order reads no positions:

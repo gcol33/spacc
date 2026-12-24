@@ -27,7 +27,9 @@ spaccHillCoverage(
 }
 \arguments{
 \item{x}{A site-by-species matrix (rows = sites, cols = species) with
-abundance data.}
+abundance data: counts of individuals. Sample coverage is estimated from
+the species with one and two individuals, so non-integer abundances are
+an error.}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y} containing site
 coordinates, or a \code{spacc_dist} object from \code{\link[=distances]{distances()}}.

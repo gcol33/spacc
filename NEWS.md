@@ -16,6 +16,27 @@
   individuals.
 * `compare()` says which argument is a grouped `spacc` object in place of
   stopping inside an array function.
+* `spaccHill()`, `dar()` and `spaccHillBeta()` (without standardisation) use
+  non-integer abundances such as cover or biomass as given. Before, they were
+  truncated to whole numbers, so every abundance below 1 counted as an
+  absence. Results for count data are unchanged.
+* `spaccCoverage()` and `spaccHillCoverage()` stop for non-integer abundances
+  in place of truncating them: sample coverage is estimated from the species
+  with one and two individuals.
+* `n_seeds` must be one positive whole number in every function that takes
+  it. Before, `n_seeds = 2.5` drew two orders and was stored as 2.5 by some
+  methods.
+* `sigma` of `spacc(method = "gaussian")` must be one non-negative number; a
+  negative value acted as its absolute value. `sigma = 0` is documented as
+  the nearest-neighbour walk.
+* With `distance = "haversine"`, coordinates that cannot be degrees (a
+  latitude beyond 90 or a longitude beyond 360 in absolute value) are an
+  error, in `distances()` too, as in `geosphere`. Before, projected
+  coordinates passed by mistake gave distances without a message. `betaDecay()`
+  and `zetaDiversity()` take the same checks as the other functions, so a
+  missing coordinate is an error there too, and accept `sf` points.
+* `[` on a `spacc` object keeps the focal points of the curves it keeps.
+* Printing a `spacc_dist` object of one site no longer warns.
 
 # spacc 1.1.1
 

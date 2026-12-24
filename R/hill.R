@@ -5,7 +5,9 @@
 #' measures: q=0 is richness, q=1 is exponential Shannon, q=2 is inverse Simpson.
 #'
 #' @param x A site-by-species matrix (rows = sites, cols = species) with
-#'   presence/absence (0/1) or abundance data.
+#'   presence/absence (0/1) or abundance data. Abundances need not be counts:
+#'   Hill numbers read relative abundances, so cover or biomass are used as
+#'   given.
 #' @param coords A data.frame with columns `x` and `y` containing site coordinates,
 #'   or a `spacc_dist` object from [distances()].
 #'   Not needed (`NULL`, the default) when the order reads no positions:
@@ -111,7 +113,7 @@ spaccHill <- function(x,
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
-  storage.mode(x) <- "integer"
+  storage.mode(x) <- "double"
 
   if (progress) cli_info(sprintf("Computing Hill numbers (q = %s, %d seeds)",
                                   paste(q, collapse = ", "), n_seeds))
@@ -203,7 +205,9 @@ as_sf.spacc_hill <- function(x, crs = NULL) .as_sf_site_values(x, crs)
 #' Compute multisite beta diversity as gamma/alpha decomposition of Hill
 #' numbers along the spatial accumulation curve (Jost 2007 framework).
 #'
-#' @param x A site-by-species matrix (rows = sites, cols = species).
+#' @param x A site-by-species matrix (rows = sites, cols = species) of
+#'   abundances. Without standardisation they need not be counts (cover or
+#'   biomass are used as given).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
 #'   Not needed (`NULL`, the default) when the order reads no positions:
 #'   `method = "random"`, `"collector"`, or `order`.
@@ -346,7 +350,7 @@ spaccHillBeta <- function(x,
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
-  storage.mode(x) <- "integer"
+  storage.mode(x) <- "double"
 
   if (progress) cli_info(sprintf("Computing Hill beta (q = %s, %d seeds)",
                                   paste(q, collapse = ", "), n_seeds))

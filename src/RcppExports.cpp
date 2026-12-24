@@ -366,12 +366,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_order_hill_parallel
-List cpp_order_hill_parallel(IntegerMatrix species_mat, IntegerMatrix orders, NumericVector q_values, int n_cores);
+List cpp_order_hill_parallel(NumericMatrix species_mat, IntegerMatrix orders, NumericVector q_values, int n_cores);
 RcppExport SEXP _spacc_cpp_order_hill_parallel(SEXP species_matSEXP, SEXP ordersSEXP, SEXP q_valuesSEXP, SEXP n_coresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< IntegerMatrix >::type species_mat(species_matSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type species_mat(species_matSEXP);
     Rcpp::traits::input_parameter< IntegerMatrix >::type orders(ordersSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type q_values(q_valuesSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
@@ -380,12 +380,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_order_hill_beta_parallel
-List cpp_order_hill_beta_parallel(IntegerMatrix species_mat, IntegerMatrix orders, NumericVector q_values, int n_cores, bool standardize, double coverage_target);
+List cpp_order_hill_beta_parallel(NumericMatrix species_mat, IntegerMatrix orders, NumericVector q_values, int n_cores, bool standardize, double coverage_target);
 RcppExport SEXP _spacc_cpp_order_hill_beta_parallel(SEXP species_matSEXP, SEXP ordersSEXP, SEXP q_valuesSEXP, SEXP n_coresSEXP, SEXP standardizeSEXP, SEXP coverage_targetSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< IntegerMatrix >::type species_mat(species_matSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type species_mat(species_matSEXP);
     Rcpp::traits::input_parameter< IntegerMatrix >::type orders(ordersSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type q_values(q_valuesSEXP);
     Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);

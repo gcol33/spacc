@@ -49,7 +49,9 @@ List calc_hill_at_coverage(NumericVector abundances, NumericVector C, NumericVec
 
 
 // ============================================================================
-// Hill numbers of the pooled community along each order
+// Hill numbers of the pooled community along each order. Abundances are
+// doubles: a Hill number reads relative abundances only, so cover or biomass
+// serve as well as counts.
 // ============================================================================
 
 struct HillMetric {
@@ -65,8 +67,8 @@ struct HillMetric {
     return Scratch{spacc::HillAccumulator(q.begin(), q.size(), n_species, max_n)};
   }
 
-  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
-               const std::vector<int>& cumulative, Scratch& sc) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<double>& row,
+               const std::vector<double>& cumulative, Scratch& sc) {
     update_hill(sc.hill, row, cumulative);
     const std::size_t n_q = q.size();
     for (std::size_t qi = 0; qi < n_q; qi++) out(s * n_q + qi, step) = sc.hill.hill(qi);
@@ -74,13 +76,13 @@ struct HillMetric {
 };
 
 // [[Rcpp::export]]
-List cpp_order_hill_parallel(IntegerMatrix species_mat, IntegerMatrix orders,
+List cpp_order_hill_parallel(NumericMatrix species_mat, IntegerMatrix orders,
                              NumericVector q_values, int n_cores = 1) {
   const int n_seeds = orders.nrow(), n_q = q_values.size();
   NumericMatrix flat(n_seeds * n_q, species_mat.nrow());
-  const spacc::SiteRows<int> rows = site_rows<int>(species_mat);
+  const spacc::SiteRows<double> rows = site_rows<double>(species_mat);
   HillMetric metric(flat, q_values, rows.max_total);
-  run_order_metric<int>(rows, orders, metric, n_cores);
+  run_order_metric<double>(rows, orders, metric, n_cores);
   return split_components(flat, n_seeds, n_q, q_names(q_values));
 }
 
@@ -128,18 +130,18 @@ struct HillBetaMetric {
 
   struct Scratch {
     std::vector<double> alpha_accum;   // per q: sum of log(hill_i) (q = 1) or hill_i^(1-q)
-    std::vector<int> site_abund;       // abundances of the species at the site
+    std::vector<double> site_abund;    // abundances of the species at the site
     spacc::AbundanceSample joint;      // species-by-site cells of the accumulated sites
     spacc::HillAccumulator gamma;      // Hill numbers of the pooled sample
   };
   Scratch scratch(int n_species) const {
-    return Scratch{std::vector<double>(q.size(), 0.0), std::vector<int>(),
+    return Scratch{std::vector<double>(q.size(), 0.0), std::vector<double>(),
                    spacc::AbundanceSample(),
                    spacc::HillAccumulator(q.begin(), q.size(), n_species, max_n)};
   }
 
-  void at_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
-               const std::vector<int>& pooled, Scratch& sc) {
+  void at_step(std::size_t s, int step, const spacc::SiteRow<double>& row,
+               const std::vector<double>& pooled, Scratch& sc) {
     if (standardize) standardized_step(s, step, row, pooled, sc);
     else observed_step(s, step, row, pooled, sc);
   }
@@ -148,8 +150,8 @@ struct HillBetaMetric {
   // 2014: joint Hill number / N), both at the same coverage C. Without a
   // fixed target, C is the lower of the two observed coverages, so both are
   // read off the observed sample or its rarefaction.
-  void standardized_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
-                         const std::vector<int>& pooled, Scratch& sc) {
+  void standardized_step(std::size_t s, int step, const spacc::SiteRow<double>& row,
+                         const std::vector<double>& pooled, Scratch& sc) {
     for (std::size_t k = 0; k < row.size; k++) sc.joint.add(row.value[k]);
     spacc::AbundanceSample gamma_sample(pooled);
 
@@ -177,8 +179,8 @@ struct HillBetaMetric {
     }
   }
 
-  void observed_step(std::size_t s, int step, const spacc::SiteRow<int>& row,
-                     const std::vector<int>& pooled, Scratch& sc) {
+  void observed_step(std::size_t s, int step, const spacc::SiteRow<double>& row,
+                     const std::vector<double>& pooled, Scratch& sc) {
     sc.site_abund.assign(row.value, row.value + row.size);
     update_hill(sc.gamma, row, pooled);
 
@@ -214,7 +216,7 @@ struct HillBetaMetric {
 // coverage_target: NA for the per-step reference coverage, used only when
 // standardize is true.
 // [[Rcpp::export]]
-List cpp_order_hill_beta_parallel(IntegerMatrix species_mat, IntegerMatrix orders,
+List cpp_order_hill_beta_parallel(NumericMatrix species_mat, IntegerMatrix orders,
                                   NumericVector q_values, int n_cores = 1,
                                   bool standardize = false,
                                   double coverage_target = NA_REAL) {
@@ -222,11 +224,11 @@ List cpp_order_hill_beta_parallel(IntegerMatrix species_mat, IntegerMatrix order
   const int n_comp = standardize ? HillBetaMetric::kStandardized : HillBetaMetric::kObserved;
   NumericMatrix flat(n_seeds * n_comp * n_q, n_sites);
   NumericMatrix coverage(standardize ? n_seeds : 0, standardize ? n_sites : 0);
-  const spacc::SiteRows<int> rows = site_rows<int>(species_mat);
+  const spacc::SiteRows<double> rows = site_rows<double>(species_mat);
   HillBetaMetric metric(flat, coverage, q_values, standardize,
                         ISNAN(coverage_target) ? std::nan("") : coverage_target,
                         rows.max_total);
-  run_order_metric<int>(rows, orders, metric, n_cores);
+  run_order_metric<double>(rows, orders, metric, n_cores);
 
   const char* all_names[HillBetaMetric::kStandardized] =
     {"gamma", "alpha", "beta", "1-CqN", "1-UqN", "1-VqN", "1-SqN"};

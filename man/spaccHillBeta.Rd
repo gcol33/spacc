@@ -27,7 +27,9 @@ spaccHillBeta(
 )
 }
 \arguments{
-\item{x}{A site-by-species matrix (rows = sites, cols = species).}
+\item{x}{A site-by-species matrix (rows = sites, cols = species) of
+abundances. Without standardisation they need not be counts (cover or
+biomass are used as given).}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist} object.
 Not needed (\code{NULL}, the default) when the order reads no positions:

@@ -143,6 +143,46 @@ test_that("longitudes may run from 0 to 360", {
           seed = 1, progress = FALSE)$orders)
 })
 
+test_that("Hill numbers use non-integer abundances as given", {
+  d <- check_data()
+  cover <- d$species * 0.07
+  pooled_hill <- vapply(c(0, 1, 2), function(q) calc_hill_number(colSums(cover), q), numeric(1))
+
+  hill <- spaccHill(cover, d$coords, n_seeds = 3, progress = FALSE)
+  counts <- spaccHill(d$species, d$coords, n_seeds = 3, order = hill$orders, progress = FALSE)
+  rerun <- spaccHill(cover, d$coords, order = hill$orders, progress = FALSE)
+  expect_equal(unname(vapply(hill$curves, function(m) m[1, 12], numeric(1))), pooled_hill)
+  # relative abundances are those of the counts
+  expect_equal(rerun$curves, counts$curves)
+  first <- hill$orders[1, 1]
+  expect_equal(hill$curves[[2]][1, 1], calc_hill_number(cover[first, ], 1))
+
+  beta <- spaccHillBeta(cover, d$coords, order = hill$orders, progress = FALSE)
+  beta_counts <- spaccHillBeta(d$species, d$coords, order = hill$orders, progress = FALSE)
+  expect_equal(beta$gamma, beta_counts$gamma)
+  expect_equal(beta$alpha, beta_counts$alpha)
+
+  # abundances below 1 are not absences
+  sparse <- (d$species > 0) * 0.5
+  expect_equal(spaccHill(sparse, d$coords, q = 0, method = "collector",
+                         progress = FALSE)$curves[[1]][1, 12],
+               sum(colSums(d$species) > 0))
+})
+
+test_that("coverage estimators need counts of individuals", {
+  d <- check_data()
+  cover <- d$species * 0.5
+  expect_error(spaccCoverage(cover, d$coords, n_seeds = 3, progress = FALSE),
+               "needs integer abundances")
+  expect_error(spaccHillCoverage(cover, d$coords, n_seeds = 3, progress = FALSE),
+               "needs integer abundances")
+  expect_error(spaccHillBeta(cover, d$coords, n_seeds = 3, standardize = "coverage",
+                             progress = FALSE), "needs integer abundances")
+  # whole numbers stored as doubles are counts
+  cov <- spaccCoverage(d$species + 0, d$coords, n_seeds = 3, progress = FALSE)
+  expect_equal(cov$pooled, colSums(d$species))
+})
+
 test_that("subsetting a spacc object keeps the focal points of the curves kept", {
   d <- check_data()
   sac <- spacc(d$species, d$coords, n_seeds = 5, method = "knn", seed = 2, progress = FALSE)

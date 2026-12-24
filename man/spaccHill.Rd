@@ -28,7 +28,9 @@ spaccHill(
 }
 \arguments{
 \item{x}{A site-by-species matrix (rows = sites, cols = species) with
-presence/absence (0/1) or abundance data.}
+presence/absence (0/1) or abundance data. Abundances need not be counts:
+Hill numbers read relative abundances, so cover or biomass are used as
+given.}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y} containing site coordinates,
 or a \code{spacc_dist} object from \code{\link[=distances]{distances()}}.
