@@ -196,10 +196,17 @@ spatialRarefaction <- function(x, coords, n_perm = 100, bandwidth = NULL) {
 
     curves[p, 1] <- sum(species_seen)
 
-    for (step in 2:n_sites) {
+    for (step in seq_len(n_sites)[-1]) {
       # Weight unvisited sites by distance from current
       weights <- exp(-dist_mat[current, ] / bandwidth)
       weights[visited] <- 0
+      if (!isTRUE(sum(weights) > 0)) {
+        # Every weight underflowed to 0 (all unvisited sites far beyond the
+        # bandwidth), or the bandwidth is 0: the nearest unvisited sites share
+        # the draw, as they do in the limit of a vanishing bandwidth.
+        nearest <- min(dist_mat[current, !visited])
+        weights <- as.numeric(!visited & dist_mat[current, ] == nearest)
+      }
       weights <- weights / sum(weights)
 
       # Sample next site
