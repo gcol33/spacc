@@ -63,7 +63,9 @@ silence.}
 An object of class \code{spacc_fit} containing:
 \item{asymptote}{Estimated total species richness (asymptote of the model)}
 \item{asymptote_ci}{Confidence interval for the asymptote}
-\item{model}{Model name}
+\item{model}{Name of the model fitted. \code{"weibull_mixture"} has six
+parameters and needs at least 10 sites; with fewer, \code{"weibull"} is
+fitted in its place, with a warning.}
 \item{interval}{Interval method used}
 \item{fit}{The \code{nls} fit object}
 \item{aic}{AIC of the model}

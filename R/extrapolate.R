@@ -58,6 +58,18 @@
   setdiff(names(formals(.sar_registry[[model]]$fn)), "x")
 }
 
+# The model fitted for `model` to a curve of n points: the six-parameter mixture
+# needs at least ten and gives way to a single Weibull curve below that.
+.sar_for_points <- function(model, n) {
+  short <- model == "weibull_mixture" & n < 10
+  if (any(short)) {
+    warning("The Weibull mixture needs >= 10 data points; falling back to Weibull",
+            call. = FALSE)
+    model[short] <- "weibull"
+  }
+  model
+}
+
 # Evaluate a fitted model at arbitrary effort from its coefficients. Uses the
 # same `fn` as the nls formula, so prediction and fitting never diverge.
 .sar_eval <- function(model, coefs, x) {
@@ -77,19 +89,23 @@
     stop(sprintf("Unknown argument(s) passed on to nls(): %s",
                  paste(unknown, collapse = ", ")), call. = FALSE)
   }
-  if (model == "weibull_mixture" && nrow(df) < 10) {
-    if (!quiet) warning("The Weibull mixture needs >= 10 data points; falling back to Weibull",
-                        call. = FALSE)
-    return(.fit_sar(df, "weibull", quiet = quiet, ...))
-  }
-
   spec <- .sar_registry[[model]]
   fn <- spec$fn
   ym <- max(df$y)
   xh <- df$x[which.min(abs(df$y - ym / 2))]
   if (!length(xh) || is.na(xh) || xh <= 0) xh <- max(stats::median(df$x), 1)
 
-  p <- setdiff(names(formals(fn)), "x")
+  p <- .sar_params(model)
+  # Fewer points than parameters determine no curve, and
+  # nls(algorithm = "port") does not return on such data.
+  if (nrow(df) < length(p)) {
+    if (!quiet) {
+      warning(sprintf("Model fitting failed: %s has %d parameters and the curve %d point%s",
+                      model, length(p), nrow(df), if (nrow(df) == 1L) "" else "s"),
+              call. = FALSE)
+    }
+    return(NULL)
+  }
   rhs <- as.call(c(list(quote(fn), quote(x)), lapply(p, as.name)))
   form <- stats::as.formula(call("~", quote(y), rhs))
   environment(form) <- list2env(list(fn = fn), parent = environment())
@@ -174,7 +190,9 @@
 #' @return An object of class `spacc_fit` containing:
 #'   \item{asymptote}{Estimated total species richness (asymptote of the model)}
 #'   \item{asymptote_ci}{Confidence interval for the asymptote}
-#'   \item{model}{Model name}
+#'   \item{model}{Name of the model fitted. `"weibull_mixture"` has six
+#'     parameters and needs at least 10 sites; with fewer, `"weibull"` is
+#'     fitted in its place, with a warning.}
 #'   \item{interval}{Interval method used}
 #'   \item{fit}{The `nls` fit object}
 #'   \item{aic}{AIC of the model}
@@ -252,6 +270,7 @@ extrapolate <- function(object,
   summ <- summary(object)
   df <- data.frame(x = summ$sites, y = summ$mean)
 
+  model <- .sar_for_points(model, nrow(df))
   fit <- .fit_sar(df, model, quiet = FALSE, ...)
 
   if (is.null(fit)) {
@@ -589,6 +608,7 @@ compareModels <- function(object,
     models[models == "evt"] <- "weibull_mixture"
   }
   models <- match.arg(models, several.ok = TRUE)
+  models <- unique(.sar_for_points(models, ncol(object$curves)))
 
   # Model comparison is about AIC, not intervals: skip the bootstrap and
   # guardrail warnings here (callers can request them per-model via extrapolate).
@@ -621,7 +641,7 @@ compareModels <- function(object,
   )
 
   aic_vals <- tbl$AIC
-  min_aic <- min(aic_vals, na.rm = TRUE)
+  min_aic <- if (all(is.na(aic_vals))) NA_real_ else min(aic_vals, na.rm = TRUE)
   tbl$delta_AIC <- aic_vals - min_aic
   raw_weights <- exp(-0.5 * tbl$delta_AIC)
   tbl$AIC_weight <- raw_weights / sum(raw_weights, na.rm = TRUE)

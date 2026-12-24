@@ -164,3 +164,35 @@ test_that("decay models are compared by AIC on the same dissimilarities", {
   expect_equal(c(pw$a, pw$b), c(0.4, 0.6), tolerance = 1e-6)
   expect_s3_class(pw$fit, "nls")
 })
+
+
+test_that("fewer than three pairs or a single distance fit no decay model", {
+  set.seed(1)
+  species <- matrix(rbinom(3 * 8, 1, 0.5), nrow = 3)
+  coords <- data.frame(x = runif(3), y = runif(3))
+  # a fit that does not return is reported as a failure
+  setTimeLimit(elapsed = 60, transient = TRUE)
+  on.exit(setTimeLimit(elapsed = Inf))
+
+  two <- betaDecay(species[1:2, ], coords[1:2, ], progress = FALSE)
+  expect_equal(nrow(two$pairs), 1)
+  expect_length(two$fits, 0)
+  expect_identical(two$best_model, NA_character_)
+  expect_null(coef(two))
+  expect_output(print(two), "No models fitted")
+
+  # two co-located sites leave two pairs at positive distance
+  stacked <- betaDecay(species, coords[c(1, 1, 2), ], progress = FALSE)
+  expect_length(stacked$fits, 0)
+
+  equidistant <- data.frame(distance = rep(1, 6), dissimilarity = runif(6))
+  for (model in c("exponential", "power", "linear")) {
+    expect_null(spacc:::fit_decay_model(equidistant, model))
+  }
+
+  three <- betaDecay(species, coords, progress = FALSE)
+  expect_true("linear" %in% names(three$fits))
+
+  skip_if_not_installed("ggplot2")
+  expect_no_error(ggplot2::ggplot_build(plot(two)))
+})

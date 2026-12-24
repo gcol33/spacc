@@ -19,8 +19,7 @@ betaDecay(
 )
 }
 \arguments{
-\item{x}{A site-by-species matrix (presence/absence or abundance), or a
-\code{spacc} object (will use its stored coordinates).}
+\item{x}{A site-by-species matrix (presence/absence or abundance).}
 
 \item{coords}{A data.frame with columns \code{x} and \code{y}, or a \code{spacc_dist}
 object.}
@@ -66,7 +65,10 @@ Three decay models are available:
 
 Each model is fitted by least squares to the dissimilarities of all pairs
 at positive distance, so the AIC values of the three models compare fits
-to the same data, as in \code{betapart::decay.model()}.
+to the same data, as in \code{betapart::decay.model()}. A fit of the two
+parameters needs at least three such pairs at two or more distances; with
+fewer (two sites, or all pairs equally far apart) no model is fitted,
+\code{best_model} is \code{NA} and the pairs are returned.
 
 The half-life (exponential model) is the distance at which similarity
 decays to half its initial value: \eqn{d_{1/2} = \ln(2) / b}.

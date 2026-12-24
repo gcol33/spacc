@@ -350,3 +350,45 @@ test_that("an argument nls() does not know is an error, not a failed fit", {
   expect_error(compareModels(sac, progress = FALSE), "Unknown argument")
   expect_true(all(compareModels(sac)$table$converged))
 })
+
+
+test_that("a curve with fewer points than parameters is a failed fit", {
+  set.seed(1)
+  species <- matrix(rbinom(3 * 8, 1, 0.5), nrow = 3)
+  species[, 1] <- 1
+  coords <- data.frame(x = runif(3), y = runif(3))
+  setTimeLimit(elapsed = 60, transient = TRUE)
+  on.exit(setTimeLimit(elapsed = Inf))
+
+  for (n in 1:2) {
+    sac <- spacc(species[seq_len(n), , drop = FALSE], coords[seq_len(n), ],
+                 n_seeds = 2, progress = FALSE)
+    expect_warning(fit <- extrapolate(sac, model = "lomolino"),
+                   "lomolino has 3 parameters")
+    expect_null(fit$fit)
+    expect_identical(fit$asymptote, NA_real_)
+  }
+
+  one <- spacc(species[1, , drop = FALSE], coords[1, ], n_seeds = 1, progress = FALSE)
+  warned <- capture_warnings(cm <- compareModels(one))
+  expect_false(any(grepl("no non-missing", warned)))
+  expect_false(any(cm$table$converged))
+  expect_identical(cm$best_model, NA_character_)
+})
+
+
+test_that("the Weibull fitted in place of the mixture is reported as Weibull", {
+  curve <- as_spacc(c(5, 9, 12, 14, 15.5, 16.5, 17))
+  expect_warning(
+    fit <- extrapolate(curve, model = "weibull_mixture", interval = "none"),
+    "falling back to Weibull")
+  weibull <- extrapolate(curve, model = "weibull", interval = "none")
+  expect_false(is.null(weibull$fit))
+  expect_identical(fit$model, "weibull")
+  expect_equal(fit$asymptote, weibull$asymptote)
+  expect_equal(predict(fit), predict(weibull))
+
+  expect_warning(cm <- compareModels(curve, models = c("weibull", "weibull_mixture")),
+                 "falling back to Weibull")
+  expect_identical(cm$table$model, "weibull")
+})

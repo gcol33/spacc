@@ -3,8 +3,7 @@
 #' Compute the distance-decay of community similarity by fitting models to
 #' pairwise beta dissimilarity as a function of geographic distance.
 #'
-#' @param x A site-by-species matrix (presence/absence or abundance), or a
-#'   `spacc` object (will use its stored coordinates).
+#' @param x A site-by-species matrix (presence/absence or abundance).
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist`
 #'   object.
 #' @param index Character. Dissimilarity index: `"sorensen"` (default) or
@@ -38,7 +37,10 @@
 #'
 #' Each model is fitted by least squares to the dissimilarities of all pairs
 #' at positive distance, so the AIC values of the three models compare fits
-#' to the same data, as in `betapart::decay.model()`.
+#' to the same data, as in `betapart::decay.model()`. A fit of the two
+#' parameters needs at least three such pairs at two or more distances; with
+#' fewer (two sites, or all pairs equally far apart) no model is fitted,
+#' `best_model` is `NA` and the pairs are returned.
 #'
 #' The half-life (exponential model) is the distance at which similarity
 #' decays to half its initial value: \eqn{d_{1/2} = \ln(2) / b}.
@@ -183,6 +185,11 @@ fit_decay_model <- function(pairs, model) {
   valid <- d > 0
   d <- d[valid]
   beta <- beta[valid]
+
+  # Two parameters and the residual variance behind the AIC need three pairs,
+  # and a slope needs two distances. nls(algorithm = "port") does not return
+  # when it has fewer observations than parameters.
+  if (length(d) < 3 || length(unique(d)) < 2) return(NULL)
   control <- stats::nls.control(maxiter = 100, warnOnly = TRUE)
 
   if (model == "exponential") {
@@ -288,8 +295,8 @@ plot.spacc_beta_decay <- function(x, bins = TRUE, model = NULL, ...) {
                                           y = .data[["dissimilarity"]])) +
     ggplot2::geom_point(alpha = 0.1, size = 0.5, color = "grey50")
 
-  # Binned means
-  if (bins) {
+  # Binned means; pairs all at one distance form no bins
+  if (bins && min(df$distance) < max(df$distance)) {
     breaks <- seq(min(df$distance), max(df$distance), length.out = x$n_bins + 1)
     df$bin <- cut(df$distance, breaks = breaks, include.lowest = TRUE)
     bin_means <- stats::aggregate(
