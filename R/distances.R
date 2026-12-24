@@ -162,9 +162,13 @@ print.spacc_dist <- function(x, ...) {
 
   # Distance summary
   d_vals <- x[lower.tri(x)]
-  cat(sprintf("Distance range: %.1f - %.1f", min(d_vals), max(d_vals)))
-  if (method == "geodesic") cat(" (meters)")
-  cat("\n")
+  if (length(d_vals) == 0L) {
+    cat("Distance range: none (fewer than two sites)\n")
+  } else {
+    cat(sprintf("Distance range: %.1f - %.1f", min(d_vals), max(d_vals)))
+    if (method == "geodesic") cat(" (meters)")
+    cat("\n")
+  }
 
   invisible(x)
 }

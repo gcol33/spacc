@@ -27,3 +27,11 @@ test_that("subsetting a spacc object keeps the focal points of the curves kept",
   walk <- spacc(d$species, d$coords, n_seeds = 5, method = "nn_walk", progress = FALSE)
   expect_null(walk[1:2]$focal_points)
 })
+
+test_that("a distance matrix of fewer than two sites prints without a range", {
+  d <- check_data()
+  expect_no_warning(expect_output(print(distances(d$coords[1, ])),
+                                  "Distance range: none"))
+  expect_no_warning(expect_output(print(distances(d$coords[1:3, ])),
+                                  "Distance range: [0-9.]+ - [0-9.]+"))
+})
