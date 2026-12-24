@@ -2,8 +2,8 @@
 #'
 #' Test whether two species accumulation curves differ significantly.
 #'
-#' @param x A `spacc` object.
-#' @param y A `spacc` object.
+#' @param x An ungrouped `spacc` object.
+#' @param y An ungrouped `spacc` object.
 #' @param method Character. Comparison method: `"permutation"` (default),
 #'   `"bootstrap"`, or `"auc"` (area under curve difference, no test). See
 #'   Details.
@@ -95,9 +95,11 @@ compare <- function(x, y, method = c("permutation", "bootstrap", "auc"),
 
   stopifnot(
     "x must be a spacc object" = inherits(x, "spacc"),
-    "y must be a spacc object" = inherits(y, "spacc"),
-    "x and y must have same number of sites" = x$n_sites == y$n_sites
+    "y must be a spacc object" = inherits(y, "spacc")
   )
+  .require_ungrouped(x, "compare", arg = "x")
+  .require_ungrouped(y, "compare", arg = "y")
+  stopifnot("x and y must have same number of sites" = x$n_sites == y$n_sites)
 
   # Get names from call
   x_name <- deparse(substitute(x))

@@ -123,7 +123,7 @@ dar.default <- function(x,
 #' @rdname dar
 #' @export
 dar.spacc <- function(x, area_method = c("convex_hull", "voronoi", "count"), ...) {
-  if (is_grouped(x)) stop("dar() needs an ungrouped spacc object", call. = FALSE)
+  .require_ungrouped(x, "dar")
   .dar_build(x, list(richness = x$curves), match.arg(area_method))
 }
 
@@ -278,9 +278,7 @@ plot.spacc_dar <- function(x, log_scale = FALSE, ci = TRUE, ci_alpha = 0.2, ...)
   if (!inherits(object, "spacc")) {
     stop("object must be a spacc object", call. = FALSE)
   }
-  if (is_grouped(object)) {
-    stop(sprintf("%s() needs an ungrouped spacc object", caller), call. = FALSE)
-  }
+  .require_ungrouped(object, caller)
   if (is.null(object$orders) || !identical(dim(object$orders), dim(object$curves))) {
     stop("This object carries no site orders; recompute it with the current spacc",
          call. = FALSE)

@@ -190,3 +190,17 @@ test_that("the permutation p-value counts the observed statistic", {
   expect_equal(compare(a, far, n_perm = 99)$p_value, 1 / 100)
   expect_identical(compare(a, a, n_perm = 99)$p_value, 1)
 })
+
+
+test_that("compare names the grouped argument", {
+  set.seed(1)
+  coords <- data.frame(x = runif(20), y = runif(20))
+  species <- matrix(rbinom(20 * 10, 1, 0.5), nrow = 20)
+  single <- spacc(species, coords, n_seeds = 3, seed = 1, progress = FALSE)
+  grouped <- c(first = single, second = single)
+
+  expect_error(compare(grouped, single),
+               "compare\\(\\) needs an ungrouped spacc object: `x` holds 2 groups \\(first, second\\)")
+  expect_error(compare(single, grouped), "`y` holds 2 groups")
+  expect_error(dar(grouped), "dar\\(\\) needs an ungrouped spacc object$")
+})

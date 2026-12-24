@@ -4,6 +4,18 @@ is_grouped <- function(x) {
 }
 
 
+# Stop when `x` is a grouped spacc object. `caller` is the function named in
+# the message; `arg` names the argument when the caller takes several objects.
+.require_ungrouped <- function(x, caller, arg = NULL) {
+  if (!is_grouped(x)) return(invisible(x))
+  where <- if (is.null(arg)) "" else sprintf(
+    ": `%s` holds %d groups (%s). Compute each curve with its own spacc() call",
+    arg, length(x$group_names), paste(x$group_names, collapse = ", "))
+  stop(sprintf("%s() needs an ungrouped spacc object%s", caller, where),
+       call. = FALSE)
+}
+
+
 #' @export
 print.spacc <- function(x, ...) {
   if (is_grouped(x)) {

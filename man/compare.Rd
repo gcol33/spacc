@@ -20,9 +20,9 @@ compare(
 )
 }
 \arguments{
-\item{x}{A \code{spacc} object.}
+\item{x}{An ungrouped \code{spacc} object.}
 
-\item{y}{A \code{spacc} object.}
+\item{y}{An ungrouped \code{spacc} object.}
 
 \item{method}{Character. Comparison method: \code{"permutation"} (default),
 \code{"bootstrap"}, or \code{"auc"} (area under curve difference, no test). See
