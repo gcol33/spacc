@@ -8,7 +8,8 @@ jackknife(x, order = 1L)
 }
 \arguments{
 \item{x}{A site-by-species matrix (presence/absence or abundance).
-Automatically binarized.}
+Automatically binarized.
+Missing values (\code{NA}) are an error, as in \code{\link[=spacc]{spacc()}}.}
 
 \item{order}{Integer. Jackknife order: 1 (default) or 2.}
 }

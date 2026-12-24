@@ -8,7 +8,8 @@ chao2(x, n_units = NULL)
 }
 \arguments{
 \item{x}{A site-by-species matrix (presence/absence or abundance).
-Automatically binarized.}
+Automatically binarized.
+Missing values (\code{NA}) are an error, as in \code{\link[=spacc]{spacc()}}.}
 
 \item{n_units}{Total number of sampling units in the study region, when
 the rows of \code{x} are a sample drawn without replacement from a finite set

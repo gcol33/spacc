@@ -46,7 +46,12 @@ was looked for and not found, or drop the sites that were not surveyed.}
 ones every method uses, in place of \code{distance} (see Details).
 \item \code{NULL} (default) when the order reads no positions: \code{method = "random"},
 \code{"collector"}, or \code{order}.
-}}
+}
+
+The other methods place every site, so a missing or infinite coordinate,
+or a missing distance in a \code{spacc_dist} object, is an error for them. An
+infinite distance is allowed: it marks two sites as out of reach of each
+other, and every order still visits all sites.}
 
 \item{n_seeds}{Integer. Number of random focal points or starting sites for
 uncertainty quantification: one positive whole number. Default 50.

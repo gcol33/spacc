@@ -8,7 +8,8 @@ iChao1(x)
 }
 \arguments{
 \item{x}{A site-by-species matrix (abundance data). Columns are pooled
-across sites.}
+across sites.
+Missing values (\code{NA}) are an error, as in \code{\link[=spacc]{spacc()}}.}
 }
 \value{
 An object of class \code{spacc_estimate} with components:

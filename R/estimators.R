@@ -6,6 +6,7 @@
 #'
 #' @param x A site-by-species matrix (abundance data). Columns are pooled
 #'   across sites.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #'
 #' @return An object of class `spacc_estimate` with components:
 #' \describe{
@@ -182,6 +183,7 @@ chao1 <- function(x) {
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #'   Automatically binarized.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #' @param n_units Total number of sampling units in the study region, when
 #'   the rows of `x` are a sample drawn without replacement from a finite set
 #'   of units (atlas cells, a plot network). `NULL` (default) or `Inf` assumes
@@ -259,6 +261,7 @@ chao2 <- function(x, n_units = NULL) {
 #' based on an abundance threshold.
 #'
 #' @param x A site-by-species matrix (abundance data).
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #' @param threshold Integer. Abundance threshold separating rare from abundant
 #'   species. Default 10.
 #'
@@ -391,6 +394,7 @@ ace <- function(x, threshold = 10L) {
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #'   Automatically binarized.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #' @param order Integer. Jackknife order: 1 (default) or 2.
 #'
 #' @return An object of class `spacc_estimate`.
@@ -484,6 +488,7 @@ jackknife <- function(x, order = 1L) {
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #'   Automatically binarized.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #'
 #' @return An object of class `spacc_estimate`.
 #'
@@ -554,6 +559,7 @@ bootstrap_richness <- function(x) {
 #'
 #' @param x A site-by-species matrix (abundance data). Columns are pooled
 #'   across sites.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #'
 #' @return An object of class `spacc_estimate` with components:
 #' \describe{
@@ -672,6 +678,7 @@ iChao1 <- function(x) {
 #'
 #' @param x A site-by-species matrix (presence/absence or abundance).
 #'   Automatically binarized.
+#'   Missing values (`NA`) are an error, as in [spacc()].
 #'
 #' @return An object of class `spacc_estimate` with components:
 #' \describe{

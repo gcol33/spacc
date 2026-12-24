@@ -8,7 +8,8 @@ iChao2(x)
 }
 \arguments{
 \item{x}{A site-by-species matrix (presence/absence or abundance).
-Automatically binarized.}
+Automatically binarized.
+Missing values (\code{NA}) are an error, as in \code{\link[=spacc]{spacc()}}.}
 }
 \value{
 An object of class \code{spacc_estimate} with components:

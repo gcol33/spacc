@@ -7,7 +7,8 @@
 ace(x, threshold = 10L)
 }
 \arguments{
-\item{x}{A site-by-species matrix (abundance data).}
+\item{x}{A site-by-species matrix (abundance data).
+Missing values (\code{NA}) are an error, as in \code{\link[=spacc]{spacc()}}.}
 
 \item{threshold}{Integer. Abundance threshold separating rare from abundant
 species. Default 10.}

@@ -15,6 +15,11 @@
 #'     ones every method uses, in place of `distance` (see Details).
 #'   - `NULL` (default) when the order reads no positions: `method = "random"`,
 #'     `"collector"`, or `order`.
+#'
+#'   The other methods place every site, so a missing or infinite coordinate,
+#'   or a missing distance in a `spacc_dist` object, is an error for them. An
+#'   infinite distance is allowed: it marks two sites as out of reach of each
+#'   other, and every order still visits all sites.
 #' @param n_seeds Integer. Number of random focal points or starting sites for
 #'   uncertainty quantification: one positive whole number. Default 50.
 #'   Starting sites are drawn without replacement while `n_seeds` does not

@@ -71,13 +71,22 @@ test_that("a site without a position is an error for orders that read positions"
                "missing or infinite coordinates")
   expect_error(spaccMetrics(species, holed, progress = FALSE),
                "missing or infinite coordinates")
-  expect_error(spacc(species, distances(holed), n_seeds = 3, method = "nn_walk",
-                     progress = FALSE),
-               "distance matrix has missing values")
+  expect_error(distanceDecay(species, holed, n_seeds = 3, progress = FALSE),
+               "missing or infinite coordinates")
+  visits <- data.frame(site = rep(1:12, 2), lower = rep(c("a", "b"), 12),
+                       upper = rep(c("A", "B", "C"), 8))
+  expect_error(spaccNetwork(visits, holed, n_seeds = 3, progress = FALSE),
+               "missing or infinite coordinates")
+  for (method in c("knn", "kncn", "nn_walk", "gaussian", "cone")) {
+    expect_error(spacc(species, distances(holed), n_seeds = 3, method = method,
+                       progress = FALSE),
+                 "distance matrix has missing values")
+  }
 
   # orders that read no positions accept a site without one
   expect_s3_class(spacc(species, holed, n_seeds = 3, method = "random", progress = FALSE),
                   "spacc")
+  expect_s3_class(spacc(species, holed, method = "collector", progress = FALSE), "spacc")
   expect_s3_class(spacc(species, holed, order = 12:1, progress = FALSE), "spacc")
 })
 
@@ -96,7 +105,7 @@ test_that("walks stay permutations when sites are out of reach in a distance mat
   }
   d <- distances(coords, fun = split)
 
-  for (method in c("nn_walk", "kncn", "knn", "gaussian")) {
+  for (method in c("nn_walk", "kncn", "knn", "gaussian", "cone")) {
     sac <- spacc(species, d, n_seeds = n, method = method, progress = FALSE, seed = 1)
     expect_true(all(apply(sac$orders, 1, function(o) identical(sort(o), seq_len(n)))),
                 info = method)
