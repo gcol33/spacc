@@ -375,7 +375,10 @@ as.data.frame.spacc_alpha <- function(x, row.names = NULL, optional = FALSE, ...
 
 #' Combine spacc objects
 #'
-#' @param ... Named `spacc` objects to combine into a grouped `spacc`.
+#' @param ... Named `spacc` objects to combine into a grouped `spacc`. An
+#'   object without a name is called `group_1`, `group_2`, ... by its position.
+#'   Group names are unique: a repeated one gets a suffix (`.1`, `.2`, ...),
+#'   and a name you supply keeps its spelling before a generated one does.
 #' @return A grouped `spacc` object with per-group curves.
 #' @export
 c.spacc <- function(...) {
@@ -384,6 +387,9 @@ c.spacc <- function(...) {
   if (is.null(nms)) nms <- rep("", length(objects))
   unnamed <- is.na(nms) | !nzchar(nms)
   nms[unnamed] <- paste0("group_", seq_along(objects))[unnamed]
+  # make.unique() leaves the first of equal names as it is
+  supplied_first <- order(unnamed)
+  nms[supplied_first] <- make.unique(nms[supplied_first])
   .grouped_spacc(objects, nms, call = match.call())
 }
 

@@ -7,7 +7,10 @@
 \method{c}{spacc}(...)
 }
 \arguments{
-\item{...}{Named \code{spacc} objects to combine into a grouped \code{spacc}.}
+\item{...}{Named \code{spacc} objects to combine into a grouped \code{spacc}. An
+object without a name is called \code{group_1}, \code{group_2}, ... by its position.
+Group names are unique: a repeated one gets a suffix (\code{.1}, \code{.2}, ...),
+and a name you supply keeps its spelling before a generated one does.}
 }
 \value{
 A grouped \code{spacc} object with per-group curves.

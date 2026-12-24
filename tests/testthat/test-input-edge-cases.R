@@ -159,6 +159,20 @@ test_that("c.spacc names the objects passed without a name", {
   expect_identical(c(first = a, b)$group_names, c("first", "group_2"))
   expect_identical(c(a, b)$group_names, c("group_1", "group_2"))
   expect_identical(c(first = a, second = b)$group_names, c("first", "second"))
+
+  # group names are unique, and a supplied name keeps its spelling
+  expect_identical(c(group_2 = a, b)$group_names, c("group_2", "group_2.1"))
+  expect_identical(c(a, group_1 = b)$group_names, c("group_1.1", "group_1"))
+  twice <- c(s = a, s = b)
+  expect_identical(twice$group_names, c("s", "s.1"))
+  expect_identical(unname(twice$curves), list(a$curves, b$curves))
+
+  # grouped objects under one name keep the curves of both
+  g1 <- spacc(species, coords, n_seeds = 3, groups = rep(c("u", "v"), 4), progress = FALSE)
+  g2 <- spacc(1 - species, coords, n_seeds = 3, groups = rep(c("u", "v"), 4), progress = FALSE)
+  both <- c(g = g1, g = g2)
+  expect_length(both$curves, 4)
+  expect_identical(unname(both$curves), unname(c(g1$curves, g2$curves)))
 })
 
 
