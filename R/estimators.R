@@ -410,6 +410,10 @@ ace <- function(x, threshold = 10L) {
 #' and the interval is the estimate plus or minus 1.96 standard errors, with
 #' the lower bound no smaller than the observed richness.
 #'
+#' The second-order formula divides by \eqn{n(n-1)} and is undefined for a
+#' single site. With one site both orders return the observed richness with a
+#' standard error of 0, as `vegan::specpool()` does.
+#'
 #' @references
 #' Burnham, K.P. & Overton, W.S. (1978). Estimation of the size of a closed
 #' population when capture probabilities vary among animals. Biometrika, 65,
@@ -442,8 +446,11 @@ jackknife <- function(x, order = 1L) {
   Q1 <- sum(freq == 1)
   Q2 <- sum(freq == 2)
 
-  # Coefficients of Q1 and Q2 in the estimate; every other count has 1
-  a <- if (order == 1L) {
+  # Coefficients of Q1 and Q2 in the estimate; every other count has 1.
+  # A single site leaves no second site to delete: both coefficients are 1.
+  a <- if (n < 2L) {
+    c(1, 1)
+  } else if (order == 1L) {
     c(1 + (n - 1) / n, 1)
   } else {
     c(1 + (2 * n - 3) / n, 1 - (n - 2)^2 / (n * (n - 1)))

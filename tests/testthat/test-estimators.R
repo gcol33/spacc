@@ -477,3 +477,14 @@ test_that("iChao1 standard error is the delta-method one and collapses to Chao1"
   expect_equal(iChao1(no_f4)$estimate, chao1(no_f4)$estimate)
   expect_equal(iChao1(no_f4)$se, chao1(no_f4)$se)
 })
+
+
+test_that("jackknife of a single site is the observed richness", {
+  one_site <- matrix(c(1, 0, 3, 1), nrow = 1)
+  for (order in 1:2) {
+    result <- jackknife(one_site, order = order)
+    expect_equal(result$estimate, 3)
+    expect_equal(result$se, 0)
+    expect_equal(c(result$lower, result$upper), c(3, 3))
+  }
+})

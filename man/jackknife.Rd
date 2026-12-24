@@ -33,6 +33,10 @@ of Burnham & Overton (1978),
 \deqn{var(S_{jack}) = \sum_i a_i^2 Q_i - S_{jack},}
 and the interval is the estimate plus or minus 1.96 standard errors, with
 the lower bound no smaller than the observed richness.
+
+The second-order formula divides by \eqn{n(n-1)} and is undefined for a
+single site. With one site both orders return the observed richness with a
+standard error of 0, as \code{vegan::specpool()} does.
 }
 \examples{
 species <- matrix(rbinom(50 * 30, 1, 0.3), nrow = 50)
