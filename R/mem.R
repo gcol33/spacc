@@ -58,15 +58,12 @@ spatialEigenvectors <- function(coords,
   method <- match.arg(method)
   distance <- match.arg(distance)
 
-  # Handle coords input
-
-  if (inherits(coords, "spacc_dist")) {
-    D <- as.matrix(coords)
-    coord_data <- attr(coords, "coords")
+  site <- .resolve_coords(coords, distance)
+  coord_data <- site$coords
+  D <- if (is.null(site$dist_mat)) {
+    as.matrix(cpp_distance_matrix(coord_data$x, coord_data$y, distance))
   } else {
-    stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
-    coord_data <- coords
-    D <- as.matrix(cpp_distance_matrix(coords$x, coords$y, distance))
+    site$dist_mat
   }
 
   n_sites <- nrow(D)

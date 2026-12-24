@@ -12,8 +12,9 @@
 #
 # With `n_sites`, the positions must be those of that many sites. With
 # `placed`, the sites are ordered by their positions, so every position (or
-# distance) must be known: a missing one has no place in any order.
-.resolve_coords <- function(coords, n_sites = NULL, placed = TRUE) {
+# distance) must be known: a missing one has no place in any order, and under
+# `distance = "haversine"` the coordinates must be longitudes and latitudes.
+.resolve_coords <- function(coords, distance, n_sites = NULL, placed = TRUE) {
   site <- if (inherits(coords, "spacc_dist")) {
     list(coords = attr(coords, "coords"), dist_mat = as.matrix(coords), crs = NULL)
   } else if (inherits(coords, "sf")) {
@@ -29,14 +30,15 @@
     n_located <- if (is.null(site$coords)) nrow(site$dist_mat) else nrow(site$coords)
     stopifnot("x and coords must have same number of rows" = n_sites == n_located)
   }
-  if (placed) .check_positions(site$coords, site$dist_mat)
+  if (placed) .check_positions(site$coords, site$dist_mat, distance)
   site
 }
 
 
 # Stop when a site has no usable position: a missing or infinite coordinate,
-# or a missing distance in a supplied distance matrix.
-.check_positions <- function(coords, dist_mat) {
+# a coordinate that is no longitude or latitude under haversine distance, or
+# a missing distance in a supplied distance matrix.
+.check_positions <- function(coords, dist_mat, distance) {
   if (!is.null(dist_mat)) {
     if (anyNA(dist_mat)) {
       stop(sprintf(paste0(
@@ -57,7 +59,61 @@
       unplaced, if (unplaced == 1L) "" else "s",
       paste0("method = \"", .unplaced_methods, "\"", collapse = ", ")), call. = FALSE)
   }
+  if (distance == "haversine") .check_lonlat(coords$x, coords$y)
   invisible()
+}
+
+
+# Stop when x and y cannot be longitude and latitude in degrees: a latitude
+# beyond the poles, or a longitude more than one turn from the prime meridian
+# (longitudes may run from -180 to 180 or from 0 to 360). Projected
+# coordinates passed with haversine distance are caught here.
+.check_lonlat <- function(x, y, what = "`coords`") {
+  x <- x[!is.na(x)]
+  y <- y[!is.na(y)]
+  if (any(abs(y) > 90)) {
+    stop(sprintf(paste0(
+      "Haversine distance reads `y` of %s as latitude in degrees, and %d ",
+      "value%s lie%s outside [-90, 90]. Put longitude in `x` and latitude in ",
+      "`y`, or use distance = \"euclidean\" for projected coordinates."),
+      what, sum(abs(y) > 90), if (sum(abs(y) > 90) == 1L) "" else "s",
+      if (sum(abs(y) > 90) == 1L) "s" else ""), call. = FALSE)
+  }
+  if (any(abs(x) > 360)) {
+    stop(sprintf(paste0(
+      "Haversine distance reads `x` of %s as longitude in degrees, and %d ",
+      "value%s lie%s outside [-360, 360]. Use distance = \"euclidean\" for ",
+      "projected coordinates."),
+      what, sum(abs(x) > 360), if (sum(abs(x) > 360) == 1L) "" else "s",
+      if (sum(abs(x) > 360) == 1L) "s" else ""), call. = FALSE)
+  }
+  invisible()
+}
+
+
+# The number of orders to draw, as an integer: one whole number of at least 1.
+.check_n_seeds <- function(n_seeds) {
+  if (!is.numeric(n_seeds) || length(n_seeds) != 1L || !is.finite(n_seeds) ||
+      n_seeds != round(n_seeds) || n_seeds < 1 || n_seeds > .Machine$integer.max) {
+    stop("`n_seeds` must be a single positive whole number.", call. = FALSE)
+  }
+  as.integer(n_seeds)
+}
+
+
+# Abundances that an estimator counts as individuals (singletons, doubletons)
+# must be whole numbers; returns the matrix in integer storage.
+.as_count_matrix <- function(x, what) {
+  if (any(x != round(x))) {
+    stop(sprintf(paste0(
+      "%s counts individuals and needs integer abundances; %d value%s of `x` ",
+      "%s no whole number%s."), what, sum(x != round(x)),
+      if (sum(x != round(x)) == 1L) "" else "s",
+      if (sum(x != round(x)) == 1L) "is" else "are",
+      if (sum(x != round(x)) == 1L) "" else "s"), call. = FALSE)
+  }
+  storage.mode(x) <- "integer"
+  x
 }
 
 
@@ -67,7 +123,7 @@
 # `.resolve_coords()` for an accumulation over `n_sites` sites: checks that the
 # positions match the sites, and lets `coords` be NULL when the order comes
 # from `order` or a method that reads no positions.
-.resolve_sites <- function(coords, n_sites, method, order = NULL) {
+.resolve_sites <- function(coords, n_sites, method, distance, order = NULL) {
   if (is.null(coords)) {
     if (is.null(order) && !method %in% .unplaced_methods) {
       stop(sprintf(paste0(
@@ -77,7 +133,7 @@
     }
     return(list(coords = NULL, dist_mat = NULL, crs = NULL))
   }
-  .resolve_coords(coords, n_sites = n_sites,
+  .resolve_coords(coords, distance, n_sites = n_sites,
                   placed = is.null(order) && !method %in% .unplaced_methods)
 }
 

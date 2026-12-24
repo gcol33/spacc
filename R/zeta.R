@@ -89,17 +89,10 @@ zetaDiversity <- function(x, coords,
   n_sites <- nrow(pa)
   n_species <- ncol(pa)
 
-  # Handle coords
-  if (inherits(coords, "spacc_dist")) {
-    dist_mat <- as.matrix(coords)
-    coord_data <- attr(coords, "coords")
-  } else {
-    stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
-    coord_data <- coords
-    dist_mat <- NULL
-  }
-
-  stopifnot("x and coords must have same number of rows" = nrow(x) == nrow(coord_data))
+  site <- .resolve_coords(coords, distance, n_sites = n_sites,
+                          placed = !method %in% .unplaced_methods)
+  coord_data <- site$coords
+  dist_mat <- site$dist_mat
 
   # Clip orders to available sites
   orders <- orders[orders >= 1 & orders <= n_sites]

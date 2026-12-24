@@ -74,14 +74,13 @@ spaccDiversity <- function(x, coords = NULL, fun, ...,
   method <- match.arg(method)
   distance <- match.arg(distance)
   stopifnot("fun must be a function" = is.function(fun))
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
-
-  stopifnot("n_seeds must be positive" = n_seeds > 0)
 
   n_sites <- nrow(x)
   n_species <- ncol(x)

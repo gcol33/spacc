@@ -128,7 +128,7 @@
   data.frame(x = focus[, 1], y = focus[, 2])
 }
 
-.validate_focal_points <- function(focal_points) {
+.validate_focal_points <- function(focal_points, distance = "euclidean") {
   if (inherits(focal_points, "sf")) {
     coordinates <- sf::st_coordinates(focal_points)
     focal_points <- data.frame(x = coordinates[, 1], y = coordinates[, 2])
@@ -140,6 +140,9 @@
   if (!is.numeric(focal_points$x) || !is.numeric(focal_points$y) ||
       any(!is.finite(as.matrix(focal_points)))) {
     stop("`focal_points` coordinates must be finite numeric values.", call. = FALSE)
+  }
+  if (distance == "haversine") {
+    .check_lonlat(focal_points$x, focal_points$y, "`focal_points`")
   }
   focal_points
 }
@@ -153,8 +156,11 @@
     domain_coords <- if (is.null(domain_indices)) coords else coords[domain_indices, , drop = FALSE]
     focal_points <- .sample_focal_points(domain_coords, n_seeds, focal_domain,
                                          distance)
+    if (!is.null(focal_domain) && distance == "haversine") {
+      .check_lonlat(focal_points$x, focal_points$y, "`focal_domain`")
+    }
   } else {
-    focal_points <- .validate_focal_points(focal_points)
+    focal_points <- .validate_focal_points(focal_points, distance)
     n_seeds <- nrow(focal_points)
   }
   orders <- cpp_focal_order(coords$x, coords$y, focal_points$x, focal_points$y,
@@ -191,6 +197,16 @@
   middle <- cpp_positive_distance_middle(coords$x, coords$y, distance, n_cores)
   if (middle[1] == 0 || anyNA(middle)) return(NA_real_)
   mean(middle[2:3])
+}
+
+# A supplied Gaussian bandwidth: one number of at least 0. The weights read
+# only sigma^2, so a negative value would act as its absolute value; 0 is the
+# limit in which the nearest unvisited site is always taken.
+.check_sigma <- function(sigma) {
+  if (!is.numeric(sigma) || length(sigma) != 1L || !is.finite(sigma) || sigma < 0) {
+    stop("`sigma` must be a single non-negative number.", call. = FALSE)
+  }
+  as.numeric(sigma)
 }
 
 # Gaussian-weighted walks (0-based seeds), with distances from a supplied
@@ -374,7 +390,11 @@
     },
     random = .random_orders(n_sites, if (all_sites) seeds else rep(NA, n_orders)) - 1L,
     gaussian = {
-      if (is.null(sigma)) sigma <- .median_positive_distance(coords, dist_mat, distance, n_cores)
+      sigma <- if (is.null(sigma)) {
+        .median_positive_distance(coords, dist_mat, distance, n_cores)
+      } else {
+        .check_sigma(sigma)
+      }
       result$sigma <- sigma
       .gaussian_orders(coords, dist_mat, distance, seeds0, sigma, n_cores)
     },

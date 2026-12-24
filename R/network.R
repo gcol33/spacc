@@ -89,10 +89,11 @@ spaccNetwork <- function(interactions,
   method <- match.arg(method)
   distance <- match.arg(distance)
   stopifnot("q must be numeric and >= 0" = is.numeric(q) && all(q >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  site <- .resolve_coords(coords,
+  site <- .resolve_coords(coords, distance,
                           placed = is.null(order) && !method %in% .unplaced_methods)
   coord_data <- site$coords
   mats <- .network_matrices(interactions, coords, nrow(coord_data))

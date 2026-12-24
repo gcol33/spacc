@@ -109,12 +109,13 @@ spaccRedundancy <- function(x,
     stop("Supply either `tree` (phylogenetic) or `traits` (functional).", call. = FALSE)
   }
   stopifnot("q must be numeric and >= 0" = is.numeric(q) && all(q >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
   storage.mode(x) <- "double"
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
   n_species <- ncol(x)
 

@@ -10,7 +10,8 @@
 #'   - An sfc_POINT object
 #' @param method Character. Distance method:
 #'   - `"euclidean"`: Euclidean distance (for projected coordinates)
-#'   - `"haversine"`: Great-circle distance (for lat/lon, fast approximation
+#'   - `"haversine"`: Great-circle distance (for longitude in `x` and latitude
+#'     in `y`, in degrees; fast approximation)
 #'   - `"geodesic"`: Accurate ellipsoidal distance via sf/S2 (for global scale)
 #'   Default is auto-detected from CRS when using sf objects.
 #' @param fun Optional custom distance function. Must take two coordinate
@@ -59,6 +60,7 @@ distances.data.frame <- function(x, method = NULL, fun = NULL, which = NULL) {
   if (!is.null(fun)) {
     dist_mat <- fun(x$x, x$y)
   } else {
+    if (method == "haversine") .check_lonlat(x$x, x$y, "`x`")
     dist_mat <- cpp_distance_matrix(
       as.numeric(x$x),
       as.numeric(x$y),
@@ -117,6 +119,7 @@ distances.sf <- function(x, method = NULL, fun = NULL, which = NULL) {
     dist_mat <- matrix(as.numeric(dist_obj), nrow = nrow(coords_mat))
   } else {
     # Use fast C++ implementation
+    if (method == "haversine") .check_lonlat(coord_df$x, coord_df$y, "`x`")
     dist_mat <- cpp_distance_matrix(
       as.numeric(coord_df$x),
       as.numeric(coord_df$y),
@@ -160,7 +163,7 @@ print.spacc_dist <- function(x, ...) {
     }
   }
 
-  # Distance summary
+  # Distance summary; fewer than two sites have no pair to measure
   d_vals <- x[lower.tri(x)]
   if (length(d_vals) == 0L) {
     cat("Distance range: none (fewer than two sites)\n")

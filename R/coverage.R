@@ -4,7 +4,9 @@
 #' Allows standardization by completeness (coverage) rather than sample size,
 #' following Chao & Jost (2012) or the sample-based estimator of Chiu (2023).
 #'
-#' @param x A site-by-species matrix with abundance data.
+#' @param x A site-by-species matrix with abundance data: counts of
+#'   individuals. Sample coverage is estimated from the species with one and
+#'   two individuals, so non-integer abundances are an error.
 #' @param coords A data.frame with columns `x` and `y`, or a `spacc_dist` object.
 #'   Not needed (`NULL`, the default) when the order reads no positions:
 #'   `method = "random"`, `"collector"`, or `order`.
@@ -142,19 +144,19 @@ spaccCoverage <- function(x,
   method <- match.arg(method)
   distance <- match.arg(distance)
   coverage <- match.arg(coverage)
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- .as_species_matrix(x)
+  x <- .as_count_matrix(.as_species_matrix(x), "Sample coverage")
   if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
-  storage.mode(x) <- "integer"
 
   n_units <- .finite_units(n_units, n_sites)
   if (!is.null(n_units) && coverage != "chiu") {

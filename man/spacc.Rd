@@ -49,9 +49,10 @@ ones every method uses, in place of \code{distance} (see Details).
 }}
 
 \item{n_seeds}{Integer. Number of random focal points or starting sites for
-uncertainty quantification. Default 50. Starting sites are drawn without
-replacement while \code{n_seeds} does not exceed the number of sites, so
-\code{n_seeds} equal to the number of sites starts once from every site.}
+uncertainty quantification: one positive whole number. Default 50.
+Starting sites are drawn without replacement while \code{n_seeds} does not
+exceed the number of sites, so \code{n_seeds} equal to the number of sites
+starts once from every site.}
 
 \item{method}{Character. Accumulation method:
 \itemize{
@@ -69,8 +70,11 @@ increasing distance, then the remaining sites
 
 \item{distance}{Character. Distance method: \code{"euclidean"} for projected
 coordinates or \code{"haversine"} (great-circle distance in km) for longitude
-in \code{x} and latitude in \code{y}. With \code{"haversine"}, the \code{"cone"} method reads
-directions as great-circle bearings.}
+in \code{x} and latitude in \code{y}, both in degrees. With \code{"haversine"}, the
+\code{"cone"} method reads directions as great-circle bearings, and
+coordinates that cannot be degrees (a latitude beyond 90 or a longitude
+beyond 360 in absolute value, as projected coordinates have) are an
+error.}
 
 \item{backend}{Character. Nearest-neighbor backend for \code{nn_walk} and \code{kncn}:
 \itemize{
@@ -108,7 +112,11 @@ while accumulation can expand into "halo" sites (buffer zone).
 be included in accumulation? Default \code{TRUE} (ecological boundary).
 Set to \code{FALSE} for political/hard boundary.}
 
-\item{sigma}{Numeric. Bandwidth for Gaussian method. Default auto-calculated.}
+\item{sigma}{Numeric. Bandwidth of the \code{"gaussian"} method, in the units of
+the distances: one non-negative number. The next site is drawn with
+weight \code{exp(-d^2 / (2 * sigma^2))} of its distance \code{d} from the current
+site; \code{sigma = 0} always takes the nearest unvisited site. Default \code{NULL}
+uses the median of the positive distances between sites.}
 
 \item{cone_width}{Numeric. Half-width in radians for cone method. Default pi/4.}
 

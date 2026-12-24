@@ -783,6 +783,7 @@ spaccEndemism <- function(x,
 
   method <- match.arg(method)
   distance <- match.arg(distance)
+  n_seeds <- .check_n_seeds(n_seeds)
   if (!is.null(seed)) set.seed(seed)
 
   n_cores <- resolve_cores(n_cores, parallel)
@@ -791,7 +792,7 @@ spaccEndemism <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(species_pa)

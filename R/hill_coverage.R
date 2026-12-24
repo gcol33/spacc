@@ -5,7 +5,9 @@
 #' analysis applied spatially).
 #'
 #' @param x A site-by-species matrix (rows = sites, cols = species) with
-#'   abundance data.
+#'   abundance data: counts of individuals. Sample coverage is estimated from
+#'   the species with one and two individuals, so non-integer abundances are
+#'   an error.
 #' @param coords A data.frame with columns `x` and `y` containing site
 #'   coordinates, or a `spacc_dist` object from [distances()].
 #'   Not needed (`NULL`, the default) when the order reads no positions:
@@ -99,11 +101,9 @@ spaccHillCoverage <- function(x,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  x <- .as_species_matrix(x)
-  stopifnot(
-    "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
-    "n_seeds must be positive" = n_seeds > 0
-  )
+  x <- .as_count_matrix(.as_species_matrix(x), "Sample coverage")
+  stopifnot("q must be numeric and >= 0" = is.numeric(q) && all(q >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(target_coverage)) {
     stopifnot(
@@ -111,12 +111,11 @@ spaccHillCoverage <- function(x,
     )
   }
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)
   n_species <- ncol(x)
-  storage.mode(x) <- "integer"
 
   if (progress) cli_info(sprintf("Computing Hill numbers + coverage (q = %s, %d seeds)",
                                   paste(q, collapse = ", "), n_seeds))

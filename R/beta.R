@@ -170,6 +170,7 @@ spaccBeta <- function(x,
   method <- match.arg(method)
   index <- match.arg(index)
   distance <- match.arg(distance)
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(traits) && !is.null(tree)) {
     stop("Supply either `traits` (functional beta) or `tree` (phylogenetic beta), not both.")
@@ -187,7 +188,7 @@ spaccBeta <- function(x,
   species_pa <- (x > 0) * 1L
   storage.mode(species_pa) <- "integer"
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)

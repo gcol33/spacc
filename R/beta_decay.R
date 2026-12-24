@@ -81,17 +81,9 @@ betaDecay <- function(x,
   x <- .as_species_matrix(x)
   pa <- (x > 0) * 1L
 
-  # Handle coords
-  if (inherits(coords, "spacc_dist")) {
-    dist_mat <- as.matrix(coords)
-    coord_data <- attr(coords, "coords")
-  } else {
-    stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
-    coord_data <- coords
-    dist_mat <- NULL
-  }
-
-  stopifnot("x and coords must have same rows" = nrow(x) == nrow(coord_data))
+  site <- .resolve_coords(coords, distance, n_sites = nrow(x))
+  coord_data <- site$coords
+  dist_mat <- site$dist_mat
 
   n_sites <- nrow(pa)
   n_pairs <- n_sites * (n_sites - 1) / 2

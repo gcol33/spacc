@@ -19,7 +19,8 @@ distances(x, method = NULL, fun = NULL, which = NULL)
 \item{method}{Character. Distance method:
 \itemize{
 \item \code{"euclidean"}: Euclidean distance (for projected coordinates)
-\item \code{"haversine"}: Great-circle distance (for lat/lon, fast approximation
+\item \code{"haversine"}: Great-circle distance (for longitude in \code{x} and latitude
+in \code{y}, in degrees; fast approximation)
 \item \code{"geodesic"}: Accurate ellipsoidal distance via sf/S2 (for global scale)
 Default is auto-detected from CRS when using sf objects.
 }}

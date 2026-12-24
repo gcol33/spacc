@@ -102,12 +102,10 @@ spaccHill <- function(x,
 
   x <- .as_species_matrix(x)
   if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
-  stopifnot(
-    "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
-    "n_seeds must be positive" = n_seeds > 0
-  )
+  stopifnot("q must be numeric and >= 0" = is.numeric(q) && all(q >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
 
@@ -329,23 +327,21 @@ spaccHillBeta <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  stopifnot(
-    "q must be numeric and >= 0" = is.numeric(q) && all(q >= 0),
-    "n_seeds must be positive" = n_seeds > 0
-  )
+  stopifnot("q must be numeric and >= 0" = is.numeric(q) && all(q >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
   if (!is.null(coverage)) {
     if (standardize != "coverage") stop("`coverage` requires standardize = \"coverage\"")
     stopifnot("coverage must be a single value in (0, 1]" =
                 is.numeric(coverage) && length(coverage) == 1 && coverage > 0 && coverage <= 1)
   }
   if (standardize == "coverage") {
-    if (any(abs(x - round(x)) > 0)) stop("standardize = \"coverage\" needs integer abundances")
+    x <- .as_count_matrix(x, "standardize = \"coverage\"")
     if (!is.null(coverage) && any(q != round(q))) {
       stop("A fixed `coverage` may require extrapolation, which is defined for integer q only")
     }
   }
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)

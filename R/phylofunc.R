@@ -126,6 +126,7 @@ spaccPhylo <- function(x,
                       several.ok = TRUE)
   stopifnot("rho must be non-negative and finite" =
               is.numeric(rho) && length(rho) >= 1 && all(is.finite(rho) & rho >= 0))
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
@@ -133,7 +134,7 @@ spaccPhylo <- function(x,
 
   x <- .as_species_matrix(x)
   if (map) map_k <- .check_map_k(map_k, nrow(x), method, order, coords)
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)
@@ -511,6 +512,7 @@ spaccFunc <- function(x,
   method <- match.arg(method)
   distance <- match.arg(distance)
   metric <- match.arg(metric, c("fdis", "fric", "rao", "K"), several.ok = TRUE)
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
@@ -521,7 +523,7 @@ spaccFunc <- function(x,
   # Keep abundance data as doubles (supports non-integer abundances,
   # e.g. cover or biomass, for FDis and Rao weighting)
   storage.mode(x) <- "double"
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
 
   n_sites <- nrow(x)

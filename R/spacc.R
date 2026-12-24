@@ -16,9 +16,10 @@
 #'   - `NULL` (default) when the order reads no positions: `method = "random"`,
 #'     `"collector"`, or `order`.
 #' @param n_seeds Integer. Number of random focal points or starting sites for
-#'   uncertainty quantification. Default 50. Starting sites are drawn without
-#'   replacement while `n_seeds` does not exceed the number of sites, so
-#'   `n_seeds` equal to the number of sites starts once from every site.
+#'   uncertainty quantification: one positive whole number. Default 50.
+#'   Starting sites are drawn without replacement while `n_seeds` does not
+#'   exceed the number of sites, so `n_seeds` equal to the number of sites
+#'   starts once from every site.
 #' @param method Character. Accumulation method:
 #'   - `"knn"`: fixed-focus spatially constrained rarefaction
 #'   - `"kncn"`: k-Nearest Centroid Neighbor (visit closest to centroid)
@@ -40,8 +41,11 @@
 #'   combined with `support` or `time`. Default `NULL`.
 #' @param distance Character. Distance method: `"euclidean"` for projected
 #'   coordinates or `"haversine"` (great-circle distance in km) for longitude
-#'   in `x` and latitude in `y`. With `"haversine"`, the `"cone"` method reads
-#'   directions as great-circle bearings.
+#'   in `x` and latitude in `y`, both in degrees. With `"haversine"`, the
+#'   `"cone"` method reads directions as great-circle bearings, and
+#'   coordinates that cannot be degrees (a latitude beyond 90 or a longitude
+#'   beyond 360 in absolute value, as projected coordinates have) are an
+#'   error.
 #' @param support Optional. Spatial support for core/halo classification via
 #'   [areaOfEffect::aoe()]. Can be:
 #'   - `"auto"`: Auto-detect countries and run per-country accumulation,
@@ -71,7 +75,11 @@
 #'   Both backends return the same orders. A supplied distance matrix
 #'   (`spacc_dist` coordinates or the spatiotemporal composite built from
 #'   `time`) is always used as given, so those inputs take the exact backend.
-#' @param sigma Numeric. Bandwidth for Gaussian method. Default auto-calculated.
+#' @param sigma Numeric. Bandwidth of the `"gaussian"` method, in the units of
+#'   the distances: one non-negative number. The next site is drawn with
+#'   weight `exp(-d^2 / (2 * sigma^2))` of its distance `d` from the current
+#'   site; `sigma = 0` always takes the nearest unvisited site. Default `NULL`
+#'   uses the median of the positive distances between sites.
 #' @param cone_width Numeric. Half-width in radians for cone method. Default pi/4.
 #' @param parallel Logical. Use parallel processing? Default `TRUE`.
 #' @param n_cores Integer. Number of threads the seeds are spread over.
@@ -204,6 +212,7 @@ spacc <- function(x,
     backend <- "index"
   }
   backend <- match.arg(backend)
+  n_seeds <- .check_n_seeds(n_seeds)
   call <- match.call()
 
   if (!is.null(seed)) set.seed(seed)
@@ -211,10 +220,9 @@ spacc <- function(x,
 
   x <- .as_species_matrix(x)
 
-  site <- .resolve_sites(coords, nrow(x), method, order)
+  site <- .resolve_sites(coords, nrow(x), method, distance, order)
   coord_data <- site$coords
   dist_mat <- site$dist_mat
-  stopifnot("n_seeds must be positive integer" = n_seeds > 0)
   if (!is.null(support) && is.null(coord_data)) {
     stop("`support` needs `coords` to place the sites inside or outside it.", call. = FALSE)
   }
@@ -612,11 +620,12 @@ spaccWavefront <- function(x,
                       seed = NULL) {
 
   distance <- match.arg(distance)
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords, n_sites = nrow(x))
+  site <- .resolve_coords(coords, distance, n_sites = nrow(x))
   coord_data <- site$coords
   dist_mat <- site$dist_mat
 
@@ -739,11 +748,12 @@ distanceDecay <- function(x,
                            seed = NULL) {
 
   distance <- match.arg(distance)
+  n_seeds <- .check_n_seeds(n_seeds)
 
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords, n_sites = nrow(x))
+  site <- .resolve_coords(coords, distance, n_sites = nrow(x))
   coord_data <- site$coords
   dist_mat <- site$dist_mat
 

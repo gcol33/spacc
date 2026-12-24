@@ -168,7 +168,9 @@ test_that("Gaussian walks from coordinates and from the matrix agree and leave t
   for (geo in c(FALSE, TRUE)) {
     d <- make_community(n = 90, geo = geo)
     # a tight cluster far away makes the last weights of most walks underflow
-    d$coords[1:5, ] <- d$coords[1:5, ] + if (geo) c(60, 20) else 5000
+    shift <- if (geo) c(60, 20) else c(5000, 5000)
+    d$coords$x[1:5] <- d$coords$x[1:5] + shift[1]
+    d$coords$y[1:5] <- d$coords$y[1:5] + shift[2]
     for (sigma in list(NULL, if (geo) 5 else 0.5)) {
       run <- function(cc, n_cores) {
         s <- spacc(d$x, cc, n_seeds = 9, method = "gaussian", sigma = sigma,
