@@ -83,7 +83,7 @@ subsample <- function(coords,
     cells <- unique(cell_id)
     keep <- vapply(cells, function(cell) {
       idx <- which(cell_id == cell)
-      sample(idx, 1)
+      idx[sample.int(length(idx), 1L)]
     }, integer(1))
 
     return(unname(keep))
