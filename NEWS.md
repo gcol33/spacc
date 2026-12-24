@@ -37,6 +37,28 @@
   missing coordinate is an error there too, and accept `sf` points.
 * `[` on a `spacc` object keeps the focal points of the curves it keeps.
 * Printing a `spacc_dist` object of one site no longer warns.
+* `betaDecay()` returns for two sites, without a fitted model. Before, the
+  call never ended: `nls(algorithm = "port")` does not return when it has
+  fewer observations than parameters. The decay models need three pairs of
+  sites at positive distance and two different distances. `extrapolate()` and
+  `compareModels()` with `model = "lomolino"` had the same defect for one or
+  two sites and now report a failed fit.
+* `extrapolate(model = "weibull_mixture")` with fewer than 10 sites reports
+  the Weibull curve it fits in place of the mixture. Before, it stopped with
+  an "unused arguments" error. `compareModels()` lists that curve once.
+* `ses(null_model = "torus")` works for sites on a line parallel to an axis,
+  which made every permutation fail. The spatial null models accept `sf`
+  points and `spacc_dist` objects as `coords`, and say so when a site has no
+  position.
+* `c()` on `spacc` objects gives every group its own name. Before, a repeated
+  name appeared twice, and for grouped objects the curves of the first were
+  replaced by those of the second.
+* A missing or infinite coordinate, or a missing distance, is an error in
+  every function that orders sites by position. Before, `"kncn"` and
+  `"nn_walk"` could return orders that missed sites. Methods that read no positions (`"random"`,
+  `"collector"`, `order`) accept such sites.
+* `chao1()` stops for missing values with the message the other estimators
+  give.
 
 # spacc 1.1.1
 
