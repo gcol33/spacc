@@ -9,7 +9,8 @@
 #'   because Hill evenness at q = 0 is trivially S/S = 1.
 #' @param type Character. Evenness type: `"hill"` (Hill evenness E_q = D_q / D_0,
 #'   default), `"pielou"` (Pielou's J = log(D_1) / log(S)), or
-#'   `"simpson"` (Simpson evenness = (1/D_2) / S).
+#'   `"simpson"` (Simpson evenness = D_2 / S, the inverse Simpson
+#'   concentration over richness).
 #' @param coords Optional data.frame with columns `x` and `y` for spatial
 #'   mapping. When provided, enables `plot(type = "map")`.
 #'
@@ -35,7 +36,9 @@
 #' \deqn{J = \frac{\log(D_1)}{\log(S)} = \frac{H'}{\log(S)}}
 #'
 #' **Simpson evenness**:
-#' \deqn{E_{1/D} = \frac{1}{D_2 \cdot S}}
+#' \deqn{E_{1/D} = \frac{1 / \sum_i p_i^2}{S} = \frac{D_2}{S}}
+#' with \eqn{p_i} the relative abundances, so it equals the Hill evenness at
+#' \eqn{q = 2}.
 #'
 #' @references
 #' Jost, L. (2010). The relation between evenness and diversity. Diversity, 2,
@@ -129,7 +132,8 @@ evenness <- function(x, q = seq(0.1, 3, by = 0.1),
     q <- 1  # Pielou is effectively q=1
 
   } else {
-    # Simpson evenness = (1/D_2) / S = 1 / (D_2 * S)
+    # Simpson evenness = (1 / sum(p^2)) / S; the inverse Simpson concentration
+    # is the Hill number D_2
     per_site <- numeric(n_sites)
     for (i in seq_len(n_sites)) {
       abundances <- as.numeric(x[i, ])
@@ -138,7 +142,7 @@ evenness <- function(x, q = seq(0.1, 3, by = 0.1),
         per_site[i] <- 1
       } else {
         D2 <- calc_hill_number(abundances, 2)
-        per_site[i] <- 1 / (D2 * S)
+        per_site[i] <- D2 / S
       }
     }
 
@@ -148,7 +152,7 @@ evenness <- function(x, q = seq(0.1, 3, by = 0.1),
       regional <- 1
     } else {
       D2_reg <- calc_hill_number(pooled, 2)
-      regional <- 1 / (D2_reg * S_regional)
+      regional <- D2_reg / S_regional
     }
     q <- 2  # Simpson is effectively q=2
   }

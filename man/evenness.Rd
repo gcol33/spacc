@@ -24,7 +24,8 @@ because Hill evenness at q = 0 is trivially S/S = 1.}
 
 \item{type}{Character. Evenness type: \code{"hill"} (Hill evenness E_q = D_q / D_0,
 default), \code{"pielou"} (Pielou's J = log(D_1) / log(S)), or
-\code{"simpson"} (Simpson evenness = (1/D_2) / S).}
+\code{"simpson"} (Simpson evenness = D_2 / S, the inverse Simpson
+concentration over richness).}
 
 \item{coords}{Optional data.frame with columns \code{x} and \code{y} for spatial
 mapping. When provided, enables \code{plot(type = "map")}.}
@@ -58,7 +59,9 @@ This divides the effective number of species at order q by species richness.
 \deqn{J = \frac{\log(D_1)}{\log(S)} = \frac{H'}{\log(S)}}
 
 \strong{Simpson evenness}:
-\deqn{E_{1/D} = \frac{1}{D_2 \cdot S}}
+\deqn{E_{1/D} = \frac{1 / \sum_i p_i^2}{S} = \frac{D_2}{S}}
+with \eqn{p_i} the relative abundances, so it equals the Hill evenness at
+\eqn{q = 2}.
 }
 \examples{
 species <- matrix(rpois(50 * 30, 2), nrow = 50)
