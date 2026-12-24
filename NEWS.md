@@ -1,3 +1,22 @@
+# spacc (development version)
+
+* `diversityPartition()` leaves sites without individuals out of the
+  partition, with a warning, as `hillR::hill_taxa_parti()` does. Before, such
+  a site entered the mean with a diversity of 0, which gave an alpha near 0 at
+  `q = 1`, an infinite beta at `q = 2` and `NaN` with
+  `weights = "proportional"`. Alpha at `q = 0` is now the mean richness of the
+  sites that hold individuals.
+* The `ratio` of `zetaDiversity()` is zeta_k / zeta_(k-1) as documented: it is
+  `NA` for an order whose preceding order is not among `orders`. Before, each
+  order was divided by the one listed before it, whatever its value.
+* `jackknife(order = 2)` returns the observed richness for a single site, as
+  `vegan::specpool()` does, in place of `NaN`.
+* `mao_tau()` returns a standard deviation of 0, not `NaN`, for a matrix
+  without occurrences, and `rarefy()` says that the matrix holds no
+  individuals.
+* `compare()` says which argument is a grouped `spacc` object in place of
+  stopping inside an array function.
+
 # spacc 1.1.1
 
 * Starting sites are drawn without replacement while `n_seeds` does not
