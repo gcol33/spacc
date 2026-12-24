@@ -26,7 +26,8 @@ standard deviation is the unconditional one of Colwell et al. (2004, Eq. 6),
 with \eqn{\tilde{S}} the Chao2 estimate of total richness (\code{\link[=chao2]{chao2()}}). It
 treats the \eqn{H} sites as a sample of a larger assemblage, so it does
 not fall to 0 at \eqn{h = H}, and \code{vegan::specaccum(method = "exact", conditioned = FALSE, gamma = "chao")} gives the same values. \code{lower} and
-\code{upper} are \eqn{\tau(h) \pm 1.96 \sigma(h)}.
+\code{upper} are \eqn{\tau(h) \pm 1.96 \sigma(h)}. A matrix without any
+occurrence gives a curve of 0 with a standard deviation of 0.
 }
 \references{
 Colwell, R.K., Mao, C.X. & Chang, J. (2004). Interpolating, extrapolating,

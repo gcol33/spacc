@@ -72,9 +72,12 @@ rarefy <- function(x, n_individuals = NULL, q = 0, n_boot = 100L) {
 
   n_total <- sum(species_totals)
   n_species <- length(species_totals)
+  if (n_total == 0) {
+    stop("x holds no individuals, so there is nothing to rarefy.", call. = FALSE)
+  }
 
   # Sample sizes to compute
- if (is.null(n_individuals)) {
+  if (is.null(n_individuals)) {
     n_individuals <- seq(1, n_total, length.out = min(100, n_total))
     n_individuals <- unique(round(n_individuals))
   }

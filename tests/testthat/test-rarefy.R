@@ -165,3 +165,8 @@ test_that("rarefy interval contains the estimate at every size", {
   expect_equal(r$expected, ref$qD, tolerance = 1e-6)
   expect_equal(r$sd, ref_se, tolerance = 0.25)
 })
+
+
+test_that("rarefy names the problem for a matrix without individuals", {
+  expect_error(rarefy(matrix(0, nrow = 4, ncol = 3)), "holds no individuals")
+})

@@ -157,3 +157,12 @@ test_that("mao_tau uses the unconditional variance of Colwell et al. (2004)", {
   expect_equal(result$expected, as.numeric(ref$richness))
   expect_equal(result$sd, as.numeric(ref$sd))
 })
+
+
+test_that("mao_tau of a matrix without occurrences is a curve of 0", {
+  result <- mao_tau(matrix(0, nrow = 4, ncol = 3))
+  expect_equal(result$sites, 1:4)
+  for (column in c("expected", "sd", "lower", "upper")) {
+    expect_equal(result[[column]], rep(0, 4))
+  }
+})

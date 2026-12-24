@@ -75,7 +75,8 @@ coleman <- function(x) {
 #' treats the \eqn{H} sites as a sample of a larger assemblage, so it does
 #' not fall to 0 at \eqn{h = H}, and `vegan::specaccum(method = "exact",
 #' conditioned = FALSE, gamma = "chao")` gives the same values. `lower` and
-#' `upper` are \eqn{\tau(h) \pm 1.96 \sigma(h)}.
+#' `upper` are \eqn{\tau(h) \pm 1.96 \sigma(h)}. A matrix without any
+#' occurrence gives a curve of 0 with a standard deviation of 0.
 #'
 #' @references
 #' Colwell, R.K., Mao, C.X. & Chang, J. (2004). Interpolating, extrapolating,
@@ -107,7 +108,8 @@ mao_tau <- function(x) {
     expected[n] <- sum(probs)
 
     # Unconditional variance (Colwell et al. 2004, eq. 6)
-    variance[n] <- sum(probs^2) - expected[n]^2 / S_total
+    # With no species observed tau is 0 and so is its share of S_total
+    variance[n] <- sum(probs^2) - if (S_obs > 0) expected[n]^2 / S_total else 0
   }
 
   sd_vals <- sqrt(pmax(variance, 0))
