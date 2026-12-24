@@ -24,7 +24,8 @@
 #'   \item{zeta_sd}{Standard deviations per order}
 #'   \item{orders}{The k values}
 #'   \item{n_samples}{Number of samples per order}
-#'   \item{ratio}{Zeta ratio: zeta_k / zeta_(k-1)}
+#'   \item{ratio}{Zeta ratio zeta_k / zeta_(k-1); `NA` where order k-1 is not
+#'     among `orders` or zeta_(k-1) is 0}
 #'   \item{decline}{Data.frame with exponential and power-law fit statistics}
 #'   \item{method}{Method used}
 #'   \item{n_sites}{Number of sites}
@@ -41,6 +42,10 @@
 #' The zeta decline ratio (\eqn{\zeta_k / \zeta_{k-1}}) is diagnostic:
 #' - Constant ratio: exponential decline (stochastic assembly)
 #' - Increasing ratio: power-law decline (deterministic/niche-based assembly)
+#'
+#' The ratio of order k is taken to order k-1 wherever that order stands in
+#' `orders`, so it needs consecutive orders: `orders = c(1, 5, 10)` gives no
+#' ratio at all, and `orders = c(1, 2, 5, 6)` gives one at orders 2 and 6.
 #'
 #' The `knn` method selects spatially nearest k sites from each focal site,
 #' which is ecologically meaningful for testing spatial turnover. The `random`
@@ -146,13 +151,7 @@ zetaDiversity <- function(x, coords,
     zeta_sds[idx] <- stats::sd(shared_counts)
   }
 
-  # Compute zeta ratio
-  ratio <- rep(NA_real_, length(orders))
-  for (i in seq_along(orders)[-1]) {
-    if (zeta_vals[i - 1] > 0) {
-      ratio[i] <- zeta_vals[i] / zeta_vals[i - 1]
-    }
-  }
+  ratio <- zeta_ratio(orders, zeta_vals)
 
   # Fit decline models (exponential and power-law)
   decline <- fit_zeta_decline(orders, zeta_vals)
@@ -175,6 +174,17 @@ zetaDiversity <- function(x, coords,
     ),
     class = "spacc_zeta"
   )
+}
+
+
+# Zeta ratio zeta_k / zeta_(k-1) of every order whose preceding order k-1
+# was computed and has a positive zeta; NA elsewhere.
+zeta_ratio <- function(orders, zeta_vals) {
+  ratio <- rep(NA_real_, length(orders))
+  previous <- match(orders - 1, orders)
+  defined <- which(!is.na(previous) & zeta_vals[previous] > 0)
+  ratio[defined] <- zeta_vals[defined] / zeta_vals[previous[defined]]
+  ratio
 }
 
 

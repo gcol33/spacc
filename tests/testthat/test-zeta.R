@@ -171,3 +171,32 @@ test_that("orders clipped to n_sites", {
 
   expect_equal(max(zeta$orders), 5)
 })
+
+
+test_that("the zeta ratio is taken to the order one below, wherever it stands", {
+  set.seed(1)
+  coords <- data.frame(x = runif(20), y = runif(20))
+  species <- matrix(rbinom(20 * 20, 1, 0.6), nrow = 20)
+  run <- function(orders) {
+    zetaDiversity(species, coords, orders = orders, method = "knn",
+                  n_samples = 200, seed = 1, progress = FALSE)
+  }
+
+  # no order has its predecessor
+  expect_true(all(is.na(run(c(1, 5, 10))$ratio)))
+
+  # only orders 2 and 6 have theirs
+  gapped <- run(c(1, 2, 5, 6))
+  expect_equal(is.na(gapped$ratio), c(TRUE, FALSE, TRUE, FALSE))
+  expect_equal(gapped$ratio[2], gapped$zeta[2] / gapped$zeta[1])
+  expect_equal(gapped$ratio[4], gapped$zeta[4] / gapped$zeta[3])
+
+  # descending orders: the ratio of order k still divides by order k - 1
+  descending <- run(3:1)
+  expect_equal(descending$ratio[1], descending$zeta[1] / descending$zeta[2])
+  expect_equal(descending$ratio[2], descending$zeta[2] / descending$zeta[3])
+  expect_true(is.na(descending$ratio[3]))
+  expect_true(all(descending$ratio[1:2] <= 1))
+
+  expect_equal(spacc:::zeta_ratio(1:4, c(8, 4, 0, 0)), c(NA, 0.5, 0, NA))
+})

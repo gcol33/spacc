@@ -47,7 +47,8 @@ An object of class \code{spacc_zeta} containing:
 \item{zeta_sd}{Standard deviations per order}
 \item{orders}{The k values}
 \item{n_samples}{Number of samples per order}
-\item{ratio}{Zeta ratio: zeta_k / zeta_(k-1)}
+\item{ratio}{Zeta ratio zeta_k / zeta_(k-1); \code{NA} where order k-1 is not
+among \code{orders} or zeta_(k-1) is 0}
 \item{decline}{Data.frame with exponential and power-law fit statistics}
 \item{method}{Method used}
 \item{n_sites}{Number of sites}
@@ -73,6 +74,10 @@ The zeta decline ratio (\eqn{\zeta_k / \zeta_{k-1}}) is diagnostic:
 \item Constant ratio: exponential decline (stochastic assembly)
 \item Increasing ratio: power-law decline (deterministic/niche-based assembly)
 }
+
+The ratio of order k is taken to order k-1 wherever that order stands in
+\code{orders}, so it needs consecutive orders: \code{orders = c(1, 5, 10)} gives no
+ratio at all, and \code{orders = c(1, 2, 5, 6)} gives one at orders 2 and 6.
 
 The \code{knn} method selects spatially nearest k sites from each focal site,
 which is ecologically meaningful for testing spatial turnover. The \code{random}
