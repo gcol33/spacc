@@ -370,3 +370,62 @@ test_that("ses null curves keep the ordering settings of the observed curve", {
                 seed = 1, parallel = FALSE, progress = FALSE)
   expect_equal(spacc:::rerun_analysis(cone, species, coords, FALSE, 1L)$cone_width, 0.2)
 })
+
+
+test_that("the torus null shifts sites that lie on one line", {
+  set.seed(1)
+  n <- 20
+  pa <- diag(n)
+  for (coords in list(data.frame(x = seq_len(n), y = 5),
+                      data.frame(x = 5, y = seq_len(n)))) {
+    shifted <- replicate(50, spacc:::torus_shift(pa, coords), simplify = FALSE)
+    expect_false(anyNA(unlist(shifted)))
+    moved <- vapply(shifted, function(m) !identical(m, pa), logical(1))
+    expect_gt(sum(moved), 25)
+    # neighbours stay neighbours except at the wrap
+    steps <- vapply(shifted, function(m) {
+      site <- max.col(m, ties.method = "first")
+      sum(diff(site) %in% 0:2)
+    }, numeric(1))
+    expect_true(all(steps >= n - 2))
+  }
+
+  species <- matrix(rbinom(n * 10, 1, 0.4), nrow = n)
+  line <- data.frame(x = seq_len(n), y = 5)
+  sac <- spacc(species, line, n_seeds = 3, parallel = FALSE, progress = FALSE)
+  result <- ses(sac, species, null_model = "torus", n_perm = 9, parallel = FALSE,
+                progress = FALSE, seed = 1)
+  expect_identical(result$n_valid, 9L)
+})
+
+
+test_that("spatial null models check the positions they read", {
+  set.seed(1)
+  coords <- data.frame(x = runif(12), y = runif(12))
+  species <- matrix(rbinom(12 * 8, 1, 0.4), nrow = 12)
+  run <- function(sac, coords = NULL, null_model = "torus") {
+    ses(sac, species, coords = coords, null_model = null_model, n_perm = 9,
+        parallel = FALSE, progress = FALSE, seed = 1)
+  }
+  holed <- coords
+  holed$x[2] <- NA
+  sac <- spacc(species, holed, n_seeds = 3, method = "random", progress = FALSE)
+  for (null_model in c("torus", "spatial_swap")) {
+    expect_error(run(sac, null_model = null_model), "infinite coordinates for 1 site")
+  }
+
+  stacked <- coords
+  stacked[] <- 0.5
+  sac <- spacc(species, stacked, n_seeds = 3, method = "random", progress = FALSE)
+  expect_error(run(sac), "same position")
+
+  sac <- spacc(species, coords, n_seeds = 3, parallel = FALSE, progress = FALSE)
+  expect_error(run(sac, coords[1:5, ]), "same number of rows")
+  expect_equal(run(sac, distances(coords))$null_mean, run(sac)$null_mean)
+  hill <- spaccHill(species, distances(coords), n_seeds = 3, parallel = FALSE,
+                    progress = FALSE)
+  expect_identical(run(hill, distances(coords))$n_valid, 9L)
+  skip_if_not_installed("sf")
+  points <- sf::st_as_sf(coords, coords = c("x", "y"))
+  expect_equal(run(sac, points)$null_mean, run(sac)$null_mean)
+})

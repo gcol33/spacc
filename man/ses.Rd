@@ -49,7 +49,9 @@ totals = species frequency)
 totals (Gotelli 2000)
 \item \code{"curveball"}: Curveball algorithm for efficient swap (Strona et al. 2014)
 \item \code{"torus"}: Toroidal shift preserving spatial autocorrelation. Shifts all
-coordinates by a random offset and reassigns species to shifted sites.
+coordinates by a random offset, wrapped at the extent of the sites, and
+reassigns species to shifted sites. Sites on a line parallel to an axis
+are shifted along that line.
 Requires \code{coords}.
 \item \code{"spatial_swap"}: Independent swap restricted to spatially proximate site
 pairs. Preserves both marginals while respecting spatial structure.

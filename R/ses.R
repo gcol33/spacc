@@ -25,7 +25,9 @@
 #'     totals (Gotelli 2000)
 #'   - `"curveball"`: Curveball algorithm for efficient swap (Strona et al. 2014)
 #'   - `"torus"`: Toroidal shift preserving spatial autocorrelation. Shifts all
-#'     coordinates by a random offset and reassigns species to shifted sites.
+#'     coordinates by a random offset, wrapped at the extent of the sites, and
+#'     reassigns species to shifted sites. Sites on a line parallel to an axis
+#'     are shifted along that line.
 #'     Requires `coords`.
 #'   - `"spatial_swap"`: Independent swap restricted to spatially proximate site
 #'     pairs. Preserves both marginals while respecting spatial structure.
@@ -175,6 +177,9 @@ ses <- function(x, species,
   if (is.null(coords) && !is.null(x$coords)) {
     coords <- x$coords
   }
+  positions <- if (null_model %in% spatial_nulls) {
+    .null_positions(coords, nrow(species), null_model)
+  }
 
   # Extract observed values
   observed <- extract_ses_metric(x, metric)
@@ -192,9 +197,9 @@ ses <- function(x, species,
   for (p in seq_len(n_perm)) {
     if (null_model == "shift_rotate") {
       null_species <- species
-      null_design <- .shift_rotate_design(design, coords)
+      null_design <- .shift_rotate_design(design, positions)
     } else {
-      null_species <- randomize_matrix(species, null_model, coords = coords)
+      null_species <- randomize_matrix(species, null_model, coords = positions)
       null_design <- design
     }
 
@@ -333,7 +338,12 @@ rerun_analysis <- function(original, null_species, coords, parallel, n_cores,
   distance <- if (cls == "spacc_beta") original$distance_type else original$distance
   distance <- distance %||% "euclidean"
   # User-supplied orders are reused as they are; `method` is then not read.
-  order <- if (identical(original$method, "user")) original$orders
+  # A distance matrix holds no distances from focal points, so with one a knn
+  # design is kept through its orders.
+  knn_matrix <- identical(original$method, "knn") && inherits(coords, "spacc_dist") &&
+    is.null(original$time)
+  if (knn_matrix) focal_points <- NULL
+  order <- if (identical(original$method, "user") || knn_matrix) original$orders
   method <- if (is.null(order)) original$method else "collector"
 
   switch(cls,
@@ -498,25 +508,45 @@ curveball <- function(m) {
 # Shifts all coordinates by random offset, then reassigns species
 # to shifted sites via nearest-neighbor mapping
 torus_shift <- function(pa, coords) {
-  n <- nrow(pa)
-  x_range <- range(coords$x)
-  y_range <- range(coords$y)
-  x_width <- diff(x_range)
-  y_width <- diff(y_range)
-
-  # Random shift
-  dx <- stats::runif(1, 0, x_width)
-  dy <- stats::runif(1, 0, y_width)
-
-  # Shift coordinates with wrapping
-  new_x <- ((coords$x - x_range[1] + dx) %% x_width) + x_range[1]
-  new_y <- ((coords$y - y_range[1] + dy) %% y_width) + y_range[1]
+  # Random shift, wrapped at the extent of the sites. Sites on a line parallel
+  # to an axis have no extent in the other dimension and move along the line.
+  wrap <- function(v) {
+    lo <- min(v)
+    width <- max(v) - lo
+    if (width == 0) return(v)
+    ((v - lo + stats::runif(1, 0, width)) %% width) + lo
+  }
+  new_x <- wrap(coords$x)
+  new_y <- wrap(coords$y)
 
   # For each shifted site, find nearest original site
   mapping <- cpp_nearest_point(new_x, new_y, coords$x, coords$y)
 
   # Reassign rows
   pa[mapping, , drop = FALSE]
+}
+
+
+# Site positions a spatial null model moves or compares: x and y of every row
+# of the species matrix, from any form of `coords`.
+.null_positions <- function(coords, n_sites, null_model) {
+  pos <- .resolve_coords(coords, "euclidean", n_sites = n_sites, placed = FALSE)$coords
+  if (is.null(pos)) {
+    stop(sprintf("Null model '%s' requires coords: the distances carry none.",
+                 null_model), call. = FALSE)
+  }
+  unplaced <- sum(!(is.finite(pos$x) & is.finite(pos$y)))
+  if (unplaced > 0) {
+    stop(sprintf(paste0(
+      "Null model '%s' reads the position of every site, and `coords` has ",
+      "missing or infinite coordinates for %d site%s."),
+      null_model, unplaced, if (unplaced == 1L) "" else "s"), call. = FALSE)
+  }
+  if (null_model == "torus" && length(unique(pos$x)) == 1L && length(unique(pos$y)) == 1L) {
+    stop("Null model 'torus' shifts sites within their extent, and all sites ",
+         "have the same position.", call. = FALSE)
+  }
+  pos
 }
 
 
