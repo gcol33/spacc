@@ -69,6 +69,13 @@ Beta diversity is interpreted as the effective number of communities:
 \item Beta = 1: All sites have identical composition
 \item Beta = n_sites: Sites share no species
 }
+
+A site without individuals has no relative abundances, so it cannot enter
+alpha or gamma at any order. Such sites are left out of the partition with
+a warning, as in \code{hillR::hill_taxa_parti()}: the result is that of the
+sites that hold individuals, and beta then lies between 1 and their
+number. They keep their row in \code{alpha_per_site} and get weight 0 in
+\code{weights}.
 }
 \examples{
 # Simulated community data

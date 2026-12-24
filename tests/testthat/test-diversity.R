@@ -393,3 +393,38 @@ test_that("diversityPartition weights gamma like alpha", {
   expect_equal(unname(prop$beta[1]), 2)
   expect_true(all(prop$beta >= 1))
 })
+
+
+test_that("diversityPartition leaves out sites without individuals", {
+  occupied <- rbind(c(5, 3, 2, 0), c(1, 1, 8, 4), c(0, 6, 0, 1))
+  x <- rbind(occupied[1:2, ], 0, occupied[3, ], 0)
+  q <- c(0, 0.5, 1, 2, 3)
+  site_weights <- c(2, 1, 3)
+
+  cases <- list(
+    list(with_empty = "equal", reference = "equal"),
+    list(with_empty = "proportional", reference = "proportional"),
+    list(with_empty = c(2, 1, 5, 3, 7), reference = site_weights)
+  )
+  for (case in cases) {
+    expect_warning(
+      part <- diversityPartition(x, q = q, weights = case$with_empty),
+      "2 of 5 sites hold no individuals"
+    )
+    reference <- diversityPartition(occupied, q = q, weights = case$reference)
+    expect_equal(part$alpha, reference$alpha)
+    expect_equal(part$gamma, reference$gamma)
+    expect_equal(part$beta, reference$beta)
+    expect_true(all(is.finite(part$beta)))
+    expect_equal(part$weights[c(3, 5)], c(0, 0))
+    expect_equal(part$weights[c(1, 2, 4)], reference$weights)
+    expect_equal(nrow(part$alpha_per_site), 5L)
+  }
+
+  expect_no_warning(diversityPartition(occupied, q = q))
+  expect_error(diversityPartition(matrix(0, 3, 4)), "holds no individuals")
+  expect_error(
+    suppressWarnings(diversityPartition(x, weights = c(0, 0, 1, 0, 1))),
+    "weights must sum to a positive value"
+  )
+})

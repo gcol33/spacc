@@ -150,6 +150,13 @@ gammaDiversity <- function(x, q = c(0, 1, 2)) {
 #' - Beta = 1: All sites have identical composition
 #' - Beta = n_sites: Sites share no species
 #'
+#' A site without individuals has no relative abundances, so it cannot enter
+#' alpha or gamma at any order. Such sites are left out of the partition with
+#' a warning, as in `hillR::hill_taxa_parti()`: the result is that of the
+#' sites that hold individuals, and beta then lies between 1 and their
+#' number. They keep their row in `alpha_per_site` and get weight 0 in
+#' `weights`.
+#'
 #' @references
 #' Jost, L. (2007). Partitioning diversity into independent alpha and beta
 #' components. Ecology, 88, 2427-2439. \doi{10.1890/06-1736.1}
@@ -187,34 +194,54 @@ diversityPartition <- function(x, q = c(0, 1, 2), weights = "equal", coords = NU
 
   # Compute per-site alpha
   alpha_per_site <- alphaDiversity(x, q)
-  # Handle weights
+
+  # Sites without individuals have no relative abundances and take no part
+  site_totals <- rowSums(x)
+  occupied <- site_totals > 0
+  if (!any(occupied)) {
+    stop("x holds no individuals, so there is no diversity to partition.",
+         call. = FALSE)
+  }
+  if (!all(occupied)) {
+    warning(sprintf(
+      "%d of %d sites hold no individuals and are left out of the partition.",
+      sum(!occupied), n_sites), call. = FALSE)
+  }
+
+  # Site weights, 0 for sites without individuals
   if (is.character(weights) && weights == "equal") {
-    w <- rep(1 / n_sites, n_sites)
+    w <- as.numeric(occupied)
   } else if (is.character(weights) && weights == "proportional") {
-    site_totals <- rowSums(x)
-    w <- site_totals / sum(site_totals)
+    w <- site_totals
   } else if (is.numeric(weights)) {
     stopifnot(length(weights) == n_sites)
-    w <- weights / sum(weights)
+    w <- weights * occupied
+    if (!isTRUE(sum(w) > 0)) {
+      stop("weights must sum to a positive value over the sites that hold individuals.",
+           call. = FALSE)
+    }
   } else {
     stop("weights must be 'equal', 'proportional', or a numeric vector")
   }
+  w <- w / sum(w)
+  w_occupied <- w[occupied]
+
   # Weighted mean alpha (using generalized mean for Hill numbers)
   alpha <- sapply(seq_along(q), function(j) {
+    site_alpha <- alpha_per_site[[j]][occupied]
     if (q[j] == 1) {
       # Geometric mean for q=1
-      exp(sum(w * log(alpha_per_site[[j]] + 1e-10)))
+      exp(sum(w_occupied * log(site_alpha)))
     } else {
       # Power mean for other q, sites weighted by w^q
-      wq <- w^q[j]
-      (sum(wq * alpha_per_site[[j]]^(1 - q[j])) / sum(wq))^(1 / (1 - q[j]))
+      wq <- w_occupied^q[j]
+      (sum(wq * site_alpha^(1 - q[j])) / sum(wq))^(1 / (1 - q[j]))
     }
   })
   names(alpha) <- paste0("q", q)
   # Gamma diversity: Hill numbers of the weighted mean relative abundances
-  site_totals <- rowSums(x)
-  relative <- x / ifelse(site_totals > 0, site_totals, 1)
-  gamma <- vapply(q, function(qi) calc_hill_number(colSums(w * relative), qi), numeric(1))
+  relative <- x[occupied, , drop = FALSE] / site_totals[occupied]
+  gamma <- vapply(q, function(qi) calc_hill_number(colSums(w_occupied * relative), qi), numeric(1))
   names(gamma) <- paste0("q", q)
   # Beta = gamma / alpha (multiplicative partitioning)
   beta <- gamma / alpha
