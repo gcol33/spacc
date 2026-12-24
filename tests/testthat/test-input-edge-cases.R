@@ -75,7 +75,7 @@ test_that("a site without a position is an error for orders that read positions"
                      progress = FALSE),
                "distance matrix has missing values")
 
-  # orders that read no positions run as before
+  # orders that read no positions accept a site without one
   expect_s3_class(spacc(species, holed, n_seeds = 3, method = "random", progress = FALSE),
                   "spacc")
   expect_s3_class(spacc(species, holed, order = 12:1, progress = FALSE), "spacc")
