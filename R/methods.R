@@ -170,10 +170,11 @@ predict.spacc <- function(object, n = NULL, ci = TRUE,
 }
 
 
-# Default interpolation points: a quarter, a half and all of the sites.
+# Default interpolation points: a quarter, a half and all of the sites, and
+# no fewer than one site.
 .default_predict_sites <- function(summ) {
   ns <- length(summ$sites)
-  unique(c(floor(ns / 4), floor(ns / 2), ns))
+  unique(pmax(1, c(floor(ns / 4), floor(ns / 2), ns)))
 }
 
 
@@ -362,7 +363,9 @@ as.data.frame.spacc_alpha <- function(x, row.names = NULL, optional = FALSE, ...
 c.spacc <- function(...) {
   objects <- list(...)
   nms <- names(objects)
-  if (is.null(nms)) nms <- paste0("group_", seq_along(objects))
+  if (is.null(nms)) nms <- rep("", length(objects))
+  unnamed <- is.na(nms) | !nzchar(nms)
+  nms[unnamed] <- paste0("group_", seq_along(objects))[unnamed]
   .grouped_spacc(objects, nms, call = match.call())
 }
 

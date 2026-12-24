@@ -44,7 +44,7 @@
 #' @aliases as.data.frame.spacc_estimate plot.spacc_estimate print.spacc_estimate summary.spacc_estimate
 #' @export
 chao1 <- function(x) {
-  r <- .chao1_from_abund(colSums(as.matrix(x)))
+  r <- .chao1_from_abund(colSums(.as_species_matrix(x)))
 
   structure(
     list(
