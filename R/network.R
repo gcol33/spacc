@@ -92,7 +92,8 @@ spaccNetwork <- function(interactions,
   if (!is.null(seed)) set.seed(seed)
   n_cores <- resolve_cores(n_cores, parallel)
 
-  site <- .resolve_coords(coords)
+  site <- .resolve_coords(coords,
+                          placed = is.null(order) && !method %in% .unplaced_methods)
   coord_data <- site$coords
   mats <- .network_matrices(interactions, coords, nrow(coord_data))
 

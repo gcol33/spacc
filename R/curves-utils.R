@@ -9,18 +9,55 @@
 # Resolve the `coords` argument of a front door: a data frame with x and y, an
 # sf point layer, or a spacc_dist object carrying its own coordinates and
 # distance matrix. Returns list(coords, dist_mat, crs).
-.resolve_coords <- function(coords) {
-  if (inherits(coords, "spacc_dist")) {
-    return(list(coords = attr(coords, "coords"), dist_mat = as.matrix(coords), crs = NULL))
-  }
-  if (inherits(coords, "sf")) {
+#
+# With `n_sites`, the positions must be those of that many sites. With
+# `placed`, the sites are ordered by their positions, so every position (or
+# distance) must be known: a missing one has no place in any order.
+.resolve_coords <- function(coords, n_sites = NULL, placed = TRUE) {
+  site <- if (inherits(coords, "spacc_dist")) {
+    list(coords = attr(coords, "coords"), dist_mat = as.matrix(coords), crs = NULL)
+  } else if (inherits(coords, "sf")) {
     check_suggests("sf")
     mat <- sf::st_coordinates(coords)
-    return(list(coords = data.frame(x = mat[, 1], y = mat[, 2]), dist_mat = NULL,
-                crs = sf::st_crs(coords)))
+    list(coords = data.frame(x = mat[, 1], y = mat[, 2]), dist_mat = NULL,
+         crs = sf::st_crs(coords))
+  } else {
+    stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
+    list(coords = coords, dist_mat = NULL, crs = NULL)
   }
-  stopifnot("coords must have x and y columns" = all(c("x", "y") %in% names(coords)))
-  list(coords = coords, dist_mat = NULL, crs = NULL)
+  if (!is.null(n_sites)) {
+    n_located <- if (is.null(site$coords)) nrow(site$dist_mat) else nrow(site$coords)
+    stopifnot("x and coords must have same number of rows" = n_sites == n_located)
+  }
+  if (placed) .check_positions(site$coords, site$dist_mat)
+  site
+}
+
+
+# Stop when a site has no usable position: a missing or infinite coordinate,
+# or a missing distance in a supplied distance matrix.
+.check_positions <- function(coords, dist_mat) {
+  if (!is.null(dist_mat)) {
+    if (anyNA(dist_mat)) {
+      stop(sprintf(paste0(
+        "The distance matrix has missing values (NA) for %d site%s. Drop the ",
+        "sites without a position before computing the distances."),
+        sum(rowSums(is.na(dist_mat)) > 0),
+        if (sum(rowSums(is.na(dist_mat)) > 0) == 1L) "" else "s"), call. = FALSE)
+    }
+    return(invisible())
+  }
+  if (!is.numeric(coords$x) || !is.numeric(coords$y)) return(invisible())
+  unplaced <- sum(!(is.finite(coords$x) & is.finite(coords$y)))
+  if (unplaced > 0) {
+    stop(sprintf(paste0(
+      "`coords` has missing or infinite coordinates for %d site%s. Drop these ",
+      "sites from `x` and `coords`, or use an order that reads no positions ",
+      "(%s or `order`)."),
+      unplaced, if (unplaced == 1L) "" else "s",
+      paste0("method = \"", .unplaced_methods, "\"", collapse = ", ")), call. = FALSE)
+  }
+  invisible()
 }
 
 
@@ -40,10 +77,8 @@
     }
     return(list(coords = NULL, dist_mat = NULL, crs = NULL))
   }
-  site <- .resolve_coords(coords)
-  n_located <- if (is.null(site$coords)) nrow(site$dist_mat) else nrow(site$coords)
-  stopifnot("x and coords must have same number of rows" = n_sites == n_located)
-  site
+  .resolve_coords(coords, n_sites = n_sites,
+                  placed = is.null(order) && !method %in% .unplaced_methods)
 }
 
 

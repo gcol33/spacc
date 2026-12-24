@@ -616,7 +616,7 @@ spaccWavefront <- function(x,
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords)
+  site <- .resolve_coords(coords, n_sites = nrow(x))
   coord_data <- site$coords
   dist_mat <- site$dist_mat
 
@@ -743,7 +743,7 @@ distanceDecay <- function(x,
   if (!is.null(seed)) set.seed(seed)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords)
+  site <- .resolve_coords(coords, n_sites = nrow(x))
   coord_data <- site$coords
   dist_mat <- site$dist_mat
 

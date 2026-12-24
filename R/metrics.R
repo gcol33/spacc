@@ -75,7 +75,7 @@ spaccMetrics <- function(x,
   n_cores <- resolve_cores(n_cores, parallel)
 
   x <- .as_species_matrix(x)
-  site <- .resolve_coords(coords)
+  site <- .resolve_coords(coords, placed = !method %in% .unplaced_methods)
   coord_data <- site$coords
   stopifnot("x and coords must have same number of rows" = nrow(x) == nrow(coord_data))
 
