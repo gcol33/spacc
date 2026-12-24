@@ -148,7 +148,7 @@ zetaDiversity <- function(x, coords,
 
   # Compute zeta ratio
   ratio <- rep(NA_real_, length(orders))
-  for (i in 2:length(orders)) {
+  for (i in seq_along(orders)[-1]) {
     if (zeta_vals[i - 1] > 0) {
       ratio[i] <- zeta_vals[i] / zeta_vals[i - 1]
     }
