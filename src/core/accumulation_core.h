@@ -64,6 +64,16 @@ int nearest_unvisited_point(double qx, double qy,
   return nearest;
 }
 
+// Unvisited site of lowest index, -1 when every site is visited. A walk takes
+// it when no unvisited site has a finite distance (sites out of reach in a
+// supplied distance matrix), so that every order stays a permutation.
+inline int first_unvisited(const VisitedFlags& visited) {
+  for (std::size_t j = 0; j < visited.size(); j++) {
+    if (!visited[j]) return static_cast<int>(j);
+  }
+  return -1;
+}
+
 // ---------------------------------------------------------------------------
 // Order generators. Each fills `order` (length n_sites) with 0-based sites.
 // ---------------------------------------------------------------------------
@@ -79,6 +89,7 @@ void nn_walk_order(int n_sites, int seed, const NextFn& next,
   order[0] = current;
   for (int step = 1; step < n_sites; step++) {
     current = next(current, visited);
+    if (current < 0) current = first_unvisited(visited);
     visited[current] = true;
     order[step] = current;
   }
@@ -99,6 +110,7 @@ void kncn_order(const std::vector<double>& x, const std::vector<double>& y,
   for (int step = 1; step < n_sites; step++) {
     double cx = sum_x / step, cy = sum_y / step;
     current = nearest(cx, cy, visited);
+    if (current < 0) current = first_unvisited(visited);
     visited[current] = true;
     sum_x += x[current];
     sum_y += y[current];
@@ -207,7 +219,7 @@ void kncn_matrix_order(const DistFn& d, int n_sites, int seed,
         nearest = j;
       }
     }
-    current = nearest;
+    current = nearest < 0 ? first_unvisited(visited) : nearest;
     visited[current] = true;
     order[step] = current;
   }

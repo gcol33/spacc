@@ -140,8 +140,9 @@ struct NnWalkTreeGen {
     tree.reset();
     tree.remove(seeds[s]);
     spacc::nn_walk_order(static_cast<int>(x.size()), seeds[s],
-      [&](int current, const spacc::VisitedFlags&) {
-        const int next = tree.nearest(x[current], y[current]);
+      [&](int current, const spacc::VisitedFlags& visited) {
+        int next = tree.nearest(x[current], y[current]);
+        if (next < 0) next = spacc::first_unvisited(visited);
         tree.remove(next);
         return next;
       }, order);
