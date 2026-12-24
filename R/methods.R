@@ -355,6 +355,7 @@ as.data.frame.spacc_alpha <- function(x, row.names = NULL, optional = FALSE, ...
 
 #' @export
 `[.spacc` <- function(x, i, ...) {
+  n_curves <- if (is_grouped(x)) nrow(x$curves[[1]]) else nrow(x$curves)
   if (is_grouped(x)) {
     x$curves <- lapply(x$curves, function(m) m[i, , drop = FALSE])
     x$n_seeds <- nrow(x$curves[[1]])
@@ -362,6 +363,11 @@ as.data.frame.spacc_alpha <- function(x, row.names = NULL, optional = FALSE, ...
     x$curves <- x$curves[i, , drop = FALSE]
     if (!is.null(x$orders)) x$orders <- x$orders[i, , drop = FALSE]
     x$n_seeds <- nrow(x$curves)
+  }
+  # One focal point per curve: keep those of the curves kept
+  if (!is.null(x$focal_points) && nrow(x$focal_points) == n_curves) {
+    x$focal_points <- x$focal_points[i, , drop = FALSE]
+    rownames(x$focal_points) <- NULL
   }
   x
 }
